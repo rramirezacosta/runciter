@@ -86,8 +86,11 @@ live in `phase0/FINDINGS.md`.
 
 ## Testing the UI
 
-- Unit/integration: `pytest` (39 tests; CLI tests boot a real QEMU with KVM
-  when available, QMP tests use TCG).
+- Unit/integration: `pytest` (85 tests). The CLI tests boot a real QEMU with
+  KVM when available (TCG otherwise), the QMP tests use TCG, the engine tests
+  cover pause/resume, guest-shutdown vs crash classification and re-attaching
+  after an app exit, and the UI tests drive the real GTK app on the Broadway
+  backend (`gtk4-broadwayd`, no compositor needed).
 - Visual review: `tools/capture_window.py out.png [--vm NAME] [--delay N]`
   renders the window offscreen (the session denies compositor screenshots).
   Captures taken in the same main-loop tick as a VM selection can come back
