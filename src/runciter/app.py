@@ -6,6 +6,12 @@ import logging
 import os
 import sys
 
+# GTK 4's Vulkan renderer corrupts QEMU's EGL-exported DMA-BUF scanouts on
+# AMD GPUs (tiled/modifier mismatch), whereas the GL renderer imports them
+# cleanly. Respect an explicit GSK_RENDERER override if set.
+if os.environ.get("GDK_BACKEND") != "broadway":
+    os.environ.setdefault("GSK_RENDERER", "gl")
+
 import gi
 
 gi.require_version("Gtk", "4.0")
