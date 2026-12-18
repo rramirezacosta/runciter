@@ -2,7 +2,6 @@
 
 import shutil
 import socket
-import tempfile
 from pathlib import Path
 
 import pytest
@@ -13,18 +12,6 @@ pytestmark = pytest.mark.skipif(
     shutil.which("qemu-img") is None or shutil.which("qemu-system-x86_64") is None,
     reason="QEMU tools not installed",
 )
-
-
-@pytest.fixture
-def isolated_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "share"))
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
-    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
-    # Short runtime dir: QMP socket paths are limited to 108 bytes.
-    runtime = Path(tempfile.mkdtemp(prefix="rc-", dir="/tmp"))
-    runtime.chmod(0o700)
-    monkeypatch.setenv("XDG_RUNTIME_DIR", str(runtime))
-    return tmp_path
 
 
 def test_create_list_info(isolated_env: Path, capsys: pytest.CaptureFixture[str]) -> None:
