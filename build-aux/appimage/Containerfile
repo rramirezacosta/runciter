@@ -21,10 +21,17 @@ RUN dnf -y install --setopt=install_weak_deps=False \
         glib2-devel \
         gobject-introspection-devel \
         graphene-devel \
+        gstreamer1 \
+        gstreamer1-devel \
+        gstreamer1-plugins-base \
+        gstreamer1-plugins-base-devel \
         gtk4 \
         gtk4-devel \
         hicolor-icon-theme \
         libadwaita \
+        libdex \
+        libdex-devel \
+        libepoxy-devel \
         librsvg2 \
         meson \
         ninja-build \
@@ -54,7 +61,17 @@ RUN dnf -y install --setopt=install_weak_deps=False \
     else \
         dnf -y install --setopt=install_weak_deps=False qemu-system-x86-core edk2-ovmf; \
     fi && \
+    (dnf -y install --setopt=install_weak_deps=False '/usr/libexec/libdex-1/dex-gdbus-codegen-extension.py' || true) && \
     dnf clean all
+
+RUN if [ ! -f /usr/libexec/libdex-1/dex-gdbus-codegen-extension.py ]; then \
+        mkdir -p /usr/libexec/libdex-1 && \
+        DEX_VER="$(rpm -q --qf '%{VERSION}' libdex)" && \
+        (curl -fL "https://gitlab.gnome.org/GNOME/libdex/-/raw/${DEX_VER}/src/dex-gdbus-codegen-extension.py" \
+            -o /usr/libexec/libdex-1/dex-gdbus-codegen-extension.py || \
+         curl -fL "https://gitlab.gnome.org/GNOME/libdex/-/raw/main/src/dex-gdbus-codegen-extension.py" \
+            -o /usr/libexec/libdex-1/dex-gdbus-codegen-extension.py); \
+    fi
 
 RUN git clone --filter=blob:none https://gitlab.gnome.org/GNOME/libmks.git /tmp/libmks && \
     git -C /tmp/libmks checkout "${LIBMKS_COMMIT}" && \

@@ -71,6 +71,7 @@ cp -a /usr/local/lib64/girepository-1.0/Mks-1.typelib "${APPDIR}/usr/lib64/girep
 
 TYPELIBS=(
     Adw-1.typelib
+    Dex-1.typelib
     Gdk-4.0.typelib
     GdkPixbuf-2.0.typelib
     GdkWayland-4.0.typelib
