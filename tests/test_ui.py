@@ -137,3 +137,43 @@ def test_console_fallback_without_libmks(broadway_display, isolated_env, monkeyp
         assert view.stack.get_visible_child_name() == "error"
 
     interact(broadway_display, isolated_env, monkeypatch, action)
+
+
+def test_console_hint_overlay_does_not_intercept_pointer(
+    broadway_display, isolated_env, monkeypatch
+) -> None:
+    from gi.repository import Gtk
+
+    from runciter.ui.console_view import GRAB_HINT, ConsoleView
+
+    def action(app):
+        vm = make_vm(app)
+        view = ConsoleView(app, vm)
+        view.stack.set_visible_child_name("console-overlay")
+        win = Gtk.Window(application=app)
+        win.set_default_size(640, 480)
+        win.set_child(view)
+        win.present()
+
+        ctx = GLib.MainContext.default()
+        for _ in range(20):
+            ctx.iteration(False)
+
+        width = view.hint_overlay.get_width()
+        height = view.hint_overlay.get_height()
+        assert width > 0 and height > 0
+
+        picked_hidden = view.hint_overlay.pick(width / 2, height / 2, Gtk.PickFlags.DEFAULT)
+        assert picked_hidden is view.console_box
+
+        view.show_hint(GRAB_HINT)
+        for _ in range(20):
+            ctx.iteration(False)
+
+        picked_shown = view.hint_overlay.pick(width / 2, height - 30, Gtk.PickFlags.DEFAULT)
+        assert picked_shown is view.console_box
+
+        view.disconnect()
+        win.close()
+
+    interact(broadway_display, isolated_env, monkeypatch, action)

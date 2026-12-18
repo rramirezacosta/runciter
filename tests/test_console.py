@@ -98,6 +98,12 @@ def test_console_view_lifecycle_and_events(tmp_path) -> None:
     # Without a running bus_address, it falls back to the error page cleanly.
     assert view.stack.get_visible_child_name() == "error"
 
+    # The hint overlay must never intercept pointer events meant for the console display.
+    assert not view.hint_revealer.get_can_target()
+    assert not view.hint_label.get_can_target()
+    assert view.hint_revealer.get_halign() == Gtk.Align.CENTER
+    assert view.hint_revealer.get_valign() == Gtk.Align.END
+
     bridge._deliver(StateChanged(vm_id="vm-1", state=VmState.RUNNING))
     bridge._deliver(StateChanged(vm_id="vm-1", state=VmState.PAUSED))
     bridge._deliver(StateChanged(vm_id="vm-1", state=VmState.STOPPED))
