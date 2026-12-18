@@ -236,8 +236,10 @@ class VmInstance:
             media_paths=media_paths,
             tpm_socket=tpm_socket,
         )
+        qemu_data_dir_env = os.environ.get("RUNCITER_QEMU_DATA_DIR")
         options = qemu_args.LaunchOptions(
             qemu_binary=binary,
+            qemu_data_dir=Path(qemu_data_dir_env) if qemu_data_dir_env else None,
             accel=accel,
             display=display,
             gl=gl,

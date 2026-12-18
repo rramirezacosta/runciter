@@ -151,3 +151,10 @@ def test_accel_for() -> None:
     assert accel_for("kvm") == "kvm"
     assert accel_for("tcg") == "tcg"
     assert accel_for() in ("kvm", "tcg")
+
+
+def test_qemu_data_dir_adds_dash_l(tmp_path: Path) -> None:
+    vm = make_vm()
+    data_dir = tmp_path / "share" / "qemu"
+    argv = build_argv(vm, make_paths(tmp_path), LaunchOptions(qemu_data_dir=data_dir))
+    assert argv[1:3] == ["-L", str(data_dir)]

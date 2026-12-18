@@ -1,0 +1,52 @@
+# Shared libraries excluded from the AppDir so the host glibc and GPU/driver
+# stack are used (prevents GL/EGL/dma-buf breakage across Intel/AMD/NVIDIA).
+# Patterns are matched as shell globs against library basenames.
+
+# Core glibc / C++ runtime
+ld-linux*.so*
+libc.so.*
+libm.so.*
+libdl.so.*
+librt.so.*
+libpthread.so.*
+libresolv.so.*
+libnsl.so.*
+libutil.so.*
+libanl.so.*
+libcrypt.so.*
+libnss_*.so*
+libgcc_s.so.*
+libstdc++.so.*
+
+# GPU, DRM, EGL, OpenGL, Vulkan, Mesa
+libGL.so.*
+libGLX.so.*
+libGLX_*.so.*
+libGLdispatch.so.*
+libEGL.so.*
+libEGL_*.so.*
+libGLESv*.so.*
+libOpenGL.so.*
+libgbm.so.*
+libdrm.so.*
+libdrm_*.so.*
+libvulkan.so.*
+libglapi.so.*
+libgallium*.so*
+libLLVM*.so*
+
+# Display server / system integration (use host)
+libwayland-client.so.*
+libwayland-cursor.so.*
+libwayland-egl.so.*
+libwayland-server.so.*
+libX11.so.*
+libX11-xcb.so.*
+libxcb.so.*
+libxcb-*.so.*
+libasound.so.*
+libpipewire-*.so.*
+libpulse.so.*
+libpulse-*.so.*
+libsystemd.so.*
+libdbus-1.so.*

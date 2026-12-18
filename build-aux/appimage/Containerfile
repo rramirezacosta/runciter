@@ -1,0 +1,77 @@
+ARG FEDORA_VERSION=latest
+FROM registry.fedoraproject.org/fedora:${FEDORA_VERSION}
+
+# Pinned libmks commit matching build-aux/flatpak/modules/libmks.json
+# (Fedora ships libmks 0.1.x, while Runciter requires libmks >= 1.0).
+ARG LIBMKS_COMMIT=103803fc2b581d68cf16918cee9a2fa18b47adcc
+
+RUN dnf -y install --setopt=install_weak_deps=False \
+        appstream \
+        cairo-devel \
+        curl \
+        dbus-daemon \
+        desktop-file-utils \
+        file \
+        findutils \
+        fontconfig \
+        gcc \
+        gdk-pixbuf2 \
+        git \
+        glib2 \
+        glib2-devel \
+        gobject-introspection-devel \
+        graphene-devel \
+        gtk4 \
+        gtk4-devel \
+        hicolor-icon-theme \
+        libadwaita \
+        librsvg2 \
+        meson \
+        ninja-build \
+        patchelf \
+        pkgconf-pkg-config \
+        python3 \
+        python3-cairo \
+        python3-gobject \
+        python3-pip \
+        qemu-common \
+        qemu-device-display-virtio-gpu \
+        qemu-device-display-virtio-gpu-gl \
+        qemu-device-display-virtio-gpu-pci \
+        qemu-device-display-virtio-gpu-pci-gl \
+        qemu-device-display-virtio-vga \
+        qemu-device-display-virtio-vga-gl \
+        qemu-img \
+        qemu-ui-dbus \
+        qemu-ui-opengl \
+        swtpm \
+        swtpm-tools \
+        vte291-gtk4 \
+        vte291-gtk4-devel && \
+    ARCH="$(uname -m)" && \
+    if [ "${ARCH}" = "aarch64" ]; then \
+        dnf -y install --setopt=install_weak_deps=False qemu-system-aarch64-core edk2-aarch64; \
+    else \
+        dnf -y install --setopt=install_weak_deps=False qemu-system-x86-core edk2-ovmf; \
+    fi && \
+    dnf clean all
+
+RUN git clone --filter=blob:none https://gitlab.gnome.org/GNOME/libmks.git /tmp/libmks && \
+    git -C /tmp/libmks checkout "${LIBMKS_COMMIT}" && \
+    meson setup /tmp/libmks/_build /tmp/libmks \
+        --prefix=/usr/local \
+        --libdir=lib64 \
+        -Dvapi=false \
+        -Ddocs=false \
+        -Dtests=false \
+        -Dinstall-tools=false \
+        -Dintrospection=enabled && \
+    ninja -C /tmp/libmks/_build install && \
+    rm -rf /tmp/libmks
+
+RUN ARCH="$(uname -m)" && \
+    curl -fL "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-${ARCH}.AppImage" \
+        -o /usr/local/bin/appimagetool && \
+    chmod +x /usr/local/bin/appimagetool
+
+WORKDIR /src

@@ -37,6 +37,7 @@ class RuntimePaths:
 @dataclass(frozen=True, slots=True)
 class LaunchOptions:
     qemu_binary: str = "qemu-system-x86_64"
+    qemu_data_dir: Path | None = None
     accel: str = "kvm"  # "kvm" | "tcg"
     display: str = "dbus"  # "dbus" | "gtk" | "sdl" | "none"
     gl: bool = False
@@ -70,6 +71,8 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
     """Translate a VM config into a full QEMU argument list (without argv[0] env)."""
     arch = vm.system.arch
     argv: list[str] = [options.qemu_binary]
+    if options.qemu_data_dir is not None:
+        argv += ["-L", str(options.qemu_data_dir)]
 
     # Identity and machine
     argv += ["-name", f"{vm.name},process={slugify(vm.name)}"]
