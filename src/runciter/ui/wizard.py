@@ -16,6 +16,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from runciter.core import host, os_detect, presets, storage  # noqa: E402
+from runciter.i18n import _  # noqa: E402
 from runciter.ui.widgets import guest_tile, icon, label  # noqa: E402
 
 log = logging.getLogger(__name__)
@@ -57,7 +58,7 @@ class _PresetCard(Gtk.ToggleButton):
         desc.set_max_width_chars(22)
         box.append(desc)
         if preset.experimental:
-            exp = label("Experimental", "preset-experimental", xalign=0.5)
+            exp = label(_("Experimental"), "preset-experimental", xalign=0.5)
             exp.set_halign(Gtk.Align.CENTER)
             box.append(exp)
         self.set_child(box)
@@ -71,7 +72,7 @@ class NewVmWizard(Adw.Dialog):
     def __init__(self, window: MainWindow) -> None:
         super().__init__()
         self.window = window
-        self.set_title("New Virtual Machine")
+        self.set_title(_("New Virtual Machine"))
         self.set_content_width(660)
         self.set_content_height(640)
         self.iso_path: str | None = None
@@ -83,7 +84,9 @@ class NewVmWizard(Adw.Dialog):
 
         toolbar = Adw.ToolbarView()
         header = Adw.HeaderBar()
-        self._header_title = Adw.WindowTitle(title="New Virtual Machine", subtitle="Step 1 of 3")
+        self._header_title = Adw.WindowTitle(
+            title=_("New Virtual Machine"), subtitle=_("Step 1 of 3")
+        )
         header.set_title_widget(self._header_title)
         self.back_button = Gtk.Button(label="Back")
         self.back_button.add_css_class("pill-button")
@@ -102,7 +105,7 @@ class NewVmWizard(Adw.Dialog):
         dots_row.set_halign(Gtk.Align.CENTER)
         dots_row.set_margin_top(6)
         dots_row.set_margin_bottom(4)
-        for _ in range(3):
+        for _index in range(3):
             dot = Gtk.Box()
             dot.add_css_class("step-dot")
             self._step_dots.append(dot)
@@ -159,10 +162,10 @@ class NewVmWizard(Adw.Dialog):
 
     def _page_os(self) -> Gtk.Widget:
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
-        page.append(label("What are you installing?", "wizard-title"))
+        page.append(label(_("What are you installing?"), "wizard-title"))
         page.append(
             label(
-                "Pick a template; you can fine-tune hardware on the next page.",
+                _("Pick a template; you can fine-tune hardware on the next page."),
                 "wizard-sub",
             )
         )
@@ -181,11 +184,11 @@ class NewVmWizard(Adw.Dialog):
         page.append(cards)
 
         iso_group = Adw.PreferencesGroup()
-        iso_group.set_title("Installer")
+        iso_group.set_title(_("Installer"))
         self._iso_group = iso_group
         self.iso_row = Adw.ActionRow()
-        self.iso_row.set_title("No ISO selected")
-        self.iso_row.set_subtitle("Choose or drop an ISO/IMG file here, or install later.")
+        self.iso_row.set_title(_("No ISO selected"))
+        self.iso_row.set_subtitle(_("Choose or drop an ISO/IMG file here, or install later."))
         browse = Gtk.Button(label="Choose…")
         browse.add_css_class("pill-button")
         browse.set_valign(Gtk.Align.CENTER)
@@ -194,8 +197,8 @@ class NewVmWizard(Adw.Dialog):
         iso_group.add(self.iso_row)
 
         self.install_later = Adw.SwitchRow()
-        self.install_later.set_title("Install later")
-        self.install_later.set_subtitle("Create the VM with an empty disk.")
+        self.install_later.set_title(_("Install later"))
+        self.install_later.set_subtitle(_("Create the VM with an empty disk."))
         self.install_later.connect("notify::active", lambda *_: self._sync_iso_row())
         iso_group.add(self.install_later)
         page.append(iso_group)
@@ -203,8 +206,8 @@ class NewVmWizard(Adw.Dialog):
 
     def _page_hardware(self) -> Gtk.Widget:
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
-        page.append(label("Hardware", "wizard-title"))
-        page.append(label("You can change all of this later in the VM settings.", "wizard-sub"))
+        page.append(label(_("Hardware"), "wizard-title"))
+        page.append(label(_("You can change all of this later in the VM settings."), "wizard-sub"))
 
         host_cpus = host.host_cpu_count()
         host_ram_mb = host.host_memory_mb()
@@ -213,8 +216,8 @@ class NewVmWizard(Adw.Dialog):
 
         group = Adw.PreferencesGroup()
         self.name_row = Adw.EntryRow()
-        self.name_row.set_title("Name")
-        self.name_row.set_text("New VM")
+        self.name_row.set_title(_("Name"))
+        self.name_row.set_text(_("New VM"))
         self._badge_preview_slot = Gtk.Box()
         self._badge_preview_slot.set_valign(Gtk.Align.CENTER)
         self.name_row.add_prefix(self._badge_preview_slot)
@@ -223,13 +226,13 @@ class NewVmWizard(Adw.Dialog):
         self._sync_badge_preview()
 
         self.cpus_row = Adw.SpinRow.new_with_range(1, max(host_cpus, 16), 1)
-        self.cpus_row.set_title("vCPUs")
+        self.cpus_row.set_title(_("vCPUs"))
         self.cpus_row.set_subtitle(f"Host has {host_cpus} logical CPUs")
         self.cpus_row.set_value(min(2, host_cpus))
         group.add(self.cpus_row)
 
         self.memory_row = Adw.SpinRow.new_with_range(512, max_ram_mb, 512)
-        self.memory_row.set_title("Memory (MB)")
+        self.memory_row.set_title(_("Memory (MB)"))
         self.memory_row.set_subtitle(f"Host has {host_ram_gb:g} GB RAM")
         self.memory_row.set_value(min(4096, max_ram_mb))
         group.add(self.memory_row)
@@ -244,27 +247,27 @@ class NewVmWizard(Adw.Dialog):
                 chip.connect("clicked", lambda _b, val=mb: self.memory_row.set_value(val))
                 chips_box.append(chip)
         if chips_box.get_first_child() is not None:
-            quick_row = Adw.ActionRow(title="Quick memory presets")
+            quick_row = Adw.ActionRow(title=_("Quick memory presets"))
             quick_row.add_suffix(chips_box)
             group.add(quick_row)
 
         self.disk_row = Adw.SpinRow.new_with_range(4, 1024, 1)
-        self.disk_row.set_title("Disk size (GB)")
+        self.disk_row.set_title(_("Disk size (GB)"))
         self.disk_row.set_value(32)
         self.disk_row.connect("notify::value", lambda *_: self._sync_disk_rows())
         page.append(group)
 
-        storage_group = Adw.PreferencesGroup(title="Storage")
+        storage_group = Adw.PreferencesGroup(title=_("Storage"))
         self.use_existing_disk = Adw.SwitchRow(
-            title="Use existing disk image",
-            subtitle="Attach an existing qcow2 or raw image instead of creating one",
+            title=_("Use existing disk image"),
+            subtitle=_("Attach an existing qcow2 or raw image instead of creating one"),
         )
         self.use_existing_disk.connect("notify::active", lambda *_: self._sync_disk_rows())
         storage_group.add(self.use_existing_disk)
 
         storage_group.add(self.disk_row)
 
-        self.disk_location_row = Adw.ActionRow(title="Disk location")
+        self.disk_location_row = Adw.ActionRow(title=_("Disk location"))
         self._disk_reset_btn = Gtk.Button(label="Default")
         self._disk_reset_btn.add_css_class("pill-button")
         self._disk_reset_btn.set_valign(Gtk.Align.CENTER)
@@ -278,8 +281,8 @@ class NewVmWizard(Adw.Dialog):
         storage_group.add(self.disk_location_row)
 
         self.existing_disk_row = Adw.ActionRow(
-            title="No disk image selected",
-            subtitle="Choose an existing .qcow2, .raw, or .img file",
+            title=_("No disk image selected"),
+            subtitle=_("Choose an existing .qcow2, .raw, or .img file"),
         )
         existing_btn = Gtk.Button(label="Choose…")
         existing_btn.add_css_class("pill-button")
@@ -298,19 +301,19 @@ class NewVmWizard(Adw.Dialog):
 
     def _page_summary(self) -> Gtk.Widget:
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
-        page.append(label("Summary", "wizard-title"))
-        page.append(label("Review and create the VM.", "wizard-sub"))
+        page.append(label(_("Summary"), "wizard-title"))
+        page.append(label(_("Review and create the VM."), "wizard-sub"))
         self.summary_group = Adw.PreferencesGroup()
         self.summary_name = Adw.ActionRow()
-        self.summary_name.set_title("Name")
+        self.summary_name.set_title(_("Name"))
         self.summary_preset = Adw.ActionRow()
-        self.summary_preset.set_title("Template")
+        self.summary_preset.set_title(_("Template"))
         self.summary_cpu = Adw.ActionRow()
-        self.summary_cpu.set_title("CPU / memory")
+        self.summary_cpu.set_title(_("CPU / memory"))
         self.summary_disk = Adw.ActionRow()
-        self.summary_disk.set_title("Disk")
+        self.summary_disk.set_title(_("Disk"))
         self.summary_iso = Adw.ActionRow()
-        self.summary_iso.set_title("Installer")
+        self.summary_iso.set_title(_("Installer"))
         for row in (
             self.summary_name,
             self.summary_preset,
@@ -324,7 +327,7 @@ class NewVmWizard(Adw.Dialog):
         self.summary_note.set_wrap(True)
         page.append(self.summary_note)
 
-        self.run_after = Gtk.CheckButton(label="Start the VM after creating it")
+        self.run_after = Gtk.CheckButton(label=_("Start the VM after creating it"))
         self.run_after.set_active(True)
         self.run_after.set_margin_top(4)
         page.append(self.run_after)
@@ -380,7 +383,7 @@ class NewVmWizard(Adw.Dialog):
         later = self.install_later.get_active()
         if later:
             self.iso_row.set_sensitive(False)
-            self.iso_row.set_subtitle("Install later: the VM boots from its disk.")
+            self.iso_row.set_subtitle(_("Install later: the VM boots from its disk."))
         else:
             self.iso_row.set_sensitive(True)
             self.iso_row.set_subtitle(
@@ -415,7 +418,7 @@ class NewVmWizard(Adw.Dialog):
         self._sync_disk_rows()
 
     def _choose_disk_dir(self) -> None:
-        dialog = Gtk.FileDialog(title="Choose disk image folder")
+        dialog = Gtk.FileDialog(title=_("Choose disk image folder"))
         dialog.select_folder(self.window, None, self._on_disk_dir_chosen)
 
     def _on_disk_dir_chosen(self, dialog: Gtk.FileDialog, result) -> None:
@@ -428,7 +431,7 @@ class NewVmWizard(Adw.Dialog):
             self._set_disk_dir(Path(path))
 
     def _choose_existing_disk(self) -> None:
-        dialog = Gtk.FileDialog(title="Choose an existing disk image")
+        dialog = Gtk.FileDialog(title=_("Choose an existing disk image"))
         filters = Gio.ListStore.new(Gtk.FileFilter)
         disk_filter = Gtk.FileFilter()
         disk_filter.set_name("Disk images (*.qcow2, *.raw, *.img)")
@@ -457,7 +460,7 @@ class NewVmWizard(Adw.Dialog):
         return self.window.store.vm_dir(vm_id) / "disks" / "disk0.qcow2"
 
     def _choose_iso(self) -> None:
-        dialog = Gtk.FileDialog(title="Choose an installer ISO")
+        dialog = Gtk.FileDialog(title=_("Choose an installer ISO"))
         filters = Gio.ListStore.new(Gtk.FileFilter)
         iso_filter = Gtk.FileFilter()
         iso_filter.set_name("Disk images")
@@ -489,11 +492,36 @@ class NewVmWizard(Adw.Dialog):
         if delta > 0 and self._page == len(self.pages) - 1:
             self._create()
             return
+        if delta > 0 and self._page == 1 and not self._validate_hardware():
+            return
         self._page = max(0, min(len(self.pages) - 1, self._page + delta))
         self.stack.set_visible_child_name(f"page-{self._page}")
         if self._page == len(self.pages) - 1:
             self._fill_summary()
         self._refresh_nav()
+        self._focus_page()
+
+    def _validate_hardware(self) -> bool:
+        """Check the hardware page before moving on; focus the offending row."""
+        if not self.name_row.get_text().strip():
+            self.window._toast("Give the VM a name first")
+            self.name_row.grab_focus()
+            return False
+        if self.use_existing_disk.get_active() and self.existing_disk is None:
+            self.window._toast("Choose an existing disk image first")
+            self.existing_disk_row.grab_focus()
+            return False
+        return True
+
+    def _focus_page(self) -> None:
+        if self._page == 0:
+            card = self.preset_cards.get(self.preset_id)
+            if card is not None:
+                card.grab_focus()
+        elif self._page == 1:
+            self.name_row.grab_focus()
+        else:
+            self.next_button.grab_focus()
 
     def _refresh_nav(self) -> None:
         self.back_button.set_sensitive(self._page > 0)
@@ -517,18 +545,20 @@ class NewVmWizard(Adw.Dialog):
                 fmt = storage.detect_disk_format(self.existing_disk)
                 self.summary_disk.set_subtitle(f"Existing ({fmt}) · {self.existing_disk}")
             else:
-                self.summary_disk.set_subtitle("No disk image selected")
+                self.summary_disk.set_subtitle(_("No disk image selected"))
         else:
             loc = str(self.disk_dir) if self.disk_dir is not None else "Default VM folder"
             self.summary_disk.set_subtitle(f"{int(self.disk_row.get_value())} GB qcow2 · {loc}")
         if self.install_later.get_active():
-            self.summary_iso.set_subtitle("Install later (no ISO)")
+            self.summary_iso.set_subtitle(_("Install later (no ISO)"))
         else:
             self.summary_iso.set_subtitle(self.iso_path or "No ISO selected")
         if preset.experimental:
             self.summary_note.set_text(
-                "Windows 11 support is experimental: Secure Boot and a virtual TPM "
-                "are configured, but the install flow is not fully verified yet."
+                _(
+                    "Windows 11 support is experimental: Secure Boot and a virtual TPM "
+                    "are configured, but the install flow is not fully verified yet."
+                )
             )
         else:
             self.summary_note.set_text("")
@@ -643,6 +673,6 @@ class NewVmWizard(Adw.Dialog):
         self.next_button.set_sensitive(False)
         busy = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=7)
         busy.append(Gtk.Spinner(spinning=True))
-        busy.append(Gtk.Label(label="Creating…"))
+        busy.append(Gtk.Label(label=_("Creating…")))
         self.next_button.set_child(busy)
         self.window.bridge.submit(storage.create_disk(disk, disk_gb), on_done=done, on_error=failed)

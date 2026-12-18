@@ -13,6 +13,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
 from runciter.core import storage  # noqa: E402
+from runciter.i18n import _  # noqa: E402
 
 if TYPE_CHECKING:
     from runciter.app import RunciterApp
@@ -36,13 +37,13 @@ class PreferencesDialog(Adw.PreferencesDialog):
     def __init__(self, app: RunciterApp) -> None:
         super().__init__()
         self.app = app
-        self.set_title("Preferences")
+        self.set_title(_("Preferences"))
 
-        page = Adw.PreferencesPage(title="General", icon_name="preferences-system-symbolic")
+        page = Adw.PreferencesPage(title=_("General"), icon_name="preferences-system-symbolic")
 
-        appearance = Adw.PreferencesGroup(title="Appearance")
+        appearance = Adw.PreferencesGroup(title=_("Appearance"))
         current_theme = str(app.settings.get("theme", "system"))
-        theme_row = Adw.ComboRow(title="Color scheme")
+        theme_row = Adw.ComboRow(title=_("Color scheme"))
         theme_row.set_model(Gtk.StringList.new(_THEME_LABELS))
         theme_row.set_selected(_THEMES.index(current_theme) if current_theme in _THEMES else 0)
         theme_row.connect("notify::selected", self._on_theme_changed)
@@ -50,10 +51,10 @@ class PreferencesDialog(Adw.PreferencesDialog):
         page.add(appearance)
 
         storage_group = Adw.PreferencesGroup(
-            title="Storage",
-            description="New VM disks are placed here by default. Existing VMs are not moved.",
+            title=_("Storage"),
+            description=_("New VM disks are placed here by default. Existing VMs are not moved."),
         )
-        self._dir_row = Adw.ActionRow(title="Default disk image location")
+        self._dir_row = Adw.ActionRow(title=_("Default disk image location"))
         self._reset_btn = Gtk.Button(label="Reset")
         self._reset_btn.set_valign(Gtk.Align.CENTER)
         self._reset_btn.add_css_class("flat")
@@ -92,7 +93,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
             self._reset_btn.set_visible(False)
 
     def _choose_dir(self) -> None:
-        dialog = Gtk.FileDialog(title="Choose default disk image folder")
+        dialog = Gtk.FileDialog(title=_("Choose default disk image folder"))
         parent = self.app.window or self.app.get_active_window()
         dialog.select_folder(parent, None, self._on_dir_chosen)
 

@@ -25,15 +25,15 @@ def test_resolve_badge_prefers_explicit_hint_and_falls_back_to_name() -> None:
 
 
 def test_every_badge_has_svg_and_css_gradient() -> None:
-    css = resources.files("runciter.resources").joinpath("style.css.in").read_text(encoding="utf-8")
+    from runciter.ui.theme import render_css
+
+    css = render_css(False)
     for badge in OS_BADGES:
         assert f".tile-{badge.id}" in css, f"missing CSS rule .tile-{badge.id}"
         if badge.has_svg:
             svg_file = Path(
                 str(
-                    resources.files("runciter.resources").joinpath(
-                        "icons", "os", f"{badge.id}.svg"
-                    )
+                    resources.files("runciter.resources").joinpath("icons", "os", f"{badge.id}.svg")
                 )
             )
             assert svg_file.is_file(), f"missing SVG for {badge.id}"

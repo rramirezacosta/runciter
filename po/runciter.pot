@@ -1,0 +1,544 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the runciter package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: runciter\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 14:54-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/runciter/app.py:156
+msgid "Show Runciter"
+msgstr ""
+
+#: src/runciter/app.py:167
+msgid "Stop All VMs"
+msgstr ""
+
+#: src/runciter/app.py:169 src/runciter/ui/main_window.py:111
+msgid "Quit"
+msgstr ""
+
+#: src/runciter/app.py:245
+msgid "Run and manage virtual machines with QEMU and GTK4."
+msgstr ""
+
+#: src/runciter/ui/console_view.py:81
+msgid "Send key combination"
+msgstr ""
+
+#: src/runciter/ui/console_window.py:48
+msgid "Console"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:266
+msgid "Last console preview — click to open console"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:297
+msgid "Secure Boot"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:299
+msgid "vTPM"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:301 src/runciter/ui/wizard.py:61
+msgid "Experimental"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:346
+msgid "More actions"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:491 src/runciter/ui/wizard.py:209
+msgid "Hardware"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:528
+msgid "QEMU output"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:561
+msgid "No output yet. Run the VM to see QEMU's log here."
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:585
+msgid "Snapshots"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:589
+msgid "New Snapshot"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:599
+msgid "Shut down the VM to create or restore snapshots."
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:606
+msgid "Loading…"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:609 src/runciter/ui/detail_pane.py:632
+msgid "No snapshots yet"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:614
+msgid "Disk image not available (unmounted?)"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:675
+msgid ""
+"The VM disk will revert to this snapshot. Unsaved changes since then will be "
+"lost."
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:704
+msgid "This snapshot will be permanently removed from the disk image."
+msgstr ""
+
+#: src/runciter/ui/main_window.py:63 src/runciter/ui/main_window.py:97
+#: src/runciter/ui/main_window.py:734
+msgid "Runciter"
+msgstr ""
+
+#: src/runciter/ui/main_window.py:105
+msgid "Main menu"
+msgstr ""
+
+#: src/runciter/ui/main_window.py:107 src/runciter/ui/main_window.py:173
+#: src/runciter/ui/wizard.py:220
+msgid "New VM"
+msgstr ""
+
+#: src/runciter/ui/main_window.py:108 src/runciter/ui/preferences_dialog.py:40
+msgid "Preferences"
+msgstr ""
+
+#: src/runciter/ui/main_window.py:109
+msgid "Keyboard Shortcuts"
+msgstr ""
+
+#: src/runciter/ui/main_window.py:110
+msgid "About Runciter"
+msgstr ""
+
+#: src/runciter/ui/main_window.py:129
+msgid "Search VMs"
+msgstr ""
+
+#: src/runciter/ui/main_window.py:141
+msgid "VIRTUAL MACHINES"
+msgstr ""
+
+#: src/runciter/ui/main_window.py:157
+msgid "No matching VMs"
+msgstr ""
+
+#: src/runciter/ui/main_window.py:213
+msgid "Edit"
+msgstr ""
+
+#: src/runciter/ui/main_window.py:233
+msgid "No virtual machines yet"
+msgstr ""
+
+#: src/runciter/ui/main_window.py:236
+msgid "Create a VM to get started."
+msgstr ""
+
+#: src/runciter/ui/main_window.py:240
+msgid "Create your first VM"
+msgstr ""
+
+#: src/runciter/ui/main_window.py:333
+msgid ""
+"This terminates QEMU immediately, like pulling the power cord. Unsaved data "
+"in the guest may be lost."
+msgstr ""
+
+#: src/runciter/ui/main_window.py:464 src/runciter/ui/main_window.py:822
+msgid "Overview"
+msgstr ""
+
+#: src/runciter/ui/main_window.py:580
+msgid "Also delete external disk image(s)"
+msgstr ""
+
+#: src/runciter/ui/main_window.py:612
+msgid "New snapshot"
+msgstr ""
+
+#: src/runciter/ui/main_window.py:612
+msgid "Name for this snapshot:"
+msgstr ""
+
+#: src/runciter/ui/main_window.py:614
+msgid "e.g. Before upgrade"
+msgstr ""
+
+#: src/runciter/ui/main_window.py:735
+msgid "No virtual machines"
+msgstr ""
+
+#: src/runciter/ui/main_window.py:758
+msgid "STOPPED"
+msgstr ""
+
+#: src/runciter/ui/main_window.py:852
+msgid "Stop running VMs?"
+msgstr ""
+
+#: src/runciter/ui/onboarding.py:54
+msgid "Welcome to Runciter"
+msgstr ""
+
+#: src/runciter/ui/onboarding.py:65
+msgid "Let's check this machine"
+msgstr ""
+
+#: src/runciter/ui/onboarding.py:67
+msgid ""
+"Runciter runs VMs locally with QEMU. These checks make sure this computer is "
+"ready."
+msgstr ""
+
+#: src/runciter/ui/preferences_dialog.py:42
+msgid "General"
+msgstr ""
+
+#: src/runciter/ui/preferences_dialog.py:44
+msgid "Appearance"
+msgstr ""
+
+#: src/runciter/ui/preferences_dialog.py:46
+msgid "Color scheme"
+msgstr ""
+
+#: src/runciter/ui/preferences_dialog.py:54 src/runciter/ui/wizard.py:260
+msgid "Storage"
+msgstr ""
+
+#: src/runciter/ui/preferences_dialog.py:55
+msgid "New VM disks are placed here by default. Existing VMs are not moved."
+msgstr ""
+
+#: src/runciter/ui/preferences_dialog.py:57
+msgid "Default disk image location"
+msgstr ""
+
+#: src/runciter/ui/preferences_dialog.py:96
+msgid "Choose default disk image folder"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:67
+msgid "Shut down the VM to edit these settings"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:68
+msgid "Changes are saved instantly; some apply on the next start"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:293
+msgid "Copy VM ID"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:432
+msgid "Attach an existing qcow2 or raw disk image"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:435
+msgid "Create a new disk"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:503
+msgid "Move disk to another folder"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:508
+msgid "Grow this disk"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:515
+msgid "Remove this disk"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:532
+msgid "Add disk"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:532
+msgid "Create a new qcow2 disk image:"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:535 src/runciter/ui/settings_pages.py:684
+msgid "Size (GB)"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:539
+msgid "Location"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:550
+msgid "Choose disk folder"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:605
+msgid "Attach an existing disk image"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:682
+msgid "Grow disk"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:682
+msgid "New virtual size (GB):"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:722
+msgid "Also delete disk image file from disk"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:764
+msgid "No installer attached"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:765
+msgid "Attach an ISO to boot from it"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:775 src/runciter/ui/wizard.py:463
+msgid "Choose an installer ISO"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:829
+msgid "MAC address"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:831
+msgid "Copy MAC address"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:834
+msgid "Generate a new MAC address"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:857
+msgid "Add a port forward"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:899
+msgid "Remove this forward"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:910
+msgid "Add port forward"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:913
+msgid "Protocol"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:916
+msgid "Host port"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:919
+msgid "Guest port"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:1010
+msgid "Resolution presets"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:1032
+msgid "Snapshot name"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:1041
+msgid "Refresh"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:1075
+msgid "Restore this snapshot"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:1078
+msgid "Delete this snapshot"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:1167
+msgid "qemu.log"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:1171
+msgid "Copy the log to the clipboard"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:1174
+msgid "Open the log folder"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:1221
+msgid "Refresh log"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:1224
+msgid "Copy log"
+msgstr ""
+
+#: src/runciter/ui/widgets/console_controls.py:47
+msgid "Share clipboard with guest"
+msgstr ""
+
+#: src/runciter/ui/widgets/console_controls.py:57
+msgid "Resize guest resolution to window"
+msgstr ""
+
+#: src/runciter/ui/widgets/vm_row.py:149
+msgid "Open Console"
+msgstr ""
+
+#: src/runciter/ui/widgets/vm_row.py:153
+msgid "Run VM"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:75 src/runciter/ui/wizard.py:88
+msgid "New Virtual Machine"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:88
+msgid "Step 1 of 3"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:165
+msgid "What are you installing?"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:168
+msgid "Pick a template; you can fine-tune hardware on the next page."
+msgstr ""
+
+#: src/runciter/ui/wizard.py:187 src/runciter/ui/wizard.py:316
+msgid "Installer"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:190
+msgid "No ISO selected"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:191
+msgid "Choose or drop an ISO/IMG file here, or install later."
+msgstr ""
+
+#: src/runciter/ui/wizard.py:200
+msgid "Install later"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:201
+msgid "Create the VM with an empty disk."
+msgstr ""
+
+#: src/runciter/ui/wizard.py:210
+msgid "You can change all of this later in the VM settings."
+msgstr ""
+
+#: src/runciter/ui/wizard.py:219 src/runciter/ui/wizard.py:308
+msgid "Name"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:229
+msgid "vCPUs"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:235
+msgid "Memory (MB)"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:250
+msgid "Quick memory presets"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:255
+msgid "Disk size (GB)"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:262
+msgid "Use existing disk image"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:263
+msgid "Attach an existing qcow2 or raw image instead of creating one"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:270
+msgid "Disk location"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:284 src/runciter/ui/wizard.py:548
+msgid "No disk image selected"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:285
+msgid "Choose an existing .qcow2, .raw, or .img file"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:304
+msgid "Summary"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:305
+msgid "Review and create the VM."
+msgstr ""
+
+#: src/runciter/ui/wizard.py:310
+msgid "Template"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:312
+msgid "CPU / memory"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:314
+msgid "Disk"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:330
+msgid "Start the VM after creating it"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:386
+msgid "Install later: the VM boots from its disk."
+msgstr ""
+
+#: src/runciter/ui/wizard.py:421
+msgid "Choose disk image folder"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:434
+msgid "Choose an existing disk image"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:553
+msgid "Install later (no ISO)"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:559
+msgid ""
+"Windows 11 support is experimental: Secure Boot and a virtual TPM are "
+"configured, but the install flow is not fully verified yet."
+msgstr ""
+
+#: src/runciter/ui/wizard.py:676
+msgid "Creating…"
+msgstr ""

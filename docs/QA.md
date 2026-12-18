@@ -46,6 +46,24 @@ from the Flatpak.
 - [ ] Port forwards validate duplicates; MAC regenerate persists.
 - [ ] Snapshot create/restore/delete round-trips on a stopped VM.
 
+## Appearance & accessibility
+
+- [ ] Light and dark themes both match the tokens; switching the scheme in
+      Preferences restyles every open window.
+- [ ] Tab through the main window, wizard, console, settings and preferences:
+      every stop has a visible focus ring and nothing traps focus.
+- [ ] The selected VM row exposes its quick action without a pointer, and the
+      context menu opens with the Menu key / Shift+F10.
+- [ ] Text remains readable in high-contrast mode; status is never conveyed by
+      color alone.
+- [ ] At 760×540 (and with text scaling) nothing clips or becomes unreachable;
+      hero badges collapse into the `+N` pill.
+- [ ] Orca reads the main window controls and the wizard steps.
+- [ ] Guest tiles and stat cards render with the bundled Inter font
+      (`fc-match Inter` should not be required).
+- [ ] Empty state shows the illustration; a VM on an unmounted disk shows the
+      "disk image not available" hints instead of a traceback.
+
 ## Packaging
 
 - [ ] `flatpak run io.github.rramirezacosta.runciter --version` works.

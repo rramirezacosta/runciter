@@ -1,0 +1,61 @@
+"""Design-token and stylesheet integrity tests (no display required)."""
+
+from __future__ import annotations
+
+import re
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+
+from gi.repository import Gtk  # noqa: E402
+
+from runciter.ui.theme import DARK, LIGHT, METRICS, TILE_GRADIENTS, render_css  # noqa: E402
+
+_UNRESOLVED_TOKEN = re.compile(r"\$[A-Za-z_][A-Za-z0-9_]*")
+_RAW_COLOR = re.compile(r"#[0-9A-Fa-f]{3,8}\b|rgba?\(")
+
+
+def _parse_errors(css: str) -> list[str]:
+    provider = Gtk.CssProvider()
+    errors: list[str] = []
+
+    def on_error(_provider: Gtk.CssProvider, section: object, error: object) -> None:
+        errors.append(f"{section.to_string()}: {error.message}")  # type: ignore[attr-defined]
+
+    provider.connect("parsing-error", on_error)
+    provider.load_from_string(css)
+    return errors
+
+
+def test_both_palettes_render_and_parse() -> None:
+    for dark in (False, True):
+        css = render_css(dark)
+        assert not _UNRESOLVED_TOKEN.findall(css), "unresolved $token left in stylesheet"
+        assert _parse_errors(css) == []
+
+
+def test_light_and_dark_define_the_same_tokens() -> None:
+    assert set(LIGHT) == set(DARK)
+
+
+def test_stylesheet_template_has_no_raw_colors() -> None:
+    """All colors live in the token tables, not in the stylesheet template."""
+    from importlib import resources
+
+    template = (
+        resources.files("runciter.resources").joinpath("style.css.in").read_text(encoding="utf-8")
+    )
+    assert _RAW_COLOR.findall(template) == []
+
+
+def test_every_tile_gradient_is_rendered() -> None:
+    css = render_css(False)
+    for badge in TILE_GRADIENTS:
+        assert f".tile-{badge} {{" in css
+
+
+def test_metrics_are_substituted() -> None:
+    css = render_css(False)
+    assert METRICS["radius_card"] in css
+    assert METRICS["duration_base"] in css

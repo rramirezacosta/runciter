@@ -24,6 +24,7 @@ from runciter import APP_ID, APP_NAME, __version__  # noqa: E402
 from runciter.core.events import ErrorEvent, StateChanged, VmState  # noqa: E402
 from runciter.core.models import VmConfig  # noqa: E402
 from runciter.core.store import Store  # noqa: E402
+from runciter.i18n import _  # noqa: E402
 from runciter.ui.bridge import EngineBridge  # noqa: E402
 from runciter.ui.main_window import MainWindow  # noqa: E402
 from runciter.ui.theme import ThemeLoader  # noqa: E402
@@ -65,6 +66,9 @@ class RunciterApp(Adw.Application):
     # -- lifecycle -------------------------------------------------------
 
     def do_startup(self) -> None:  # noqa: N802
+        from runciter.i18n import setup_i18n
+
+        setup_i18n()
         Adw.Application.do_startup(self)
         if not logging.getLogger().handlers:
             level_name = os.environ.get("RUNCITER_LOG_LEVEL", "INFO").upper()
@@ -149,7 +153,7 @@ class RunciterApp(Adw.Application):
     def _update_tray_menu(self) -> None:
         if self.tray is None:
             return
-        items: list[MenuItem] = [MenuItem("Show Runciter", self.present_main_window)]
+        items: list[MenuItem] = [MenuItem(_("Show Runciter"), self.present_main_window)]
         manager = self.bridge.manager
         running = manager.running_ids() if manager is not None else []
         if running:
@@ -160,9 +164,9 @@ class RunciterApp(Adw.Application):
                 except (OSError, ValueError):
                     continue
                 items.append(MenuItem(vm.name, lambda vm_id=vm_id: self._tray_open_console(vm_id)))
-            items.append(MenuItem("Stop All VMs", self._stop_all_vms))
+            items.append(MenuItem(_("Stop All VMs"), self._stop_all_vms))
         items.append(MenuItem("", is_separator=True))
-        items.append(MenuItem("Quit", self.quit))
+        items.append(MenuItem(_("Quit"), self.quit))
         self.tray.set_menu(items)
 
     def _tray_open_console(self, vm_id: str) -> None:
@@ -238,7 +242,7 @@ class RunciterApp(Adw.Application):
             developer_name="Runciter contributors",
             website="https://github.com/rramirezacosta/runciter",
             license_type=Gtk.License.GPL_3_0,
-            comments="Run and manage virtual machines with QEMU and GTK4.",
+            comments=_("Run and manage virtual machines with QEMU and GTK4."),
         )
         dialog.present(self.get_active_window())
 

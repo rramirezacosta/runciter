@@ -12,6 +12,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk  # noqa: E402
 
 from runciter.core import host  # noqa: E402
+from runciter.i18n import _  # noqa: E402
 from runciter.ui.widgets import icon, label  # noqa: E402
 
 if TYPE_CHECKING:
@@ -50,7 +51,7 @@ class OnboardingDialog(Adw.Dialog):
         super().__init__()
         self.app = app
         self.window = window
-        self.set_title("Welcome to Runciter")
+        self.set_title(_("Welcome to Runciter"))
         self.set_content_width(520)
 
         toolbar = Adw.ToolbarView()
@@ -61,9 +62,9 @@ class OnboardingDialog(Adw.Dialog):
         summary = host.host_summary()
         page = Adw.StatusPage()
         page.set_icon_name("computer-symbolic")
-        page.set_title("Let's check this machine")
+        page.set_title(_("Let's check this machine"))
         page.set_description(
-            "Runciter runs VMs locally with QEMU. These checks make sure this computer is ready."
+            _("Runciter runs VMs locally with QEMU. These checks make sure this computer is ready.")
         )
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -80,7 +81,10 @@ class OnboardingDialog(Adw.Dialog):
         box.append(
             _check_row(
                 "KVM acceleration",
-                "/dev/kvm is available" if kvm else "Not available: VMs will run in slow TCG mode",
+                "/dev/kvm is available"
+                if kvm
+                else "Not available: VMs will run in slow TCG mode. Enable virtualization "
+                "in your firmware settings.",
                 kvm,
             )
         )
@@ -97,16 +101,14 @@ class OnboardingDialog(Adw.Dialog):
         elif not dbus_display:
             console_detail = "qemu-ui-dbus not installed; VMs will open in QEMU's native window"
         else:
-            console_detail = (
-                "libmks >= 1.0 not installed; VMs will open in QEMU's native window"
-            )
+            console_detail = "libmks >= 1.0 not installed; VMs will open in QEMU's native window"
         box.append(_check_row("Embedded console", console_detail, embedded_ok))
         box.append(
             _check_row(
                 "OpenGL / DRM render node",
                 "Console can use GL scanout"
                 if gl
-                else "No render node: the console uses CPU scanout",
+                else "No render node: the console uses CPU scanout (check your GPU driver)",
                 gl,
             )
         )

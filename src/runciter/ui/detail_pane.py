@@ -18,6 +18,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 from runciter.core import os_detect, storage  # noqa: E402
 from runciter.core.events import StatsTick, VmState  # noqa: E402
 from runciter.core.models import VmConfig  # noqa: E402
+from runciter.i18n import _  # noqa: E402
 from runciter.ui.theme import current_palette  # noqa: E402
 from runciter.ui.widgets import (  # noqa: E402
     StatCard,
@@ -262,7 +263,7 @@ class VmDetail(Gtk.Box):
         frame.add_css_class("preview-frame")
         frame.set_overflow(Gtk.Overflow.HIDDEN)
         frame.append(picture)
-        frame.set_tooltip_text("Last console preview — click to open console")
+        frame.set_tooltip_text(_("Last console preview — click to open console"))
         click = Gtk.GestureClick()
         click.connect("pressed", lambda *_: self.window.activate_action("win.console", None))
         frame.add_controller(click)
@@ -284,19 +285,32 @@ class VmDetail(Gtk.Box):
         if self.state == VmState.RUNNING and self.vm.id in self._started_at:
             elapsed = time.monotonic() - self._started_at[self.vm.id]
             state_text = f"{state_text} · {_format_uptime(elapsed)}"
-        self._hero_badges.append(state_pill(_PILL_STATE[self.state], state_text))
-        self._hero_badges.append(
-            text_pill("UEFI" if self.vm.system.firmware == "uefi" else "BIOS", "pill-neutral")
-        )
-        self._hero_badges.append(text_pill(self.vm.system.arch, "pill-neutral"))
+        badges: list[tuple[str, Gtk.Widget]] = [
+            (state_text, state_pill(_PILL_STATE[self.state], state_text)),
+            (
+                "UEFI" if self.vm.system.firmware == "uefi" else "BIOS",
+                text_pill("UEFI" if self.vm.system.firmware == "uefi" else "BIOS", "pill-neutral"),
+            ),
+            (self.vm.system.arch, text_pill(self.vm.system.arch, "pill-neutral")),
+        ]
         if self.vm.system.secure_boot:
-            self._hero_badges.append(text_pill("Secure Boot", "pill-neutral"))
+            badges.append(("Secure Boot", text_pill(_("Secure Boot"), "pill-neutral")))
         if self.vm.system.tpm:
-            self._hero_badges.append(text_pill("vTPM", "pill-experimental"))
+            badges.append(("vTPM", text_pill(_("vTPM"), "pill-experimental")))
         if self.vm.os_hint.startswith("windows"):
-            self._hero_badges.append(text_pill("Experimental", "pill-experimental"))
+            badges.append(("Experimental", text_pill(_("Experimental"), "pill-experimental")))
 
-    def _clear(self, box: Gtk.Box) -> None:
+        # Keep the hero to one line: at most 5 pills plus an overflow pill whose
+        # tooltip lists the rest.
+        for _name, widget in badges[:5]:
+            self._hero_badges.append(widget)
+        hidden = badges[5:]
+        if hidden:
+            overflow = text_pill(f"+{len(hidden)}", "pill-neutral")
+            overflow.set_tooltip_text(" · ".join(name for name, _widget in hidden))
+            self._hero_badges.append(overflow)
+
+    def _clear(self, box: Gtk.Widget) -> None:
         while (child := box.get_first_child()) is not None:
             box.remove(child)
 
@@ -329,7 +343,7 @@ class VmDetail(Gtk.Box):
         btn = Gtk.MenuButton()
         btn.set_icon_name("view-more-symbolic")
         btn.add_css_class("action-menu")
-        btn.set_tooltip_text("More actions")
+        btn.set_tooltip_text(_("More actions"))
         btn.set_menu_model(menu)
         return btn
 
@@ -376,9 +390,7 @@ class VmDetail(Gtk.Box):
             inner = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=7)
             spinner = Gtk.Spinner(spinning=True)
             inner.append(spinner)
-            inner.append(
-                Gtk.Label(label="Starting…" if state == VmState.STARTING else "Stopping…")
-            )
+            inner.append(Gtk.Label(label="Starting…" if state == VmState.STARTING else "Stopping…"))
             btn.set_child(inner)
             btn.set_sensitive(False)
             self._actions.append(btn)
@@ -439,9 +451,7 @@ class VmDetail(Gtk.Box):
         self.disk_card.set_tooltip_text(str(disk))
         try:
             size = disk.stat().st_size
-            virtual = (
-                storage.qcow2_virtual_size(disk) if disk_cfg.format == "qcow2" else size
-            )
+            virtual = storage.qcow2_virtual_size(disk) if disk_cfg.format == "qcow2" else size
             if virtual and virtual > 0:
                 fraction = min(1.0, size / virtual)
                 self.disk_card.update(
@@ -455,7 +465,7 @@ class VmDetail(Gtk.Box):
                     storage.format_bytes(size), f"{disk.name} · on disk", active=True
                 )
                 self.disk_card.push_fraction(0.0)
-        except OSError:
+        except (OSError, storage.StorageError):
             self.disk_card.update("—", "disk missing (unmounted?)", active=False)
             self.disk_card.push_fraction(0.0)
 
@@ -478,7 +488,7 @@ class VmDetail(Gtk.Box):
     def _rebuild_hardware(self) -> None:
         assert self.vm is not None
         self._clear(self._hardware_card)
-        self._hardware_card.append(label("Hardware", "card-title"))
+        self._hardware_card.append(label(_("Hardware"), "card-title"))
         grid = Gtk.Grid()
         grid.set_column_homogeneous(True)
         grid.set_column_spacing(8)
@@ -515,7 +525,7 @@ class VmDetail(Gtk.Box):
         assert self.vm is not None
         self._clear(self._log_card)
         head = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
-        head.append(label("QEMU output", "card-title"))
+        head.append(label(_("QEMU output"), "card-title"))
         spacer = Gtk.Box()
         spacer.set_hexpand(True)
         head.append(spacer)
@@ -548,7 +558,7 @@ class VmDetail(Gtk.Box):
         self._clear(self._log_lines_box)
         lines = list(self._log_lines)
         if not lines:
-            empty = label("No output yet. Run the VM to see QEMU's log here.", "log-line")
+            empty = label(_("No output yet. Run the VM to see QEMU's log here."), "log-line")
             empty.set_wrap(True)
             self._log_lines_box.append(empty)
             return
@@ -572,11 +582,11 @@ class VmDetail(Gtk.Box):
         assert self.vm is not None
         self._clear(self._snapshots_card)
         head = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        head.append(label("Snapshots", "card-title"))
+        head.append(label(_("Snapshots"), "card-title"))
         spacer = Gtk.Box()
         spacer.set_hexpand(True)
         head.append(spacer)
-        new_button = button("New Snapshot", "list-add-symbolic", "small-button")
+        new_button = button(_("New Snapshot"), "list-add-symbolic", "small-button")
         new_button.set_sensitive(self.state == VmState.STOPPED)
         new_button.connect("clicked", lambda *_: self.window.activate_action("win.snapshot", None))
         head.append(new_button)
@@ -586,20 +596,23 @@ class VmDetail(Gtk.Box):
             hint = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=7)
             hint.add_css_class("hint-row")
             hint.append(icon("dialog-information-symbolic", 13))
-            hint_label = label("Shut down the VM to create or restore snapshots.")
+            hint_label = label(_("Shut down the VM to create or restore snapshots."))
             hint_label.set_hexpand(True)
             hint.append(hint_label)
             self._snapshots_card.append(hint)
 
         self._snapshots_list = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         self._snapshots_card.append(self._snapshots_list)
-        empty = label("Loading…", "row-meta")
+        empty = label(_("Loading…"), "row-meta")
         self._snapshots_list.append(empty)
         if not self.vm.disks:
-            empty.set_text("No snapshots yet")
+            empty.set_text(_("No snapshots yet"))
             return
         disk = self.window.store.resolve_path(self.vm, self.vm.disks[0].path)
         vm_id = self.vm.id
+        if not disk.is_file():
+            empty.set_text(_("Disk image not available (unmounted?)"))
+            return
 
         def done(snapshots: list[storage.SnapshotInfo]) -> None:
             if self.vm is None or self.vm.id != vm_id:
@@ -616,7 +629,7 @@ class VmDetail(Gtk.Box):
     def _render_snapshots(self, snapshots: list[storage.SnapshotInfo]) -> None:
         self._clear(self._snapshots_list)
         if not snapshots:
-            self._snapshots_list.append(label("No snapshots yet", "row-meta"))
+            self._snapshots_list.append(label(_("No snapshots yet"), "row-meta"))
             return
         stopped = self.state == VmState.STOPPED
         for snap in snapshots:
@@ -658,8 +671,10 @@ class VmDetail(Gtk.Box):
         dialog = Adw.AlertDialog(
             heading=f"Restore snapshot “{tag}”?",
             body=(
-                "The VM disk will revert to this snapshot. "
-                "Unsaved changes since then will be lost."
+                _(
+                    "The VM disk will revert to this snapshot. "
+                    "Unsaved changes since then will be lost."
+                )
             ),
         )
         dialog.add_response("cancel", "Cancel")
@@ -686,7 +701,7 @@ class VmDetail(Gtk.Box):
         disk = self.window.store.resolve_path(vm, vm.disks[0].path)
         dialog = Adw.AlertDialog(
             heading=f"Delete snapshot “{tag}”?",
-            body="This snapshot will be permanently removed from the disk image.",
+            body=_("This snapshot will be permanently removed from the disk image."),
         )
         dialog.add_response("cancel", "Cancel")
         dialog.add_response("delete", "Delete")

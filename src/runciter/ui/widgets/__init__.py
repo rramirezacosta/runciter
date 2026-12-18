@@ -11,11 +11,13 @@ from runciter.ui.widgets.common import (
     status_dot,
     text_pill,
 )
+from runciter.ui.widgets.illustration import EmptyStateIllustration
 from runciter.ui.widgets.sparkline import MeterBar, Sparkline
 from runciter.ui.widgets.stat_card import StatCard
 from runciter.ui.widgets.vm_row import VmRow
 
 __all__ = [
+    "EmptyStateIllustration",
     "MeterBar",
     "Sparkline",
     "StatCard",

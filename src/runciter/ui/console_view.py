@@ -25,6 +25,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Graphene, Gtk  # noqa: E402
 
 from runciter.core.events import StateChanged, VmState  # noqa: E402
 from runciter.core.models import VmConfig  # noqa: E402
+from runciter.i18n import _  # noqa: E402
 
 log = logging.getLogger(__name__)
 
@@ -77,7 +78,8 @@ def build_send_key_button(
     btn = Gtk.MenuButton()
     btn.set_icon_name("input-keyboard-symbolic")
     btn.add_css_class("icon-button")
-    btn.set_tooltip_text("Send key combination")
+    btn.set_tooltip_text(_("Send key combination"))
+    btn.update_property([Gtk.AccessibleProperty.LABEL], ["Send key combination"])
     menu = Gio.Menu()
     group = Gio.SimpleActionGroup()
     for combo_id, (combo_label, codes) in SEND_KEY_COMBOS.items():

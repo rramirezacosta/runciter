@@ -13,6 +13,7 @@ from gi.repository import Gdk, Gio, Gtk, Pango  # noqa: E402
 
 from runciter.core.events import VmState  # noqa: E402
 from runciter.core.models import VmConfig  # noqa: E402
+from runciter.i18n import _  # noqa: E402
 from runciter.ui.widgets.common import guest_tile, icon, icon_button, label, status_dot  # noqa: E402
 
 _STATE_TEXT = {
@@ -56,6 +57,7 @@ class VmRow(Gtk.ListBoxRow):
         self.state = VmState.STOPPED
         self._on_action = on_action
         self._hovered = False
+        self._selected = False
         self._popover: Gtk.PopoverMenu | None = None
         self.add_css_class("vm-row")
 
@@ -109,6 +111,11 @@ class VmRow(Gtk.ListBoxRow):
         right_click.connect("pressed", self._on_right_click)
         self.add_controller(right_click)
 
+        # Keyboard equivalent of the context menu (Menu key / Shift+F10).
+        keys = Gtk.EventControllerKey()
+        keys.connect("key-pressed", self._on_key_pressed)
+        self.add_controller(keys)
+
         group = Gio.SimpleActionGroup()
         for name in ("start", "stop", "force-stop", "console", "edit", "show-files", "delete"):
             act = Gio.SimpleAction.new(name, None)
@@ -119,6 +126,11 @@ class VmRow(Gtk.ListBoxRow):
     def _emit(self, action: str) -> None:
         if self._on_action is not None:
             self._on_action(self.vm.id, action)
+
+    def set_selected(self, selected: bool) -> None:
+        """Track selection so the quick action is reachable without a pointer."""
+        self._selected = selected
+        self._sync_quick_button()
 
     def _set_hovered(self, hovered: bool) -> None:
         self._hovered = hovered
@@ -134,12 +146,15 @@ class VmRow(Gtk.ListBoxRow):
         running = self.state in (VmState.RUNNING, VmState.PAUSED)
         if running:
             self._quick_btn.set_child(icon("utilities-terminal-symbolic", 14))
-            self._quick_btn.set_tooltip_text("Open Console")
+            self._quick_btn.set_tooltip_text(_("Open Console"))
+            self._quick_btn.update_property([Gtk.AccessibleProperty.LABEL], ["Open Console"])
         else:
             self._quick_btn.set_child(icon("media-playback-start-symbolic", 14))
-            self._quick_btn.set_tooltip_text("Run VM")
-        self._quick_btn.set_visible(self._hovered)
-        self.dot.set_visible(not self._hovered)
+            self._quick_btn.set_tooltip_text(_("Run VM"))
+            self._quick_btn.update_property([Gtk.AccessibleProperty.LABEL], ["Run VM"])
+        show_quick = self._hovered or self._selected
+        self._quick_btn.set_visible(show_quick)
+        self.dot.set_visible(not show_quick)
 
     def _on_quick_clicked(self, *_args) -> None:
         if self.state in (VmState.RUNNING, VmState.PAUSED):
@@ -147,9 +162,22 @@ class VmRow(Gtk.ListBoxRow):
         else:
             self._emit("start")
 
-    def _on_right_click(
-        self, _gesture: Gtk.GestureClick, _n: int, x: float, y: float
-    ) -> None:
+    def _on_key_pressed(
+        self, _c: Gtk.EventControllerKey, keyval: int, _keycode: int, state: Gdk.ModifierType
+    ) -> bool:
+        menu_key = keyval == Gdk.KEY_Menu
+        shift_f10 = keyval == Gdk.KEY_F10 and bool(state & Gdk.ModifierType.SHIFT_MASK)
+        if menu_key or shift_f10:
+            width = self.get_width()
+            height = self.get_height()
+            self._show_context_menu(width / 2, height / 2)
+            return True
+        return False
+
+    def _on_right_click(self, _gesture: Gtk.GestureClick, _n: int, x: float, y: float) -> None:
+        self._show_context_menu(x, y)
+
+    def _show_context_menu(self, x: float, y: float) -> None:
         menu = Gio.Menu()
         running = self.state in (VmState.RUNNING, VmState.PAUSED)
         busy = self.state in (VmState.STARTING, VmState.STOPPING)
@@ -197,4 +225,8 @@ class VmRow(Gtk.ListBoxRow):
         if state == VmState.ERROR and detail:
             parts.append(detail.splitlines()[0][:60])
         self.sub_label.set_text(" · ".join(parts))
+        self.update_property(
+            [Gtk.AccessibleProperty.LABEL],
+            [f"{self.vm.name}, {_STATE_TEXT[state]}"],
+        )
         self._sync_quick_button()

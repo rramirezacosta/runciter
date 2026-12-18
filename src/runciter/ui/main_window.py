@@ -22,15 +22,17 @@ from runciter.core.events import (  # noqa: E402
     VmState,
 )
 from runciter.core.models import VmConfig  # noqa: E402
-from runciter.ui.console_view import ConsoleView, build_send_key_button  # noqa: E402
+from runciter.i18n import _  # noqa: E402
+from runciter.ui.console_view import ConsoleView  # noqa: E402
 from runciter.ui.detail_pane import VmDetail  # noqa: E402
 from runciter.ui.widgets import (  # noqa: E402
+    EmptyStateIllustration,
     VmRow,
     button,
-    icon,
     icon_button,
     label,
 )
+from runciter.ui.widgets.console_controls import ConsoleControls  # noqa: E402
 
 if TYPE_CHECKING:
     from runciter.app import RunciterApp
@@ -54,12 +56,11 @@ class MainWindow(Adw.ApplicationWindow):
         self._console_views: dict[str, ConsoleView] = {}
         self._popout_consoles: dict[str, object] = {}
         self._mode = "empty"
-        self._syncing_console_controls = False
         self._fullscreen_prev_sidebar = True
         self.selected_id: str | None = None
         self.detail = VmDetail(self)
 
-        self.set_title("Runciter")
+        self.set_title(_("Runciter"))
         self.set_default_size(1180, 760)
         self.set_size_request(760, 540)
         self._allow_close = False
@@ -93,7 +94,7 @@ class MainWindow(Adw.ApplicationWindow):
     def _build_brand(self) -> Gtk.Box:
         brand = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         brand.set_valign(Gtk.Align.CENTER)
-        title = label("Runciter", "brand-title")
+        title = label(_("Runciter"), "brand-title")
         brand.append(title)
         return brand
 
@@ -101,13 +102,13 @@ class MainWindow(Adw.ApplicationWindow):
         menu_button = Gtk.MenuButton()
         menu_button.set_icon_name("open-menu-symbolic")
         menu_button.add_css_class("icon-button")
-        menu_button.set_tooltip_text("Main menu")
+        menu_button.set_tooltip_text(_("Main menu"))
         menu = Gio.Menu()
-        menu.append("New VM", "win.new-vm")
-        menu.append("Preferences", "app.preferences")
-        menu.append("Keyboard Shortcuts", "app.shortcuts")
-        menu.append("About Runciter", "app.about")
-        menu.append("Quit", "app.quit")
+        menu.append(_("New VM"), "win.new-vm")
+        menu.append(_("Preferences"), "app.preferences")
+        menu.append(_("Keyboard Shortcuts"), "app.shortcuts")
+        menu.append(_("About Runciter"), "app.about")
+        menu.append(_("Quit"), "app.quit")
         menu_button.set_menu_model(menu)
         return menu_button
 
@@ -125,7 +126,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         self.search_entry = Gtk.SearchEntry()
         self.search_entry.add_css_class("sidebar-search")
-        self.search_entry.set_placeholder_text("Search VMs")
+        self.search_entry.set_placeholder_text(_("Search VMs"))
         self.search_entry.set_margin_start(12)
         self.search_entry.set_margin_end(12)
         self.search_entry.set_margin_top(4)
@@ -137,7 +138,7 @@ class MainWindow(Adw.ApplicationWindow):
         caption_row.set_margin_start(16)
         caption_row.set_margin_end(16)
         caption_row.set_margin_bottom(4)
-        caption_row.append(label("VIRTUAL MACHINES", "section-caption"))
+        caption_row.append(label(_("VIRTUAL MACHINES"), "section-caption"))
         spacer = Gtk.Box()
         spacer.set_hexpand(True)
         caption_row.append(spacer)
@@ -153,7 +154,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.listbox.set_header_func(self._update_row_header)
         self.listbox.connect("row-selected", self._on_row_selected)
 
-        self._search_empty = label("No matching VMs", "sidebar-empty", xalign=0.5)
+        self._search_empty = label(_("No matching VMs"), "sidebar-empty", xalign=0.5)
         self._search_empty.set_halign(Gtk.Align.CENTER)
         self._search_empty.set_valign(Gtk.Align.START)
         self.listbox.set_placeholder(self._search_empty)
@@ -169,7 +170,7 @@ class MainWindow(Adw.ApplicationWindow):
         footer.set_margin_end(12)
         footer.set_margin_top(8)
         footer.set_margin_bottom(14)
-        new_button = button("New VM", "list-add-symbolic", "new-vm-button")
+        new_button = button(_("New VM"), "list-add-symbolic", "new-vm-button")
         new_button.set_hexpand(True)
         new_button.connect("clicked", lambda *_: self.activate_action("win.new-vm", None))
         footer.append(new_button)
@@ -186,7 +187,7 @@ class MainWindow(Adw.ApplicationWindow):
         header = Adw.HeaderBar()
         header.add_css_class("content-header")
 
-        sidebar_toggle = icon_button("sidebar-show-left-symbolic", tooltip="Toggle sidebar")
+        sidebar_toggle = icon_button("sidebar-show-symbolic", tooltip="Toggle sidebar")
         sidebar_toggle.connect(
             "clicked", lambda *_: self.split.set_show_sidebar(not self.split.get_show_sidebar())
         )
@@ -209,7 +210,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._header_end_stack.set_transition_duration(140)
         self._header_end_stack.set_hhomogeneous(False)
 
-        self.edit_button = button("Edit", "emblem-system-symbolic", "pill-button")
+        self.edit_button = button(_("Edit"), "emblem-system-symbolic", "pill-button")
         self.edit_button.connect("clicked", lambda *_: self.activate_action("win.edit", None))
         self._header_end_stack.add_named(self.edit_button, "overview")
         self._header_end_stack.add_named(self._build_console_controls(), "console")
@@ -223,15 +224,25 @@ class MainWindow(Adw.ApplicationWindow):
         self.content_stack.set_transition_duration(180)
 
         # empty page
-        self.empty_page = Adw.StatusPage()
-        self.empty_page.set_icon_name("computer-symbolic")
-        self.empty_page.set_title("No virtual machines yet")
-        self.empty_page.set_description("Create a VM to get started.")
-        empty_button = button("Create your first VM", "list-add-symbolic", "primary-button")
+        empty_page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        empty_page.set_valign(Gtk.Align.CENTER)
+        empty_page.set_halign(Gtk.Align.CENTER)
+        empty_page.set_vexpand(True)
+        empty_page.set_hexpand(True)
+        empty_page.append(EmptyStateIllustration())
+        empty_title = Gtk.Label(label=_("No virtual machines yet"))
+        empty_title.add_css_class("title-1")
+        empty_page.append(empty_title)
+        empty_desc = Gtk.Label(label=_("Create a VM to get started."))
+        empty_desc.add_css_class("body")
+        empty_desc.add_css_class("dim-label")
+        empty_page.append(empty_desc)
+        empty_button = button(_("Create your first VM"), "list-add-symbolic", "primary-button")
         empty_button.set_halign(Gtk.Align.CENTER)
+        empty_button.set_margin_top(6)
         empty_button.connect("clicked", lambda *_: self.activate_action("win.new-vm", None))
-        self.empty_page.set_child(empty_button)
-        self.content_stack.add_named(self.empty_page, "empty")
+        empty_page.append(empty_button)
+        self.content_stack.add_named(empty_page, "empty")
 
         # detail page
         clamp = Adw.Clamp()
@@ -256,60 +267,13 @@ class MainWindow(Adw.ApplicationWindow):
         toolbar.set_content(self.toast_overlay)
         return toolbar
 
-    def _build_console_controls(self) -> Gtk.Box:
-        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=2)
-        box.set_valign(Gtk.Align.CENTER)
-
-        self._console_clipboard_btn = Gtk.ToggleButton()
-        self._console_clipboard_btn.set_child(icon("edit-paste-symbolic", 16))
-        self._console_clipboard_btn.add_css_class("icon-button")
-        self._console_clipboard_btn.set_tooltip_text("Share clipboard with guest")
-        self._console_clipboard_btn.connect("toggled", self._on_console_clipboard_toggled)
-        box.append(self._console_clipboard_btn)
-
-        self._console_fit_btn = Gtk.ToggleButton()
-        self._console_fit_btn.set_child(icon("zoom-fit-best-symbolic", 16))
-        self._console_fit_btn.add_css_class("icon-button")
-        self._console_fit_btn.set_tooltip_text("Resize guest resolution to window")
-        self._console_fit_btn.connect("toggled", self._on_console_fit_toggled)
-        box.append(self._console_fit_btn)
-
-        send_key_btn, key_group = build_send_key_button("console-keys", self._on_console_send_key)
-        self.insert_action_group("console-keys", key_group)
-        box.append(send_key_btn)
-
-        self._console_pause_btn = icon_button(
-            "media-playback-pause-symbolic", tooltip="Pause guest"
+    def _build_console_controls(self) -> ConsoleControls:
+        self._console_controls = ConsoleControls(
+            lambda: self._active_console_view(),
+            on_popout=self._popout_console,
+            on_fullscreen=lambda: self._toggle_console_fullscreen(),
         )
-        self._console_pause_btn.connect("clicked", self._on_console_pause_clicked)
-        box.append(self._console_pause_btn)
-
-        reset_btn = icon_button("view-refresh-symbolic", tooltip="Reset guest")
-        reset_btn.connect("clicked", self._on_console_reset_clicked)
-        box.append(reset_btn)
-
-        self._console_fullscreen_btn = icon_button(
-            "view-fullscreen-symbolic", tooltip="Toggle fullscreen (F11)"
-        )
-        self._console_fullscreen_btn.connect(
-            "clicked", lambda *_: self._toggle_console_fullscreen()
-        )
-        box.append(self._console_fullscreen_btn)
-
-        popout_btn = icon_button(
-            "window-new-symbolic", tooltip="Pop out console to separate window"
-        )
-        popout_btn.connect("clicked", lambda *_: self._popout_console())
-        box.append(popout_btn)
-
-        stop_btn = icon_button(
-            "media-playback-stop-symbolic",
-            "destructive-icon",
-            tooltip="Shut down guest (graceful)",
-        )
-        stop_btn.connect("clicked", self._on_console_stop_clicked)
-        box.append(stop_btn)
-        return box
+        return self._console_controls
 
     # -- actions -----------------------------------------------------------
 
@@ -365,8 +329,10 @@ class MainWindow(Adw.ApplicationWindow):
         dialog = Adw.AlertDialog(
             heading=f"Force stop “{vm.name}”?",
             body=(
-                "This terminates QEMU immediately, like pulling the power cord. "
-                "Unsaved data in the guest may be lost."
+                _(
+                    "This terminates QEMU immediately, like pulling the power cord. "
+                    "Unsaved data in the guest may be lost."
+                )
             ),
         )
         dialog.add_response("cancel", "Cancel")
@@ -433,6 +399,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._header_end_stack.set_visible_child_name(
             "console" if mode == "console" else "overview"
         )
+        self._header_end_stack.set_visible(mode != "empty")
         self._back_button.set_visible(mode == "console")
         self.app.set_console_shortcuts_inhibited(mode == "console")
         if mode == "console":
@@ -443,56 +410,13 @@ class MainWindow(Adw.ApplicationWindow):
             self._title_revealer.set_reveal_child(True)
 
     def _sync_console_controls(self, view: ConsoleView) -> None:
-        self._syncing_console_controls = True
-        try:
-            self._console_fit_btn.set_active(view.auto_resize)
-            self._console_clipboard_btn.set_active(view.clipboard_enabled)
-            self._console_clipboard_btn.set_sensitive(view.clipboard_available)
-        finally:
-            self._syncing_console_controls = False
+        self._console_controls.sync(view)
         self._apply_console_state_chrome(view.state_label, view.is_paused)
 
     def _apply_console_state_chrome(self, state_label: str, paused: bool) -> None:
         if self._mode == "console":
             self.window_title.set_subtitle(state_label)
-        self._console_pause_btn.set_child(
-            icon("media-playback-start-symbolic" if paused else "media-playback-pause-symbolic", 16)
-        )
-        self._console_pause_btn.set_tooltip_text("Resume guest" if paused else "Pause guest")
-
-    def _on_console_clipboard_toggled(self, btn: Gtk.ToggleButton) -> None:
-        if self._syncing_console_controls:
-            return
-        view = self._active_console_view()
-        if view is not None:
-            view.set_clipboard_enabled(btn.get_active())
-
-    def _on_console_fit_toggled(self, btn: Gtk.ToggleButton) -> None:
-        if self._syncing_console_controls:
-            return
-        view = self._active_console_view()
-        if view is not None:
-            view.set_auto_resize(btn.get_active())
-
-    def _on_console_send_key(self, codes: tuple[int, ...]) -> None:
-        view = self._active_console_view()
-        if view is not None:
-            view.send_key_combo(codes)
-
-    def _on_console_pause_clicked(self, *_args) -> None:
-        view = self._active_console_view()
-        if view is not None:
-            view.toggle_pause()
-
-    def _on_console_reset_clicked(self, *_args) -> None:
-        view = self._active_console_view()
-        if view is not None:
-            view.engine_action("reset")
-
-    def _on_console_stop_clicked(self, *_args) -> None:
-        view = self._active_console_view()
-        if view is not None:
-            view.engine_action("stop")
+        self._console_controls.set_paused(paused)
 
     def _set_console_fullscreen(self, entering: bool) -> None:
         if entering:
@@ -507,9 +431,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.unfullscreen()
             self._content_toolbar.set_reveal_top_bars(True)
             self.split.set_show_sidebar(self._fullscreen_prev_sidebar)
-        self._console_fullscreen_btn.set_child(
-            icon("view-restore-symbolic" if entering else "view-fullscreen-symbolic", 16)
-        )
+        self._console_controls.set_fullscreen(entering)
 
     def _toggle_console_fullscreen(self) -> None:
         if self.is_fullscreen():
@@ -539,7 +461,7 @@ class MainWindow(Adw.ApplicationWindow):
         if self.selected_id is None:
             self._set_mode("empty")
             return
-        self.window_title.set_subtitle("Overview")
+        self.window_title.set_subtitle(_("Overview"))
         self._set_mode("detail")
         self.detail.refresh_preview()
         if self.states.get(self.selected_id) in (VmState.STOPPED, VmState.ERROR):
@@ -609,8 +531,8 @@ class MainWindow(Adw.ApplicationWindow):
                 vm,
                 close_label="Back to Overview",
                 on_close=self.show_overview,
-                on_state_changed=lambda label_text, paused, vid=vm_id: (
-                    self._on_console_view_state(vid, label_text, paused)
+                on_state_changed=lambda label_text, paused, vid=vm_id: self._on_console_view_state(
+                    vid, label_text, paused
                 ),
                 on_clipboard_availability=lambda avail, vid=vm_id: (
                     self._on_console_clipboard_availability(vid, avail)
@@ -630,7 +552,7 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _on_console_clipboard_availability(self, vm_id: str, available: bool) -> None:
         if self._mode == "console" and self.selected_id == vm_id:
-            self._console_clipboard_btn.set_sensitive(available)
+            self._console_controls.set_clipboard_sensitive(available)
 
     def _act_edit(self, *_args) -> None:
         vm = self._selected_vm()
@@ -655,7 +577,7 @@ class MainWindow(Adw.ApplicationWindow):
         dialog = Adw.AlertDialog(heading=f"Delete “{vm.name}”?", body=body)
         delete_ext_check: Gtk.CheckButton | None = None
         if external:
-            delete_ext_check = Gtk.CheckButton(label="Also delete external disk image(s)")
+            delete_ext_check = Gtk.CheckButton(label=_("Also delete external disk image(s)"))
             delete_ext_check.set_active(all(managed for _p, managed in external))
             dialog.set_extra_child(delete_ext_check)
         dialog.add_response("cancel", "Cancel")
@@ -687,9 +609,9 @@ class MainWindow(Adw.ApplicationWindow):
             return
         if not vm.disks:
             return
-        dialog = Adw.AlertDialog(heading="New snapshot", body="Name for this snapshot:")
+        dialog = Adw.AlertDialog(heading=_("New snapshot"), body=_("Name for this snapshot:"))
         entry = Gtk.Entry()
-        entry.set_placeholder_text("e.g. Before upgrade")
+        entry.set_placeholder_text(_("e.g. Before upgrade"))
         entry.set_activates_default(True)
         dialog.set_extra_child(entry)
         dialog.add_response("cancel", "Cancel")
@@ -809,8 +731,8 @@ class MainWindow(Adw.ApplicationWindow):
             self.selected_id = None
             self.detail.set_visible(False)
             self._set_mode("empty")
-            self.window_title.set_title("Runciter")
-            self.window_title.set_subtitle("No virtual machines")
+            self.window_title.set_title(_("Runciter"))
+            self.window_title.set_subtitle(_("No virtual machines"))
             self.edit_button.set_sensitive(False)
 
     def _sort_rows(self, row_a: VmRow, row_b: VmRow) -> int:
@@ -831,11 +753,9 @@ class MainWindow(Adw.ApplicationWindow):
             self.states.get(before.vm.id) in _RUNNING_STATES if before is not None else None
         )
         if before is None:
-            row.set_header(
-                label("RUNNING" if row_running else "STOPPED", "sidebar-group-header")
-            )
+            row.set_header(label("RUNNING" if row_running else "STOPPED", "sidebar-group-header"))
         elif row_running != before_running:
-            row.set_header(label("STOPPED", "sidebar-group-header"))
+            row.set_header(label(_("STOPPED"), "sidebar-group-header"))
         else:
             row.set_header(None)
 
@@ -848,9 +768,7 @@ class MainWindow(Adw.ApplicationWindow):
             vm = row.vm
             badge_label = os_detect.resolve_badge(vm.os_hint, vm.name).label.lower()
             return (
-                needle in vm.name.lower()
-                or needle in vm.os_hint.lower()
-                or needle in badge_label
+                needle in vm.name.lower() or needle in vm.os_hint.lower() or needle in badge_label
             )
 
         self._search_empty.set_text(
@@ -873,6 +791,8 @@ class MainWindow(Adw.ApplicationWindow):
     def _on_row_selected(self, _listbox: Gtk.ListBox, row: VmRow | None) -> None:
         if row is None:
             return
+        for candidate in self.rows.values():
+            candidate.set_selected(candidate is row)
         prev_view = self._active_console_view()
         if prev_view is not None:
             prev_view.capture_thumbnail()
@@ -899,7 +819,7 @@ class MainWindow(Adw.ApplicationWindow):
             self._sync_console_controls(view)
             view.focus_display()
         else:
-            self.window_title.set_subtitle("Overview")
+            self.window_title.set_subtitle(_("Overview"))
             self._set_mode("detail")
 
     def _selected_vm(self) -> VmConfig | None:
@@ -929,7 +849,7 @@ class MainWindow(Adw.ApplicationWindow):
             self._dispose_all_consoles()
             return False
         dialog = Adw.AlertDialog(
-            heading="Stop running VMs?",
+            heading=_("Stop running VMs?"),
             body=f"{len(running)} VM(s) are running. Quitting shuts them down gracefully.",
         )
         dialog.add_response("cancel", "Cancel")

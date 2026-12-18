@@ -177,3 +177,42 @@ def test_console_hint_overlay_does_not_intercept_pointer(
         win.close()
 
     interact(broadway_display, isolated_env, monkeypatch, action)
+
+
+def test_every_symbolic_icon_used_exists(broadway_display, isolated_env, monkeypatch) -> None:
+    """Icon-name typos should fail the suite, not render as broken images."""
+    import re
+    from pathlib import Path
+
+    source_root = Path(__file__).resolve().parent.parent / "src" / "runciter"
+    names: set[str] = set()
+    for path in source_root.rglob("*.py"):
+        names.update(re.findall(r'"([a-z0-9][a-z0-9-]*-symbolic)"', path.read_text()))
+    assert names
+
+    def action(app):
+        from gi.repository import Gdk, Gtk
+
+        theme = Gtk.IconTheme.get_for_display(Gdk.Display.get_default())
+        missing = sorted(name for name in names if not theme.has_icon(name))
+        assert not missing, f"missing icons in the theme: {missing}"
+
+    interact(broadway_display, isolated_env, monkeypatch, action)
+
+
+def test_theme_switch_reloads_palette(broadway_display, isolated_env, monkeypatch) -> None:
+    def action(app):
+        from gi.repository import Adw
+
+        from runciter.ui.theme import DARK, LIGHT
+
+        seen: list = []
+        app.theme.subscribe(seen.append)
+        manager = Adw.StyleManager.get_default()
+        manager.set_color_scheme(Adw.ColorScheme.FORCE_DARK)
+        manager.set_color_scheme(Adw.ColorScheme.FORCE_LIGHT)
+        assert DARK in seen
+        assert seen[-1] == LIGHT
+        manager.set_color_scheme(Adw.ColorScheme.DEFAULT)
+
+    interact(broadway_display, isolated_env, monkeypatch, action)

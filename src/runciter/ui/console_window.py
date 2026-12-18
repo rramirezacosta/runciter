@@ -16,12 +16,12 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gtk  # noqa: E402
 
 from runciter.core.models import VmConfig  # noqa: E402
+from runciter.i18n import _  # noqa: E402
 from runciter.ui.console_view import (  # noqa: E402
     GRAB_HINT,
     ConsoleView,
-    build_send_key_button,
 )
-from runciter.ui.widgets import icon, icon_button  # noqa: E402
+from runciter.ui.widgets.console_controls import ConsoleControls  # noqa: E402
 
 if TYPE_CHECKING:
     from runciter.app import RunciterApp
@@ -45,7 +45,7 @@ class ConsoleWindow(Adw.ApplicationWindow):
 
         toolbar = Adw.ToolbarView()
         header = Adw.HeaderBar()
-        self.title_widget = Adw.WindowTitle(title=vm.name, subtitle="Console")
+        self.title_widget = Adw.WindowTitle(title=vm.name, subtitle=_("Console"))
         header.set_title_widget(self.title_widget)
 
         self.view = ConsoleView(
@@ -57,51 +57,8 @@ class ConsoleWindow(Adw.ApplicationWindow):
             on_clipboard_availability=self._on_clipboard_availability,
         )
 
-        self.stop_button = icon_button(
-            "media-playback-stop-symbolic",
-            "destructive-icon",
-            tooltip="Shut down guest (graceful)",
-        )
-        self.stop_button.connect("clicked", lambda *_: self.view.engine_action("stop"))
-        header.pack_end(self.stop_button)
-
-        self.fullscreen_button = icon_button(
-            "view-fullscreen-symbolic", tooltip="Toggle fullscreen (F11)"
-        )
-        self.fullscreen_button.connect("clicked", lambda *_: self._toggle_fullscreen())
-        header.pack_end(self.fullscreen_button)
-
-        reset_button = icon_button("view-refresh-symbolic", tooltip="Reset guest")
-        reset_button.connect("clicked", lambda *_: self.view.engine_action("reset"))
-        header.pack_end(reset_button)
-
-        self.pause_button = icon_button("media-playback-pause-symbolic", tooltip="Pause guest")
-        self.pause_button.connect("clicked", lambda *_: self.view.toggle_pause())
-        header.pack_end(self.pause_button)
-
-        send_key_btn, key_group = build_send_key_button("keys", self.view.send_key_combo)
-        self.insert_action_group("keys", key_group)
-        header.pack_end(send_key_btn)
-
-        self.fit_button = Gtk.ToggleButton()
-        self.fit_button.set_child(icon("zoom-fit-best-symbolic", 16))
-        self.fit_button.add_css_class("icon-button")
-        self.fit_button.set_tooltip_text("Resize guest resolution to window")
-        self.fit_button.connect(
-            "toggled", lambda btn: self.view.set_auto_resize(btn.get_active())
-        )
-        header.pack_end(self.fit_button)
-
-        self.clipboard_button = Gtk.ToggleButton()
-        self.clipboard_button.set_child(icon("edit-paste-symbolic", 16))
-        self.clipboard_button.add_css_class("icon-button")
-        self.clipboard_button.set_tooltip_text("Share clipboard with guest")
-        self.clipboard_button.set_active(self.view.clipboard_enabled)
-        self.clipboard_button.set_sensitive(self.view.clipboard_available)
-        self.clipboard_button.connect(
-            "toggled", lambda btn: self.view.set_clipboard_enabled(btn.get_active())
-        )
-        header.pack_end(self.clipboard_button)
+        self.controls = ConsoleControls(lambda: self.view, on_fullscreen=self._toggle_fullscreen)
+        header.pack_end(self.controls)
 
         toolbar.add_top_bar(header)
         toolbar.set_content(self.view)
@@ -113,13 +70,10 @@ class ConsoleWindow(Adw.ApplicationWindow):
 
     def _on_state_changed(self, state_label: str, paused: bool) -> None:
         self.title_widget.set_subtitle(state_label)
-        self.pause_button.set_child(
-            icon("media-playback-start-symbolic" if paused else "media-playback-pause-symbolic", 16)
-        )
-        self.pause_button.set_tooltip_text("Resume guest" if paused else "Pause guest")
+        self.controls.set_paused(paused)
 
     def _on_clipboard_availability(self, available: bool) -> None:
-        self.clipboard_button.set_sensitive(available)
+        self.controls.set_clipboard_sensitive(available)
 
     def _toggle_fullscreen(self) -> None:
         entering = not self.is_fullscreen()
@@ -127,9 +81,7 @@ class ConsoleWindow(Adw.ApplicationWindow):
             self.fullscreen()
         else:
             self.unfullscreen()
-        self.fullscreen_button.set_child(
-            icon("view-restore-symbolic" if entering else "view-fullscreen-symbolic", 16)
-        )
+        self.controls.set_fullscreen(entering)
         if entering:
             self.view.show_hint("Fullscreen — press Ctrl+Alt+G then F11 to exit")
 

@@ -12,6 +12,8 @@ from string import Template
 
 from gi.repository import Adw, Gdk, Gtk
 
+from runciter.ui.fonts import register_bundled_fonts
+
 LIGHT = {
     "window": "#F5F5F8",
     "sidebar": "#ECECF1",
@@ -22,17 +24,17 @@ LIGHT = {
     "separator": "rgba(23, 24, 31, 0.07)",
     "text": "#17181F",
     "muted": "#646879",
-    "faint": "#989BAA",
+    "faint": "#666A7B",
     "accent": "#5B5BD6",
     "accent_hover": "#4C4CC4",
     "accent_press": "#4040B0",
     "accent_fg": "#FFFFFF",
     "accent_soft": "rgba(91, 91, 214, 0.11)",
-    "success": "#1E9C69",
+    "success": "#177951",
     "success_soft": "rgba(30, 156, 105, 0.13)",
-    "warning": "#B77B14",
+    "warning": "#926210",
     "warning_soft": "rgba(183, 123, 20, 0.14)",
-    "danger": "#D23B43",
+    "danger": "#C82E36",
     "danger_soft": "rgba(210, 59, 67, 0.11)",
     "info": "#2B76CF",
     "teal": "#14918F",
@@ -45,6 +47,13 @@ LIGHT = {
     "button_hover": "#F6F6FB",
     "button_active": "#ECECF4",
     "scrollbar": "rgba(23, 24, 31, 0.20)",
+    "tile_fg": "#FFFFFF",
+    "tile_shadow": "0 2px 5px rgba(0, 0, 0, 0.18)",
+    "preview_bg": "#0D0E12",
+    "console_bg": "#000000",
+    "console_fg": "#FFFFFF",
+    "console_hint_bg": "rgba(20, 21, 26, 0.82)",
+    "console_hint_fg": "#FFFFFF",
 }
 
 DARK = {
@@ -57,8 +66,8 @@ DARK = {
     "separator": "rgba(255, 255, 255, 0.08)",
     "text": "#F1F2F6",
     "muted": "#9DA1B4",
-    "faint": "#6D7184",
-    "accent": "#8A8AFF",
+    "faint": "#85899A",
+    "accent": "#9393FF",
     "accent_hover": "#9C9CFF",
     "accent_press": "#AEAEFF",
     "accent_fg": "#11122A",
@@ -80,9 +89,68 @@ DARK = {
     "button_hover": "#2D2F3B",
     "button_active": "#343645",
     "scrollbar": "rgba(255, 255, 255, 0.20)",
+    "tile_fg": "#FFFFFF",
+    "tile_shadow": "0 2px 5px rgba(0, 0, 0, 0.28)",
+    "preview_bg": "#0D0E12",
+    "console_bg": "#000000",
+    "console_fg": "#FFFFFF",
+    "console_hint_bg": "rgba(20, 21, 26, 0.82)",
+    "console_hint_fg": "#FFFFFF",
 }
 
 PALETTES = {"light": LIGHT, "dark": DARK}
+
+# Theme-independent design tokens: spacing, radii, type sizes and motion.
+METRICS = {
+    "space_1": "4px",
+    "space_2": "8px",
+    "space_3": "12px",
+    "space_4": "16px",
+    "space_5": "24px",
+    "space_6": "32px",
+    "radius_control": "8px",
+    "radius_card": "12px",
+    "radius_panel": "14px",
+    "radius_window": "16px",
+    "duration_fast": "120ms",
+    "duration_base": "180ms",
+    "duration_slow": "240ms",
+    "ease_out": "cubic-bezier(0.22, 1, 0.36, 1)",
+}
+
+# Guest tile gradients keyed by OS badge id: (top-left, mid, bottom-right).
+# The stylesheet's .tile-* rules are generated from this table so Python and
+# CSS can never disagree about a guest's colors.
+TILE_GRADIENTS = {
+    "fedora": ("#5AA9FF", "#2B7DE9", "#1558C0"),
+    "ubuntu": ("#FF9558", "#E95420", "#B93A0E"),
+    "windows": ("#5BBCFF", "#1683DC", "#0A5AAE"),
+    "alpine": ("#6AD0F7", "#2B96C9", "#176C9C"),
+    "arch": ("#4DC0F5", "#1793D1", "#0E6694"),
+    "debian": ("#F55B8E", "#D70A53", "#9B073B"),
+    "nixos": ("#7E9FE0", "#5277C3", "#365496"),
+    "opensuse": ("#88C545", "#65A320", "#457A0F"),
+    "mint": ("#81C35A", "#5FA439", "#3E751F"),
+    "manjaro": ("#57C676", "#2FA952", "#1B7C37"),
+    "kali": ("#5AA0FF", "#2673E8", "#1449A8"),
+    "rhel": ("#F04848", "#CC0000", "#8F0000"),
+    "freebsd": ("#DE5B57", "#AB2B28", "#751816"),
+    "linux": ("#DCB35C", "#C6861A", "#9C6914"),
+    "generic": ("#9A9DBA", "#6E7194", "#4C4F6E"),
+}
+
+
+def tile_css() -> str:
+    """The .tile-<badge> rules, generated from TILE_GRADIENTS."""
+    rules = []
+    for badge, (top, mid, bottom) in TILE_GRADIENTS.items():
+        rules.append(
+            f"  .tile-{badge} {{\n"
+            f"    background-color: {mid};\n"
+            f"    background-image: linear-gradient(145deg, {top}, {mid} 52%, {bottom});\n"
+            f"  }}"
+        )
+    return "\n".join(rules)
 
 
 def render_css(dark: bool) -> str:
@@ -90,7 +158,7 @@ def render_css(dark: bool) -> str:
         resources.files("runciter.resources").joinpath("style.css.in").read_text(encoding="utf-8")
     )
     palette = DARK if dark else LIGHT
-    return Template(template_text).safe_substitute(palette)
+    return Template(template_text).substitute({**palette, **METRICS, "tile_css": tile_css()})
 
 
 def current_palette() -> dict[str, str]:
@@ -102,6 +170,7 @@ class ThemeLoader:
     """Owns the app CSS provider and keeps it in sync with the color scheme."""
 
     def __init__(self) -> None:
+        register_bundled_fonts()
         self.provider = Gtk.CssProvider()
         self._listeners: list = []
         display = Gdk.Display.get_default()

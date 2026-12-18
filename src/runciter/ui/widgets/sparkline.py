@@ -51,6 +51,8 @@ class Sparkline(Gtk.DrawingArea):
         self.set_content_height(height)
         self.set_hexpand(False)
         self.set_valign(Gtk.Align.CENTER)
+        # Decorative: the numeric value is shown as text next to it.
+        self.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)
         self.set_draw_func(self._draw)
 
     def set_points(self, points: Sequence[float]) -> None:
@@ -129,6 +131,7 @@ class MeterBar(Gtk.DrawingArea):
         self._rgba = hex_rgba(color)
         self.set_content_height(height)
         self.set_hexpand(True)
+        self.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)
         self.set_draw_func(self._draw)
 
     def set_fraction(self, fraction: float) -> None:

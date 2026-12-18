@@ -22,6 +22,7 @@ from runciter.core.models import (  # noqa: E402
     MediaConfig,
     ValidationError,
 )
+from runciter.i18n import _  # noqa: E402
 from runciter.ui.widgets import guest_tile  # noqa: E402
 
 if TYPE_CHECKING:
@@ -63,8 +64,8 @@ class SettingsPage(Adw.PreferencesPage):
         if self.dialog.running:
             hint_group = Adw.PreferencesGroup()
             hint = Adw.ActionRow(
-                title="Shut down the VM to edit these settings",
-                subtitle="Changes are saved instantly; some apply on the next start",
+                title=_("Shut down the VM to edit these settings"),
+                subtitle=_("Changes are saved instantly; some apply on the next start"),
             )
             hint.add_prefix(Gtk.Image.new_from_icon_name("dialog-warning-symbolic"))
             hint_group.add(hint)
@@ -289,7 +290,7 @@ class GeneralPage(SettingsPage):
         about = self.group("About")
         id_row = self.action("ID", self.vm.id)
         copy_id = self.button(None, "edit-copy-symbolic")
-        copy_id.set_tooltip_text("Copy VM ID")
+        copy_id.set_tooltip_text(_("Copy VM ID"))
         copy_id.connect("clicked", lambda *_: self._copy_text(self.vm.id, "Copied VM ID"))
         id_row.add_suffix(copy_id)
         about.add(id_row)
@@ -428,10 +429,10 @@ class DrivesPage(SettingsPage):
         self.disks_group = self.group("Disks")
         header_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
         attach_button = self.button("Attach…", None)
-        attach_button.set_tooltip_text("Attach an existing qcow2 or raw disk image")
+        attach_button.set_tooltip_text(_("Attach an existing qcow2 or raw disk image"))
         attach_button.connect("clicked", lambda *_: self._attach_disk())
         add_button = self.button(None, "list-add-symbolic")
-        add_button.set_tooltip_text("Create a new disk")
+        add_button.set_tooltip_text(_("Create a new disk"))
         add_button.connect("clicked", lambda *_: self._add_disk())
         header_box.append(attach_button)
         header_box.append(add_button)
@@ -499,19 +500,19 @@ class DrivesPage(SettingsPage):
             row = Adw.ActionRow(title=path.name, subtitle=subtitle)
             row.set_tooltip_text(str(path))
             move = self.button(None, "folder-symbolic")
-            move.set_tooltip_text("Move disk to another folder")
+            move.set_tooltip_text(_("Move disk to another folder"))
             move.set_sensitive(exists)
             move.connect("clicked", lambda _b, i=index: self._move_disk(i))
             row.add_suffix(move)
             grow = self.button(None, "view-fullscreen-symbolic")
-            grow.set_tooltip_text("Grow this disk")
+            grow.set_tooltip_text(_("Grow this disk"))
             grow.set_sensitive(exists)
             grow.connect("clicked", lambda _b, i=index: self._grow_disk(i))
             row.add_suffix(grow)
             self._locked += [move, grow]
             if len(self.vm.disks) > 1:
                 remove = self.button(None, "user-trash-symbolic")
-                remove.set_tooltip_text("Remove this disk")
+                remove.set_tooltip_text(_("Remove this disk"))
                 remove.connect("clicked", lambda _b, i=index: self._remove_disk(i))
                 row.add_suffix(remove)
                 self._locked.append(remove)
@@ -528,14 +529,14 @@ class DrivesPage(SettingsPage):
 
     def _add_disk(self) -> None:
         chosen_dir: list[Path | None] = [self.store.default_disks_dir()]
-        dialog = Adw.AlertDialog(heading="Add disk", body="Create a new qcow2 disk image:")
+        dialog = Adw.AlertDialog(heading=_("Add disk"), body=_("Create a new qcow2 disk image:"))
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         spin = Adw.SpinRow.new_with_range(1, 1024, 1)
-        spin.set_title("Size (GB)")
+        spin.set_title(_("Size (GB)"))
         spin.set_value(16)
         box.append(spin)
 
-        loc_row = Adw.ActionRow(title="Location")
+        loc_row = Adw.ActionRow(title=_("Location"))
 
         def sync_loc() -> None:
             loc_row.set_subtitle(
@@ -546,7 +547,7 @@ class DrivesPage(SettingsPage):
         pick = self.button("Choose…", None)
 
         def pick_folder(*_args) -> None:
-            fd = Gtk.FileDialog(title="Choose disk folder")
+            fd = Gtk.FileDialog(title=_("Choose disk folder"))
 
             def on_done(d: Gtk.FileDialog, res) -> None:
                 try:
@@ -601,7 +602,7 @@ class DrivesPage(SettingsPage):
         self.bridge.submit(storage.create_disk(path, size_gb), on_done=done, on_error=failed)
 
     def _attach_disk(self) -> None:
-        dialog = Gtk.FileDialog(title="Attach an existing disk image")
+        dialog = Gtk.FileDialog(title=_("Attach an existing disk image"))
         filters = Gio.ListStore.new(Gtk.FileFilter)
         disk_filter = Gtk.FileFilter()
         disk_filter.set_name("Disk images (*.qcow2, *.raw, *.img)")
@@ -678,9 +679,9 @@ class DrivesPage(SettingsPage):
         disk = self.vm.disks[index]
         path = self.store.resolve_path(self.vm, disk.path)
         current = storage.qcow2_virtual_size(path) or 0
-        dialog = Adw.AlertDialog(heading="Grow disk", body="New virtual size (GB):")
+        dialog = Adw.AlertDialog(heading=_("Grow disk"), body=_("New virtual size (GB):"))
         spin = Adw.SpinRow.new_with_range(max(1, current // GB + 1), 4096, 1)
-        spin.set_title("Size (GB)")
+        spin.set_title(_("Size (GB)"))
         spin.set_value(current // GB + 8)
         dialog.set_extra_child(spin)
         dialog.add_response("cancel", "Cancel")
@@ -718,7 +719,7 @@ class DrivesPage(SettingsPage):
         dialog = Adw.AlertDialog(heading=f"Remove {path.name}?", body=body)
         delete_check: Gtk.CheckButton | None = None
         if external or not disk.managed:
-            delete_check = Gtk.CheckButton(label="Also delete disk image file from disk")
+            delete_check = Gtk.CheckButton(label=_("Also delete disk image file from disk"))
             delete_check.set_active(disk.managed)
             dialog.set_extra_child(delete_check)
         dialog.add_response("cancel", "Cancel")
@@ -760,8 +761,8 @@ class DrivesPage(SettingsPage):
             row.add_suffix(detach)
             self._locked += [change, detach]
         else:
-            row.set_title("No installer attached")
-            row.set_subtitle("Attach an ISO to boot from it")
+            row.set_title(_("No installer attached"))
+            row.set_subtitle(_("Attach an ISO to boot from it"))
             attach = self.button("Attach ISO", None)
             attach.connect("clicked", lambda *_: self._choose_iso())
             row.add_suffix(attach)
@@ -771,7 +772,7 @@ class DrivesPage(SettingsPage):
         self.update_lock()
 
     def _choose_iso(self) -> None:
-        dialog = Gtk.FileDialog(title="Choose an installer ISO")
+        dialog = Gtk.FileDialog(title=_("Choose an installer ISO"))
         filters = Gio.ListStore.new(Gtk.FileFilter)
         iso_filter = Gtk.FileFilter()
         iso_filter.set_name("Disk images")
@@ -825,12 +826,12 @@ class NetworkPage(SettingsPage):
                 0 if nic.mode == "user" else 1,
                 self._set_mode,
             )
-            mac_row = Adw.ActionRow(title="MAC address", subtitle=nic.mac)
+            mac_row = Adw.ActionRow(title=_("MAC address"), subtitle=nic.mac)
             copy_mac = self.button(None, "edit-copy-symbolic")
-            copy_mac.set_tooltip_text("Copy MAC address")
+            copy_mac.set_tooltip_text(_("Copy MAC address"))
             copy_mac.connect("clicked", lambda *_: self._copy_mac())
             regenerate = self.button(None, "view-refresh-symbolic")
-            regenerate.set_tooltip_text("Generate a new MAC address")
+            regenerate.set_tooltip_text(_("Generate a new MAC address"))
             regenerate.connect("clicked", lambda *_: self._regenerate_mac(mac_row))
             mac_row.add_suffix(copy_mac)
             mac_row.add_suffix(regenerate)
@@ -853,7 +854,7 @@ class NetworkPage(SettingsPage):
 
         self.ports_group = self.group("Port forwarding")
         add_button = self.button(None, "list-add-symbolic")
-        add_button.set_tooltip_text("Add a port forward")
+        add_button.set_tooltip_text(_("Add a port forward"))
         add_button.connect("clicked", lambda *_: self._add_forward())
         self.ports_group.set_header_suffix(add_button)
         self._locked.append(add_button)
@@ -895,7 +896,7 @@ class NetworkPage(SettingsPage):
                 subtitle=f"127.0.0.1:{rule.host_port} forwards to guest port {rule.guest_port}",
             )
             remove = self.button(None, "user-trash-symbolic")
-            remove.set_tooltip_text("Remove this forward")
+            remove.set_tooltip_text(_("Remove this forward"))
             remove.connect("clicked", lambda _b, i=index: self._remove_forward(i))
             row.add_suffix(remove)
             self._locked.append(remove)
@@ -906,16 +907,16 @@ class NetworkPage(SettingsPage):
     def _add_forward(self) -> None:
         if self.nic is None:
             return
-        dialog = Adw.AlertDialog(heading="Add port forward")
+        dialog = Adw.AlertDialog(heading=_("Add port forward"))
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         proto = Adw.ComboRow()
-        proto.set_title("Protocol")
+        proto.set_title(_("Protocol"))
         proto.set_model(Gtk.StringList.new(["TCP", "UDP"]))
         host_spin = Adw.SpinRow.new_with_range(1, 65535, 1)
-        host_spin.set_title("Host port")
+        host_spin.set_title(_("Host port"))
         host_spin.set_value(2222)
         guest_spin = Adw.SpinRow.new_with_range(1, 65535, 1)
-        guest_spin.set_title("Guest port")
+        guest_spin.set_title(_("Guest port"))
         guest_spin.set_value(22)
         box.append(proto)
         box.append(host_spin)
@@ -1006,7 +1007,7 @@ class DisplayPage(SettingsPage):
             chip.add_css_class("ram-chip")
             chip.connect("clicked", lambda _b, ww=w, hh=h: self._apply_resolution(ww, hh))
             presets_box.append(chip)
-        res_row = Adw.ActionRow(title="Resolution presets")
+        res_row = Adw.ActionRow(title=_("Resolution presets"))
         res_row.add_suffix(presets_box)
         graphics.add(res_row)
         self._locked.append(res_row)
@@ -1028,7 +1029,7 @@ class SnapshotsPage(SettingsPage):
     def build(self) -> None:
         self._snapshot_rows: list[Gtk.Widget] = []
         create = self.group("Create snapshot")
-        self.name_row = Adw.EntryRow(title="Snapshot name")
+        self.name_row = Adw.EntryRow(title=_("Snapshot name"))
         create_button = self.button("Create", None)
         create_button.connect("clicked", lambda *_: self._create_snapshot())
         self.name_row.add_suffix(create_button)
@@ -1037,7 +1038,7 @@ class SnapshotsPage(SettingsPage):
 
         self.list_group = self.group("Snapshots")
         self.refresh_button = self.button(None, "view-refresh-symbolic")
-        self.refresh_button.set_tooltip_text("Refresh")
+        self.refresh_button.set_tooltip_text(_("Refresh"))
         self.refresh_button.connect("clicked", lambda *_: self._reload())
         self.list_group.set_header_suffix(self.refresh_button)
         self._reload()
@@ -1071,10 +1072,10 @@ class SnapshotsPage(SettingsPage):
             for snap in snapshots:
                 row = Adw.ActionRow(title=snap.tag, subtitle=snap.date or "snapshot")
                 restore = self.button(None, "edit-undo-symbolic")
-                restore.set_tooltip_text("Restore this snapshot")
+                restore.set_tooltip_text(_("Restore this snapshot"))
                 restore.connect("clicked", lambda _b, name=snap.tag: self._restore_snapshot(name))
                 delete = self.button(None, "user-trash-symbolic")
-                delete.set_tooltip_text("Delete this snapshot")
+                delete.set_tooltip_text(_("Delete this snapshot"))
                 delete.connect("clicked", lambda _b, name=snap.tag: self._delete_snapshot(name))
                 row.add_suffix(restore)
                 row.add_suffix(delete)
@@ -1163,14 +1164,14 @@ class LogsPage(SettingsPage):
     def build(self) -> None:
         log_path = self.store.vm_dir(self.vm.id) / "logs" / "qemu.log"
         group = self.group("QEMU log")
-        row = Adw.ActionRow(title="qemu.log", subtitle=str(log_path))
+        row = Adw.ActionRow(title=_("qemu.log"), subtitle=str(log_path))
         view = self.button("View", "document-open-symbolic")
         view.connect("clicked", lambda *_: self._show_log(log_path))
         copy = self.button(None, "edit-copy-symbolic")
-        copy.set_tooltip_text("Copy the log to the clipboard")
+        copy.set_tooltip_text(_("Copy the log to the clipboard"))
         copy.connect("clicked", lambda *_: self._copy_log(log_path))
         folder = self.button(None, "folder-symbolic")
-        folder.set_tooltip_text("Open the log folder")
+        folder.set_tooltip_text(_("Open the log folder"))
         folder.connect(
             "clicked", lambda *_: Gtk.show_uri(self.dialog.window, log_path.parent.as_uri(), 0)
         )
@@ -1217,10 +1218,10 @@ class LogsPage(SettingsPage):
         load_text()
 
         refresh_btn = self.button(None, "view-refresh-symbolic")
-        refresh_btn.set_tooltip_text("Refresh log")
+        refresh_btn.set_tooltip_text(_("Refresh log"))
         refresh_btn.connect("clicked", lambda *_: load_text())
         copy_btn = self.button(None, "edit-copy-symbolic")
-        copy_btn.set_tooltip_text("Copy log")
+        copy_btn.set_tooltip_text(_("Copy log"))
         copy_btn.connect("clicked", lambda *_: self._copy_log(path))
         header.pack_end(copy_btn)
         header.pack_end(refresh_btn)

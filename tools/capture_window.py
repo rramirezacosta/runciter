@@ -1,17 +1,25 @@
 #!/usr/bin/env python3
-"""Capture a Runciter window to a PNG (development aid).
+"""Capture Runciter windows to PNGs (development aid).
 
 The live GNOME session does not allow compositor screenshots, so this runs the
 real app and renders the window offscreen with the GSK renderer.
 
 Usage:
-    python3 tools/capture_window.png out.png [--delay 1.5] [--vm NAME]
+    python3 tools/capture_window.py out.png [--delay 1.5] [--vm NAME]
+        [--theme light|dark] [--empty] [--wizard] [--size 1180x760]
+    python3 tools/capture_window.py --matrix build/captures [--vm NAME]
+
+`--matrix` renders the main window in both themes (plus the wizard) by
+running this tool once per shot in a subprocess.
 """
 
 from __future__ import annotations
 
 import argparse
+import os
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import gi
@@ -20,7 +28,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 gi.require_version("Graphene", "1.0")
 
-from gi.repository import GLib, Graphene, Gtk  # noqa: E402
+from gi.repository import Adw, GLib, Graphene, Gtk  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
@@ -28,15 +36,44 @@ from runciter.app import RunciterApp  # noqa: E402
 
 
 class CaptureApp(RunciterApp):
-    def __init__(self, out: Path, delay: float, vm_name: str | None) -> None:
+    def __init__(
+        self,
+        out: Path,
+        delay: float,
+        vm_name: str | None,
+        theme: str | None,
+        wizard: bool,
+        size: tuple[int, int] | None,
+    ) -> None:
         super().__init__()
         self._out = out
         self._delay = delay
         self._vm_name = vm_name
+        self._theme = theme
+        self._wizard = wizard
+        self._size = size
         self._selection_done = False
+        self._wizard_dialog: Adw.Dialog | None = None
+
+    def do_startup(self) -> None:  # noqa: N802
+        super().do_startup()
+        if self._theme is not None:
+            scheme = (
+                Adw.ColorScheme.FORCE_DARK if self._theme == "dark" else Adw.ColorScheme.FORCE_LIGHT
+            )
+            Adw.StyleManager.get_default().set_color_scheme(scheme)
 
     def do_activate(self) -> None:  # noqa: N802
         super().do_activate()
+        window = self.window
+        if window is not None and self._size is not None:
+            window.set_default_size(*self._size)
+            window.queue_resize()
+        if self._wizard and window is not None:
+            from runciter.ui.wizard import NewVmWizard
+
+            self._wizard_dialog = NewVmWizard(window)
+            self._wizard_dialog.present(window)
         GLib.timeout_add(int(self._delay * 1000), self._capture)
 
     def _capture(self) -> bool:
@@ -67,14 +104,67 @@ class CaptureApp(RunciterApp):
         return False
 
 
+def _run_matrix(args: argparse.Namespace) -> int:
+    out_dir: Path = args.matrix
+    out_dir.mkdir(parents=True, exist_ok=True)
+    base = [sys.executable, __file__]
+    common = ["--delay", str(args.delay)]
+    if args.vm:
+        common += ["--vm", args.vm]
+    shots = [
+        ("main-light.png", ["--theme", "light"]),
+        ("main-dark.png", ["--theme", "dark"]),
+        ("wizard-light.png", ["--theme", "light", "--wizard"]),
+        ("wizard-dark.png", ["--theme", "dark", "--wizard"]),
+        ("empty-light.png", ["--theme", "light", "--empty"]),
+        ("empty-dark.png", ["--theme", "dark", "--empty"]),
+    ]
+    failures = 0
+    for name, extra in shots:
+        result = subprocess.run([*base, str(out_dir / name), *common, *extra])
+        failures += result.returncode != 0
+    return 1 if failures else 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("output", type=Path)
+    parser.add_argument("output", type=Path, nargs="?")
     parser.add_argument("--delay", type=float, default=1.5)
     parser.add_argument("--vm", help="VM name to select before capturing")
+    parser.add_argument("--theme", choices=("light", "dark"), help="force a color scheme")
+    parser.add_argument("--wizard", action="store_true", help="present the New VM wizard")
+    parser.add_argument("--empty", action="store_true", help="run with scratch XDG dirs")
+    parser.add_argument("--size", help="window size as WIDTHxHEIGHT")
+    parser.add_argument("--matrix", type=Path, help="render the standard screenshot matrix")
     args = parser.parse_args()
+
+    if args.matrix is not None:
+        return _run_matrix(args)
+    if args.output is None:
+        parser.error("output is required unless --matrix is used")
+
+    if args.empty:
+        from runciter import APP_ID
+
+        scratch = tempfile.mkdtemp(prefix="runciter-shots-")
+        for var, sub in (
+            ("XDG_DATA_HOME", "share"),
+            ("XDG_CONFIG_HOME", "config"),
+            ("XDG_CACHE_HOME", "cache"),
+        ):
+            os.environ[var] = str(Path(scratch) / sub)
+        os.environ["XDG_RUNTIME_DIR"] = tempfile.mkdtemp(prefix="rc-", dir="/tmp")
+        config_dir = Path(os.environ["XDG_CONFIG_HOME"]) / APP_ID
+        config_dir.mkdir(parents=True, exist_ok=True)
+        (config_dir / "settings.toml").write_text("onboarding_done = true\n")
+
+    size = None
+    if args.size:
+        width, _, height = args.size.partition("x")
+        size = (int(width), int(height))
+
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    app = CaptureApp(args.output, args.delay, args.vm)
+    app = CaptureApp(args.output, args.delay, args.vm, args.theme, args.wizard, size)
     return app.run([sys.argv[0]])
 
 

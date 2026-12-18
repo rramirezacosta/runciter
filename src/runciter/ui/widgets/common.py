@@ -14,25 +14,6 @@ from gi.repository import Gtk, Pango  # noqa: E402
 
 from runciter.core.os_detect import resolve_badge  # noqa: E402
 
-# Guest tile gradients, keyed by OS badge id: (top-left, mid, bottom-right).
-TILE_GRADIENTS = {
-    "fedora": ("#5AA9FF", "#2B7DE9", "#1558C0"),
-    "ubuntu": ("#FF9558", "#E95420", "#B93A0E"),
-    "windows": ("#5BBCFF", "#1683DC", "#0A5AAE"),
-    "alpine": ("#6AD0F7", "#2B96C9", "#176C9C"),
-    "arch": ("#4DC0F5", "#1793D1", "#0E6694"),
-    "debian": ("#F55B8E", "#D70A53", "#9B073B"),
-    "nixos": ("#7E9FE0", "#5277C3", "#365496"),
-    "opensuse": ("#98DC4D", "#73BA25", "#4D8811"),
-    "mint": ("#8FD864", "#69B53F", "#458222"),
-    "manjaro": ("#62DF85", "#35BF5C", "#1E8C3E"),
-    "kali": ("#5AA0FF", "#2673E8", "#1449A8"),
-    "rhel": ("#F04848", "#CC0000", "#8F0000"),
-    "freebsd": ("#DE5B57", "#AB2B28", "#751816"),
-    "linux": ("#FFCF6B", "#E5A63B", "#B47A17"),
-    "generic": ("#9A9DBA", "#6E7194", "#4C4F6E"),
-}
-
 
 def tile_key(os_hint: str, name: str = "") -> str:
     return resolve_badge(os_hint, name).id
@@ -93,6 +74,7 @@ def icon_button(icon_name: str, *classes: str, tooltip: str | None = None) -> Gt
         btn.add_css_class(css)
     if tooltip:
         btn.set_tooltip_text(tooltip)
+        btn.update_property([Gtk.AccessibleProperty.LABEL], [tooltip])
     return btn
 
 
@@ -104,6 +86,8 @@ def guest_tile(name: str, os_hint: str, size: int = 36) -> Gtk.Box:
     box.add_css_class(f"tile-{badge.id}")
     box.set_halign(Gtk.Align.CENTER)
     box.set_valign(Gtk.Align.CENTER)
+    box.set_accessible_role(Gtk.AccessibleRole.IMG)
+    box.update_property([Gtk.AccessibleProperty.LABEL], [badge.label])
     if badge.id != "generic":
         box.set_tooltip_text(badge.label)
 
@@ -132,6 +116,8 @@ def guest_tile(name: str, os_hint: str, size: int = 36) -> Gtk.Box:
 
 def status_dot(state: str, small: bool = False) -> Gtk.Box:
     dot = Gtk.Box()
+    # Purely decorative: the state is always repeated as text next to it.
+    dot.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)
     dot.add_css_class("dot")
     dot.add_css_class(f"dot-{state}")
     if small:
