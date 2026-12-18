@@ -54,7 +54,6 @@ class MainWindow(Adw.ApplicationWindow):
         self._console_views: dict[str, ConsoleView] = {}
         self._popout_consoles: dict[str, object] = {}
         self._mode = "empty"
-        self._switching_mode = False
         self._syncing_console_controls = False
         self._fullscreen_prev_sidebar = True
         self.selected_id: str | None = None
@@ -193,21 +192,10 @@ class MainWindow(Adw.ApplicationWindow):
         )
         header.pack_start(sidebar_toggle)
 
-        self._view_switcher = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
-        self._view_switcher.add_css_class("view-switcher")
-        self._view_switcher.set_valign(Gtk.Align.CENTER)
-        self._overview_tab = Gtk.ToggleButton(label="Overview")
-        self._overview_tab.add_css_class("view-switcher-btn")
-        self._overview_tab.set_active(True)
-        self._overview_tab.connect("toggled", self._on_overview_tab_toggled)
-        self._console_tab = Gtk.ToggleButton(label="Console")
-        self._console_tab.add_css_class("view-switcher-btn")
-        self._console_tab.set_group(self._overview_tab)
-        self._console_tab.connect("toggled", self._on_console_tab_toggled)
-        self._view_switcher.append(self._overview_tab)
-        self._view_switcher.append(self._console_tab)
-        self._view_switcher.set_visible(False)
-        header.pack_start(self._view_switcher)
+        self._back_button = icon_button("go-previous-symbolic", tooltip="Back to overview")
+        self._back_button.set_visible(False)
+        self._back_button.connect("clicked", lambda *_: self.show_overview())
+        header.pack_start(self._back_button)
 
         self.window_title = Adw.WindowTitle(title="", subtitle="")
         self._title_revealer = Gtk.Revealer()
@@ -445,13 +433,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._header_end_stack.set_visible_child_name(
             "console" if mode == "console" else "overview"
         )
-        self._view_switcher.set_visible(mode != "empty" and self.selected_id is not None)
-        self._switching_mode = True
-        try:
-            self._overview_tab.set_active(mode != "console")
-            self._console_tab.set_active(mode == "console")
-        finally:
-            self._switching_mode = False
+        self._back_button.set_visible(mode == "console")
         self.app.set_console_shortcuts_inhibited(mode == "console")
         if mode == "console":
             self._title_revealer.set_reveal_child(True)
@@ -459,18 +441,6 @@ class MainWindow(Adw.ApplicationWindow):
             self._on_detail_scrolled(self._detail_scroll.get_vadjustment())
         else:
             self._title_revealer.set_reveal_child(True)
-
-    def _sync_view_switcher(self) -> None:
-        if self.selected_id is None:
-            self._view_switcher.set_visible(False)
-            return
-        self._view_switcher.set_visible(True)
-        state = self.states.get(self.selected_id, VmState.STOPPED)
-        can_console = (
-            state in (VmState.RUNNING, VmState.PAUSED)
-            or self.selected_id in self._console_views
-        )
-        self._console_tab.set_sensitive(can_console)
 
     def _sync_console_controls(self, view: ConsoleView) -> None:
         self._syncing_console_controls = True
@@ -489,17 +459,6 @@ class MainWindow(Adw.ApplicationWindow):
             icon("media-playback-start-symbolic" if paused else "media-playback-pause-symbolic", 16)
         )
         self._console_pause_btn.set_tooltip_text("Resume guest" if paused else "Pause guest")
-
-    def _on_overview_tab_toggled(self, btn: Gtk.ToggleButton) -> None:
-        if self._switching_mode or not btn.get_active():
-            return
-        self.show_overview()
-
-    def _on_console_tab_toggled(self, btn: Gtk.ToggleButton) -> None:
-        if self._switching_mode or not btn.get_active():
-            return
-        if self.selected_id is not None:
-            self.open_console_for(self.selected_id)
 
     def _on_console_clipboard_toggled(self, btn: Gtk.ToggleButton) -> None:
         if self._syncing_console_controls:
@@ -585,7 +544,6 @@ class MainWindow(Adw.ApplicationWindow):
         self.detail.refresh_preview()
         if self.states.get(self.selected_id) in (VmState.STOPPED, VmState.ERROR):
             self._dispose_console_view(self.selected_id)
-        self._sync_view_switcher()
 
     def _popout_console(self) -> None:
         vm_id = self.selected_id
@@ -625,7 +583,6 @@ class MainWindow(Adw.ApplicationWindow):
         state = self.states.get(vm_id, VmState.STOPPED)
         if state not in (VmState.RUNNING, VmState.PAUSED) and vm_id not in self._console_views:
             self._toast("Run the VM to open its console")
-            self._sync_view_switcher()
             return
         runtime_state = self.store.read_state(vm_id)
         display_mode = runtime_state.get("display")
@@ -664,7 +621,6 @@ class MainWindow(Adw.ApplicationWindow):
         self._console_stack.set_visible_child_name(vm_id)
         self.window_title.set_title(vm.name)
         self._set_mode("console")
-        self._sync_view_switcher()
         self._sync_console_controls(view)
         view.focus_display()
 
@@ -821,7 +777,6 @@ class MainWindow(Adw.ApplicationWindow):
             self._dispose_console_view(vm_id)
         if vm_id == self.selected_id:
             self.detail.update_state(state, detail)
-            self._sync_view_switcher()
         self.listbox.invalidate_sort()
         self.listbox.invalidate_headers()
 
@@ -941,13 +896,11 @@ class MainWindow(Adw.ApplicationWindow):
             view = self._console_views[vm.id]
             self._console_stack.set_visible_child_name(vm.id)
             self._set_mode("console")
-            self._sync_view_switcher()
             self._sync_console_controls(view)
             view.focus_display()
         else:
             self.window_title.set_subtitle("Overview")
             self._set_mode("detail")
-            self._sync_view_switcher()
 
     def _selected_vm(self) -> VmConfig | None:
         if self.selected_id is None:

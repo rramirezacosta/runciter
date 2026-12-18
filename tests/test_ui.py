@@ -87,6 +87,13 @@ def test_vm_row_and_detail(broadway_display, isolated_env, monkeypatch) -> None:
         app.window.select_vm(vm.id)
         assert app.window.content_stack.get_visible_child_name() == "detail"
         assert app.window.detail._hero_title.get_text() == vm.name
+        assert not app.window._back_button.get_visible()
+
+        app.window._set_mode("console")
+        assert app.window._back_button.get_visible()
+        app.window._back_button.emit("clicked")
+        assert app.window.content_stack.get_visible_child_name() == "detail"
+        assert not app.window._back_button.get_visible()
 
     interact(broadway_display, isolated_env, monkeypatch, action)
 
