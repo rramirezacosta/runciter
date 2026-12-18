@@ -5,10 +5,9 @@
 ## Build
 
 ```sh
-flatpak-builder --user --force-clean --install-deps-from=flathub \
+flatpak-builder --user --force-clean --install-deps-from=flathub --install \
     --repo=repo --state-dir=.flatpak-state build \
     io.github.rramirezacosta.runciter.json
-flatpak install --user --noninteractive repo io.github.rramirezacosta.runciter
 flatpak run io.github.rramirezacosta.runciter
 ```
 

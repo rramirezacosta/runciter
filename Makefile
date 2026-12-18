@@ -54,8 +54,11 @@ flatpak: ## Build Flatpak into local OSTree repo
 		--repo=$(FLATPAK_REPO_DIR) --state-dir=$(FLATPAK_STATE_DIR) \
 		$(FLATPAK_BUILD_DIR) $(FLATPAK_MANIFEST)
 
-flatpak-install: flatpak ## Build and install Flatpak for current user
-	flatpak install --user --noninteractive --reinstall $(FLATPAK_REPO_DIR) $(APP_ID)
+flatpak-install: ## Build and install Flatpak for current user
+	mkdir -p $(dir $(FLATPAK_BUILD_DIR))
+	flatpak-builder --user --force-clean --install-deps-from=flathub --install \
+		--repo=$(FLATPAK_REPO_DIR) --state-dir=$(FLATPAK_STATE_DIR) \
+		$(FLATPAK_BUILD_DIR) $(FLATPAK_MANIFEST)
 
 flatpak-run: ## Run installed Flatpak
 	flatpak run $(APP_ID)
