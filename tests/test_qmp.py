@@ -78,3 +78,20 @@ async def test_unknown_command_raises(qmp: QmpClient) -> None:
 
     with pytest.raises(QmpError):
         await qmp.execute("definitely-not-a-qmp-command")
+
+
+@pytest.mark.asyncio
+async def test_connect_waits_for_socket_without_error_log(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    import logging
+
+    from runciter.core.qmp import QmpError
+
+    client = QmpClient(tmp_path / "missing.sock")
+    with (
+        caplog.at_level(logging.ERROR, logger="qemu.qmp"),
+        pytest.raises(QmpError, match="socket not created yet"),
+    ):
+        await client.connect(timeout=0.15)
+    assert caplog.records == []

@@ -37,6 +37,10 @@ class QmpClient:
         deadline = loop.time() + timeout
         last_error: Exception | None = None
         while loop.time() < deadline:
+            if not self.socket_path.exists():
+                last_error = FileNotFoundError(f"socket not created yet: {self.socket_path}")
+                await asyncio.sleep(0.05)
+                continue
             try:
                 await self._client.connect(str(self.socket_path))
                 break

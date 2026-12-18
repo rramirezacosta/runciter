@@ -252,6 +252,10 @@ class VmInstance:
         argv = qemu_args.build_argv(vm, rpaths, options)
         log.info("starting VM %s: %s", vm.name, " ".join(argv))
 
+        qmp_path = runtime_dir / "qmp.sock"
+        with contextlib.suppress(FileNotFoundError):
+            qmp_path.unlink()
+
         env = dict(os.environ)
         if self.bus_address:
             env["DBUS_SESSION_BUS_ADDRESS"] = self.bus_address
@@ -265,7 +269,7 @@ class VmInstance:
                 env=env,
             )
 
-        qmp = QmpClient(runtime_dir / "qmp.sock")
+        qmp = QmpClient(qmp_path)
         try:
             await self._connect_or_fail(qmp, process, log_path)
         except BaseException:
