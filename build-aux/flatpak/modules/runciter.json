@@ -12,7 +12,7 @@
     "pip3 install --no-deps --target ${FLATPAK_DEST}/share/runciter qemu-qmp tomli-w",
     "install -Dm644 data/io.github.rramirezacosta.runciter.desktop ${FLATPAK_DEST}/share/applications/io.github.rramirezacosta.runciter.desktop",
     "install -Dm644 data/io.github.rramirezacosta.runciter.metainfo.xml ${FLATPAK_DEST}/share/metainfo/io.github.rramirezacosta.runciter.metainfo.xml",
-    "install -Dm644 data/io.github.rramirezacosta.runciter.svg ${FLATPAK_DEST}/share/icons/hicolor/scalable/apps/io.github.rramirezacosta.runciter.svg",
+    "for size in 16 24 32 48 64 128 256 512; do install -Dm644 data/icons/hicolor/${size}x${size}/apps/io.github.rramirezacosta.runciter.png ${FLATPAK_DEST}/share/icons/hicolor/${size}x${size}/apps/io.github.rramirezacosta.runciter.png; done",
     "printf '#!/bin/sh\\nfor d in /app/lib/girepository-1.0 /app/lib/*/girepository-1.0; do [ -d \\\"$d\\\" ] && GI_TYPELIB_PATH=\\\"$d${GI_TYPELIB_PATH:+:$GI_TYPELIB_PATH}\\\"; done\\nexport GI_TYPELIB_PATH\\nexport PYTHONPATH=%s/share/runciter${PYTHONPATH:+:$PYTHONPATH}\\nexec python3 -m runciter \\\"$@\\\"\\n' ${FLATPAK_DEST} > ${FLATPAK_DEST}/bin/runciter",
     "chmod +x ${FLATPAK_DEST}/bin/runciter"
   ],

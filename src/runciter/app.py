@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import sys
+from pathlib import Path
 
 # GTK 4's Vulkan renderer corrupts QEMU's EGL-exported DMA-BUF scanouts on
 # AMD GPUs (tiled/modifier mismatch), whereas the GL renderer imports them
@@ -17,7 +18,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
-from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from runciter import APP_ID, APP_NAME, __version__  # noqa: E402
 from runciter.core.events import ErrorEvent, StateChanged, VmState  # noqa: E402
@@ -74,6 +75,8 @@ class RunciterApp(Adw.Application):
                 datefmt="%H:%M:%S",
                 stream=sys.stderr,
             )
+        self._register_app_icon()
+        Gtk.Window.set_default_icon_name(APP_ID)
         self.theme = ThemeLoader()
         self._apply_theme_preference()
         self.bridge.start()
@@ -116,6 +119,14 @@ class RunciterApp(Adw.Application):
         Adw.Application.do_shutdown(self)
 
     # -- tray & notifications ---------------------------------------------
+
+    def _register_app_icon(self) -> None:
+        icons_dir = Path(__file__).resolve().parents[2] / "data" / "icons"
+        if not icons_dir.is_dir():
+            return
+        display = Gdk.Display.get_default()
+        if display is not None:
+            Gtk.IconTheme.get_for_display(display).add_search_path(str(icons_dir))
 
     def _setup_tray(self) -> None:
         try:

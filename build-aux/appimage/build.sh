@@ -26,7 +26,6 @@ mkdir -p \
     "${APPDIR}/usr/lib64/python${PYVER}" \
     "${APPDIR}/usr/share/runciter" \
     "${APPDIR}/usr/share/applications" \
-    "${APPDIR}/usr/share/icons/hicolor/scalable/apps" \
     "${APPDIR}/usr/share/metainfo" \
     "${APPDIR}/usr/share/glib-2.0/schemas" \
     "${DIST_DIR}"
@@ -107,12 +106,14 @@ install -Dm644 "${ROOT_DIR}/data/${APP_ID}.desktop" \
     "${APPDIR}/usr/share/applications/${APP_ID}.desktop"
 install -Dm644 "${ROOT_DIR}/data/${APP_ID}.metainfo.xml" \
     "${APPDIR}/usr/share/metainfo/${APP_ID}.metainfo.xml"
-install -Dm644 "${ROOT_DIR}/data/${APP_ID}.svg" \
-    "${APPDIR}/usr/share/icons/hicolor/scalable/apps/${APP_ID}.svg"
+for size in 16 24 32 48 64 128 256 512; do
+    install -Dm644 "${ROOT_DIR}/data/icons/hicolor/${size}x${size}/apps/${APP_ID}.png" \
+        "${APPDIR}/usr/share/icons/hicolor/${size}x${size}/apps/${APP_ID}.png"
+done
 
 cp "${APPDIR}/usr/share/applications/${APP_ID}.desktop" "${APPDIR}/${APP_ID}.desktop"
-cp "${APPDIR}/usr/share/icons/hicolor/scalable/apps/${APP_ID}.svg" "${APPDIR}/${APP_ID}.svg"
-ln -sf "${APP_ID}.svg" "${APPDIR}/.DirIcon"
+cp "${APPDIR}/usr/share/icons/hicolor/256x256/apps/${APP_ID}.png" "${APPDIR}/${APP_ID}.png"
+ln -sf "${APP_ID}.png" "${APPDIR}/.DirIcon"
 install -Dm755 "${APPIMAGE_AUX}/AppRun" "${APPDIR}/AppRun"
 
 # 6. Bundle shared libraries (excluding host glibc + GPU/driver libs)
