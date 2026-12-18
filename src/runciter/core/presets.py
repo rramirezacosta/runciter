@@ -27,6 +27,8 @@ class Preset:
     cpus: int
     memory_mb: int
     disk_gb: int
+    disk_bus: str = "virtio"
+    nic_model: str = "virtio-net-pci"
     experimental: bool = False
 
 
@@ -47,7 +49,8 @@ PRESETS: dict[str, Preset] = {
         id="windows11",
         label="Windows 11",
         description=(
-            "Experimental: UEFI + Secure Boot + vTPM (swtpm), 8 GB RAM, 4 vCPU, 64 GB disk."
+            "Experimental: UEFI + Secure Boot + vTPM (swtpm), NVMe disk, e1000e NIC, "
+            "8 GB RAM, 4 vCPU, 64 GB disk."
         ),
         os_hint="windows",
         firmware="uefi",
@@ -56,6 +59,8 @@ PRESETS: dict[str, Preset] = {
         cpus=4,
         memory_mb=8192,
         disk_gb=64,
+        disk_bus="nvme",
+        nic_model="e1000e",
         experimental=True,
     ),
     "generic": Preset(
@@ -108,12 +113,16 @@ def build_vm(
     vm.system.tpm = preset.tpm
     vm.cpu.count = cpus or preset.cpus
     vm.memory.mb = memory_mb or preset.memory_mb
-    vm.disks = [DiskConfig(id="d0", path="disks/disk0.qcow2", boot_index=1)]
+    vm.disks = [DiskConfig(id="d0", path="disks/disk0.qcow2", bus=preset.disk_bus, boot_index=1)]
     if iso_path:
         vm.media = [MediaConfig(id="cd0", type="cdrom", path=iso_path, attached=True)]
     vm.nics = [
         NicConfig(
-            id="n0", mode="user", mac=new_mac(), hostfwd=[HostFwd(host_port=2222, guest_port=22)]
+            id="n0",
+            mode="user",
+            model=preset.nic_model,
+            mac=new_mac(),
+            hostfwd=[HostFwd(host_port=2222, guest_port=22)],
         )
     ]
     return vm

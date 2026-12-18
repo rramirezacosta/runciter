@@ -15,7 +15,13 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
 from runciter.core import os_detect, storage  # noqa: E402
-from runciter.core.models import DiskConfig, HostFwd, MediaConfig, ValidationError  # noqa: E402
+from runciter.core.models import (  # noqa: E402
+    DISK_BUSES,
+    DiskConfig,
+    HostFwd,
+    MediaConfig,
+    ValidationError,
+)
 from runciter.ui.widgets import guest_tile  # noqa: E402
 
 if TYPE_CHECKING:
@@ -435,18 +441,26 @@ class DrivesPage(SettingsPage):
 
         advanced = self.group("Advanced")
         expander = Adw.ExpanderRow(
-            title="Disk details",
-            subtitle="Bus, boot order and format are managed from the CLI",
+            title="Disk bus & details",
+            subtitle="Use NVMe or SATA for Windows guests without VirtIO drivers",
         )
+        bus_labels = {"virtio": "VirtIO", "nvme": "NVMe", "sata": "SATA"}
+        bus_options = [bus_labels.get(b, b) for b in DISK_BUSES]
         for disk in self.vm.disks:
-            expander.add_row(
-                Adw.ActionRow(
-                    title=disk.id,
-                    subtitle=(
-                        f"{disk.bus} · boot index {disk.boot_index} · {disk.format} · {disk.path}"
-                    ),
-                )
+            bus_row = Adw.ComboRow(
+                title=f"{disk.id} bus",
+                subtitle=f"boot index {disk.boot_index} · {disk.format} · {disk.path}",
             )
+            bus_row.set_model(Gtk.StringList.new(bus_options))
+            bus_row.set_selected(DISK_BUSES.index(disk.bus) if disk.bus in DISK_BUSES else 0)
+
+            def on_bus_changed(combo: Adw.ComboRow, _pspec: object, d: DiskConfig = disk) -> None:
+                d.bus = DISK_BUSES[combo.get_selected()]
+                self.dialog.save()
+
+            bus_row.connect("notify::selected", on_bus_changed)
+            expander.add_row(bus_row)
+            self._locked.append(bus_row)
         advanced.add(expander)
 
         self.media_group = self.group("Installer media")
@@ -822,7 +836,20 @@ class NetworkPage(SettingsPage):
             mac_row.add_suffix(regenerate)
             adapter.add(mac_row)
             self._locked.append(regenerate)
-            adapter.add(self.action("Model", nic.model))
+            nic_models = ["virtio-net-pci", "e1000e"]
+            if nic.model not in nic_models:
+                nic_models.append(nic.model)
+            model_labels = {
+                "virtio-net-pci": "VirtIO (virtio-net-pci)",
+                "e1000e": "Intel e1000e (Windows-compatible)",
+            }
+            self.model_row = self.combo(
+                adapter,
+                "Model",
+                [model_labels.get(m, m) for m in nic_models],
+                nic_models.index(nic.model),
+                lambda idx, models=nic_models: setattr(nic, "model", models[idx]),
+            )
 
         self.ports_group = self.group("Port forwarding")
         add_button = self.button(None, "list-add-symbolic")

@@ -13,8 +13,10 @@ def test_linux_preset_defaults() -> None:
     assert vm.cpu.count == 2
     assert vm.memory.mb == 4096
     assert vm.disks[0].path == "disks/disk0.qcow2"
+    assert vm.disks[0].bus == "virtio"
     assert vm.media == []
-    assert vm.nics and vm.nics[0].hostfwd[0].guest_port == 22
+    assert vm.nics and vm.nics[0].model == "virtio-net-pci"
+    assert vm.nics[0].hostfwd[0].guest_port == 22
 
 
 def test_windows_preset_is_experimental_with_tpm() -> None:
@@ -23,6 +25,8 @@ def test_windows_preset_is_experimental_with_tpm() -> None:
     vm = presets.build_vm("W", preset_id="windows11")
     assert vm.system.secure_boot and vm.system.tpm
     assert vm.memory.mb == 8192 and vm.cpu.count == 4
+    assert vm.disks[0].bus == "nvme"
+    assert vm.nics and vm.nics[0].model == "e1000e"
 
 
 def test_iso_is_attached() -> None:
