@@ -1,0 +1,103 @@
+"""Settings dialog: categories, instant apply, stopped-only editing.
+
+Extends the Phase 2 edit dialog into the Phase 5 settings surface. Pages live
+in `settings_pages.py`; every change is validated and saved immediately.
+"""
+
+from __future__ import annotations
+
+import logging
+from typing import TYPE_CHECKING
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+
+from gi.repository import Adw  # noqa: E402
+
+from runciter.core.events import StateChanged, VmState  # noqa: E402
+from runciter.core.models import ValidationError, VmConfig  # noqa: E402
+from runciter.ui.settings_pages import (  # noqa: E402
+    DisplayPage,
+    DrivesPage,
+    GeneralPage,
+    LogsPage,
+    NetworkPage,
+    SnapshotsPage,
+    SystemPage,
+)
+
+if TYPE_CHECKING:
+    from runciter.ui.main_window import MainWindow
+
+_RUNNING_STATES = (VmState.RUNNING, VmState.PAUSED, VmState.STARTING, VmState.STOPPING)
+
+log = logging.getLogger(__name__)
+
+
+class SettingsDialog(Adw.PreferencesDialog):
+    """Full VM settings with a page per category."""
+
+    __gtype_name__ = "RunciterSettingsDialog"
+
+    def __init__(self, window: MainWindow, vm: VmConfig) -> None:
+        super().__init__()
+        self.window = window
+        self.store = window.store
+        self.bridge = window.bridge
+        self.vm = vm
+        self.running = window.states.get(vm.id) in _RUNNING_STATES
+        self.set_title(f"Settings · {vm.name}")
+
+        self._pages: list = []
+        for page_class in (
+            GeneralPage,
+            SystemPage,
+            DrivesPage,
+            NetworkPage,
+            DisplayPage,
+            SnapshotsPage,
+            LogsPage,
+        ):
+            page = page_class(self)
+            self._pages.append(page)
+            self.add(page)
+
+        window.bridge.subscribe(self._on_engine_event)
+
+    # -- helpers used by the pages ------------------------------------
+
+    def save(self) -> bool:
+        """Validate and persist the current VM config."""
+        try:
+            self.store.save(self.vm)
+        except ValidationError as exc:
+            self.show_error(str(exc))
+            return False
+        except OSError as exc:
+            self.show_error(f"Could not save: {exc}")
+            return False
+        self.window.refresh_vm(self.vm.id)
+        return True
+
+    def show_error(self, message: str) -> None:
+        log.error("Settings [%s]: %s", self.vm.name, message)
+        for page in self._pages:
+            banner = getattr(page, "error_row", None)
+            if banner is not None:
+                banner.set_title(message)
+                banner.set_visible(True)
+        self.window._toast(message)
+
+    def update_lock(self) -> None:
+        for page in self._pages:
+            page.update_lock()
+
+    def _on_engine_event(self, event: object) -> None:
+        if not isinstance(event, StateChanged) or event.vm_id != self.vm.id:
+            return
+        running = event.state in _RUNNING_STATES
+        if running != self.running:
+            self.running = running
+            self.update_lock()

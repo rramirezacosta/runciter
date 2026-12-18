@@ -1,0 +1,90 @@
+import pytest
+
+from runciter.core import presets
+from runciter.core.models import (
+    DiskConfig,
+    HostFwd,
+    NicConfig,
+    ValidationError,
+    VmConfig,
+)
+
+
+def make_vm() -> VmConfig:
+    return presets.build_vm("Test VM", preset_id="linux", iso_path="/isos/linux.iso")
+
+
+def test_new_vm_is_valid() -> None:
+    vm = make_vm()
+    vm.validate()
+
+
+def test_roundtrip_dict() -> None:
+    vm = make_vm()
+    clone = VmConfig.from_dict(vm.to_dict())
+    assert clone.to_dict() == vm.to_dict()
+    clone.validate()
+
+
+def test_empty_name_rejected() -> None:
+    vm = make_vm()
+    vm.name = "   "
+    with pytest.raises(ValidationError) as info:
+        vm.validate()
+    assert any("name" in problem for problem in info.value.problems)
+
+
+def test_machine_must_match_arch() -> None:
+    vm = make_vm()
+    vm.system.arch = "aarch64"
+    vm.system.machine = "q35"
+    with pytest.raises(ValidationError):
+        vm.validate()
+    vm.system.machine = "virt"
+    vm.validate()
+
+
+def test_secure_boot_requires_uefi() -> None:
+    vm = make_vm()
+    vm.system.firmware = "bios"
+    vm.system.secure_boot = True
+    with pytest.raises(ValidationError) as info:
+        vm.validate()
+    assert any("secure_boot" in problem for problem in info.value.problems)
+
+
+def test_duplicate_disk_ids_rejected() -> None:
+    vm = make_vm()
+    vm.disks.append(DiskConfig(id="d0", path="disks/other.qcow2"))
+    with pytest.raises(ValidationError) as info:
+        vm.validate()
+    assert any("unique" in problem for problem in info.value.problems)
+
+
+def test_no_disks_rejected() -> None:
+    vm = make_vm()
+    vm.disks = []
+    with pytest.raises(ValidationError):
+        vm.validate()
+
+
+def test_hostfwd_duplicate_ports() -> None:
+    vm = make_vm()
+    vm.nics = [NicConfig(id="n0", hostfwd=[HostFwd(host_port=2222), HostFwd(host_port=2222)])]
+    with pytest.raises(ValidationError) as info:
+        vm.validate()
+    assert any("duplicate host port" in problem for problem in info.value.problems)
+
+
+def test_bad_uuid_rejected() -> None:
+    vm = make_vm()
+    vm.id = "not-a-uuid"
+    with pytest.raises(ValidationError):
+        vm.validate()
+
+
+def test_unknown_schema_version_rejected() -> None:
+    vm = make_vm()
+    vm.schema_version = 99
+    with pytest.raises(ValidationError):
+        vm.validate()

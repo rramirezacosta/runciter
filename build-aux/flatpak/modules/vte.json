@@ -1,0 +1,26 @@
+{
+  "name": "vte",
+  "buildsystem": "meson",
+  "build-options": {
+    "build-args": [
+      "--share=network"
+    ]
+  },
+  "config-opts": [
+    "-Ddocs=false",
+    "-Dvapi=false",
+    "-Dgtk3=false",
+    "-Dgtk4=true",
+    "-Dapp=false",
+    "-Dglade=false",
+    "-Dicu=false",
+    "-Dgir=true"
+  ],
+  "sources": [
+    {
+      "type": "archive",
+      "url": "https://gitlab.gnome.org/GNOME/vte/-/archive/0.84.3/vte-0.84.3.tar.gz",
+      "sha256": "4f6ead5a2ec41ac2cbd2a46d4b4e6765e180a310748a6bcc81b00be101e17aed"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+from pathlib import Path
+
+from runciter.core import host
+
+
+def test_host_arch_is_known() -> None:
+    assert host.host_arch() in ("x86_64", "aarch64")
+
+
+def test_find_firmware_prefers_ovmf(tmp_path: Path) -> None:
+    (tmp_path / "OVMF_CODE.fd").write_bytes(b"code")
+    (tmp_path / "OVMF_VARS.fd").write_bytes(b"vars")
+    firmware = host.find_firmware("x86_64", search=[tmp_path])
+    assert firmware is not None
+    assert firmware.code.name == "OVMF_CODE.fd"
+    assert firmware.vars_template is not None
+    assert firmware.vars_template.name == "OVMF_VARS.fd"
+    assert firmware.needs_pflash
+
+
+def test_find_firmware_qemu_style_names(tmp_path: Path) -> None:
+    (tmp_path / "edk2-x86_64-code.fd").write_bytes(b"code")
+    (tmp_path / "edk2-i386-vars.fd").write_bytes(b"vars")
+    firmware = host.find_firmware("x86_64", search=[tmp_path])
+    assert firmware is not None
+    assert firmware.code.name == "edk2-x86_64-code.fd"
+    assert firmware.vars_template is not None
+    assert firmware.vars_template.name == "edk2-i386-vars.fd"
+
+
+def test_find_firmware_secure_boot_prefers_secboot(tmp_path: Path) -> None:
+    (tmp_path / "OVMF_CODE.fd").write_bytes(b"code")
+    (tmp_path / "OVMF_CODE.secboot.fd").write_bytes(b"secboot")
+    (tmp_path / "OVMF_VARS.fd").write_bytes(b"vars")
+    firmware = host.find_firmware("x86_64", secure_boot=True, search=[tmp_path])
+    assert firmware is not None
+    assert firmware.code.name == "OVMF_CODE.secboot.fd"
+
+
+def test_find_firmware_missing(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setitem(host._FIRMWARE_DIRS, "x86_64", ())
+    assert host.find_firmware("x86_64", search=[tmp_path]) is None
+
+
+def test_find_qemu_binary_override(tmp_path: Path) -> None:
+    binary = tmp_path / "qemu-system-x86_64"
+    binary.write_text("#!/bin/sh\n")
+    binary.chmod(0o755)
+    assert host.find_qemu_binary("x86_64", qemu_dir=tmp_path) == str(binary)
+
+
+def test_host_resources_are_positive() -> None:
+    assert host.host_cpu_count() >= 1
+    assert host.host_memory_mb() >= 512
+
+
+def test_format_memory() -> None:
+    from runciter.ui.widgets.vm_row import format_memory
+
+    assert format_memory(512) == "512 MB"
+    assert format_memory(1536) == "1.5 GB"
+    assert format_memory(4096) == "4 GB"
+
+
+def test_parse_display_help() -> None:
+    sample = (
+        "Available display backend types:\n"
+        "none\n"
+        "gtk\n"
+        "sdl\n"
+        "dbus\n"
+        "\n"
+        "Some display backends support suboptions...\n"
+    )
+    assert host.parse_display_help(sample) == frozenset({"none", "gtk", "sdl", "dbus"})

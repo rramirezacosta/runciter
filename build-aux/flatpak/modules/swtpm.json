@@ -1,0 +1,16 @@
+{
+  "name": "swtpm",
+  "buildsystem": "simple",
+  "build-commands": [
+    "CFLAGS=\"-O2 -Wno-error\" ./autogen.sh --prefix=${FLATPAK_DEST} --with-openssl --with-tpm2 --without-gnutls --disable-tests",
+    "make -j ${FLATPAK_BUILDER_N_JOBS}",
+    "make install"
+  ],
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/stefanberger/swtpm.git",
+      "tag": "v0.10.2"
+    }
+  ]
+}

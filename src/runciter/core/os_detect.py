@@ -1,0 +1,102 @@
+"""OS badge metadata and automatic OS detection from ISOs and VM names.
+
+Pure Python (no GTK): shared by the CLI, wizard, sidebar, detail pane and
+settings dialog so every surface agrees on OS ids, labels and detection.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True, slots=True)
+class OsBadge:
+    id: str
+    label: str
+    keywords: tuple[str, ...]
+    has_svg: bool = True
+
+
+# Ordered in preference for UI pickers; detection checks specific distros first.
+OS_BADGES: tuple[OsBadge, ...] = (
+    OsBadge("fedora", "Fedora", ("fedora", "fc40", "fc41", "fc42", "fc43")),
+    OsBadge("ubuntu", "Ubuntu", ("ubuntu", "kubuntu", "xubuntu", "lubuntu")),
+    OsBadge("arch", "Arch Linux", ("archlinux", "arch", "endeavouros", "cachyos")),
+    OsBadge("debian", "Debian", ("debian", "deb12", "deb13")),
+    OsBadge("alpine", "Alpine Linux", ("alpine",)),
+    OsBadge("nixos", "NixOS", ("nixos", "nix")),
+    OsBadge("opensuse", "openSUSE", ("opensuse", "tumbleweed", "leap", "suse")),
+    OsBadge("mint", "Linux Mint", ("linuxmint", "mint")),
+    OsBadge("manjaro", "Manjaro", ("manjaro",)),
+    OsBadge("kali", "Kali Linux", ("kali",)),
+    OsBadge("rhel", "RHEL / Rocky / Alma", ("rhel", "rocky", "almalinux", "alma", "centos")),
+    OsBadge("windows", "Windows", ("windows", "win11", "win10", "w11", "cccoma_x64fre")),
+    OsBadge("freebsd", "FreeBSD", ("freebsd", "openbsd", "netbsd", "bsd")),
+    OsBadge("linux", "Linux", ("linux",)),
+    OsBadge("generic", "Generic", (), has_svg=False),
+)
+
+BADGES_BY_ID: dict[str, OsBadge] = {badge.id: badge for badge in OS_BADGES}
+
+# Specific badges checked before the catch-all "linux" / "generic".
+_SPECIFIC_BADGES: tuple[OsBadge, ...] = tuple(
+    b for b in OS_BADGES if b.id not in ("linux", "generic")
+)
+
+_TOKEN_SPLIT = re.compile(r"[^a-z0-9]+")
+
+
+def _matches_text(text: str, keywords: tuple[str, ...]) -> bool:
+    lowered = text.lower()
+    tokens = set(_TOKEN_SPLIT.split(lowered))
+    for kw in keywords:
+        if kw in tokens:
+            return True
+        if len(kw) >= 4 and kw in lowered:
+            return True
+    return False
+
+
+def _match_specific(text: str | None) -> str | None:
+    if not text:
+        return None
+    for badge in _SPECIFIC_BADGES:
+        if _matches_text(text, badge.keywords):
+            return badge.id
+    return None
+
+
+def detect_os_hint(
+    *,
+    iso_path: str | None = None,
+    volume_label: str | None = None,
+    name: str = "",
+    fallback: str = "generic",
+) -> str:
+    """Detect the most specific OS badge id from ISO metadata and VM name."""
+    iso_name = Path(iso_path).name if iso_path else None
+    for source in (volume_label, iso_name, name):
+        matched = _match_specific(source)
+        if matched is not None:
+            return matched
+    if fallback in BADGES_BY_ID:
+        return fallback
+    return "generic"
+
+
+def resolve_badge(os_hint: str, name: str = "") -> OsBadge:
+    """Resolve the display badge for a VM's stored `os_hint` and `name`.
+
+    If `os_hint` is already a specific distro/OS (e.g. 'fedora', 'windows'),
+    it wins. If `os_hint` is 'linux' or 'generic', falls back to keyword
+    matching on `name` so existing VMs get accurate badges automatically.
+    """
+    hint = (os_hint or "generic").lower().strip()
+    if hint in BADGES_BY_ID and hint not in ("linux", "generic"):
+        return BADGES_BY_ID[hint]
+    matched = _match_specific(name)
+    if matched is not None:
+        return BADGES_BY_ID[matched]
+    return BADGES_BY_ID.get(hint, BADGES_BY_ID["generic"])

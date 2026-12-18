@@ -1,0 +1,391 @@
+"""Headless CLI: create, start, stop, inspect and snapshot VMs.
+
+Runs the same engine as the GUI on a plain asyncio loop, which keeps the core
+honest (no GTK imports anywhere below `runciter.core`).
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import contextlib
+import signal
+import sys
+from pathlib import Path
+
+from runciter import __version__
+from runciter.core import host, os_detect, presets, storage
+from runciter.core.events import StateChanged, VmState
+from runciter.core.manager import VmManager
+from runciter.core.models import ValidationError, VmConfig
+from runciter.core.store import Store
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="runciter",
+        description="Run and manage virtual machines with QEMU.",
+    )
+    parser.add_argument("--version", action="version", version=f"runciter {__version__}")
+    sub = parser.add_subparsers(dest="command", required=False, metavar="COMMAND")
+
+    p_list = sub.add_parser("list", help="list VMs")
+    p_list.set_defaults(func=_cmd_list)
+
+    p_create = sub.add_parser("create", help="create a VM")
+    p_create.add_argument("name")
+    p_create.add_argument(
+        "--preset", default=presets.DEFAULT_PRESET, choices=sorted(presets.PRESETS)
+    )
+    p_create.add_argument("--iso", help="installer ISO to attach")
+    p_create.add_argument("--cpus", type=int)
+    p_create.add_argument("--memory", type=int, metavar="MB")
+    p_create.add_argument("--disk-size", type=int, metavar="GB")
+    p_create.add_argument(
+        "--disk-dir",
+        metavar="PATH",
+        help="directory where the new disk image should be created",
+    )
+    p_create.add_argument(
+        "--disk",
+        metavar="PATH",
+        help="attach an existing qcow2 or raw disk image instead of creating one",
+    )
+    p_create.add_argument("--arch", default=host.host_arch(), choices=("x86_64", "aarch64"))
+    p_create.set_defaults(func=_cmd_create)
+
+    p_info = sub.add_parser("info", help="show a VM's configuration")
+    p_info.add_argument("vm")
+    p_info.set_defaults(func=_cmd_info)
+
+    p_start = sub.add_parser("start", help="start a VM (foreground)")
+    p_start.add_argument("vm")
+    p_start.add_argument("--headless", action="store_true", help="no console display")
+    p_start.add_argument("--tcg", action="store_true", help="force TCG (no KVM)")
+    p_start.add_argument("--timeout", type=float, help="stop automatically after N seconds")
+    p_start.set_defaults(func=_cmd_start)
+
+    p_stop = sub.add_parser("stop", help="stop a running VM")
+    p_stop.add_argument("vm")
+    p_stop.add_argument("--force", action="store_true", help="skip the graceful shutdown")
+    p_stop.set_defaults(func=_cmd_stop)
+
+    p_status = sub.add_parser("status", help="show VM state")
+    p_status.add_argument("vm", nargs="?")
+    p_status.set_defaults(func=_cmd_status)
+
+    p_delete = sub.add_parser("delete", help="delete a VM and its files")
+    p_delete.add_argument("vm")
+    p_delete.add_argument("--keep-files", action="store_true")
+    p_delete.add_argument(
+        "--delete-external-disks",
+        action="store_true",
+        help="also delete disk images stored outside the VM folder",
+    )
+    p_delete.set_defaults(func=_cmd_delete)
+
+    p_console = sub.add_parser("console", help="open the console window for a running VM")
+    p_console.add_argument("vm")
+    p_console.set_defaults(func=_cmd_console)
+
+    p_snap = sub.add_parser("snapshot", help="stopped-state snapshots (qcow2 internal)")
+    snap_sub = p_snap.add_subparsers(dest="snapshot_command", required=True, metavar="ACTION")
+    for action in ("create", "list", "restore", "delete"):
+        p = snap_sub.add_parser(action)
+        p.add_argument("vm")
+        if action != "list":
+            p.add_argument("name")
+    p_snap.set_defaults(func=_cmd_snapshot)
+
+    return parser
+
+
+# -- helpers ---------------------------------------------------------------
+
+
+def _store() -> Store:
+    store = Store()
+    store.ensure_dirs()
+    return store
+
+
+def _resolve_vm(store: Store, needle: str) -> VmConfig:
+    vms = store.list_vms()
+    lowered = needle.lower()
+    for vm in vms:
+        if vm.id.lower() == lowered:
+            return vm
+    matches = [vm for vm in vms if vm.id.lower().startswith(lowered)]
+    if len(matches) == 1:
+        return matches[0]
+    named = [vm for vm in vms if vm.name.lower() == lowered]
+    if len(named) == 1:
+        return named[0]
+    partial = [vm for vm in vms if lowered in vm.name.lower()]
+    if len(matches) + len(partial) > 1:
+        raise SystemExit(f"error: {needle!r} matches several VMs; use the id")
+    if partial:
+        return partial[0]
+    raise SystemExit(f"error: no VM matches {needle!r}")
+
+
+def _primary_disk(store: Store, vm: VmConfig) -> Path:
+    return store.resolve_path(vm, vm.disks[0].path)
+
+
+def _state_summary(store: Store, vm_id: str) -> str:
+    state = store.read_state(vm_id)
+    pid = state.get("pid")
+    if pid:
+        try:
+            import os
+
+            os.kill(int(pid), 0)
+            return f"running (pid {pid})"
+        except (ProcessLookupError, PermissionError, ValueError):
+            return "stopped (stale state)"
+    return "stopped"
+
+
+# -- sync commands -----------------------------------------------------------
+
+
+def _cmd_list(args: argparse.Namespace) -> int:
+    store = _store()
+    vms = store.list_vms()
+    if not vms:
+        print("no VMs yet; create one with: runciter create NAME --iso /path/to.iso")
+        return 0
+    for vm in vms:
+        print(
+            f"{vm.id[:8]}  {vm.name:<28} {vm.cpu.count} vCPU · "
+            f"{vm.memory.mb // 1024} GB · {vm.system.firmware:<4} · {_state_summary(store, vm.id)}"
+        )
+    return 0
+
+
+def _cmd_create(args: argparse.Namespace) -> int:
+    if args.disk and (args.disk_dir or args.disk_size is not None):
+        raise SystemExit("error: --disk cannot be combined with --disk-dir or --disk-size")
+    store = _store()
+    vm = presets.build_vm(
+        args.name,
+        preset_id=args.preset,
+        arch=args.arch,
+        iso_path=args.iso,
+        cpus=args.cpus,
+        memory_mb=args.memory,
+    )
+    if args.iso and not Path(args.iso).expanduser().exists():
+        raise SystemExit(f"error: ISO not found: {args.iso}")
+    iso_volume = storage.iso_volume_label(Path(args.iso).expanduser()) if args.iso else None
+    vm.os_hint = os_detect.detect_os_hint(
+        iso_path=args.iso,
+        volume_label=iso_volume,
+        name=args.name,
+        fallback=vm.os_hint,
+    )
+
+    if args.disk:
+        disk = Path(args.disk).expanduser().resolve()
+        if not disk.is_file():
+            raise SystemExit(f"error: disk image not found: {args.disk}")
+        vm.disks[0].path = store.relative_path(vm, disk)
+        vm.disks[0].format = storage.detect_disk_format(disk)
+        vm.disks[0].managed = False
+        vm_dir = store.create(vm)
+        print(f"created {vm.name} ({vm.id})")
+        print(f"  config: {vm_dir / 'vm.toml'}")
+        print(f"  disk:   {disk} (existing {vm.disks[0].format})")
+    else:
+        base_dir = Path(args.disk_dir).expanduser() if args.disk_dir else None
+        disk = store.default_disk_path(vm, "disk0.qcow2", base_dir=base_dir)
+        vm.disks[0].path = store.relative_path(vm, disk)
+        vm_dir = store.create(vm)
+        size = presets.disk_size_for(args.preset, args.disk_size)
+        asyncio.run(storage.create_disk(disk, size))
+        print(f"created {vm.name} ({vm.id})")
+        print(f"  config: {vm_dir / 'vm.toml'}")
+        print(f"  disk:   {disk} ({size} GB)")
+
+    if vm.media:
+        print(f"  iso:    {vm.media[0].path}")
+    print(f"start it with: runciter start {vm.id[:8]}")
+    return 0
+
+
+def _cmd_info(args: argparse.Namespace) -> int:
+    store = _store()
+    vm = _resolve_vm(store, args.vm)
+    import tomli_w
+
+    print(f"# {vm.name} ({vm.id})")
+    print(tomli_w.dumps(vm.to_dict()), end="")
+    return 0
+
+
+def _cmd_status(args: argparse.Namespace) -> int:
+    store = _store()
+    if args.vm:
+        vm = _resolve_vm(store, args.vm)
+        print(f"{vm.name} ({vm.id[:8]}): {_state_summary(store, vm.id)}")
+        state = store.read_state(vm.id)
+        for key in ("pid", "display", "gl", "bus_address"):
+            if key in state and state[key] not in (None, ""):
+                print(f"  {key}: {state[key]}")
+        return 0
+    for vm in store.list_vms():
+        print(f"{vm.id[:8]}  {vm.name:<28} {_state_summary(store, vm.id)}")
+    return 0
+
+
+def _cmd_delete(args: argparse.Namespace) -> int:
+    store = _store()
+    vm = _resolve_vm(store, args.vm)
+    if _state_summary(store, vm.id).startswith("running"):
+        raise SystemExit("error: VM is running; stop it first")
+    external = store.external_disk_paths(vm)
+    store.delete(
+        vm.id,
+        remove_files=not args.keep_files,
+        remove_external_disks=bool(args.delete_external_disks),
+    )
+    print(f"deleted {vm.name} ({vm.id})")
+    if external and not args.keep_files and not args.delete_external_disks:
+        for path, _managed in external:
+            print(f"  kept external disk: {path}")
+    return 0
+
+
+# -- async commands ----------------------------------------------------------
+
+
+async def _cmd_start_async(args: argparse.Namespace) -> int:
+    store = _store()
+    vm = _resolve_vm(store, args.vm)
+    manager = VmManager(store)
+    instance = manager.instance(vm.id)
+
+    finished = asyncio.Event()
+
+    def on_event(event: object) -> None:
+        if isinstance(event, StateChanged) and event.vm_id == vm.id:
+            suffix = f" ({event.detail})" if event.detail else ""
+            print(f"[{event.state.value}]{suffix}", flush=True)
+            if event.state in (VmState.STOPPED, VmState.ERROR):
+                finished.set()
+
+    unsubscribe = manager.events.subscribe(on_event)
+    interrupted = asyncio.Event()
+    loop = asyncio.get_running_loop()
+    with contextlib.suppress(NotImplementedError):
+        loop.add_signal_handler(signal.SIGINT, interrupted.set)
+
+    try:
+        await instance.start(
+            display="none" if args.headless else "dbus",
+            accel="tcg" if args.tcg else None,
+            serial="stdio" if args.headless else "socket",
+        )
+        waiter = asyncio.create_task(finished.wait())
+        interrupter = asyncio.create_task(interrupted.wait())
+        try:
+            await asyncio.wait(
+                {waiter, interrupter},
+                timeout=args.timeout,
+                return_when=asyncio.FIRST_COMPLETED,
+            )
+        finally:
+            for task in (waiter, interrupter):
+                task.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await task
+        print("stopping VM…", flush=True)
+        await instance.stop()
+    finally:
+        unsubscribe()
+    return 0 if instance.state != VmState.ERROR else 1
+
+
+async def _cmd_stop_async(args: argparse.Namespace) -> int:
+    store = _store()
+    vm = _resolve_vm(store, args.vm)
+    manager = VmManager(store)
+    instance = manager.instance(vm.id)
+    if not await instance.attach():
+        print(f"{vm.name} is not running")
+        return 0
+    await instance.stop(force=args.force)
+    print(f"stopped {vm.name}")
+    return 0
+
+
+def _cmd_start(args: argparse.Namespace) -> int:
+    return asyncio.run(_cmd_start_async(args))
+
+
+def _cmd_stop(args: argparse.Namespace) -> int:
+    return asyncio.run(_cmd_stop_async(args))
+
+
+def _cmd_console(args: argparse.Namespace) -> int:
+    store = _store()
+    vm = _resolve_vm(store, args.vm)
+    try:
+        from runciter.ui.console_window import open_console
+    except ImportError as exc:
+        raise SystemExit(f"error: console is not available: {exc}") from exc
+    return open_console(vm)
+
+
+def _cmd_snapshot(args: argparse.Namespace) -> int:
+    store = _store()
+    vm = _resolve_vm(store, args.vm)
+    if _state_summary(store, vm.id).startswith("running"):
+        raise SystemExit("error: snapshots require the VM to be stopped")
+    disk = _primary_disk(store, vm)
+    action = args.snapshot_command
+    if action == "list":
+        snapshots = asyncio.run(storage.list_snapshots(disk))
+        if not snapshots:
+            print("no snapshots")
+        for snap in snapshots:
+            print(f"{snap.tag:<32} {snap.date:<24} {snap.vm_size / 1024**3:.1f} GB")
+    elif action == "create":
+        asyncio.run(storage.create_snapshot(disk, args.name))
+        print(f"created snapshot {args.name!r} of {vm.name}")
+    elif action == "restore":
+        asyncio.run(storage.restore_snapshot(disk, args.name))
+        print(f"restored snapshot {args.name!r} of {vm.name}")
+    elif action == "delete":
+        asyncio.run(storage.delete_snapshot(disk, args.name))
+        print(f"deleted snapshot {args.name!r} of {vm.name}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = sys.argv[1:] if argv is None else argv
+    if not args:
+        # No subcommand: launch the GUI.
+        from runciter.app import RunciterApp
+
+        return RunciterApp().run([sys.argv[0]])
+    parsed = parser.parse_args(args)
+    if parsed.command is None:
+        parser.print_help()
+        return 0
+    try:
+        return int(parsed.func(parsed) or 0)
+    except ValidationError as exc:
+        print(f"error: invalid VM configuration: {exc}", file=sys.stderr)
+        return 2
+    except (storage.StorageError, RuntimeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        return 130
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

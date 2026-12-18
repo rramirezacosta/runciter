@@ -1,0 +1,34 @@
+{
+  "name": "runciter",
+  "buildsystem": "simple",
+  "build-options": {
+    "build-args": [
+      "--share=network"
+    ]
+  },
+  "build-commands": [
+    "install -d ${FLATPAK_DEST}/share/runciter",
+    "cp -r src/runciter ${FLATPAK_DEST}/share/runciter/runciter",
+    "pip3 install --no-deps --target ${FLATPAK_DEST}/share/runciter qemu-qmp tomli-w",
+    "install -Dm644 data/io.github.rramirezacosta.runciter.desktop ${FLATPAK_DEST}/share/applications/io.github.rramirezacosta.runciter.desktop",
+    "install -Dm644 data/io.github.rramirezacosta.runciter.metainfo.xml ${FLATPAK_DEST}/share/metainfo/io.github.rramirezacosta.runciter.metainfo.xml",
+    "install -Dm644 data/io.github.rramirezacosta.runciter.svg ${FLATPAK_DEST}/share/icons/hicolor/scalable/apps/io.github.rramirezacosta.runciter.svg",
+    "printf '#!/bin/sh\\nfor d in /app/lib/girepository-1.0 /app/lib/*/girepository-1.0; do [ -d \\\"$d\\\" ] && GI_TYPELIB_PATH=\\\"$d${GI_TYPELIB_PATH:+:$GI_TYPELIB_PATH}\\\"; done\\nexport GI_TYPELIB_PATH\\nexport PYTHONPATH=%s/share/runciter${PYTHONPATH:+:$PYTHONPATH}\\nexec python3 -m runciter \\\"$@\\\"\\n' ${FLATPAK_DEST} > ${FLATPAK_DEST}/bin/runciter",
+    "chmod +x ${FLATPAK_DEST}/bin/runciter"
+  ],
+  "sources": [
+    {
+      "type": "dir",
+      "path": "../../..",
+      "skip": [
+        ".git",
+        ".flatpak-builder",
+        ".venv",
+        "build",
+        "dist",
+        "__pycache__",
+        "*.pyc"
+      ]
+    }
+  ]
+}

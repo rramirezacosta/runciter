@@ -1,0 +1,16 @@
+{
+  "name": "libtpms",
+  "buildsystem": "simple",
+  "build-commands": [
+    "CFLAGS=\"-O2 -Wno-error\" ./autogen.sh --prefix=${FLATPAK_DEST} --disable-tests --with-openssl",
+    "make -j ${FLATPAK_BUILDER_N_JOBS}",
+    "make install"
+  ],
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://github.com/stefanberger/libtpms.git",
+      "tag": "v0.10.2"
+    }
+  ]
+}

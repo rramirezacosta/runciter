@@ -1,0 +1,648 @@
+"""New VM wizard: OS & installer, hardware, summary."""
+
+from __future__ import annotations
+
+import contextlib
+import logging
+import shlex
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
+
+from runciter.core import host, os_detect, presets, storage  # noqa: E402
+from runciter.ui.widgets import guest_tile, icon, label  # noqa: E402
+
+log = logging.getLogger(__name__)
+
+if TYPE_CHECKING:
+    from runciter.ui.main_window import MainWindow
+
+_PRESET_ICONS = {
+    "linux": "computer-symbolic",
+    "windows11": "emblem-system-symbolic",
+    "generic": "drive-harddisk-symbolic",
+}
+
+
+class _PresetCard(Gtk.ToggleButton):
+    def __init__(self, preset: presets.Preset, group: _PresetCard | None = None) -> None:
+        super().__init__()
+        self.preset = preset
+        if group is not None:
+            self.set_group(group)
+        self.add_css_class("preset-card")
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        box.set_margin_top(14)
+        box.set_margin_bottom(14)
+        box.set_margin_start(12)
+        box.set_margin_end(12)
+        badge = Gtk.Box()
+        badge.add_css_class("icon-badge")
+        badge.set_halign(Gtk.Align.CENTER)
+        badge.append(icon(_PRESET_ICONS.get(preset.id, "computer-symbolic"), 18))
+        box.append(badge)
+        title = label(preset.label, "preset-title", xalign=0.5)
+        title.set_halign(Gtk.Align.CENTER)
+        box.append(title)
+        desc = label(preset.description, "preset-desc", xalign=0.5)
+        desc.set_halign(Gtk.Align.CENTER)
+        desc.set_justify(Gtk.Justification.CENTER)
+        desc.set_wrap(True)
+        desc.set_max_width_chars(22)
+        box.append(desc)
+        if preset.experimental:
+            exp = label("Experimental", "preset-experimental", xalign=0.5)
+            exp.set_halign(Gtk.Align.CENTER)
+            box.append(exp)
+        self.set_child(box)
+
+
+class NewVmWizard(Adw.Dialog):
+    """Three-step dialog to create a VM."""
+
+    __gtype_name__ = "RunciterNewVmWizard"
+
+    def __init__(self, window: MainWindow) -> None:
+        super().__init__()
+        self.window = window
+        self.set_title("New Virtual Machine")
+        self.set_content_width(660)
+        self.set_content_height(640)
+        self.iso_path: str | None = None
+        self.iso_volume: str | None = None
+        self.disk_dir: Path | None = window.store.default_disks_dir()
+        self.existing_disk: Path | None = None
+        self.preset_id = presets.DEFAULT_PRESET
+        self._page = 0
+
+        toolbar = Adw.ToolbarView()
+        header = Adw.HeaderBar()
+        self._header_title = Adw.WindowTitle(title="New Virtual Machine", subtitle="Step 1 of 3")
+        header.set_title_widget(self._header_title)
+        self.back_button = Gtk.Button(label="Back")
+        self.back_button.add_css_class("pill-button")
+        self.back_button.connect("clicked", lambda *_: self._go(-1))
+        self.next_button = Gtk.Button(label="Next")
+        self.next_button.add_css_class("primary-button")
+        self.next_button.connect("clicked", lambda *_: self._go(1))
+        header.pack_start(self.back_button)
+        header.pack_end(self.next_button)
+        toolbar.add_top_bar(header)
+
+        content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+
+        self._step_dots: list[Gtk.Box] = []
+        dots_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        dots_row.set_halign(Gtk.Align.CENTER)
+        dots_row.set_margin_top(6)
+        dots_row.set_margin_bottom(4)
+        for _ in range(3):
+            dot = Gtk.Box()
+            dot.add_css_class("step-dot")
+            self._step_dots.append(dot)
+            dots_row.append(dot)
+        content_box.append(dots_row)
+
+        self.stack = Gtk.Stack()
+        self.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT)
+        self.stack.set_transition_duration(200)
+        self.stack.set_vexpand(True)
+        self.stack.set_margin_top(8)
+        self.stack.set_margin_bottom(16)
+        self.stack.set_margin_start(16)
+        self.stack.set_margin_end(16)
+        self.pages = [self._page_os(), self._page_hardware(), self._page_summary()]
+        for index, page in enumerate(self.pages):
+            self.stack.add_named(page, f"page-{index}")
+        content_box.append(self.stack)
+        toolbar.set_content(content_box)
+        self.set_child(toolbar)
+        drop = Gtk.DropTarget.new(Gio.File, Gdk.DragAction.COPY)
+        drop.connect("enter", self._on_drag_enter)
+        drop.connect("leave", self._on_drag_leave)
+        drop.connect("drop", self._on_iso_dropped)
+        self.add_controller(drop)
+        self._refresh_nav()
+
+    def _on_drag_enter(self, *_args) -> Gdk.DragAction:
+        self._iso_group.add_css_class("drop-hover")
+        return Gdk.DragAction.COPY
+
+    def _on_drag_leave(self, *_args) -> None:
+        self._iso_group.remove_css_class("drop-hover")
+
+    def _on_iso_dropped(
+        self, _target: Gtk.DropTarget, value: Gio.File, _x: float, _y: float
+    ) -> bool:
+        self._iso_group.remove_css_class("drop-hover")
+        path = value.get_path()
+        if path is None or Path(path).suffix.lower() not in (".iso", ".img"):
+            return False
+        self.iso_path = path
+        self.iso_volume = storage.iso_volume_label(Path(path))
+        self.iso_row.set_title(Path(path).name)
+        self._sync_iso_row()
+        if self.name_row.get_text() in ("", "New VM"):
+            self.name_row.set_text(
+                self.iso_volume.title() if self.iso_volume else Path(path).stem[:60]
+            )
+        self._sync_badge_preview()
+        return True
+
+    # -- pages -------------------------------------------------------------
+
+    def _page_os(self) -> Gtk.Widget:
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        page.append(label("What are you installing?", "wizard-title"))
+        page.append(
+            label(
+                "Pick a template; you can fine-tune hardware on the next page.",
+                "wizard-sub",
+            )
+        )
+
+        cards = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        cards.set_homogeneous(True)
+        group: _PresetCard | None = None
+        self.preset_cards: dict[str, _PresetCard] = {}
+        for preset in presets.PRESETS.values():
+            card = _PresetCard(preset, group)
+            group = group or card
+            card.connect("toggled", self._on_preset_toggled, preset.id)
+            self.preset_cards[preset.id] = card
+            cards.append(card)
+        self.preset_cards[self.preset_id].set_active(True)
+        page.append(cards)
+
+        iso_group = Adw.PreferencesGroup()
+        iso_group.set_title("Installer")
+        self._iso_group = iso_group
+        self.iso_row = Adw.ActionRow()
+        self.iso_row.set_title("No ISO selected")
+        self.iso_row.set_subtitle("Choose or drop an ISO/IMG file here, or install later.")
+        browse = Gtk.Button(label="Choose…")
+        browse.add_css_class("pill-button")
+        browse.set_valign(Gtk.Align.CENTER)
+        browse.connect("clicked", lambda *_: self._choose_iso())
+        self.iso_row.add_suffix(browse)
+        iso_group.add(self.iso_row)
+
+        self.install_later = Adw.SwitchRow()
+        self.install_later.set_title("Install later")
+        self.install_later.set_subtitle("Create the VM with an empty disk.")
+        self.install_later.connect("notify::active", lambda *_: self._sync_iso_row())
+        iso_group.add(self.install_later)
+        page.append(iso_group)
+        return page
+
+    def _page_hardware(self) -> Gtk.Widget:
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        page.append(label("Hardware", "wizard-title"))
+        page.append(label("You can change all of this later in the VM settings.", "wizard-sub"))
+
+        host_cpus = host.host_cpu_count()
+        host_ram_mb = host.host_memory_mb()
+        max_ram_mb = max(2048, (host_ram_mb // 512) * 512)
+        host_ram_gb = round(host_ram_mb / 1024, 1)
+
+        group = Adw.PreferencesGroup()
+        self.name_row = Adw.EntryRow()
+        self.name_row.set_title("Name")
+        self.name_row.set_text("New VM")
+        self._badge_preview_slot = Gtk.Box()
+        self._badge_preview_slot.set_valign(Gtk.Align.CENTER)
+        self.name_row.add_prefix(self._badge_preview_slot)
+        self.name_row.connect("changed", lambda *_: self._sync_badge_preview())
+        group.add(self.name_row)
+        self._sync_badge_preview()
+
+        self.cpus_row = Adw.SpinRow.new_with_range(1, max(host_cpus, 16), 1)
+        self.cpus_row.set_title("vCPUs")
+        self.cpus_row.set_subtitle(f"Host has {host_cpus} logical CPUs")
+        self.cpus_row.set_value(min(2, host_cpus))
+        group.add(self.cpus_row)
+
+        self.memory_row = Adw.SpinRow.new_with_range(512, max_ram_mb, 512)
+        self.memory_row.set_title("Memory (MB)")
+        self.memory_row.set_subtitle(f"Host has {host_ram_gb:g} GB RAM")
+        self.memory_row.set_value(min(4096, max_ram_mb))
+        group.add(self.memory_row)
+
+        chips_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        chips_box.set_valign(Gtk.Align.CENTER)
+        for gb in (2, 4, 8, 16):
+            mb = gb * 1024
+            if mb <= max_ram_mb:
+                chip = Gtk.Button(label=f"{gb} GB")
+                chip.add_css_class("ram-chip")
+                chip.connect("clicked", lambda _b, val=mb: self.memory_row.set_value(val))
+                chips_box.append(chip)
+        if chips_box.get_first_child() is not None:
+            quick_row = Adw.ActionRow(title="Quick memory presets")
+            quick_row.add_suffix(chips_box)
+            group.add(quick_row)
+
+        self.disk_row = Adw.SpinRow.new_with_range(4, 1024, 1)
+        self.disk_row.set_title("Disk size (GB)")
+        self.disk_row.set_value(32)
+        self.disk_row.connect("notify::value", lambda *_: self._sync_disk_rows())
+        page.append(group)
+
+        storage_group = Adw.PreferencesGroup(title="Storage")
+        self.use_existing_disk = Adw.SwitchRow(
+            title="Use existing disk image",
+            subtitle="Attach an existing qcow2 or raw image instead of creating one",
+        )
+        self.use_existing_disk.connect("notify::active", lambda *_: self._sync_disk_rows())
+        storage_group.add(self.use_existing_disk)
+
+        storage_group.add(self.disk_row)
+
+        self.disk_location_row = Adw.ActionRow(title="Disk location")
+        self._disk_reset_btn = Gtk.Button(label="Default")
+        self._disk_reset_btn.add_css_class("pill-button")
+        self._disk_reset_btn.set_valign(Gtk.Align.CENTER)
+        self._disk_reset_btn.connect("clicked", lambda *_: self._set_disk_dir(None))
+        disk_dir_btn = Gtk.Button(label="Choose…")
+        disk_dir_btn.add_css_class("pill-button")
+        disk_dir_btn.set_valign(Gtk.Align.CENTER)
+        disk_dir_btn.connect("clicked", lambda *_: self._choose_disk_dir())
+        self.disk_location_row.add_suffix(self._disk_reset_btn)
+        self.disk_location_row.add_suffix(disk_dir_btn)
+        storage_group.add(self.disk_location_row)
+
+        self.existing_disk_row = Adw.ActionRow(
+            title="No disk image selected",
+            subtitle="Choose an existing .qcow2, .raw, or .img file",
+        )
+        existing_btn = Gtk.Button(label="Choose…")
+        existing_btn.add_css_class("pill-button")
+        existing_btn.set_valign(Gtk.Align.CENTER)
+        existing_btn.connect("clicked", lambda *_: self._choose_existing_disk())
+        self.existing_disk_row.add_suffix(existing_btn)
+        storage_group.add(self.existing_disk_row)
+
+        page.append(storage_group)
+        self._sync_disk_rows()
+
+        scrolled = Gtk.ScrolledWindow()
+        scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scrolled.set_child(page)
+        return scrolled
+
+    def _page_summary(self) -> Gtk.Widget:
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        page.append(label("Summary", "wizard-title"))
+        page.append(label("Review and create the VM.", "wizard-sub"))
+        self.summary_group = Adw.PreferencesGroup()
+        self.summary_name = Adw.ActionRow()
+        self.summary_name.set_title("Name")
+        self.summary_preset = Adw.ActionRow()
+        self.summary_preset.set_title("Template")
+        self.summary_cpu = Adw.ActionRow()
+        self.summary_cpu.set_title("CPU / memory")
+        self.summary_disk = Adw.ActionRow()
+        self.summary_disk.set_title("Disk")
+        self.summary_iso = Adw.ActionRow()
+        self.summary_iso.set_title("Installer")
+        for row in (
+            self.summary_name,
+            self.summary_preset,
+            self.summary_cpu,
+            self.summary_disk,
+            self.summary_iso,
+        ):
+            self.summary_group.add(row)
+        page.append(self.summary_group)
+        self.summary_note = label("", "wizard-sub")
+        self.summary_note.set_wrap(True)
+        page.append(self.summary_note)
+
+        self.run_after = Gtk.CheckButton(label="Start the VM after creating it")
+        self.run_after.set_active(True)
+        self.run_after.set_margin_top(4)
+        page.append(self.run_after)
+
+        self.argv_expander = Gtk.Expander(label="QEMU command preview")
+        self.argv_expander.set_margin_top(8)
+        self.argv_label = Gtk.Label(xalign=0.0)
+        self.argv_label.set_selectable(True)
+        self.argv_label.set_wrap(True)
+        self.argv_label.add_css_class("log-line")
+        argv_scroll = Gtk.ScrolledWindow()
+        argv_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        argv_scroll.set_size_request(-1, 150)
+        argv_scroll.set_child(self.argv_label)
+        self.argv_expander.set_child(argv_scroll)
+        page.append(self.argv_expander)
+        return page
+
+    # -- behaviour -----------------------------------------------------------
+
+    def _on_preset_toggled(self, card: _PresetCard, preset_id: str) -> None:
+        if not card.get_active():
+            return
+        self.preset_id = preset_id
+        if not hasattr(self, "cpus_row"):
+            return  # page 2 is still being built
+        preset = presets.get_preset(preset_id)
+        self.cpus_row.set_value(preset.cpus)
+        self.memory_row.set_value(preset.memory_mb)
+        self.disk_row.set_value(preset.disk_gb)
+        self._sync_badge_preview()
+
+    def _effective_os_hint(self) -> str:
+        preset = presets.get_preset(self.preset_id)
+        iso = None if self.install_later.get_active() else self.iso_path
+        volume = None if self.install_later.get_active() else self.iso_volume
+        return os_detect.detect_os_hint(
+            iso_path=iso,
+            volume_label=volume,
+            name=self.name_row.get_text().strip(),
+            fallback=preset.os_hint,
+        )
+
+    def _sync_badge_preview(self) -> None:
+        if not hasattr(self, "_badge_preview_slot"):
+            return
+        while (child := self._badge_preview_slot.get_first_child()) is not None:
+            self._badge_preview_slot.remove(child)
+        name = self.name_row.get_text().strip() or "New VM"
+        self._badge_preview_slot.append(guest_tile(name, self._effective_os_hint(), 36))
+
+    def _sync_iso_row(self) -> None:
+        later = self.install_later.get_active()
+        if later:
+            self.iso_row.set_sensitive(False)
+            self.iso_row.set_subtitle("Install later: the VM boots from its disk.")
+        else:
+            self.iso_row.set_sensitive(True)
+            self.iso_row.set_subtitle(
+                self.iso_path or "Choose or drop an ISO/IMG file here, or install later."
+            )
+
+    def _sync_disk_rows(self) -> None:
+        existing = self.use_existing_disk.get_active()
+        self.disk_row.set_visible(not existing)
+        self.disk_location_row.set_visible(not existing)
+        self.existing_disk_row.set_visible(existing)
+        if not existing:
+            target = self.disk_dir or self.window.store.paths.vms_dir
+            free = storage.free_space_bytes(target)
+            free_gb = free / 1024**3 if free is not None else None
+            label_path = str(self.disk_dir) if self.disk_dir is not None else "Default (VM folder)"
+            if free_gb is not None:
+                warn = " · low free space" if self.disk_row.get_value() > free_gb else ""
+                self.disk_location_row.set_subtitle(
+                    f"{label_path} · {free_gb:.1f} GB free{warn}"
+                )
+            else:
+                self.disk_location_row.set_subtitle(label_path)
+            self._disk_reset_btn.set_visible(self.disk_dir is not None)
+        elif self.existing_disk is not None:
+            fmt = storage.detect_disk_format(self.existing_disk)
+            self.existing_disk_row.set_title(self.existing_disk.name)
+            self.existing_disk_row.set_subtitle(f"{fmt} · {self.existing_disk.parent}")
+
+    def _set_disk_dir(self, path: Path | None) -> None:
+        self.disk_dir = path
+        self._sync_disk_rows()
+
+    def _choose_disk_dir(self) -> None:
+        dialog = Gtk.FileDialog(title="Choose disk image folder")
+        dialog.select_folder(self.window, None, self._on_disk_dir_chosen)
+
+    def _on_disk_dir_chosen(self, dialog: Gtk.FileDialog, result) -> None:
+        try:
+            folder = dialog.select_folder_finish(result)
+        except GLib.Error:
+            return
+        path = folder.get_path()
+        if path:
+            self._set_disk_dir(Path(path))
+
+    def _choose_existing_disk(self) -> None:
+        dialog = Gtk.FileDialog(title="Choose an existing disk image")
+        filters = Gio.ListStore.new(Gtk.FileFilter)
+        disk_filter = Gtk.FileFilter()
+        disk_filter.set_name("Disk images (*.qcow2, *.raw, *.img)")
+        for pattern in ("*.qcow2", "*.raw", "*.img"):
+            disk_filter.add_pattern(pattern)
+        filters.append(disk_filter)
+        dialog.set_filters(filters)
+        dialog.set_default_filter(disk_filter)
+        dialog.open(self.window, None, self._on_existing_disk_chosen)
+
+    def _on_existing_disk_chosen(self, dialog: Gtk.FileDialog, result) -> None:
+        try:
+            file: Gio.File = dialog.open_finish(result)
+        except GLib.Error:
+            return
+        path = file.get_path()
+        if path:
+            self.existing_disk = Path(path)
+            self._sync_disk_rows()
+
+    def _target_disk_path(self, vm_id: str) -> Path:
+        if self.use_existing_disk.get_active() and self.existing_disk is not None:
+            return self.existing_disk
+        if self.disk_dir is not None:
+            return self.disk_dir / vm_id / "disk0.qcow2"
+        return self.window.store.vm_dir(vm_id) / "disks" / "disk0.qcow2"
+
+    def _choose_iso(self) -> None:
+        dialog = Gtk.FileDialog(title="Choose an installer ISO")
+        filters = Gio.ListStore.new(Gtk.FileFilter)
+        iso_filter = Gtk.FileFilter()
+        iso_filter.set_name("Disk images")
+        iso_filter.add_pattern("*.iso")
+        iso_filter.add_pattern("*.img")
+        filters.append(iso_filter)
+        dialog.set_filters(filters)
+        dialog.set_default_filter(iso_filter)
+        dialog.open(self.window, None, self._on_iso_chosen)
+
+    def _on_iso_chosen(self, dialog: Gtk.FileDialog, result) -> None:
+        try:
+            file: Gio.File = dialog.open_finish(result)
+        except GLib.Error:
+            return
+        path = file.get_path()
+        if path is None:
+            return
+        self.iso_path = path
+        self.iso_volume = storage.iso_volume_label(Path(path))
+        self.iso_row.set_title(Path(path).name)
+        self._sync_iso_row()
+        if self.name_row.get_text() in ("", "New VM"):
+            stem = Path(path).stem
+            self.name_row.set_text(self.iso_volume.title() if self.iso_volume else stem[:60])
+        self._sync_badge_preview()
+
+    def _go(self, delta: int) -> None:
+        if delta > 0 and self._page == len(self.pages) - 1:
+            self._create()
+            return
+        self._page = max(0, min(len(self.pages) - 1, self._page + delta))
+        self.stack.set_visible_child_name(f"page-{self._page}")
+        if self._page == len(self.pages) - 1:
+            self._fill_summary()
+        self._refresh_nav()
+
+    def _refresh_nav(self) -> None:
+        self.back_button.set_sensitive(self._page > 0)
+        self.next_button.set_label("Create" if self._page == len(self.pages) - 1 else "Next")
+        self._header_title.set_subtitle(f"Step {self._page + 1} of {len(self.pages)}")
+        for idx, dot in enumerate(self._step_dots):
+            if idx == self._page:
+                dot.add_css_class("step-dot-active")
+            else:
+                dot.remove_css_class("step-dot-active")
+
+    def _fill_summary(self) -> None:
+        preset = presets.get_preset(self.preset_id)
+        self.summary_name.set_subtitle(self.name_row.get_text() or "New VM")
+        self.summary_preset.set_subtitle(preset.label)
+        self.summary_cpu.set_subtitle(
+            f"{int(self.cpus_row.get_value())} vCPU · {int(self.memory_row.get_value())} MB RAM"
+        )
+        if self.use_existing_disk.get_active():
+            if self.existing_disk is not None:
+                fmt = storage.detect_disk_format(self.existing_disk)
+                self.summary_disk.set_subtitle(f"Existing ({fmt}) · {self.existing_disk}")
+            else:
+                self.summary_disk.set_subtitle("No disk image selected")
+        else:
+            loc = str(self.disk_dir) if self.disk_dir is not None else "Default VM folder"
+            self.summary_disk.set_subtitle(f"{int(self.disk_row.get_value())} GB qcow2 · {loc}")
+        if self.install_later.get_active():
+            self.summary_iso.set_subtitle("Install later (no ISO)")
+        else:
+            self.summary_iso.set_subtitle(self.iso_path or "No ISO selected")
+        if preset.experimental:
+            self.summary_note.set_text(
+                "Windows 11 support is experimental: Secure Boot and a virtual TPM "
+                "are configured, but the install flow is not fully verified yet."
+            )
+        else:
+            self.summary_note.set_text("")
+        self.argv_label.set_text(self._preview_argv())
+
+    def _preview_argv(self) -> str:
+        """The exact QEMU argv the VM would launch with (same builder as the engine)."""
+        from runciter.core import qemu_args
+        from runciter.core.store import Paths
+
+        name = self.name_row.get_text().strip() or "New VM"
+        iso = None if self.install_later.get_active() else self.iso_path
+        arch = host.host_arch()
+        vm = presets.build_vm(
+            name,
+            preset_id=self.preset_id,
+            arch=arch,
+            iso_path=iso,
+            cpus=int(self.cpus_row.get_value()),
+            memory_mb=int(self.memory_row.get_value()),
+        )
+        paths = Paths.default()
+        vm_dir = paths.vm_dir(vm.id)
+        runtime_dir = paths.runtime_vm_dir(vm.id)
+        firmware = (
+            host.find_firmware(arch, secure_boot=vm.system.secure_boot)
+            if vm.system.firmware == "uefi"
+            else None
+        )
+        disk_path = self._target_disk_path(vm.id)
+        if self.use_existing_disk.get_active() and self.existing_disk is not None:
+            vm.disks[0].format = storage.detect_disk_format(self.existing_disk)
+        runtime = qemu_args.RuntimePaths(
+            vm_dir=vm_dir,
+            runtime_dir=runtime_dir,
+            log_path=vm_dir / "logs" / "qemu.log",
+            nvram_path=vm_dir / "nvram.fd",
+            disk_paths=(disk_path,),
+            media_paths=(Path(self.iso_path),) if iso and self.iso_path else (),
+        )
+        options = qemu_args.LaunchOptions(
+            qemu_binary=host.find_qemu_binary(arch) or f"qemu-system-{arch.replace('_', '-')}",
+            accel=qemu_args.accel_for(),
+            display="dbus",
+            gl=qemu_args.effective_gl(vm, host.gl_available()),
+            firmware=firmware,
+        )
+        return shlex.join(qemu_args.build_argv(vm, runtime, options))
+
+    def _create(self) -> None:
+        use_existing = self.use_existing_disk.get_active()
+        if use_existing and (self.existing_disk is None or not self.existing_disk.is_file()):
+            self.window._toast("Choose an existing disk image first")
+            return
+
+        name = self.name_row.get_text().strip() or "New VM"
+        iso = None if self.install_later.get_active() else self.iso_path
+        arch = host.host_arch()
+        try:
+            vm = presets.build_vm(
+                name,
+                preset_id=self.preset_id,
+                arch=arch,
+                iso_path=iso,
+                cpus=int(self.cpus_row.get_value()),
+                memory_mb=int(self.memory_row.get_value()),
+            )
+        except Exception as exc:  # noqa: BLE001 - surfaced in a toast
+            log.exception("Wizard: could not build VM %r", name)
+            self.window._toast(f"Could not create the VM: {exc}")
+            return
+
+        vm.os_hint = self._effective_os_hint()
+        disk = self._target_disk_path(vm.id)
+        vm.disks[0].path = self.window.store.relative_path(vm, disk)
+        if use_existing:
+            vm.disks[0].format = storage.detect_disk_format(disk)
+            vm.disks[0].managed = False
+
+        disk_gb = int(self.disk_row.get_value())
+        try:
+            self.window.store.create(vm)
+        except Exception as exc:  # noqa: BLE001
+            log.exception("Wizard: could not save VM %r", vm.name)
+            self.window._toast(f"Could not save the VM: {exc}")
+            return
+
+        def done(_result: object) -> None:
+            self.window.reload_vms()
+            self.window.select_vm(vm.id)
+            self.window._toast(f"Created {vm.name}")
+            with contextlib.suppress(Exception):
+                self.close()
+            manager = self.window.bridge.manager
+            if self.run_after.get_active() and manager is not None:
+                self.window.bridge.submit(
+                    manager.start(vm.id),
+                    on_done=lambda _result: self.window.open_console_for(vm.id),
+                    on_error=lambda exc: self.window._toast(f"Could not start {vm.name}: {exc}"),
+                )
+
+        def failed(exc: BaseException) -> None:
+            self.next_button.set_sensitive(True)
+            self.next_button.set_child(None)
+            self.next_button.set_label("Create")
+            self.window._toast(f"Could not create the disk: {exc}")
+
+        if use_existing:
+            done(None)
+            return
+
+        self.next_button.set_sensitive(False)
+        busy = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=7)
+        busy.append(Gtk.Spinner(spinning=True))
+        busy.append(Gtk.Label(label="Creating…"))
+        self.next_button.set_child(busy)
+        self.window.bridge.submit(storage.create_disk(disk, disk_gb), on_done=done, on_error=failed)

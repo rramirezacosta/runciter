@@ -1,0 +1,709 @@
+"""Detail pane: hero, action cluster, live stat cards, snapshots and logs."""
+
+from __future__ import annotations
+
+import time
+from collections import deque
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+gi.require_version("Pango", "1.0")
+
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
+
+from runciter.core import os_detect, storage  # noqa: E402
+from runciter.core.events import StatsTick, VmState  # noqa: E402
+from runciter.core.models import VmConfig  # noqa: E402
+from runciter.ui.theme import current_palette  # noqa: E402
+from runciter.ui.widgets import (  # noqa: E402
+    StatCard,
+    button,
+    guest_tile,
+    icon,
+    icon_button,
+    label,
+    state_pill,
+    text_pill,
+)
+
+if TYPE_CHECKING:
+    from runciter.ui.main_window import MainWindow
+
+_STATE_TITLE = {
+    VmState.RUNNING: "Running",
+    VmState.PAUSED: "Paused",
+    VmState.STARTING: "Starting",
+    VmState.STOPPING: "Stopping",
+    VmState.ERROR: "Error",
+    VmState.STOPPED: "Stopped",
+}
+
+_PILL_STATE = {
+    VmState.RUNNING: "running",
+    VmState.PAUSED: "paused",
+    VmState.STARTING: "paused",
+    VmState.STOPPING: "paused",
+    VmState.ERROR: "stopped",
+    VmState.STOPPED: "stopped",
+}
+
+_MAX_LOG_LINES = 8
+
+
+def _format_uptime(seconds: float) -> str:
+    total = max(0, int(seconds))
+    if total < 60:
+        return f"{total}s"
+    minutes, _sec = divmod(total, 60)
+    hours, minutes = divmod(minutes, 60)
+    if hours:
+        return f"{hours}h {minutes}m"
+    return f"{minutes}m"
+
+
+class VmDetail(Gtk.Box):
+    """Everything right of the sidebar for the selected VM."""
+
+    def __init__(self, window: MainWindow) -> None:
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        self.window = window
+        self.vm: VmConfig | None = None
+        self.state = VmState.STOPPED
+        self.state_detail = ""
+        self._log_lines: deque[str] = deque(maxlen=_MAX_LOG_LINES)
+        self._started_at: dict[str, float] = {}
+        self._uptime_source = 0
+        self.set_margin_start(26)
+        self.set_margin_end(26)
+        self.set_margin_top(14)
+        self.set_margin_bottom(28)
+        self.set_valign(Gtk.Align.START)
+
+        # hero
+        self._hero = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
+        self._hero_tile_slot = Gtk.Box()
+        self._hero_tile_slot.set_halign(Gtk.Align.START)
+        self._hero_tile_slot.set_valign(Gtk.Align.CENTER)
+        self._hero_tile_slot.set_hexpand(False)
+        self._hero.append(self._hero_tile_slot)
+
+        hero_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        hero_col.set_hexpand(True)
+        hero_col.set_valign(Gtk.Align.CENTER)
+        self._hero_title = label("", "hero-title")
+        self._hero_badges = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=7)
+        self._hero_os = label("", "hero-sub")
+        hero_col.append(self._hero_title)
+        hero_col.append(self._hero_badges)
+        hero_col.append(self._hero_os)
+        self._hero.append(hero_col)
+
+        self._hero_preview_slot = Gtk.Box()
+        self._hero_preview_slot.set_halign(Gtk.Align.END)
+        self._hero_preview_slot.set_valign(Gtk.Align.CENTER)
+        self._hero_preview_slot.set_hexpand(False)
+        self._hero.append(self._hero_preview_slot)
+        self.append(self._hero)
+
+        # actions
+        self._actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self.append(self._actions)
+
+        # stats
+        palette = current_palette()
+        stats_grid = Gtk.Grid()
+        stats_grid.set_column_homogeneous(True)
+        stats_grid.set_column_spacing(14)
+        stats_grid.set_row_spacing(14)
+        self.cpu_card = StatCard("CPU", palette["accent"])
+        self.mem_card = StatCard("Memory", palette["info"])
+        self.disk_card = StatCard("Storage", palette["accent"], spark=False, meter=True)
+        self.net_card = StatCard("Network", palette["teal"])
+        stats_grid.attach(self.cpu_card, 0, 0, 1, 1)
+        stats_grid.attach(self.mem_card, 1, 0, 1, 1)
+        stats_grid.attach(self.disk_card, 0, 1, 1, 1)
+        stats_grid.attach(self.net_card, 1, 1, 1, 1)
+        self.append(stats_grid)
+
+        # balanced two-column cards: Snapshots + QEMU output
+        bottom = Gtk.Grid()
+        bottom.set_column_homogeneous(True)
+        bottom.set_column_spacing(14)
+        self._snapshots_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=9)
+        self._snapshots_card.add_css_class("card")
+        self._snapshots_card.set_hexpand(True)
+        self._log_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self._log_card.add_css_class("card")
+        self._log_card.set_hexpand(True)
+        bottom.attach(self._snapshots_card, 0, 0, 1, 1)
+        bottom.attach(self._log_card, 1, 0, 1, 1)
+        self.append(bottom)
+
+        # full-width hardware card
+        self._hardware_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        self._hardware_card.add_css_class("card")
+        self.append(self._hardware_card)
+
+        self.set_visible(False)
+
+    # -- public API -------------------------------------------------------
+
+    def apply_palette(self, palette: dict[str, str]) -> None:
+        self.cpu_card.set_color(palette["accent"])
+        self.mem_card.set_color(palette["info"])
+        self.disk_card.set_color(palette["accent"])
+        self.net_card.set_color(palette["teal"])
+
+    def load(self, vm: VmConfig, state: VmState, detail: str = "") -> None:
+        self.vm = vm
+        self.state = state
+        self.state_detail = detail
+        if state == VmState.RUNNING and vm.id not in self._started_at:
+            self._started_at[vm.id] = time.monotonic()
+        elif state in (VmState.STOPPED, VmState.ERROR):
+            self._started_at.pop(vm.id, None)
+        self._sync_uptime_timer()
+        self._hero_title.set_text(vm.name)
+        self._hero_os.set_text(self._os_line(vm))
+        self._clear(self._hero_tile_slot)
+        self._hero_tile_slot.append(guest_tile(vm.name, vm.os_hint, 64))
+        self._rebuild_preview()
+        self._rebuild_badges()
+        self._rebuild_actions()
+        self._rebuild_stats()
+        self._rebuild_hardware()
+        self._rebuild_logs()
+        self._rebuild_snapshots()
+        self.set_visible(True)
+
+    def refresh_preview(self) -> None:
+        if self.vm is not None:
+            self._rebuild_preview()
+
+    def update_state(self, state: VmState, detail: str = "") -> None:
+        if self.vm is None:
+            return
+        self.state = state
+        self.state_detail = detail
+        if state == VmState.RUNNING and self.vm.id not in self._started_at:
+            self._started_at[self.vm.id] = time.monotonic()
+        elif state in (VmState.STOPPED, VmState.ERROR):
+            self._started_at.pop(self.vm.id, None)
+        self._sync_uptime_timer()
+        self._rebuild_badges()
+        self._rebuild_actions()
+        self._update_stats_labels()
+        self._rebuild_snapshots()
+        if state == VmState.STOPPED:
+            self._rebuild_logs()
+            self._rebuild_preview()
+
+    def _sync_uptime_timer(self) -> None:
+        if self._uptime_source:
+            GLib.source_remove(self._uptime_source)
+            self._uptime_source = 0
+        if self.vm is not None and self.state == VmState.RUNNING:
+            self._uptime_source = GLib.timeout_add_seconds(15, self._on_uptime_tick)
+
+    def _on_uptime_tick(self) -> bool:
+        if self.vm is None or self.state != VmState.RUNNING:
+            self._uptime_source = 0
+            return GLib.SOURCE_REMOVE
+        self._rebuild_badges()
+        return GLib.SOURCE_CONTINUE
+
+    def update_stats(self, tick: StatsTick) -> None:
+        if self.vm is None or self.state not in (VmState.RUNNING, VmState.PAUSED):
+            return
+        self.cpu_card.push(max(0.0, min(100.0, tick.cpu_percent)))
+        self.cpu_card.update(
+            f"{tick.cpu_percent:.0f}%", f"{self.vm.cpu.count} vCPU · live", active=True
+        )
+        self.mem_card.push(tick.rss_mb)
+        pct = round(tick.rss_mb / self.vm.memory.mb * 100) if self.vm.memory.mb else 0
+        self.mem_card.update(
+            f"{tick.rss_mb / 1024:.1f} / {self.vm.memory.mb / 1024:g} GB",
+            f"{pct}% used",
+            active=True,
+        )
+        self.mem_card.push_fraction(min(1.0, pct / 100))
+
+    def append_log(self, line: str) -> None:
+        """Append a live QEMU log line to the output card."""
+        if self.vm is None or not hasattr(self, "_log_lines_box"):
+            return
+        text = line.rstrip()
+        if not text:
+            return
+        self._log_lines.append(text)
+        self._render_log_lines()
+
+    # -- helpers ----------------------------------------------------------
+
+    def _thumbnail_path(self, vm_id: str) -> Path:
+        return self.window.store.paths.cache_dir / "thumbnails" / f"{vm_id}.png"
+
+    def _rebuild_preview(self) -> None:
+        assert self.vm is not None
+        self._clear(self._hero_preview_slot)
+        thumb = self._thumbnail_path(self.vm.id)
+        if not thumb.is_file():
+            self._hero_preview_slot.set_visible(False)
+            return
+        picture = Gtk.Picture.new_for_filename(str(thumb))
+        picture.set_content_fit(Gtk.ContentFit.COVER)
+        picture.set_size_request(144, 88)
+        frame = Gtk.Box()
+        frame.add_css_class("preview-frame")
+        frame.set_overflow(Gtk.Overflow.HIDDEN)
+        frame.append(picture)
+        frame.set_tooltip_text("Last console preview — click to open console")
+        click = Gtk.GestureClick()
+        click.connect("pressed", lambda *_: self.window.activate_action("win.console", None))
+        frame.add_controller(click)
+        self._hero_preview_slot.append(frame)
+        self._hero_preview_slot.set_visible(True)
+
+    @staticmethod
+    def _os_line(vm: VmConfig) -> str:
+        badge = os_detect.resolve_badge(vm.os_hint, vm.name)
+        parts = [badge.label, vm.system.machine]
+        if vm.media:
+            parts.append(Path(vm.media[0].path).name)
+        return " · ".join(parts)
+
+    def _rebuild_badges(self) -> None:
+        assert self.vm is not None
+        self._clear(self._hero_badges)
+        state_text = _STATE_TITLE[self.state]
+        if self.state == VmState.RUNNING and self.vm.id in self._started_at:
+            elapsed = time.monotonic() - self._started_at[self.vm.id]
+            state_text = f"{state_text} · {_format_uptime(elapsed)}"
+        self._hero_badges.append(state_pill(_PILL_STATE[self.state], state_text))
+        self._hero_badges.append(
+            text_pill("UEFI" if self.vm.system.firmware == "uefi" else "BIOS", "pill-neutral")
+        )
+        self._hero_badges.append(text_pill(self.vm.system.arch, "pill-neutral"))
+        if self.vm.system.secure_boot:
+            self._hero_badges.append(text_pill("Secure Boot", "pill-neutral"))
+        if self.vm.system.tpm:
+            self._hero_badges.append(text_pill("vTPM", "pill-experimental"))
+        if self.vm.os_hint.startswith("windows"):
+            self._hero_badges.append(text_pill("Experimental", "pill-experimental"))
+
+    def _clear(self, box: Gtk.Box) -> None:
+        while (child := box.get_first_child()) is not None:
+            box.remove(child)
+
+    def _action(
+        self,
+        text: str | None,
+        icon_name: str | None,
+        css: str,
+        action: str,
+        tooltip: str | None = None,
+    ) -> Gtk.Button:
+        btn = button(text, icon_name, css, tooltip=tooltip)
+        btn.connect("clicked", lambda *_: self.window.activate_action(f"win.{action}", None))
+        return btn
+
+    def _overflow_menu(self, *, running: bool, busy: bool = False) -> Gtk.MenuButton:
+        menu = Gio.Menu()
+        if running or busy:
+            power = Gio.Menu()
+            power.append("Force Stop", "win.force-stop")
+            menu.append_section(None, power)
+        manage = Gio.Menu()
+        manage.append("Edit Settings…", "win.edit")
+        manage.append("Show in Files", "win.show-files")
+        menu.append_section(None, manage)
+        if not running and not busy:
+            danger = Gio.Menu()
+            danger.append("Delete VM…", "win.delete")
+            menu.append_section(None, danger)
+        btn = Gtk.MenuButton()
+        btn.set_icon_name("view-more-symbolic")
+        btn.add_css_class("action-menu")
+        btn.set_tooltip_text("More actions")
+        btn.set_menu_model(menu)
+        return btn
+
+    def _rebuild_actions(self) -> None:
+        assert self.vm is not None
+        self._clear(self._actions)
+        state = self.state
+        if state == VmState.RUNNING:
+            self._actions.append(
+                self._action(
+                    "Open Console", "utilities-terminal-symbolic", "primary-button", "console"
+                )
+            )
+            self._actions.append(
+                self._action("Pause", "media-playback-pause-symbolic", "action-button", "pause")
+            )
+            self._actions.append(
+                self._action(
+                    "Stop",
+                    "media-playback-stop-symbolic",
+                    "action-button",
+                    "stop",
+                    tooltip="Shut down the guest (graceful)",
+                )
+            )
+            self._actions.append(self._overflow_menu(running=True))
+        elif state == VmState.PAUSED:
+            self._actions.append(
+                self._action("Resume", "media-playback-start-symbolic", "primary-button", "resume")
+            )
+            self._actions.append(
+                self._action(
+                    "Open Console", "utilities-terminal-symbolic", "action-button", "console"
+                )
+            )
+            self._actions.append(
+                self._action("Stop", "media-playback-stop-symbolic", "action-button", "stop")
+            )
+            self._actions.append(self._overflow_menu(running=True))
+        elif state in (VmState.STARTING, VmState.STOPPING):
+            btn = Gtk.Button()
+            btn.add_css_class("action-button")
+            btn.set_valign(Gtk.Align.CENTER)
+            inner = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=7)
+            spinner = Gtk.Spinner(spinning=True)
+            inner.append(spinner)
+            inner.append(
+                Gtk.Label(label="Starting…" if state == VmState.STARTING else "Stopping…")
+            )
+            btn.set_child(inner)
+            btn.set_sensitive(False)
+            self._actions.append(btn)
+            self._actions.append(
+                self._action(
+                    "Force Stop",
+                    "process-stop-symbolic",
+                    "action-button",
+                    "force-stop",
+                    tooltip="Terminate QEMU immediately",
+                )
+            )
+        else:
+            self._actions.append(
+                self._action("Run", "media-playback-start-symbolic", "primary-button", "start")
+            )
+            self._actions.append(
+                self._action("Show in Files", "folder-symbolic", "action-button", "show-files")
+            )
+            self._actions.append(self._overflow_menu(running=False))
+
+    def _rebuild_stats(self) -> None:
+        for card in (self.cpu_card, self.mem_card, self.net_card):
+            card.reset()
+        self.disk_card.reset()
+        self._update_stats_labels()
+
+    def _update_stats_labels(self) -> None:
+        if self.vm is None:
+            return
+        if self.state == VmState.RUNNING:
+            self.cpu_card.update("…", f"{self.vm.cpu.count} vCPU · KVM", active=True)
+            self.mem_card.update("…", "measuring", active=True)
+            self.net_card.update(self._net_label(), self._net_sub(), active=True)
+        elif self.state == VmState.PAUSED:
+            self.cpu_card.update("0%", "paused", active=True)
+            self.mem_card.update("…", "held in RAM", active=True)
+            self.net_card.update(self._net_label(), "paused", active=False)
+        else:
+            self.cpu_card.update("—", "not running", active=False)
+            self.mem_card.update(
+                f"0 / {self.vm.memory.mb / 1024:g} GB", "not running", active=False
+            )
+            self.net_card.update(self._net_label(), "idle", active=False)
+        self._update_disk_card()
+
+    def _update_disk_card(self) -> None:
+        assert self.vm is not None
+        disk_cfg = self.vm.disks[0] if self.vm.disks else None
+        disk = self.window.store.resolve_path(self.vm, disk_cfg.path) if disk_cfg else None
+        if disk is None or disk_cfg is None:
+            self.disk_card.update("—", "no disk configured", active=False)
+            self.disk_card.set_tooltip_text(None)
+            self.disk_card.push_fraction(0.0)
+            return
+        self.disk_card.set_tooltip_text(str(disk))
+        try:
+            size = disk.stat().st_size
+            used_gb = size / 1024**3
+            virtual = (
+                storage.qcow2_virtual_size(disk) if disk_cfg.format == "qcow2" else size
+            )
+            if virtual and virtual > 0:
+                virtual_gb = virtual / 1024**3
+                fraction = min(1.0, size / virtual)
+                self.disk_card.update(
+                    f"{used_gb:.1f} / {virtual_gb:g} GB",
+                    f"{disk.name} · on disk",
+                    active=True,
+                )
+                self.disk_card.push_fraction(fraction)
+            else:
+                self.disk_card.update(f"{used_gb:.1f} GB", f"{disk.name} · on disk", active=True)
+                self.disk_card.push_fraction(0.0)
+        except OSError:
+            self.disk_card.update("—", "disk missing (unmounted?)", active=False)
+            self.disk_card.push_fraction(0.0)
+
+    def _net_label(self) -> str:
+        assert self.vm is not None
+        if not self.vm.nics:
+            return "None"
+        nic = self.vm.nics[0]
+        if nic.mode == "none":
+            return "None"
+        forward = ""
+        if nic.hostfwd:
+            rule = nic.hostfwd[0]
+            forward = f" · {rule.host_port}→{rule.guest_port}"
+        return f"User{forward}"
+
+    def _net_sub(self) -> str:
+        return "slirp · 10.0.2.0/24"
+
+    def _rebuild_hardware(self) -> None:
+        assert self.vm is not None
+        self._clear(self._hardware_card)
+        self._hardware_card.append(label("Hardware", "card-title"))
+        grid = Gtk.Grid()
+        grid.set_column_homogeneous(True)
+        grid.set_column_spacing(8)
+        grid.set_row_spacing(8)
+        chips = [
+            (f"{self.vm.cpu.count} vCPU", "virtio"),
+            (
+                f"{self.vm.memory.mb / 1024:g} GB RAM",
+                "balloon" if self.vm.extras.balloon else "static",
+            ),
+            (self.vm.disks[0].path.split("/")[-1] if self.vm.disks else "no disk", "boot"),
+            (
+                "virtio-vga-gl" if self.window.gl_supported else "virtio-vga",
+                "3D GL" if self.window.gl_supported else "2D",
+            ),
+            (self.vm.system.firmware.upper(), "firmware"),
+            (self.vm.nics[0].mode if self.vm.nics else "none", "network"),
+        ]
+        for index, (key, value) in enumerate(chips):
+            chip = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+            chip.add_css_class("chip")
+            chip.set_hexpand(True)
+            key_label = label(key, "chip-value")
+            key_label.set_hexpand(True)
+            key_label.set_halign(Gtk.Align.CENTER)
+            value_label = label(value)
+            value_label.set_halign(Gtk.Align.CENTER)
+            chip.append(key_label)
+            chip.append(value_label)
+            grid.attach(chip, index % 3, index // 3, 1, 1)
+        self._hardware_card.append(grid)
+
+    def _rebuild_logs(self) -> None:
+        assert self.vm is not None
+        self._clear(self._log_card)
+        head = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+        head.append(label("QEMU output", "card-title"))
+        spacer = Gtk.Box()
+        spacer.set_hexpand(True)
+        head.append(spacer)
+        copy_button = icon_button("edit-copy-symbolic", tooltip="Copy recent output")
+        copy_button.connect("clicked", lambda *_: self._copy_logs())
+        head.append(copy_button)
+        open_button = icon_button("folder-open-symbolic", tooltip="Open log folder")
+        open_button.connect("clicked", lambda *_: self.window.show_in_files())
+        head.append(open_button)
+        self._log_card.append(head)
+
+        self._log_lines_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+        self._log_lines_box.set_vexpand(True)
+        self._log_card.append(self._log_lines_box)
+
+        log_path = self.window.store.vm_dir(self.vm.id) / "logs" / "qemu.log"
+        lines: list[str] = []
+        try:
+            with open(log_path, "rb") as handle:
+                handle.seek(0, 2)
+                size = handle.tell()
+                handle.seek(max(0, size - 8192))
+                lines = handle.read().decode("utf-8", "replace").splitlines()[-_MAX_LOG_LINES:]
+        except OSError:
+            lines = []
+        self._log_lines = deque(lines, maxlen=_MAX_LOG_LINES)
+        self._render_log_lines()
+
+    def _render_log_lines(self) -> None:
+        self._clear(self._log_lines_box)
+        lines = list(self._log_lines)
+        if not lines:
+            empty = label("No output yet. Run the VM to see QEMU's log here.", "log-line")
+            empty.set_wrap(True)
+            self._log_lines_box.append(empty)
+            return
+        for line in lines:
+            lbl = label(line, "log-line")
+            lbl.set_ellipsize(Pango.EllipsizeMode.END)
+            lbl.set_hexpand(True)
+            lbl.set_tooltip_text(line)
+            self._log_lines_box.append(lbl)
+
+    def _copy_logs(self) -> None:
+        if not self._log_lines:
+            self.window._toast("No QEMU output to copy")
+            return
+        display = Gdk.Display.get_default()
+        if display is not None:
+            display.get_clipboard().set("\n".join(self._log_lines))
+            self.window._toast("Copied QEMU output")
+
+    def _rebuild_snapshots(self) -> None:
+        assert self.vm is not None
+        self._clear(self._snapshots_card)
+        head = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        head.append(label("Snapshots", "card-title"))
+        spacer = Gtk.Box()
+        spacer.set_hexpand(True)
+        head.append(spacer)
+        new_button = button("New Snapshot", "list-add-symbolic", "small-button")
+        new_button.set_sensitive(self.state == VmState.STOPPED)
+        new_button.connect("clicked", lambda *_: self.window.activate_action("win.snapshot", None))
+        head.append(new_button)
+        self._snapshots_card.append(head)
+
+        if self.state != VmState.STOPPED:
+            hint = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=7)
+            hint.add_css_class("hint-row")
+            hint.append(icon("dialog-information-symbolic", 13))
+            hint_label = label("Shut down the VM to create or restore snapshots.")
+            hint_label.set_hexpand(True)
+            hint.append(hint_label)
+            self._snapshots_card.append(hint)
+
+        self._snapshots_list = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        self._snapshots_card.append(self._snapshots_list)
+        empty = label("Loading…", "row-meta")
+        self._snapshots_list.append(empty)
+        if not self.vm.disks:
+            empty.set_text("No snapshots yet")
+            return
+        disk = self.window.store.resolve_path(self.vm, self.vm.disks[0].path)
+        vm_id = self.vm.id
+
+        def done(snapshots: list[storage.SnapshotInfo]) -> None:
+            if self.vm is None or self.vm.id != vm_id:
+                return
+            self._render_snapshots(snapshots)
+
+        def failed(_exc: BaseException) -> None:
+            if self.vm is None or self.vm.id != vm_id:
+                return
+            self._render_snapshots([])
+
+        self.window.bridge.submit(storage.list_snapshots(disk), on_done=done, on_error=failed)
+
+    def _render_snapshots(self, snapshots: list[storage.SnapshotInfo]) -> None:
+        self._clear(self._snapshots_list)
+        if not snapshots:
+            self._snapshots_list.append(label("No snapshots yet", "row-meta"))
+            return
+        stopped = self.state == VmState.STOPPED
+        for snap in snapshots:
+            row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+            row.add_css_class("snapshot-row")
+            badge = Gtk.Box()
+            badge.add_css_class("icon-badge")
+            badge.set_valign(Gtk.Align.CENTER)
+            badge.set_size_request(30, 30)
+            badge.append(icon("camera-photo-symbolic", 14))
+            row.append(badge)
+            text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            text.set_hexpand(True)
+            text.set_valign(Gtk.Align.CENTER)
+            text.append(label(snap.tag, "snapshot-name"))
+            text.append(label(snap.date or "snapshot", "row-meta"))
+            row.append(text)
+
+            restore_btn = icon_button("edit-undo-symbolic", tooltip=f"Restore “{snap.tag}”")
+            restore_btn.set_valign(Gtk.Align.CENTER)
+            restore_btn.set_sensitive(stopped)
+            restore_btn.connect("clicked", lambda _b, tag=snap.tag: self._confirm_restore(tag))
+            row.append(restore_btn)
+
+            delete_btn = icon_button(
+                "user-trash-symbolic", "destructive-icon", tooltip=f"Delete “{snap.tag}”"
+            )
+            delete_btn.set_valign(Gtk.Align.CENTER)
+            delete_btn.set_sensitive(stopped)
+            delete_btn.connect("clicked", lambda _b, tag=snap.tag: self._confirm_delete(tag))
+            row.append(delete_btn)
+            self._snapshots_list.append(row)
+
+    def _confirm_restore(self, tag: str) -> None:
+        if self.vm is None or not self.vm.disks:
+            return
+        vm = self.vm
+        disk = self.window.store.resolve_path(vm, vm.disks[0].path)
+        dialog = Adw.AlertDialog(
+            heading=f"Restore snapshot “{tag}”?",
+            body=(
+                "The VM disk will revert to this snapshot. "
+                "Unsaved changes since then will be lost."
+            ),
+        )
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("restore", "Restore")
+        dialog.set_response_appearance("restore", Adw.ResponseAppearance.SUGGESTED)
+        dialog.set_default_response("cancel")
+
+        def on_response(_d: Adw.AlertDialog, response: str) -> None:
+            if response != "restore":
+                return
+            self.window.bridge.submit(
+                storage.restore_snapshot(disk, tag),
+                on_done=lambda _r: self._after_snapshot_op(vm.id, f"Restored “{tag}”"),
+                on_error=lambda exc: self.window._toast(f"Restore failed: {exc}"),
+            )
+
+        dialog.connect("response", on_response)
+        dialog.present(self.window)
+
+    def _confirm_delete(self, tag: str) -> None:
+        if self.vm is None or not self.vm.disks:
+            return
+        vm = self.vm
+        disk = self.window.store.resolve_path(vm, vm.disks[0].path)
+        dialog = Adw.AlertDialog(
+            heading=f"Delete snapshot “{tag}”?",
+            body="This snapshot will be permanently removed from the disk image.",
+        )
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("delete", "Delete")
+        dialog.set_response_appearance("delete", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_default_response("cancel")
+
+        def on_response(_d: Adw.AlertDialog, response: str) -> None:
+            if response != "delete":
+                return
+            self.window.bridge.submit(
+                storage.delete_snapshot(disk, tag),
+                on_done=lambda _r: self._after_snapshot_op(vm.id, f"Deleted “{tag}”"),
+                on_error=lambda exc: self.window._toast(f"Delete failed: {exc}"),
+            )
+
+        dialog.connect("response", on_response)
+        dialog.present(self.window)
+
+    def _after_snapshot_op(self, vm_id: str, message: str) -> None:
+        self.window._toast(message)
+        if self.vm is not None and self.vm.id == vm_id:
+            self._rebuild_snapshots()
+            self._update_disk_card()

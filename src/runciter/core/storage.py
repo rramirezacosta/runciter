@@ -1,0 +1,212 @@
+"""qemu-img wrappers, ISO inspection and qcow2 snapshots."""
+
+from __future__ import annotations
+
+import asyncio
+import errno
+import json
+import os
+import shutil
+import struct
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+
+from runciter.core import host
+
+
+class StorageError(RuntimeError):
+    pass
+
+
+def _binary() -> str:
+    binary = host.find_qemu_img()
+    if binary is None:
+        raise StorageError("qemu-img not found (install QEMU or set RUNCITER_QEMU_DIR)")
+    return binary
+
+
+async def _run(*args: str, timeout: float = 120.0) -> str:
+    process = await asyncio.create_subprocess_exec(
+        _binary(),
+        *args,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    try:
+        stdout, stderr = await asyncio.wait_for(process.communicate(), timeout)
+    except TimeoutError:
+        process.kill()
+        await process.wait()
+        raise StorageError(f"qemu-img {args[0]} timed out") from None
+    if process.returncode != 0:
+        message = stderr.decode("utf-8", "replace").strip()
+        raise StorageError(f"qemu-img {args[0]} failed: {message}")
+    return stdout.decode("utf-8", "replace")
+
+
+async def create_disk(path: Path, size_gb: int, *, fmt: str = "qcow2") -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    await _run("create", "-f", fmt, str(path), f"{size_gb}G")
+
+
+async def disk_info(path: Path) -> dict[str, object]:
+    output = await _run("info", "-U", "--output=json", str(path))
+    info: dict[str, object] = json.loads(output)
+    return info
+
+
+async def resize_disk(path: Path, size_gb: int) -> None:
+    await _run("resize", str(path), f"{size_gb}G")
+
+
+@dataclass(frozen=True, slots=True)
+class SnapshotInfo:
+    id: str
+    tag: str
+    vm_size: int
+    date: str
+
+
+def _as_int(value: object) -> int:
+    return int(value) if isinstance(value, (int, float, str)) else 0
+
+
+async def list_snapshots(path: Path) -> list[SnapshotInfo]:
+    # `qemu-img info --output=json` carries the snapshot list; `snapshot -l`
+    # has no JSON output.
+    info = await disk_info(path)
+    snapshots: list[SnapshotInfo] = []
+    raw = info.get("snapshots", [])
+    items: list[dict[str, object]] = raw if isinstance(raw, list) else []
+    for item in items:
+        date_sec = _as_int(item.get("date-sec"))
+        date = datetime.fromtimestamp(date_sec).strftime("%Y-%m-%d %H:%M") if date_sec else ""
+        snapshots.append(
+            SnapshotInfo(
+                id=str(item.get("id", "")),
+                tag=str(item.get("name", "")),
+                vm_size=_as_int(item.get("vm-state-size")),
+                date=date,
+            )
+        )
+    return snapshots
+
+
+async def create_snapshot(path: Path, name: str) -> None:
+    await _run("snapshot", "-c", name, str(path))
+
+
+async def restore_snapshot(path: Path, name: str) -> None:
+    await _run("snapshot", "-a", name, str(path))
+
+
+async def delete_snapshot(path: Path, name: str) -> None:
+    await _run("snapshot", "-d", name, str(path))
+
+
+def iso_volume_label(path: Path) -> str | None:
+    """Read the ISO9660 volume label (cheap header parse, no mount)."""
+    try:
+        with open(path, "rb") as handle:
+            for sector in range(16, 32):
+                handle.seek(sector * 2048)
+                header = handle.read(2048)
+                if len(header) < 88:
+                    return None
+                kind = header[0]
+                magic = header[1:6]
+                if magic != b"CD001":
+                    if kind == 0xFF:
+                        return None
+                    continue
+                if kind == 1:  # primary volume descriptor
+                    label = header[40:72].decode("ascii", "replace").strip()
+                    return label or None
+    except OSError:
+        return None
+    return None
+
+
+def iso_magic(path: Path) -> bool:
+    """True when the file looks like an ISO9660 image."""
+    try:
+        with open(path, "rb") as handle:
+            handle.seek(16 * 2048)
+            return handle.read(6)[1:6] == b"CD001"
+    except OSError:
+        return False
+
+
+def qcow2_virtual_size(path: Path) -> int | None:
+    """Virtual size in bytes from the qcow2 header (no qemu-img needed)."""
+    try:
+        with open(path, "rb") as handle:
+            header = handle.read(24)
+    except OSError:
+        return None
+    if len(header) < 24 or header[:4] != b"QFI\xfb":
+        return None
+    size: int = struct.unpack(">Q", header[16:24])[0]
+    return size
+
+
+def detect_disk_format(path: Path) -> str:
+    """Detect whether `path` is qcow2 or raw from its header magic."""
+    try:
+        with open(path, "rb") as handle:
+            magic = handle.read(4)
+    except OSError:
+        return "qcow2" if path.suffix.lower() == ".qcow2" else "raw"
+    return "qcow2" if magic == b"QFI\xfb" else "raw"
+
+
+def free_space_bytes(path: Path) -> int | None:
+    """Available free bytes on the filesystem containing `path` (or nearest parent)."""
+    candidate = path.expanduser()
+    while not candidate.exists():
+        if candidate.parent == candidate:
+            return None
+        candidate = candidate.parent
+    try:
+        return shutil.disk_usage(candidate).free
+    except OSError:
+        return None
+
+
+def _move_disk_sync(src: Path, dst: Path) -> None:
+    if not src.exists():
+        raise StorageError(f"source disk does not exist: {src}")
+    if src.resolve() == dst.resolve():
+        return
+    if dst.exists():
+        raise StorageError(f"destination already exists: {dst}")
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        os.replace(src, dst)
+        return
+    except OSError as exc:
+        if exc.errno != errno.EXDEV:
+            raise StorageError(f"could not move disk: {exc}") from exc
+
+    tmp = dst.with_name(f".{dst.name}.moving.tmp")
+    try:
+        shutil.copy2(src, tmp)
+        with open(tmp, "rb") as handle:
+            os.fsync(handle.fileno())
+        os.replace(tmp, dst)
+    except BaseException as exc:
+        try:
+            if tmp.exists():
+                tmp.unlink()
+        except OSError:
+            pass
+        if isinstance(exc, StorageError):
+            raise
+        raise StorageError(f"could not copy disk across filesystems: {exc}") from exc
+    src.unlink()
+
+
+async def move_disk(src: Path, dst: Path) -> None:
+    """Move a disk image from `src` to `dst`, supporting cross-filesystem copies."""
+    await asyncio.to_thread(_move_disk_sync, src, dst)

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Runciter
+Comment=Run and manage virtual machines
+Exec=runciter
+Icon=io.github.rramirezacosta.runciter
+Terminal=false
+Type=Application
+Categories=System;Emulator;
+Keywords=virtual machine;vm;qemu;emulator;
+StartupNotify=true

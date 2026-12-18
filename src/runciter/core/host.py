@@ -1,0 +1,248 @@
+"""Host capability probes and firmware/QEMU discovery."""
+
+from __future__ import annotations
+
+import functools
+import os
+import platform
+import shutil
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+
+ARCH_ALIASES = {
+    "x86_64": "x86_64",
+    "amd64": "x86_64",
+    "aarch64": "aarch64",
+    "arm64": "aarch64",
+}
+
+QEMU_BINARIES = {"x86_64": "qemu-system-x86_64", "aarch64": "qemu-system-aarch64"}
+
+
+def host_arch() -> str:
+    """The native guest architecture for this host."""
+    return ARCH_ALIASES.get(platform.machine().lower(), "x86_64")
+
+
+def host_cpu_count() -> int:
+    """Number of logical CPUs on this host."""
+    return max(1, os.cpu_count() or 1)
+
+
+def host_memory_mb() -> int:
+    """Total physical memory on this host in MiB."""
+    try:
+        pages = os.sysconf("SC_PHYS_PAGES")
+        page_size = os.sysconf("SC_PAGE_SIZE")
+        if pages > 0 and page_size > 0:
+            return max(512, int(pages * page_size // (1024 * 1024)))
+    except (ValueError, OSError, AttributeError):
+        pass
+    try:
+        for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
+            if line.startswith("MemTotal:"):
+                kb = int(line.split()[1])
+                return max(512, kb // 1024)
+    except (OSError, ValueError, IndexError):
+        pass
+    return 8192
+
+
+def kvm_available() -> bool:
+    kvm = Path("/dev/kvm")
+    return kvm.exists() and os.access(kvm, os.R_OK | os.W_OK)
+
+
+def gl_available() -> bool:
+    """True when a DRM render node we can open exists (needed for GL scanout)."""
+    nodes = sorted(Path("/dev/dri").glob("renderD*"))
+    return any(os.access(node, os.R_OK | os.W_OK) for node in nodes)
+
+
+@dataclass(frozen=True, slots=True)
+class Firmware:
+    """edk2 firmware split for QEMU pflash: code + a VARS template."""
+
+    code: Path
+    vars_template: Path | None = None
+
+    @property
+    def needs_pflash(self) -> bool:
+        return self.vars_template is not None
+
+
+def find_qemu_binary(arch: str, *, qemu_dir: str | os.PathLike[str] | None = None) -> str | None:
+    """Locate a QEMU system binary (env override, explicit dir, then PATH)."""
+    name = QEMU_BINARIES.get(arch)
+    if name is None:
+        return None
+    override_dir = qemu_dir or os.environ.get("RUNCITER_QEMU_DIR")
+    if override_dir:
+        candidate = Path(override_dir) / name
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return shutil.which(name)
+
+
+def find_qemu_img(*, qemu_dir: str | os.PathLike[str] | None = None) -> str | None:
+    override_dir = qemu_dir or os.environ.get("RUNCITER_QEMU_DIR")
+    if override_dir:
+        candidate = Path(override_dir) / "qemu-img"
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return shutil.which("qemu-img")
+
+
+@functools.lru_cache(maxsize=8)
+def qemu_displays(binary: str | None) -> frozenset[str]:
+    """Return the set of display backends supported by `binary` (`-display help`)."""
+    if not binary:
+        return frozenset()
+    try:
+        result = subprocess.run(
+            [binary, "-display", "help"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return frozenset()
+    return parse_display_help(result.stdout)
+
+
+def parse_display_help(output: str) -> frozenset[str]:
+    """Parse `qemu-system-* -display help` output into backend names."""
+    backends: set[str] = set()
+    in_list = False
+    for raw in output.splitlines():
+        line = raw.strip()
+        if not in_list:
+            if line.lower().startswith("available display backend"):
+                in_list = True
+            continue
+        if not line:
+            break
+        backends.add(line)
+    return frozenset(backends)
+
+
+def dbus_display_available(arch: str | None = None) -> bool:
+    """True when the host QEMU binary supports `-display dbus`."""
+    binary = find_qemu_binary(arch or host_arch())
+    return "dbus" in qemu_displays(binary)
+
+
+_TYPELIB_DIRS = (
+    "/app/lib/girepository-1.0",
+    "/app/lib64/girepository-1.0",
+    "/usr/local/lib64/girepository-1.0",
+    "/usr/local/lib/girepository-1.0",
+    "/usr/lib64/girepository-1.0",
+    "/usr/lib/girepository-1.0",
+    "/usr/lib/x86_64-linux-gnu/girepository-1.0",
+    "/usr/lib/aarch64-linux-gnu/girepository-1.0",
+)
+
+
+def libmks_available() -> bool:
+    """True when the `Mks-1.typelib` GI typelib is installed (pure path check)."""
+    search_dirs: list[Path] = []
+    env_dirs = os.environ.get("GI_TYPELIB_PATH", "")
+    if env_dirs:
+        search_dirs.extend(Path(p) for p in env_dirs.split(os.pathsep) if p)
+    search_dirs.extend(Path(p) for p in _TYPELIB_DIRS)
+    return any((directory / "Mks-1.typelib").is_file() for directory in search_dirs)
+
+
+# Candidate (code, vars) pairs, in preference order per architecture.
+_FIRMWARE_CANDIDATES: dict[str, list[tuple[tuple[str, ...], tuple[str, ...]]]] = {
+    "x86_64": [
+        (("OVMF_CODE_4M.secboot.fd",), ("OVMF_VARS_4M.fd",)),
+        (("OVMF_CODE.secboot.fd",), ("OVMF_VARS.fd",)),
+        (("edk2-x86_64-secure-code.fd",), ("edk2-i386-vars.fd",)),
+        (("OVMF_CODE_4M.fd",), ("OVMF_VARS_4M.fd",)),
+        (("OVMF_CODE.fd",), ("OVMF_VARS.fd",)),
+        (("edk2-x86_64-code.fd",), ("edk2-i386-vars.fd",)),
+    ],
+    "aarch64": [
+        (("AAVMF_CODE.fd",), ("AAVMF_VARS.fd",)),
+        (("QEMU_EFI.fd",), ()),
+        (("edk2-aarch64-code.fd",), ("edk2-arm-vars.fd",)),
+    ],
+}
+
+_FIRMWARE_DIRS = {
+    "x86_64": (
+        "/app/share/qemu",
+        "/app/share/edk2/ovmf",
+        "/usr/share/edk2/ovmf",
+        "/usr/share/OVMF",
+        "/usr/share/qemu",
+        "/usr/share/edk2/x64",
+    ),
+    "aarch64": (
+        "/app/share/qemu",
+        "/app/share/edk2/aarch64",
+        "/usr/share/edk2/aarch64",
+        "/usr/share/AAVMF",
+        "/usr/share/qemu",
+    ),
+}
+
+
+def find_firmware(
+    arch: str,
+    *,
+    secure_boot: bool = False,
+    search: list[str | os.PathLike[str]] | None = None,
+) -> Firmware | None:
+    """Find edk2 CODE + VARS files for UEFI boot.
+
+    Search order: explicit `search`, `$RUNCITER_FIRMWARE_DIR`, then the standard
+    host and Flatpak locations for the architecture.
+    """
+    search_dirs: list[Path] = [Path(p) for p in (search or [])]
+    override = os.environ.get("RUNCITER_FIRMWARE_DIR")
+    if override:
+        search_dirs.insert(0, Path(override))
+    search_dirs.extend(Path(p) for p in _FIRMWARE_DIRS.get(arch, ()))
+
+    candidates = _FIRMWARE_CANDIDATES.get(arch, [])
+    if not secure_boot:
+        # Non-secure-boot first when Secure Boot is not requested.
+        candidates = [c for c in candidates if "secboot" not in c[0][0]] + [
+            c for c in candidates if "secboot" in c[0][0]
+        ]
+
+    seen: set[Path] = set()
+    for directory in search_dirs:
+        if directory in seen or not directory.is_dir():
+            continue
+        seen.add(directory)
+        for code_names, vars_names in candidates:
+            code = next((directory / n for n in code_names if (directory / n).is_file()), None)
+            if code is None:
+                continue
+            vars_template = next(
+                (directory / n for n in vars_names if (directory / n).is_file()), None
+            )
+            return Firmware(code=code, vars_template=vars_template)
+    return None
+
+
+def host_summary() -> dict[str, object]:
+    """Small dict of facts the UI shows during onboarding."""
+    arch = host_arch()
+    qemu = find_qemu_binary(arch)
+    return {
+        "arch": arch,
+        "kvm": kvm_available(),
+        "gl": gl_available(),
+        "qemu": qemu,
+        "qemu_img": find_qemu_img(),
+        "dbus_display": "dbus" in qemu_displays(qemu),
+        "libmks": libmks_available(),
+        "firmware": find_firmware(arch),
+    }

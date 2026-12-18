@@ -1,0 +1,200 @@
+"""Sidebar row for one VM."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Pango", "1.0")
+
+from gi.repository import Gdk, Gio, Gtk, Pango  # noqa: E402
+
+from runciter.core.events import VmState  # noqa: E402
+from runciter.core.models import VmConfig  # noqa: E402
+from runciter.ui.widgets.common import guest_tile, icon, icon_button, label, status_dot  # noqa: E402
+
+_STATE_TEXT = {
+    VmState.RUNNING: "Running",
+    VmState.PAUSED: "Paused",
+    VmState.STARTING: "Starting…",
+    VmState.STOPPING: "Stopping…",
+    VmState.ERROR: "Error",
+    VmState.STOPPED: "Stopped",
+}
+
+_DOT_STATE = {
+    VmState.RUNNING: "running",
+    VmState.PAUSED: "paused",
+    VmState.STARTING: "paused",
+    VmState.STOPPING: "paused",
+    VmState.ERROR: "stopped",
+    VmState.STOPPED: "stopped",
+}
+
+
+def format_memory(mb: int) -> str:
+    if mb < 1024:
+        return f"{mb} MB"
+    gb = mb / 1024
+    return f"{gb:g} GB"
+
+
+class VmRow(Gtk.ListBoxRow):
+    """A VM in the sidebar list."""
+
+    __gtype_name__ = "RunciterVmRow"
+
+    def __init__(
+        self,
+        vm: VmConfig,
+        on_action: Callable[[str, str], None] | None = None,
+    ) -> None:
+        super().__init__()
+        self.vm = vm
+        self.state = VmState.STOPPED
+        self._on_action = on_action
+        self._hovered = False
+        self._popover: Gtk.PopoverMenu | None = None
+        self.add_css_class("vm-row")
+
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        box.add_css_class("vm-row-inner")
+        self._tile_slot = Gtk.Box()
+        self._tile_slot.set_valign(Gtk.Align.CENTER)
+        self._tile_slot.append(guest_tile(vm.name, vm.os_hint, 36))
+        box.append(self._tile_slot)
+
+        text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        text.set_hexpand(True)
+        text.set_valign(Gtk.Align.CENTER)
+        self.title_label = label(vm.name, "vm-name")
+        self.title_label.set_ellipsize(Pango.EllipsizeMode.END)
+        self.sub_label = label("", "vm-sub")
+        self.sub_label.set_ellipsize(Pango.EllipsizeMode.END)
+        text.append(self.title_label)
+        text.append(self.sub_label)
+        box.append(text)
+
+        self._quick_btn = icon_button(
+            "media-playback-start-symbolic", "row-quick-action", tooltip="Run VM"
+        )
+        self._quick_btn.set_valign(Gtk.Align.CENTER)
+        self._quick_btn.set_visible(False)
+        self._quick_btn.connect("clicked", self._on_quick_clicked)
+        box.append(self._quick_btn)
+
+        self.dot = status_dot("stopped")
+        box.append(self.dot)
+        self.set_child(box)
+
+        if on_action is not None:
+            self._install_interactions()
+        self.set_state(VmState.STOPPED)
+
+    def refresh_tile(self) -> None:
+        while (child := self._tile_slot.get_first_child()) is not None:
+            self._tile_slot.remove(child)
+        self._tile_slot.append(guest_tile(self.vm.name, self.vm.os_hint, 36))
+
+    def _install_interactions(self) -> None:
+        motion = Gtk.EventControllerMotion()
+        motion.connect("enter", lambda *_: self._set_hovered(True))
+        motion.connect("leave", lambda *_: self._set_hovered(False))
+        self.add_controller(motion)
+
+        right_click = Gtk.GestureClick()
+        right_click.set_button(Gdk.BUTTON_SECONDARY)
+        right_click.connect("pressed", self._on_right_click)
+        self.add_controller(right_click)
+
+        group = Gio.SimpleActionGroup()
+        for name in ("start", "stop", "force-stop", "console", "edit", "show-files", "delete"):
+            act = Gio.SimpleAction.new(name, None)
+            act.connect("activate", lambda _a, _p, n=name: self._emit(n))
+            group.add_action(act)
+        self.insert_action_group("row", group)
+
+    def _emit(self, action: str) -> None:
+        if self._on_action is not None:
+            self._on_action(self.vm.id, action)
+
+    def _set_hovered(self, hovered: bool) -> None:
+        self._hovered = hovered
+        self._sync_quick_button()
+
+    def _sync_quick_button(self) -> None:
+        if self._on_action is None:
+            return
+        if self.state in (VmState.STARTING, VmState.STOPPING):
+            self._quick_btn.set_visible(False)
+            self.dot.set_visible(True)
+            return
+        running = self.state in (VmState.RUNNING, VmState.PAUSED)
+        if running:
+            self._quick_btn.set_child(icon("utilities-terminal-symbolic", 14))
+            self._quick_btn.set_tooltip_text("Open Console")
+        else:
+            self._quick_btn.set_child(icon("media-playback-start-symbolic", 14))
+            self._quick_btn.set_tooltip_text("Run VM")
+        self._quick_btn.set_visible(self._hovered)
+        self.dot.set_visible(not self._hovered)
+
+    def _on_quick_clicked(self, *_args) -> None:
+        if self.state in (VmState.RUNNING, VmState.PAUSED):
+            self._emit("console")
+        else:
+            self._emit("start")
+
+    def _on_right_click(
+        self, _gesture: Gtk.GestureClick, _n: int, x: float, y: float
+    ) -> None:
+        menu = Gio.Menu()
+        running = self.state in (VmState.RUNNING, VmState.PAUSED)
+        busy = self.state in (VmState.STARTING, VmState.STOPPING)
+        primary = Gio.Menu()
+        if running:
+            primary.append("Open Console", "row.console")
+            primary.append("Stop", "row.stop")
+            primary.append("Force Stop", "row.force-stop")
+        elif busy:
+            primary.append("Force Stop", "row.force-stop")
+        else:
+            primary.append("Run", "row.start")
+        menu.append_section(None, primary)
+
+        manage = Gio.Menu()
+        manage.append("Edit Settings…", "row.edit")
+        manage.append("Show in Files", "row.show-files")
+        menu.append_section(None, manage)
+
+        if not running and not busy:
+            danger = Gio.Menu()
+            danger.append("Delete VM…", "row.delete")
+            menu.append_section(None, danger)
+
+        if self._popover is not None:
+            self._popover.unparent()
+        popover = Gtk.PopoverMenu.new_from_model(menu)
+        popover.set_parent(self)
+        popover.set_has_arrow(False)
+        rect = Gdk.Rectangle()
+        rect.x, rect.y, rect.width, rect.height = int(x), int(y), 1, 1
+        popover.set_pointing_to(rect)
+        popover.popup()
+        self._popover = popover
+
+    def set_state(self, state: VmState, detail: str = "") -> None:
+        self.state = state
+        self.dot.remove_css_class("dot-running")
+        self.dot.remove_css_class("dot-paused")
+        self.dot.remove_css_class("dot-stopped")
+        self.dot.add_css_class(f"dot-{_DOT_STATE[state]}")
+        parts = [_STATE_TEXT[state]]
+        if state in (VmState.RUNNING, VmState.PAUSED, VmState.STOPPED, VmState.STARTING):
+            parts.append(f"{self.vm.cpu.count} vCPU · {format_memory(self.vm.memory.mb)}")
+        if state == VmState.ERROR and detail:
+            parts.append(detail.splitlines()[0][:60])
+        self.sub_label.set_text(" · ".join(parts))
+        self._sync_quick_button()

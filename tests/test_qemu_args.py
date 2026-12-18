@@ -1,0 +1,153 @@
+from pathlib import Path
+
+from runciter.core import presets
+from runciter.core.host import Firmware
+from runciter.core.qemu_args import (
+    LaunchOptions,
+    RuntimePaths,
+    accel_for,
+    build_argv,
+    effective_gl,
+    slugify,
+)
+
+
+def make_vm(**kwargs):
+    return presets.build_vm("Fedora Workstation", preset_id="linux", **kwargs)
+
+
+def make_paths(tmp_path: Path) -> RuntimePaths:
+    return RuntimePaths(
+        vm_dir=tmp_path,
+        runtime_dir=tmp_path / "run",
+        log_path=tmp_path / "logs" / "qemu.log",
+        nvram_path=tmp_path / "nvram.fd",
+        disk_paths=(tmp_path / "disks" / "disk0.qcow2",),
+        media_paths=(Path("/isos/linux.iso"),),
+    )
+
+
+def argv_text(argv: list[str]) -> str:
+    return " ".join(argv)
+
+
+def test_slugify() -> None:
+    assert slugify("Fedora Workstation 43!") == "fedora-workstation-43"
+    assert slugify("  ") == "vm"
+
+
+def test_effective_gl() -> None:
+    vm = make_vm()
+    vm.display.gl = "auto"
+    assert effective_gl(vm, True) is True
+    assert effective_gl(vm, False) is False
+    vm.display.gl = "on"
+    assert effective_gl(vm, False) is True
+    vm.display.gl = "off"
+    assert effective_gl(vm, True) is False
+
+
+def test_basic_x86_64_uefi_argv(tmp_path: Path) -> None:
+    vm = make_vm(iso_path="/isos/linux.iso")
+    firmware = Firmware(code=Path("/fw/OVMF_CODE.fd"), vars_template=Path("/fw/OVMF_VARS.fd"))
+    options = LaunchOptions(
+        qemu_binary="/usr/bin/qemu-system-x86_64",
+        accel="kvm",
+        display="dbus",
+        gl=True,
+        firmware=firmware,
+    )
+    argv = build_argv(vm, make_paths(tmp_path), options)
+    text = argv_text(argv)
+    assert argv[0] == "/usr/bin/qemu-system-x86_64"
+    assert "-machine q35,accel=kvm" in text
+    assert "-cpu host" in text
+    assert "-smp 2" in text
+    assert "-m 4096" in text
+    assert "if=pflash,format=raw,readonly=on,file=/fw/OVMF_CODE.fd" in text
+    assert f"if=pflash,format=raw,file={tmp_path / 'nvram.fd'}" in text
+    assert "virtio-blk-pci,drive=d0,bootindex=1" in text
+    assert "ide-cd,drive=cd0" in text
+    assert "virtio-vga-gl,xres=1920,yres=1080" in text
+    assert "-display dbus,gl=on" in text
+    assert "hostfwd=tcp:127.0.0.1:2222-:22" in text
+    assert "virtio-net-pci,netdev=n0,mac=" in text
+    assert "usb-tablet" in text
+    assert "virtio-rng-pci,rng=rng0" in text
+    assert "chardev=socket,id=qmp" in text or "socket,id=qmp,path=" in text
+    assert "mode=control" in text
+    assert str(tmp_path / "run" / "qmp.sock") in text
+    assert str(tmp_path / "run" / "qemu.pid") in text
+    assert str(tmp_path / "logs" / "qemu.log") in text
+
+
+def test_cpu_scanout_and_headless(tmp_path: Path) -> None:
+    vm = make_vm()
+    vm.display.gl = "off"
+    options = LaunchOptions(accel="tcg", display="none", gl=False)
+    argv = build_argv(vm, make_paths(tmp_path), options)
+    text = argv_text(argv)
+    assert "virtio-vga,xres=1920,yres=1080" in text
+    assert "-display none" in text
+    assert "-cpu max" in text
+    assert "-machine q35,accel=tcg" in text
+
+
+def test_gl_false_drops_gl_device(tmp_path: Path) -> None:
+    vm = make_vm()
+    options = LaunchOptions(display="dbus", gl=False)
+    argv = build_argv(vm, make_paths(tmp_path), options)
+    text = argv_text(argv)
+    assert "-display dbus" in text and "dbus,gl=on" not in text
+    assert "virtio-vga-gl" not in text
+
+
+def test_no_nics_adds_nic_none(tmp_path: Path) -> None:
+    vm = make_vm()
+    vm.nics = []
+    argv = build_argv(vm, make_paths(tmp_path), LaunchOptions())
+    assert "-nic none" in argv_text(argv)
+
+
+def test_aarch64_uses_virt_machine_and_gpu(tmp_path: Path) -> None:
+    vm = presets.build_vm("Arm", preset_id="linux", arch="aarch64")
+    argv = build_argv(vm, make_paths(tmp_path), LaunchOptions(gl=True))
+    text = argv_text(argv)
+    assert "-machine virt,accel=kvm" in text
+    assert "virtio-gpu-gl-pci" in text
+
+
+def test_tpm_device_args(tmp_path: Path) -> None:
+    vm = presets.build_vm("Windows 11", preset_id="windows11")
+    paths = make_paths(tmp_path)
+    argv = build_argv(vm, paths, LaunchOptions(display="none"))
+    text = argv_text(argv)
+    assert f"-chardev socket,id=chrtpm,path={tmp_path / 'run' / 'swtpm.sock'}" in text
+    assert "-tpmdev emulator,id=tpm0,chardev=chrtpm" in text
+    assert "-device tpm-crb,tpmdev=tpm0" in text
+
+
+def test_tpm_socket_override(tmp_path: Path) -> None:
+    vm = presets.build_vm("Windows 11", preset_id="windows11")
+    custom = tmp_path / "custom-tpm.sock"
+    paths = RuntimePaths(
+        vm_dir=tmp_path,
+        runtime_dir=tmp_path / "run",
+        log_path=tmp_path / "qemu.log",
+        nvram_path=tmp_path / "nvram.fd",
+        tpm_socket=custom,
+    )
+    argv = build_argv(vm, paths, LaunchOptions())
+    assert f"path={custom}" in argv_text(argv)
+
+
+def test_no_tpm_by_default(tmp_path: Path) -> None:
+    vm = presets.build_vm("Linux", preset_id="linux")
+    argv = build_argv(vm, make_paths(tmp_path), LaunchOptions())
+    assert "chrtpm" not in argv_text(argv)
+
+
+def test_accel_for() -> None:
+    assert accel_for("kvm") == "kvm"
+    assert accel_for("tcg") == "tcg"
+    assert accel_for() in ("kvm", "tcg")

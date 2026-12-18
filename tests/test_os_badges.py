@@ -1,0 +1,40 @@
+from importlib import resources
+from pathlib import Path
+
+from runciter.core.os_detect import OS_BADGES, detect_os_hint, resolve_badge
+
+
+def test_detect_os_hint_from_iso_and_volume() -> None:
+    assert detect_os_hint(volume_label="FEDORA-WS-LIVE-42") == "fedora"
+    assert detect_os_hint(iso_path="/downloads/ubuntu-24.04-desktop-amd64.iso") == "ubuntu"
+    assert detect_os_hint(iso_path="/downloads/alpine-virt-3.21.0-x86_64.iso") == "alpine"
+    assert detect_os_hint(iso_path="/downloads/debian-13-netinst.iso") == "debian"
+    assert detect_os_hint(volume_label="CCCOMA_X64FRE_EN-US_DV9") == "windows"
+    assert detect_os_hint(iso_path="/downloads/Rocky-9.4-x86_64-minimal.iso") == "rhel"
+    assert detect_os_hint(name="Arch Dev Box", fallback="linux") == "arch"
+    assert detect_os_hint(name="My Custom Box", fallback="linux") == "linux"
+    assert detect_os_hint(name="Mystery VM", fallback="generic") == "generic"
+
+
+def test_resolve_badge_prefers_explicit_hint_and_falls_back_to_name() -> None:
+    assert resolve_badge("fedora", "Work VM").id == "fedora"
+    assert resolve_badge("linux", "Fedora Workstation").id == "fedora"
+    assert resolve_badge("generic", "Alpine Test").id == "alpine"
+    assert resolve_badge("linux", "My Server").id == "linux"
+    assert resolve_badge("generic", "Scratch").id == "generic"
+
+
+def test_every_badge_has_svg_and_css_gradient() -> None:
+    css = resources.files("runciter.resources").joinpath("style.css.in").read_text(encoding="utf-8")
+    for badge in OS_BADGES:
+        assert f".tile-{badge.id}" in css, f"missing CSS rule .tile-{badge.id}"
+        if badge.has_svg:
+            svg_file = Path(
+                str(
+                    resources.files("runciter.resources").joinpath(
+                        "icons", "os", f"{badge.id}.svg"
+                    )
+                )
+            )
+            assert svg_file.is_file(), f"missing SVG for {badge.id}"
+            assert "<svg" in svg_file.read_text(encoding="utf-8")

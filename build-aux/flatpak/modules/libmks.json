@@ -1,0 +1,24 @@
+{
+  "name": "libmks",
+  "buildsystem": "meson",
+  "config-opts": [
+    "-Dvapi=false",
+    "-Ddocs=false",
+    "-Dtests=false",
+    "-Dinstall-tools=false",
+    "-Dintrospection=enabled"
+  ],
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://gitlab.gnome.org/GNOME/libmks.git",
+      "commit": "103803fc2b581d68cf16918cee9a2fa18b47adcc"
+    }
+  ],
+  "build-options": {
+    "env": {
+      "GI_GIR_PATH": "/app/share/gir-1.0",
+      "GI_TYPELIB_PATH": "/app/lib/x86_64-linux-gnu/girepository-1.0"
+    }
+  }
+}

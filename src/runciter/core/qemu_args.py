@@ -1,0 +1,191 @@
+"""Pure `VmConfig -> QEMU argv` translation.
+
+No process management here: golden-testable, and every path is explicit so the
+same code works from the Flatpak, an AppImage (0.2) or a development tree.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from runciter.core import host
+from runciter.core.models import VmConfig
+
+_DISPLAY_DEVICE = {
+    "x86_64": ("virtio-vga-gl", "virtio-vga"),
+    "aarch64": ("virtio-gpu-gl-pci", "virtio-gpu-pci"),
+}
+
+_FIRMWARE_TIMEOUT = 0
+
+
+@dataclass(frozen=True, slots=True)
+class RuntimePaths:
+    """Per-VM paths used by the QEMU command line."""
+
+    vm_dir: Path
+    runtime_dir: Path
+    log_path: Path
+    nvram_path: Path
+    disk_paths: tuple[Path, ...] = ()
+    media_paths: tuple[Path, ...] = ()
+    tpm_socket: Path | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class LaunchOptions:
+    qemu_binary: str = "qemu-system-x86_64"
+    accel: str = "kvm"  # "kvm" | "tcg"
+    display: str = "dbus"  # "dbus" | "gtk" | "sdl" | "none"
+    gl: bool = False
+    firmware: host.Firmware | None = None
+    serial: str = "socket"  # "socket" | "stdio"
+    extra_args: tuple[str, ...] = field(default_factory=tuple)
+
+
+def slugify(name: str) -> str:
+    slug = re.sub(r"[^a-zA-Z0-9_.-]+", "-", name.strip()).strip("-").lower()
+    return slug or "vm"
+
+
+def effective_gl(vm: VmConfig, gl_supported: bool) -> bool:
+    """Resolve display.gl auto/on/off against host capability."""
+    if vm.display.gl == "on":
+        return True
+    if vm.display.gl == "off":
+        return False
+    return gl_supported
+
+
+def accel_for(requested: str | None = None) -> str:
+    """KVM when usable, TCG otherwise (callers surface the fallback to the user)."""
+    if requested in ("kvm", "tcg"):
+        return requested
+    return "kvm" if host.kvm_available() else "tcg"
+
+
+def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> list[str]:
+    """Translate a VM config into a full QEMU argument list (without argv[0] env)."""
+    arch = vm.system.arch
+    argv: list[str] = [options.qemu_binary]
+
+    # Identity and machine
+    argv += ["-name", f"{vm.name},process={slugify(vm.name)}"]
+    argv += ["-machine", f"{vm.system.machine},accel={options.accel}"]
+    if options.accel == "kvm":
+        argv += ["-cpu", vm.cpu.model or "host"]
+    else:
+        argv += ["-cpu", "max"]
+    argv += ["-smp", str(vm.cpu.count)]
+    argv += ["-m", str(vm.memory.mb)]
+
+    # Firmware
+    firmware = options.firmware
+    if vm.system.firmware == "uefi" and firmware is not None:
+        argv += ["-drive", f"if=pflash,format=raw,readonly=on,file={firmware.code}"]
+        if firmware.vars_template is not None:
+            argv += ["-drive", f"if=pflash,format=raw,file={paths.nvram_path}"]
+
+    # Disks
+    for index, disk in enumerate(vm.disks):
+        drive_id = f"d{index}"
+        path = paths.disk_paths[index] if index < len(paths.disk_paths) else disk.path
+        argv += [
+            "-drive",
+            f"if=none,id={drive_id},format={disk.format},discard=unmap,file={path}",
+        ]
+        boot = f",bootindex={disk.boot_index}" if disk.boot_index > 0 else ""
+        if disk.bus == "virtio":
+            argv += ["-device", f"virtio-blk-pci,drive={drive_id}{boot}"]
+        elif disk.bus == "nvme":
+            argv += ["-device", f"nvme,drive={drive_id},serial=runciter{drive_id}{boot}"]
+        else:  # sata
+            argv += ["-device", f"ide-hd,drive={drive_id}{boot}"]
+
+    # Removable media
+    for index, media in enumerate(vm.media):
+        if not media.attached:
+            continue
+        media_id = f"cd{index}"
+        path = paths.media_paths[index] if index < len(paths.media_paths) else media.path
+        argv += ["-drive", f"if=none,id={media_id},media=cdrom,readonly=on,file={path}"]
+        device = "ide-cd" if media.type == "cdrom" else "floppy"
+        argv += ["-device", f"{device},drive={media_id}"]
+
+    # Display
+    gl_device, cpu_device = _DISPLAY_DEVICE.get(arch, _DISPLAY_DEVICE["x86_64"])
+    device = gl_device if options.gl else cpu_device
+    argv += [
+        "-device",
+        f"{device},xres={vm.display.width},yres={vm.display.height}",
+    ]
+    if options.display in ("dbus", "gtk", "sdl"):
+        argv += ["-display", f"{options.display},gl=on" if options.gl else options.display]
+    else:
+        argv += ["-display", "none"]
+
+    # Network
+    if vm.nics:
+        for index, nic in enumerate(vm.nics):
+            netdev_id = f"n{index}"
+            if nic.mode == "user":
+                hostfwd = "".join(f",hostfwd={rule.to_qemu()}" for rule in nic.hostfwd)
+                argv += ["-netdev", f"user,id={netdev_id}{hostfwd}"]
+            else:  # mode none: no backend
+                continue
+            mac = f",mac={nic.mac}" if nic.mac else ""
+            argv += ["-device", f"{nic.model},netdev={netdev_id}{mac}"]
+    else:
+        argv += ["-nic", "none"]
+
+    # Input and entropy
+    argv += ["-device", "qemu-xhci", "-device", "usb-tablet"]
+    if vm.extras.rng:
+        argv += [
+            "-object",
+            "rng-random,filename=/dev/urandom,id=rng0",
+            "-device",
+            "virtio-rng-pci,rng=rng0",
+        ]
+    if vm.extras.balloon:
+        argv += ["-device", "virtio-balloon-pci"]
+
+    # TPM (swtpm on the other end of the chardev)
+    if vm.system.tpm:
+        tpm_socket = paths.tpm_socket or (paths.runtime_dir / "swtpm.sock")
+        argv += [
+            "-chardev",
+            f"socket,id=chrtpm,path={tpm_socket}",
+            "-tpmdev",
+            "emulator,id=tpm0,chardev=chrtpm",
+        ]
+        tpm_device = "tpm-crb" if arch == "x86_64" else "tpm-tis-device"
+        argv += ["-device", f"{tpm_device},tpmdev=tpm0"]
+
+    # Control and I/O channels
+    argv += [
+        "-chardev",
+        f"socket,id=qmp,path={paths.runtime_dir / 'qmp.sock'},server=on,wait=off",
+        "-mon",
+        "chardev=qmp,mode=control",
+    ]
+    if options.serial == "stdio":
+        argv += ["-serial", "stdio"]
+    else:
+        argv += [
+            "-chardev",
+            f"socket,id=serial0,path={paths.runtime_dir / 'serial.sock'},server=on,wait=off",
+            "-serial",
+            "chardev:serial0",
+        ]
+    argv += [
+        "-pidfile",
+        str(paths.runtime_dir / "qemu.pid"),
+        "-D",
+        str(paths.log_path),
+    ]
+
+    argv += list(options.extra_args)
+    return argv

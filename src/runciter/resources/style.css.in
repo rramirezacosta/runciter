@@ -1,0 +1,807 @@
+/* Runciter S1 design prototype — generated from tokens.py ($token substitution). */
+
+@define-color accent_color $accent;
+@define-color accent_bg_color $accent;
+@define-color accent_fg_color $accent_fg;
+@define-color window_bg_color $window;
+@define-color window_fg_color $text;
+@define-color view_bg_color $card;
+@define-color view_fg_color $text;
+@define-color headerbar_bg_color $window;
+@define-color headerbar_fg_color $text;
+@define-color card_bg_color $card;
+@define-color card_fg_color $text;
+@define-color dialog_bg_color $card;
+@define-color popover_bg_color $card;
+@define-color sidebar_bg_color $sidebar;
+@define-color sidebar_fg_color $text;
+@define-color sidebar_border_color $sidebar_border;
+
+window {
+  background-color: $window;
+  color: $text;
+  font-family: "Inter";
+  font-size: 14px;
+}
+
+.sidebar-pane {
+  background-color: $sidebar;
+  border-right: 1px solid $sidebar_border;
+}
+
+.content-pane {
+  background-color: $window;
+}
+
+headerbar.sidebar-header {
+  background-color: $sidebar;
+  box-shadow: none;
+  border: none;
+  min-height: 46px;
+}
+
+headerbar.content-header {
+  background-color: $window;
+  box-shadow: none;
+  border: none;
+  min-height: 46px;
+}
+
+.brand-title {
+  font-family: "Inter Display";
+  font-size: 16px;
+  font-weight: 700;
+  color: $text;
+}
+
+.section-caption {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: $faint;
+}
+
+.sidebar-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: $faint;
+}
+
+searchentry.sidebar-search {
+  background-color: $input_bg;
+  background-image: none;
+  color: $text;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  min-height: 34px;
+  padding: 0 4px;
+  box-shadow: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+searchentry.sidebar-search:focus-within {
+  background-color: $card;
+  border-color: $accent;
+  box-shadow: 0 0 0 3px $accent_soft;
+}
+
+searchentry.sidebar-search > text {
+  background: transparent;
+  color: $text;
+}
+
+searchentry.sidebar-search > text > placeholder {
+  color: $faint;
+}
+
+searchentry.sidebar-search > image {
+  color: $muted;
+}
+
+listbox.vm-list,
+listbox.vm-list > row {
+  background: transparent;
+}
+
+listbox.vm-list > row.vm-row {
+  margin: 2px 8px;
+  padding: 0;
+  min-height: 0;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+listbox.vm-list > row.vm-row:hover {
+  background-color: $row_hover;
+}
+
+listbox.vm-list > row.vm-row:selected {
+  background-color: $card;
+  background-image: none;
+  border-color: $card_border;
+  box-shadow: $shadow_selected;
+}
+
+listbox.vm-list > row.vm-row:selected:hover {
+  background-color: $card;
+  background-image: none;
+}
+
+.vm-row-inner {
+  padding: 8px 9px;
+}
+
+.vm-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: $text;
+}
+
+.vm-sub {
+  font-size: 11.5px;
+  color: $muted;
+  font-feature-settings: "tnum" 1;
+}
+
+.tile {
+  color: #FFFFFF;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+}
+
+.tile-36 {
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 9px;
+}
+
+.tile-64 {
+  min-width: 62px;
+  min-height: 62px;
+  border-radius: 16px;
+}
+
+.tile-label-36 {
+  font-family: "Inter Display";
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.tile-label-64 {
+  font-family: "Inter Display";
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.tile-fedora {
+  background-color: #2B7DE9;
+  background-image: linear-gradient(145deg, #5AA9FF, #2B7DE9 52%, #1558C0);
+}
+
+.tile-ubuntu {
+  background-color: #E95420;
+  background-image: linear-gradient(145deg, #FF9558, #E95420 52%, #B93A0E);
+}
+
+.tile-windows {
+  background-color: #1683DC;
+  background-image: linear-gradient(145deg, #5BBCFF, #1683DC 52%, #0A5AAE);
+}
+
+.tile-alpine {
+  background-color: #2B96C9;
+  background-image: linear-gradient(145deg, #6AD0F7, #2B96C9 52%, #176C9C);
+}
+
+.tile-linux {
+  background-color: #E5A63B;
+  background-image: linear-gradient(145deg, #FFCF6B, #E5A63B 52%, #B47A17);
+}
+
+.tile-generic {
+  background-color: #6E7194;
+  background-image: linear-gradient(145deg, #9A9DBA, #6E7194 52%, #4C4F6E);
+}
+
+.tile-arch {
+  background-color: #1793D1;
+  background-image: linear-gradient(145deg, #4DC0F5, #1793D1 52%, #0E6694);
+}
+
+.tile-debian {
+  background-color: #D70A53;
+  background-image: linear-gradient(145deg, #F55B8E, #D70A53 52%, #9B073B);
+}
+
+.tile-nixos {
+  background-color: #5277C3;
+  background-image: linear-gradient(145deg, #7E9FE0, #5277C3 52%, #365496);
+}
+
+.tile-opensuse {
+  background-color: #73BA25;
+  background-image: linear-gradient(145deg, #98DC4D, #73BA25 52%, #4D8811);
+}
+
+.tile-mint {
+  background-color: #69B53F;
+  background-image: linear-gradient(145deg, #8FD864, #69B53F 52%, #458222);
+}
+
+.tile-manjaro {
+  background-color: #35BF5C;
+  background-image: linear-gradient(145deg, #62DF85, #35BF5C 52%, #1E8C3E);
+}
+
+.tile-kali {
+  background-color: #2673E8;
+  background-image: linear-gradient(145deg, #5AA0FF, #2673E8 52%, #1449A8);
+}
+
+.tile-rhel {
+  background-color: #CC0000;
+  background-image: linear-gradient(145deg, #F04848, #CC0000 52%, #8F0000);
+}
+
+.tile-freebsd {
+  background-color: #AB2B28;
+  background-image: linear-gradient(145deg, #DE5B57, #AB2B28 52%, #751816);
+}
+
+button.badge-picker-btn {
+  background-image: none;
+  background-color: transparent;
+  box-shadow: none;
+  border: 2px solid transparent;
+  border-radius: 11px;
+  padding: 3px;
+  min-width: 0;
+  min-height: 0;
+}
+
+button.badge-picker-btn:hover {
+  background-color: $input_bg;
+}
+
+button.badge-picker-btn:checked {
+  border-color: $accent;
+  background-color: $accent_soft;
+}
+
+.check-ok {
+  color: $success;
+}
+
+.check-warn {
+  color: $warning;
+}
+
+.sidebar-group-header {
+  font-size: 10px;
+  font-weight: 700;
+  color: $faint;
+  padding: 10px 16px 3px 16px;
+}
+
+.sidebar-empty {
+  padding: 24px 16px;
+  color: $muted;
+  font-size: 12.5px;
+}
+
+.log-view {
+  font-family: "DejaVu Sans Mono";
+  font-size: 11.5px;
+  padding: 12px;
+}
+
+.dot {
+  min-width: 8px;
+  min-height: 8px;
+  border-radius: 999px;
+}
+
+.dot-running {
+  background-color: $success;
+  box-shadow: 0 0 0 3px $success_soft;
+}
+
+.dot-paused {
+  background-color: $warning;
+  box-shadow: 0 0 0 3px $warning_soft;
+}
+
+.dot-stopped {
+  background-color: $dot_off;
+}
+
+.dot-small {
+  min-width: 6px;
+  min-height: 6px;
+}
+
+.dot-small.dot-running {
+  box-shadow: none;
+}
+
+.dot-small.dot-paused {
+  box-shadow: none;
+}
+
+button.action-button,
+button.primary-button,
+button.ghost-button,
+button.new-vm-button,
+button.small-button {
+  background-image: none;
+  box-shadow: none;
+  font-family: "Inter";
+  font-weight: 600;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+button.action-button,
+button.ghost-button {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font-size: 13.5px;
+}
+
+button.action-button {
+  background-color: $button_bg;
+  color: $text;
+  border: 1px solid $card_border;
+  box-shadow: $shadow_selected;
+}
+
+button.action-button:hover {
+  background-color: $button_hover;
+}
+
+button.action-button:active {
+  background-color: $button_active;
+}
+
+button.primary-button {
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  background-color: $accent;
+  color: $accent_fg;
+  border: 1px solid transparent;
+}
+
+button.primary-button:hover {
+  background-color: $accent_hover;
+}
+
+button.primary-button:active {
+  background-color: $accent_press;
+}
+
+button.ghost-button {
+  background-color: transparent;
+  color: $text;
+  border: 1px solid transparent;
+}
+
+button.ghost-button:hover {
+  background-color: $input_bg;
+}
+
+button.new-vm-button {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  background-color: $accent;
+  color: $accent_fg;
+  border: 1px solid transparent;
+  box-shadow: $shadow_selected;
+}
+
+button.new-vm-button:hover {
+  background-color: $accent_hover;
+}
+
+button.new-vm-button:active {
+  background-color: $accent_press;
+}
+
+button.small-button {
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  background-color: $button_bg;
+  color: $text;
+  border: 1px solid $card_border;
+}
+
+button.small-button:hover {
+  background-color: $button_hover;
+}
+
+button.action-button:disabled,
+button.primary-button:disabled,
+button.ghost-button:disabled,
+button.new-vm-button:disabled,
+button.small-button:disabled {
+  opacity: 0.45;
+}
+
+button.pill-button {
+  background-image: none;
+  box-shadow: none;
+  background-color: transparent;
+  border: 1px solid transparent;
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  color: $text;
+}
+
+button.pill-button:hover {
+  background-color: $input_bg;
+}
+
+button.icon-button {
+  background-image: none;
+  box-shadow: none;
+  background-color: transparent;
+  border: none;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border-radius: 8px;
+  color: $muted;
+}
+
+button.icon-button:hover {
+  background-color: $input_bg;
+  color: $text;
+}
+
+togglebutton.icon-button,
+menubutton.icon-button > button {
+  background-image: none;
+  box-shadow: none;
+  background-color: transparent;
+  border: none;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border-radius: 8px;
+  color: $muted;
+}
+
+togglebutton.icon-button:hover,
+menubutton.icon-button > button:hover {
+  background-color: $input_bg;
+  color: $text;
+}
+
+togglebutton.icon-button:checked {
+  background-color: $accent_soft;
+  color: $accent;
+}
+
+button.icon-button.destructive-icon:hover {
+  background-color: $danger_soft;
+  color: $danger;
+}
+
+menubutton.action-menu > button {
+  background-image: none;
+  box-shadow: $shadow_selected;
+  background-color: $button_bg;
+  color: $text;
+  border: 1px solid $card_border;
+  min-height: 36px;
+  min-width: 36px;
+  padding: 0 10px;
+  border-radius: 9px;
+}
+
+menubutton.action-menu > button:hover {
+  background-color: $button_hover;
+}
+
+.card {
+  background-color: $card;
+  border: 1px solid $card_border;
+  border-radius: 14px;
+  box-shadow: $shadow_card;
+  padding: 16px;
+  transition: opacity 150ms ease;
+}
+
+.card-idle .stat-value {
+  color: $muted;
+}
+
+.row-quick-action {
+  min-width: 26px;
+  min-height: 26px;
+  border-radius: 7px;
+  color: $muted;
+}
+
+.row-quick-action:hover {
+  background-color: $accent_soft;
+  color: $accent;
+}
+
+.preview-frame {
+  border-radius: 12px;
+  border: 1px solid $card_border;
+  background-color: #0D0E12;
+  box-shadow: $shadow_selected;
+}
+
+.step-dot {
+  min-width: 7px;
+  min-height: 7px;
+  border-radius: 999px;
+  background-color: $dot_off;
+  transition: background-color 150ms ease, min-width 150ms ease;
+}
+
+.step-dot-active {
+  min-width: 18px;
+  background-color: $accent;
+}
+
+.drop-hover {
+  outline: 2px dashed $accent;
+  outline-offset: -4px;
+  border-radius: 12px;
+  background-color: $accent_soft;
+}
+
+button.ram-chip {
+  background-image: none;
+  box-shadow: none;
+  background-color: $input_bg;
+  color: $text;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  min-height: 28px;
+  padding: 0 11px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+button.ram-chip:hover {
+  background-color: $accent_soft;
+  color: $accent;
+  border-color: $accent;
+}
+
+.hero-title {
+  font-family: "Inter Display";
+  font-size: 26px;
+  font-weight: 700;
+  color: $text;
+}
+
+.hero-sub {
+  font-size: 12.5px;
+  color: $muted;
+}
+
+.pill {
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.pill-running {
+  background-color: $success_soft;
+  color: $success;
+}
+
+.pill-paused {
+  background-color: $warning_soft;
+  color: $warning;
+}
+
+.pill-stopped {
+  background-color: $input_bg;
+  color: $muted;
+}
+
+.pill-neutral {
+  background-color: $input_bg;
+  color: $muted;
+}
+
+.pill-experimental {
+  background-color: $warning_soft;
+  color: $warning;
+}
+
+.stat-caption {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: $faint;
+}
+
+.stat-value {
+  font-family: "Inter Display";
+  font-size: 22px;
+  font-weight: 600;
+  color: $text;
+  font-feature-settings: "tnum" 1;
+}
+
+.stat-sub {
+  font-size: 12px;
+  color: $muted;
+}
+
+.card-title {
+  font-family: "Inter Display";
+  font-size: 15px;
+  font-weight: 700;
+  color: $text;
+}
+
+.card-meta {
+  font-size: 11.5px;
+  color: $muted;
+}
+
+.snapshot-row {
+  border-radius: 9px;
+  padding: 6px 6px;
+  transition: background-color 150ms ease;
+}
+
+.snapshot-row:hover {
+  background-color: $card_hover;
+}
+
+.snapshot-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: $text;
+}
+
+.row-meta {
+  font-size: 11.5px;
+  color: $muted;
+}
+
+.icon-badge {
+  min-width: 30px;
+  min-height: 30px;
+  border-radius: 9px;
+  background-color: $accent_soft;
+  color: $accent;
+}
+
+.icon-badge-muted {
+  background-color: $input_bg;
+  color: $muted;
+}
+
+.hint-row {
+  background-color: $input_bg;
+  border-radius: 9px;
+  padding: 7px 10px;
+  color: $muted;
+  font-size: 12px;
+}
+
+.log-line {
+  font-family: "DejaVu Sans Mono";
+  font-size: 10.5px;
+  color: $muted;
+}
+
+.chip {
+  background-color: $input_bg;
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: $muted;
+}
+
+.chip-value {
+  color: $text;
+}
+
+scrolledwindow,
+scrolledwindow > viewport {
+  background: transparent;
+}
+
+scrollbar slider {
+  background-color: $scrollbar;
+  border-radius: 999px;
+  min-width: 6px;
+  min-height: 6px;
+}
+
+popover {
+  background-color: transparent;
+}
+
+popover > contents,
+popover > arrow {
+  background-color: $card;
+}
+
+/* ---- Phase 2 app additions ---- */
+
+.wizard-title {
+  font-family: "Inter Display";
+  font-size: 20px;
+  font-weight: 700;
+  color: $text;
+}
+
+.wizard-sub {
+  font-size: 12.5px;
+  color: $muted;
+}
+
+button.preset-card {
+  background-color: $card;
+  border: 1px solid $card_border;
+  border-radius: 12px;
+  box-shadow: none;
+  background-image: none;
+}
+
+button.preset-card:hover {
+  background-color: $card_hover;
+}
+
+button.preset-card:checked {
+  border-color: $accent;
+  background-color: $accent_soft;
+  box-shadow: 0 0 0 1px $accent;
+}
+
+.preset-title {
+  font-family: "Inter Display";
+  font-size: 14px;
+  font-weight: 700;
+  color: $text;
+}
+
+.preset-desc {
+  font-size: 11.5px;
+  color: $muted;
+}
+
+.preset-experimental {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: $warning;
+}
+
+.console-view {
+  background-color: #000000;
+}
+
+.console-view picture {
+  color: white;
+}
+
+.console-hint {
+  background-color: rgba(20, 21, 26, 0.82);
+  color: #FFFFFF;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 12.5px;
+  font-weight: 600;
+}

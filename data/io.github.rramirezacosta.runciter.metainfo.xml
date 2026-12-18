@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.rramirezacosta.runciter</id>
+
+  <name>Runciter</name>
+  <summary>Run and manage virtual machines</summary>
+
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <description>
+    <p>
+      Runciter is a virtual machine manager for Linux with the visual clarity of
+      UTM. It drives QEMU directly (no libvirt) and focuses on a clean, native
+      GTK4 experience for creating, running and managing local VMs.
+    </p>
+    <p>Features planned for 0.1:</p>
+    <ul>
+      <li>Create VMs from an ISO or an existing disk</li>
+      <li>Embedded console with keyboard and mouse input</li>
+      <li>Snapshots, disk and network management</li>
+      <li>Windows 11 preset (experimental) with Secure Boot and vTPM</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">io.github.rramirezacosta.runciter.desktop</launchable>
+
+  <url type="homepage">https://github.com/rramirezacosta/runciter</url>
+
+  <developer id="io.github.rramirezacosta">
+    <name>Runciter contributors</name>
+  </developer>
+
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/rramirezacosta/runciter/master/data/screenshots/main-light.png</image>
+      <caption>VM library and overview</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/rramirezacosta/runciter/master/data/screenshots/main-dark.png</image>
+      <caption>The same window in the dark palette</caption>
+    </screenshot>
+  </screenshots>
+
+  <content_rating type="oars-1.1" />
+
+  <releases>
+    <release version="0.1.0" date="2026-12-18">
+      <description>
+        <p>First development milestone: Phase 0 spikes and app skeleton.</p>
+      </description>
+    </release>
+  </releases>
+</component>

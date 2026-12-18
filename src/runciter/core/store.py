@@ -1,0 +1,279 @@
+"""XDG paths, atomic TOML/JSON persistence and per-VM runtime state."""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+import tempfile
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import tomli_w
+
+from runciter import APP_ID
+from runciter.core.models import VmConfig
+
+log = logging.getLogger(__name__)
+
+SETTINGS_FILE = "settings.toml"
+VM_CONFIG_FILE = "vm.toml"
+STATE_FILE = "state.json"
+SNAPSHOTS_FILE = "snapshots.json"
+
+
+@dataclass(frozen=True, slots=True)
+class Paths:
+    """XDG base directories for the app (Flatpak maps them under ~/.var/app)."""
+
+    config_dir: Path
+    data_dir: Path
+    cache_dir: Path
+    runtime_dir: Path
+
+    @classmethod
+    def default(cls, app_id: str = APP_ID) -> Paths:
+        home = Path.home()
+        config_home = Path(os.environ.get("XDG_CONFIG_HOME", home / ".config"))
+        data_home = Path(os.environ.get("XDG_DATA_HOME", home / ".local/share"))
+        cache_home = Path(os.environ.get("XDG_CACHE_HOME", home / ".cache"))
+        runtime_base = Path(os.environ.get("XDG_RUNTIME_DIR", tempfile.gettempdir()))
+        return cls(
+            config_dir=config_home / app_id,
+            data_dir=data_home / app_id,
+            cache_dir=cache_home / app_id,
+            # Short name on purpose: qmp.sock/serial.sock live below this and
+            # unix socket paths are limited to 108 bytes.
+            runtime_dir=runtime_base / "runciter",
+        )
+
+    @property
+    def vms_dir(self) -> Path:
+        return self.data_dir / "vms"
+
+    def vm_dir(self, vm_id: str) -> Path:
+        return self.vms_dir / vm_id
+
+    def runtime_vm_dir(self, vm_id: str) -> Path:
+        return self.runtime_dir / vm_id
+
+    @property
+    def settings_path(self) -> Path:
+        return self.config_dir / SETTINGS_FILE
+
+
+def atomic_write_text(path: Path, text: str) -> None:
+    """Write `text` to `path` atomically (tmp file + rename, fsync'd)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_name, path)
+    except BaseException:
+        with _suppress_oserror():
+            os.unlink(tmp_name)
+        raise
+
+
+class _suppress_oserror:
+    def __enter__(self) -> None:
+        return None
+
+    def __exit__(self, exc_type: object, exc: object, tb: object) -> bool:
+        return isinstance(exc, OSError)
+
+
+class Store:
+    """VM configs on disk plus ephemeral runtime state."""
+
+    def __init__(self, paths: Paths | None = None) -> None:
+        self.paths = paths or Paths.default()
+
+    # -- directories ----------------------------------------------------
+
+    def ensure_dirs(self) -> None:
+        self.paths.vms_dir.mkdir(parents=True, exist_ok=True)
+        self.paths.config_dir.mkdir(parents=True, exist_ok=True)
+        self.paths.cache_dir.mkdir(parents=True, exist_ok=True)
+        self.paths.runtime_dir.mkdir(parents=True, exist_ok=True)
+
+    def vm_dir(self, vm_id: str) -> Path:
+        return self.paths.vm_dir(vm_id)
+
+    def runtime_dir(self, vm_id: str) -> Path:
+        return self.paths.runtime_vm_dir(vm_id)
+
+    def config_path(self, vm_id: str) -> Path:
+        return self.vm_dir(vm_id) / VM_CONFIG_FILE
+
+    # -- paths stored relative to the VM dir ------------------------------
+
+    def resolve_path(self, vm: VmConfig, path: str) -> Path:
+        """Resolve a path from `vm.toml` against the VM directory."""
+        candidate = Path(path).expanduser()
+        if candidate.is_absolute():
+            return candidate
+        return self.vm_dir(vm.id) / candidate
+
+    def relative_path(self, vm: VmConfig, path: Path) -> str:
+        """Store paths inside the VM dir relatively, everything else absolute."""
+        try:
+            return str(path.resolve().relative_to(self.vm_dir(vm.id).resolve()))
+        except ValueError:
+            return str(path.resolve())
+
+    def is_internal_path(self, vm: VmConfig, path: Path) -> bool:
+        """True when `path` resolves inside the VM's own directory."""
+        try:
+            path.resolve().relative_to(self.vm_dir(vm.id).resolve())
+            return True
+        except ValueError:
+            return False
+
+    def default_disks_dir(self) -> Path | None:
+        """Configured global custom disk directory from `settings.toml`, if any."""
+        raw = str(self.load_settings().get("disks_dir", "")).strip()
+        return Path(raw).expanduser() if raw else None
+
+    def default_disk_path(
+        self,
+        vm: VmConfig,
+        filename: str = "disk0.qcow2",
+        *,
+        base_dir: Path | None = None,
+    ) -> Path:
+        """Compute where a newly created disk for `vm` should live.
+
+        Uses `base_dir` if given, otherwise `settings["disks_dir"]` if set,
+        otherwise `<vm_dir>/disks/<filename>`. External locations nest under
+        `<dir>/<vm.id>/<filename>` to prevent collisions across VMs.
+        """
+        target = base_dir if base_dir is not None else self.default_disks_dir()
+        if target is not None:
+            return target.expanduser() / vm.id / filename
+        return self.vm_dir(vm.id) / "disks" / filename
+
+    def external_disk_paths(self, vm: VmConfig) -> list[tuple[Path, bool]]:
+        """Return `(resolved_path, managed)` for disks stored outside `vm_dir`."""
+        result: list[tuple[Path, bool]] = []
+        for disk in vm.disks:
+            resolved = self.resolve_path(vm, disk.path)
+            if not self.is_internal_path(vm, resolved):
+                result.append((resolved, disk.managed))
+        return result
+
+    # -- CRUD -------------------------------------------------------------
+
+    def list_vms(self) -> list[VmConfig]:
+        vms: list[VmConfig] = []
+        if not self.paths.vms_dir.is_dir():
+            return vms
+        for entry in sorted(self.paths.vms_dir.iterdir()):
+            if not entry.is_dir():
+                continue
+            try:
+                vms.append(self.load(entry.name))
+            except (OSError, ValueError, ValidationLikeError) as exc:
+                log.warning("skipping VM %s: %s", entry.name, exc)
+        vms.sort(key=lambda vm: vm.name.lower())
+        return vms
+
+    def load(self, vm_id: str) -> VmConfig:
+        path = self.config_path(vm_id)
+        with open(path, "rb") as handle:
+            data = tomllib.load(handle)
+        vm = VmConfig.from_dict(data)
+        vm.validate()
+        return vm
+
+    def save(self, vm: VmConfig) -> None:
+        vm.validate()
+        vm.touch()
+        path = self.config_path(vm.id)
+        if path.exists():
+            backup = path.with_suffix(".toml.bak")
+            with _suppress_oserror():
+                backup.write_bytes(path.read_bytes())
+        atomic_write_text(path, tomli_w.dumps(vm.to_dict()))
+
+    def create(self, vm: VmConfig) -> Path:
+        self.ensure_dirs()
+        vm_dir = self.vm_dir(vm.id)
+        (vm_dir / "disks").mkdir(parents=True, exist_ok=True)
+        (vm_dir / "logs").mkdir(parents=True, exist_ok=True)
+        self.save(vm)
+        return vm_dir
+
+    def delete(
+        self,
+        vm_id: str,
+        *,
+        remove_files: bool = True,
+        remove_external_disks: bool = False,
+    ) -> None:
+        external_paths: list[Path] = []
+        if remove_files and remove_external_disks:
+            with _suppress_oserror():
+                vm = self.load(vm_id)
+                external_paths = [p for p, _managed in self.external_disk_paths(vm)]
+        runtime = self.runtime_dir(vm_id)
+        if runtime.exists():
+            _remove_tree(runtime)
+        if remove_files:
+            vm_dir = self.vm_dir(vm_id)
+            if vm_dir.exists():
+                _remove_tree(vm_dir)
+            for path in external_paths:
+                with _suppress_oserror():
+                    if path.is_file():
+                        path.unlink()
+                    parent = path.parent
+                    if parent.name == vm_id and parent.is_dir() and not any(parent.iterdir()):
+                        parent.rmdir()
+
+    # -- runtime state -----------------------------------------------------
+
+    def read_state(self, vm_id: str) -> dict[str, Any]:
+        path = self.runtime_dir(vm_id) / STATE_FILE
+        try:
+            state: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+            return state
+        except (OSError, ValueError):
+            return {}
+
+    def write_state(self, vm_id: str, state: dict[str, Any]) -> None:
+        path = self.runtime_dir(vm_id) / STATE_FILE
+        atomic_write_text(path, json.dumps(state, indent=2, sort_keys=True))
+
+    def clear_state(self, vm_id: str) -> None:
+        with _suppress_oserror():
+            (self.runtime_dir(vm_id) / STATE_FILE).unlink()
+
+    # -- settings -----------------------------------------------------------
+
+    def load_settings(self) -> dict[str, Any]:
+        try:
+            with open(self.paths.settings_path, "rb") as handle:
+                settings: dict[str, Any] = tomllib.load(handle)
+                return settings
+        except (OSError, ValueError):
+            return {}
+
+    def save_settings(self, settings: dict[str, Any]) -> None:
+        atomic_write_text(self.paths.settings_path, tomli_w.dumps(settings))
+
+
+# VmConfig.validate raises ValidationError (a ValueError); keep list_vms reading
+# naturally with a small alias so the except clause documents intent.
+ValidationLikeError = ValueError
+
+
+def _remove_tree(path: Path) -> None:
+    import shutil
+
+    shutil.rmtree(path, ignore_errors=True)

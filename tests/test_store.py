@@ -1,0 +1,123 @@
+from pathlib import Path
+
+from runciter.core import presets
+from runciter.core.store import Paths, Store
+
+
+def make_store(tmp_path: Path) -> Store:
+    paths = Paths(
+        config_dir=tmp_path / "config",
+        data_dir=tmp_path / "data",
+        cache_dir=tmp_path / "cache",
+        runtime_dir=tmp_path / "run",
+    )
+    store = Store(paths)
+    store.ensure_dirs()
+    return store
+
+
+def test_create_and_load(tmp_path: Path) -> None:
+    store = make_store(tmp_path)
+    vm = presets.build_vm("Alpha", preset_id="linux")
+    store.create(vm)
+    loaded = store.load(vm.id)
+    assert loaded.name == "Alpha"
+    assert store.config_path(vm.id).is_file()
+
+
+def test_list_sorted_by_name(tmp_path: Path) -> None:
+    store = make_store(tmp_path)
+    for name in ("Zeta", "alpha", "Beta"):
+        store.create(presets.build_vm(name))
+    assert [vm.name for vm in store.list_vms()] == ["alpha", "Beta", "Zeta"]
+
+
+def test_save_is_atomic_and_keeps_backup(tmp_path: Path) -> None:
+    store = make_store(tmp_path)
+    vm = presets.build_vm("Atomic")
+    store.create(vm)
+    vm.name = "Atomic 2"
+    store.save(vm)
+    assert store.load(vm.id).name == "Atomic 2"
+    leftover = [p for p in store.vm_dir(vm.id).iterdir() if p.suffix == ".tmp"]
+    assert leftover == []
+    assert (store.vm_dir(vm.id) / "vm.toml.bak").is_file()
+
+
+def test_delete_removes_tree(tmp_path: Path) -> None:
+    store = make_store(tmp_path)
+    vm = presets.build_vm("Doomed")
+    store.create(vm)
+    store.delete(vm.id)
+    assert not store.vm_dir(vm.id).exists()
+
+
+def test_runtime_state_roundtrip(tmp_path: Path) -> None:
+    store = make_store(tmp_path)
+    store.write_state("abc", {"pid": 123})
+    assert store.read_state("abc") == {"pid": 123}
+    store.clear_state("abc")
+    assert store.read_state("abc") == {}
+
+
+def test_settings_roundtrip(tmp_path: Path) -> None:
+    store = make_store(tmp_path)
+    store.save_settings({"theme": "dark"})
+    assert store.load_settings() == {"theme": "dark"}
+
+
+def test_relative_and_absolute_paths(tmp_path: Path) -> None:
+    store = make_store(tmp_path)
+    vm = presets.build_vm("Paths")
+    store.create(vm)
+    inside = store.vm_dir(vm.id) / "disks" / "disk0.qcow2"
+    assert store.resolve_path(vm, "disks/disk0.qcow2") == inside
+    assert store.relative_path(vm, inside) == "disks/disk0.qcow2"
+    outside = tmp_path / "elsewhere" / "other.qcow2"
+    assert store.relative_path(vm, outside) == str(outside)
+    assert store.is_internal_path(vm, inside)
+    assert not store.is_internal_path(vm, outside)
+
+
+def test_default_disk_path_uses_settings_and_override(tmp_path: Path) -> None:
+    store = make_store(tmp_path)
+    vm = presets.build_vm("CustomLoc")
+    assert store.default_disk_path(vm) == store.vm_dir(vm.id) / "disks" / "disk0.qcow2"
+
+    global_dir = tmp_path / "global-disks"
+    store.save_settings({"disks_dir": str(global_dir)})
+    assert store.default_disk_path(vm) == global_dir / vm.id / "disk0.qcow2"
+
+    explicit = tmp_path / "explicit"
+    assert store.default_disk_path(vm, "disk1.qcow2", base_dir=explicit) == (
+        explicit / vm.id / "disk1.qcow2"
+    )
+
+
+def test_delete_external_disk_safety(tmp_path: Path) -> None:
+    store = make_store(tmp_path)
+    ext_dir = tmp_path / "ext"
+    vm1 = presets.build_vm("KeepExt")
+    disk1 = ext_dir / vm1.id / "disk0.qcow2"
+    disk1.parent.mkdir(parents=True)
+    disk1.write_bytes(b"data")
+    vm1.disks[0].path = str(disk1)
+    vm1.disks[0].managed = False
+    store.create(vm1)
+
+    loaded = store.load(vm1.id)
+    assert loaded.disks[0].managed is False
+
+    store.delete(vm1.id, remove_external_disks=False)
+    assert disk1.is_file()
+
+    vm2 = presets.build_vm("RemoveExt")
+    disk2 = ext_dir / vm2.id / "disk0.qcow2"
+    disk2.parent.mkdir(parents=True)
+    disk2.write_bytes(b"data")
+    vm2.disks[0].path = str(disk2)
+    store.create(vm2)
+
+    store.delete(vm2.id, remove_external_disks=True)
+    assert not disk2.exists()
+    assert not disk2.parent.exists()

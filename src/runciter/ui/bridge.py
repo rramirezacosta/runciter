@@ -1,0 +1,118 @@
+"""Engine thread and event marshalling for the GTK UI.
+
+The engine's asyncio loop runs on a daemon thread. UI code submits coroutines
+with `EngineBridge.submit()`; engine events are re-dispatched on the GTK main
+loop with `GLib.idle_add`.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import logging
+import threading
+from collections.abc import Callable, Coroutine
+from typing import Any
+
+from gi.repository import GLib
+
+from runciter.core.events import Event
+from runciter.core.manager import VmManager
+from runciter.core.store import Store
+
+log = logging.getLogger(__name__)
+
+
+class EngineBridge:
+    """Owns the engine loop thread and the VmManager living on it."""
+
+    def __init__(self, store: Store) -> None:
+        self.store = store
+        self.loop = asyncio.new_event_loop()
+        self.manager: VmManager | None = None
+        self._ready = threading.Event()
+        self._thread = threading.Thread(target=self._run, name="runciter-engine", daemon=True)
+        self._callbacks: list[Callable[[Event], None]] = []
+
+    # -- thread bootstrap -------------------------------------------------
+
+    def _run(self) -> None:
+        asyncio.set_event_loop(self.loop)
+        manager = VmManager(self.store)
+        manager.events.subscribe(self._on_event)
+        self.manager = manager
+        self.loop.call_soon(self._ready.set)
+        try:
+            self.loop.run_forever()
+        finally:
+            with contextlib.suppress(Exception):
+                pending = asyncio.all_tasks(self.loop)
+                for task in pending:
+                    task.cancel()
+                if pending:
+                    self.loop.run_until_complete(asyncio.gather(*pending, return_exceptions=True))
+            self.loop.close()
+
+    def start(self) -> None:
+        self._thread.start()
+        self._ready.wait(timeout=5)
+
+    # -- UI-facing API ------------------------------------------------------
+
+    def subscribe(self, callback: Callable[[Event], None]) -> None:
+        self._callbacks.append(callback)
+
+    def _on_event(self, event: Event) -> None:
+        GLib.idle_add(self._deliver, event)
+
+    def _deliver(self, event: Event) -> bool:
+        for callback in list(self._callbacks):
+            try:
+                callback(event)
+            except Exception:
+                log.exception("UI event callback failed")
+        return GLib.SOURCE_REMOVE
+
+    def submit(
+        self,
+        coro: Coroutine[Any, Any, Any],
+        *,
+        on_done: Callable[[Any], None] | None = None,
+        on_error: Callable[[BaseException], None] | None = None,
+    ):
+        """Run a coroutine on the engine loop; callbacks run on the GTK loop."""
+        future = asyncio.run_coroutine_threadsafe(coro, self.loop)
+
+        def _done(fut) -> None:
+            try:
+                result = fut.result()
+            except BaseException as exc:  # noqa: BLE001 - forwarded to the UI
+                log.error(
+                    "Engine task failed: %s",
+                    exc,
+                    exc_info=(type(exc), exc, exc.__traceback__),
+                )
+                if on_error is not None:
+                    GLib.idle_add(_invoke, on_error, exc)
+            else:
+                if on_done is not None:
+                    GLib.idle_add(_invoke, on_done, result)
+
+        future.add_done_callback(_done)
+        return future
+
+    def shutdown(self, *, stop_vms: bool = True) -> None:
+        """Stop running VMs (optional) and end the engine loop."""
+        if stop_vms and self.manager is not None:
+            with contextlib.suppress(Exception):
+                self.submit(self.manager.shutdown_all()).result(timeout=30)
+        self.loop.call_soon_threadsafe(self.loop.stop)
+        self._thread.join(timeout=5)
+
+
+def _invoke(callback: Callable[[Any], None], value: Any) -> bool:
+    try:
+        callback(value)
+    except Exception:
+        log.exception("UI callback failed")
+    return GLib.SOURCE_REMOVE

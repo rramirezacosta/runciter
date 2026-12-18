@@ -1,0 +1,101 @@
+"""Engine facade: VM registry and lifecycle orchestration."""
+
+from __future__ import annotations
+
+import asyncio
+
+from runciter.core.events import EventBus
+from runciter.core.instance import VmInstance
+from runciter.core.models import VmConfig
+from runciter.core.store import Store
+
+
+class VmManager:
+    """Coordinates VmInstance objects; lives on the engine's asyncio loop."""
+
+    def __init__(self, store: Store, events: EventBus | None = None) -> None:
+        self.store = store
+        self.events = events or EventBus()
+        self._instances: dict[str, VmInstance] = {}
+
+    # -- registry -------------------------------------------------------
+
+    def list_vms(self) -> list[VmConfig]:
+        return self.store.list_vms()
+
+    def get_vm(self, vm_id: str) -> VmConfig:
+        return self.store.load(vm_id)
+
+    def instance(self, vm_id: str) -> VmInstance:
+        instance = self._instances.get(vm_id)
+        if instance is None:
+            instance = VmInstance(self.store.load(vm_id), self.store, self.events)
+            self._instances[vm_id] = instance
+        return instance
+
+    def instances(self) -> list[VmInstance]:
+        return list(self._instances.values())
+
+    def running_ids(self) -> list[str]:
+        return [vm_id for vm_id, inst in self._instances.items() if inst.is_running]
+
+    def forget(self, vm_id: str) -> None:
+        self._instances.pop(vm_id, None)
+
+    # -- reconciliation ---------------------------------------------------
+
+    async def reconcile(self) -> list[str]:
+        """Re-attach to VMs still running from a previous session.
+
+        Returns the ids that were re-attached; everything else is left
+        STOPPED (stale runtime state files are cleared by attach()).
+        """
+        attached: list[str] = []
+        for vm in self.store.list_vms():
+            instance = self.instance(vm.id)
+            if await instance.attach():
+                attached.append(vm.id)
+        return attached
+
+    # -- commands ----------------------------------------------------------
+
+    async def start(
+        self,
+        vm_id: str,
+        *,
+        display: str = "dbus",
+        accel: str | None = None,
+        gl: bool | None = None,
+        serial: str = "socket",
+        extra_args: tuple[str, ...] = (),
+    ) -> VmInstance:
+        instance = self.instance(vm_id)
+        await instance.start(
+            display=display, accel=accel, gl=gl, serial=serial, extra_args=extra_args
+        )
+        return instance
+
+    async def stop(self, vm_id: str, *, force: bool = False) -> None:
+        instance = self.instance(vm_id)
+        await instance.stop(force=force)
+
+    async def pause(self, vm_id: str) -> None:
+        await self.instance(vm_id).pause()
+
+    async def resume(self, vm_id: str) -> None:
+        await self.instance(vm_id).resume()
+
+    async def reset(self, vm_id: str) -> None:
+        await self.instance(vm_id).reset()
+
+    async def shutdown_all(self) -> None:
+        """Gracefully stop every running VM (used on app quit)."""
+        running = [inst for inst in self._instances.values() if inst.is_running]
+        if not running:
+            return
+        results = await asyncio.gather(*(inst.stop() for inst in running), return_exceptions=True)
+        for result in results:
+            if isinstance(result, BaseException):
+                import logging
+
+                logging.getLogger(__name__).warning("stop during shutdown failed: %r", result)

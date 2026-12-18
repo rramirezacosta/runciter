@@ -1,0 +1,9 @@
+{
+  "name": "pkgconfig-stubs",
+  "buildsystem": "simple",
+  "build-commands": [
+    "install -d ${FLATPAK_DEST}/lib/pkgconfig",
+    "printf 'prefix=/usr\\nName: libpcre2-8\\nDescription: PCRE2 stub (SDK ships headers and libs without .pc)\\nVersion: 10.45\\nLibs: -lpcre2-8\\nCflags:\\n' > ${FLATPAK_DEST}/lib/pkgconfig/libpcre2-8.pc",
+    "printf 'prefix=/usr\\nName: liblz4\\nDescription: lz4 stub (SDK ships headers and libs without .pc)\\nVersion: 1.10.0\\nLibs: -llz4\\nCflags:\\n' > ${FLATPAK_DEST}/lib/pkgconfig/liblz4.pc"
+  ]
+}

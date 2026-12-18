@@ -1,0 +1,10 @@
+{
+  "name": "python3-pyyaml",
+  "buildsystem": "simple",
+  "build-options": {
+    "build-args": ["--share=network"]
+  },
+  "build-commands": [
+    "pip3 install --no-deps --prefix=${FLATPAK_DEST} pyyaml==6.0.2"
+  ]
+}

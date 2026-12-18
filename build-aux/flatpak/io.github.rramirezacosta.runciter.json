@@ -1,0 +1,31 @@
+{
+  "app-id": "io.github.rramirezacosta.runciter",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "51",
+  "sdk": "org.gnome.Sdk",
+  "command": "runciter",
+  "finish-args": [
+    "--share=network",
+    "--share=ipc",
+    "--socket=wayland",
+    "--socket=fallback-x11",
+    "--device=dri",
+    "--device=kvm",
+    "--filesystem=host",
+    "--talk-name=org.freedesktop.Notifications",
+    "--talk-name=org.kde.StatusNotifierWatcher",
+    "--own-name=org.kde.StatusNotifierItem"
+  ],
+  "modules": [
+    "modules/libslirp.json",
+    "modules/pyyaml.json",
+    "modules/virglrenderer.json",
+    "modules/pkgconfig-stubs.json",
+    "modules/vte.json",
+    "modules/libmks.json",
+    "modules/libtpms.json",
+    "modules/swtpm.json",
+    "modules/qemu.json",
+    "modules/runciter.json"
+  ]
+}

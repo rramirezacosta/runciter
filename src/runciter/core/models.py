@@ -1,0 +1,448 @@
+"""Typed VM configuration model.
+
+Pure Python: no GTK, no QEMU. `VmConfig` maps 1:1 to `vm.toml` (PLAN §4.2) and
+validates itself before anything is written to disk.
+"""
+
+from __future__ import annotations
+
+import random
+import uuid
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Any
+
+SCHEMA_VERSION = 1
+
+ARCHES = ("x86_64", "aarch64")
+MACHINES = {"x86_64": "q35", "aarch64": "virt"}
+FIRMWARE_KINDS = ("bios", "uefi")
+GL_MODES = ("auto", "on", "off")
+DISK_FORMATS = ("qcow2", "raw")
+DISK_BUSES = ("virtio", "nvme", "sata")
+NIC_MODES = ("user", "none")
+MEDIA_TYPES = ("cdrom", "floppy")
+
+
+class ValidationError(ValueError):
+    """Raised when a VM configuration is not usable."""
+
+    def __init__(self, problems: list[str]) -> None:
+        self.problems = problems
+        super().__init__("; ".join(problems))
+
+
+def utc_now() -> str:
+    """Current UTC time in the `vm.toml` timestamp format."""
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def new_uuid() -> str:
+    return str(uuid.uuid4())
+
+
+def new_mac() -> str:
+    """A random locally-administered MAC in QEMU's 52:54:00 OUI."""
+    suffix = ":".join(f"{random.randrange(256):02x}" for _ in range(3))
+    return f"52:54:00:{suffix}"
+
+
+def _require(cond: bool, problems: list[str], message: str) -> None:
+    if not cond:
+        problems.append(message)
+
+
+@dataclass(slots=True)
+class SystemConfig:
+    arch: str = "x86_64"
+    machine: str = "q35"
+    firmware: str = "uefi"
+    secure_boot: bool = False
+    tpm: bool = False
+
+    def validate(self, problems: list[str]) -> None:
+        _require(self.arch in ARCHES, problems, f"system.arch must be one of {ARCHES}")
+        _require(
+            self.machine == MACHINES.get(self.arch, ""),
+            problems,
+            f"system.machine must be {MACHINES.get(self.arch)!r} for {self.arch}",
+        )
+        _require(
+            self.firmware in FIRMWARE_KINDS,
+            problems,
+            f"system.firmware must be one of {FIRMWARE_KINDS}",
+        )
+        _require(
+            not (self.firmware == "bios" and self.arch == "aarch64"),
+            problems,
+            "system.firmware 'bios' is not supported on aarch64",
+        )
+        _require(
+            not (self.secure_boot and self.firmware != "uefi"),
+            problems,
+            "system.secure_boot requires system.firmware = 'uefi'",
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "arch": self.arch,
+            "machine": self.machine,
+            "firmware": self.firmware,
+            "secure_boot": self.secure_boot,
+            "tpm": self.tpm,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> SystemConfig:
+        return cls(
+            arch=str(data.get("arch", "x86_64")),
+            machine=str(data.get("machine", "q35")),
+            firmware=str(data.get("firmware", "uefi")),
+            secure_boot=bool(data.get("secure_boot", False)),
+            tpm=bool(data.get("tpm", False)),
+        )
+
+
+@dataclass(slots=True)
+class CpuConfig:
+    count: int = 2
+    model: str = "host"
+
+    def validate(self, problems: list[str]) -> None:
+        _require(1 <= self.count <= 255, problems, "cpu.count must be between 1 and 255")
+        _require(bool(self.model), problems, "cpu.model must not be empty")
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"count": self.count, "model": self.model}
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> CpuConfig:
+        return cls(count=int(data.get("count", 2)), model=str(data.get("model", "host")))
+
+
+@dataclass(slots=True)
+class MemoryConfig:
+    mb: int = 4096
+
+    def validate(self, problems: list[str]) -> None:
+        _require(256 <= self.mb <= 1_048_576, problems, "memory.mb must be between 256 and 1048576")
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"mb": self.mb}
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> MemoryConfig:
+        return cls(mb=int(data.get("mb", 4096)))
+
+
+@dataclass(slots=True)
+class DisplayConfig:
+    gl: str = "auto"
+    width: int = 1920
+    height: int = 1080
+
+    def validate(self, problems: list[str]) -> None:
+        _require(self.gl in GL_MODES, problems, f"display.gl must be one of {GL_MODES}")
+        _require(
+            320 <= self.width <= 16384 and 200 <= self.height <= 16384,
+            problems,
+            "display.width/height out of range",
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"gl": self.gl, "width": self.width, "height": self.height}
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> DisplayConfig:
+        return cls(
+            gl=str(data.get("gl", "auto")),
+            width=int(data.get("width", 1920)),
+            height=int(data.get("height", 1080)),
+        )
+
+
+@dataclass(slots=True)
+class PowerConfig:
+    shutdown_timeout_s: int = 10
+
+    def validate(self, problems: list[str]) -> None:
+        _require(
+            0 <= self.shutdown_timeout_s <= 600, problems, "power.shutdown_timeout_s out of range"
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"shutdown_timeout_s": self.shutdown_timeout_s}
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> PowerConfig:
+        return cls(shutdown_timeout_s=int(data.get("shutdown_timeout_s", 10)))
+
+
+@dataclass(slots=True)
+class DiskConfig:
+    id: str
+    path: str
+    format: str = "qcow2"
+    bus: str = "virtio"
+    boot_index: int = 0
+    managed: bool = True
+
+    def validate(self, problems: list[str]) -> None:
+        _require(bool(self.id), problems, "disk.id must not be empty")
+        _require(bool(self.path), problems, f"disk {self.id!r}: path must not be empty")
+        _require(self.format in DISK_FORMATS, problems, f"disk {self.id!r}: unsupported format")
+        _require(self.bus in DISK_BUSES, problems, f"disk {self.id!r}: unsupported bus")
+        _require(self.boot_index >= 0, problems, f"disk {self.id!r}: boot_index must be >= 0")
+
+    def to_dict(self) -> dict[str, Any]:
+        data: dict[str, Any] = {
+            "id": self.id,
+            "path": self.path,
+            "format": self.format,
+            "bus": self.bus,
+            "boot_index": self.boot_index,
+        }
+        if not self.managed:
+            data["managed"] = False
+        return data
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> DiskConfig:
+        return cls(
+            id=str(data.get("id", "d0")),
+            path=str(data.get("path", "")),
+            format=str(data.get("format", "qcow2")),
+            bus=str(data.get("bus", "virtio")),
+            boot_index=int(data.get("boot_index", 0)),
+            managed=bool(data.get("managed", True)),
+        )
+
+
+@dataclass(slots=True)
+class MediaConfig:
+    id: str
+    type: str = "cdrom"
+    path: str = ""
+    attached: bool = True
+
+    def validate(self, problems: list[str]) -> None:
+        _require(bool(self.id), problems, "media.id must not be empty")
+        _require(self.type in MEDIA_TYPES, problems, f"media {self.id!r}: unsupported type")
+        if self.attached:
+            _require(bool(self.path), problems, f"media {self.id!r}: attached media needs a path")
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"id": self.id, "type": self.type, "path": self.path, "attached": self.attached}
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> MediaConfig:
+        return cls(
+            id=str(data.get("id", "cd0")),
+            type=str(data.get("type", "cdrom")),
+            path=str(data.get("path", "")),
+            attached=bool(data.get("attached", True)),
+        )
+
+
+@dataclass(slots=True)
+class HostFwd:
+    proto: str = "tcp"
+    host_port: int = 2222
+    guest_port: int = 22
+
+    def validate(self, problems: list[str]) -> None:
+        _require(self.proto in ("tcp", "udp"), problems, "hostfwd.proto must be tcp or udp")
+        _require(1 <= self.host_port <= 65535, problems, "hostfwd.host_port must be 1-65535")
+        _require(1 <= self.guest_port <= 65535, problems, "hostfwd.guest_port must be 1-65535")
+
+    def to_qemu(self) -> str:
+        return f"{self.proto}:127.0.0.1:{self.host_port}-:{self.guest_port}"
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"proto": self.proto, "host_port": self.host_port, "guest_port": self.guest_port}
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> HostFwd:
+        return cls(
+            proto=str(data.get("proto", "tcp")),
+            host_port=int(data.get("host_port", 2222)),
+            guest_port=int(data.get("guest_port", 22)),
+        )
+
+
+@dataclass(slots=True)
+class NicConfig:
+    id: str
+    mode: str = "user"
+    model: str = "virtio-net-pci"
+    mac: str = ""
+    hostfwd: list[HostFwd] = field(default_factory=list)
+
+    def validate(self, problems: list[str]) -> None:
+        _require(bool(self.id), problems, "nic.id must not be empty")
+        _require(
+            self.mode in NIC_MODES, problems, f"nic {self.id!r}: mode must be one of {NIC_MODES}"
+        )
+        _require(bool(self.model), problems, f"nic {self.id!r}: model must not be empty")
+        if self.mode == "user":
+            seen: set[int] = set()
+            for rule in self.hostfwd:
+                rule.validate(problems)
+                if rule.host_port in seen:
+                    problems.append(f"nic {self.id!r}: duplicate host port {rule.host_port}")
+                seen.add(rule.host_port)
+
+    def to_dict(self) -> dict[str, Any]:
+        data: dict[str, Any] = {
+            "id": self.id,
+            "mode": self.mode,
+            "model": self.model,
+            "mac": self.mac,
+        }
+        if self.hostfwd:
+            data["hostfwd"] = [rule.to_dict() for rule in self.hostfwd]
+        return data
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> NicConfig:
+        return cls(
+            id=str(data.get("id", "n0")),
+            mode=str(data.get("mode", "user")),
+            model=str(data.get("model", "virtio-net-pci")),
+            mac=str(data.get("mac", "")),
+            hostfwd=[HostFwd.from_dict(item) for item in data.get("hostfwd", [])],
+        )
+
+
+@dataclass(slots=True)
+class ExtraConfig:
+    rng: bool = True
+    balloon: bool = False
+
+    def validate(self, problems: list[str]) -> None:
+        return None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"rng": self.rng, "balloon": self.balloon}
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> ExtraConfig:
+        return cls(rng=bool(data.get("rng", True)), balloon=bool(data.get("balloon", False)))
+
+
+@dataclass(slots=True)
+class VmConfig:
+    """One virtual machine, as stored in `vm.toml`."""
+
+    id: str
+    name: str
+    schema_version: int = SCHEMA_VERSION
+    os_hint: str = "generic"
+    notes: str = ""
+    created: str = field(default_factory=utc_now)
+    modified: str = field(default_factory=utc_now)
+    system: SystemConfig = field(default_factory=SystemConfig)
+    cpu: CpuConfig = field(default_factory=CpuConfig)
+    memory: MemoryConfig = field(default_factory=MemoryConfig)
+    display: DisplayConfig = field(default_factory=DisplayConfig)
+    power: PowerConfig = field(default_factory=PowerConfig)
+    disks: list[DiskConfig] = field(default_factory=list)
+    media: list[MediaConfig] = field(default_factory=list)
+    nics: list[NicConfig] = field(default_factory=list)
+    extras: ExtraConfig = field(default_factory=ExtraConfig)
+
+    # -- construction ---------------------------------------------------
+
+    @classmethod
+    def new(cls, name: str, *, os_hint: str = "generic", arch: str = "x86_64") -> VmConfig:
+        return cls(
+            id=new_uuid(),
+            name=name,
+            os_hint=os_hint,
+            system=SystemConfig(arch=arch, machine=MACHINES[arch]),
+        )
+
+    # -- validation -----------------------------------------------------
+
+    def validate(self) -> None:
+        problems: list[str] = []
+        if self.schema_version != SCHEMA_VERSION:
+            problems.append(
+                f"schema_version {self.schema_version} is not supported (expected {SCHEMA_VERSION})"
+            )
+        try:
+            uuid.UUID(self.id)
+        except ValueError:
+            problems.append(f"id {self.id!r} is not a valid UUID")
+        _require(bool(self.name.strip()), problems, "name must not be empty")
+        _require(len(self.name) <= 120, problems, "name must be at most 120 characters")
+        self.system.validate(problems)
+        self.cpu.validate(problems)
+        self.memory.validate(problems)
+        self.display.validate(problems)
+        self.power.validate(problems)
+        _require(bool(self.disks), problems, "at least one disk is required")
+        disk_ids = [disk.id for disk in self.disks]
+        _require(len(set(disk_ids)) == len(disk_ids), problems, "disk ids must be unique")
+        for disk in self.disks:
+            disk.validate(problems)
+        for item in self.media:
+            item.validate(problems)
+        nic_ids = [nic.id for nic in self.nics]
+        _require(len(set(nic_ids)) == len(nic_ids), problems, "nic ids must be unique")
+        for nic in self.nics:
+            nic.validate(problems)
+        self.extras.validate(problems)
+        if problems:
+            raise ValidationError(problems)
+
+    # -- serialization --------------------------------------------------
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "schema_version": self.schema_version,
+            "id": self.id,
+            "name": self.name,
+            "os_hint": self.os_hint,
+            "notes": self.notes,
+            "created": self.created,
+            "modified": self.modified,
+            "system": self.system.to_dict(),
+            "cpu": self.cpu.to_dict(),
+            "memory": self.memory.to_dict(),
+            "display": self.display.to_dict(),
+            "power": self.power.to_dict(),
+            "disks": [disk.to_dict() for disk in self.disks],
+            "media": [item.to_dict() for item in self.media],
+            "nics": [nic.to_dict() for nic in self.nics],
+            "extras": self.extras.to_dict(),
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> VmConfig:
+        vm = cls(
+            id=str(data.get("id", "")),
+            name=str(data.get("name", "")),
+            schema_version=int(data.get("schema_version", SCHEMA_VERSION)),
+            os_hint=str(data.get("os_hint", "generic")),
+            notes=str(data.get("notes", "")),
+            created=str(data.get("created", "")),
+            modified=str(data.get("modified", "")),
+            system=SystemConfig.from_dict(data.get("system", {})),
+            cpu=CpuConfig.from_dict(data.get("cpu", {})),
+            memory=MemoryConfig.from_dict(data.get("memory", {})),
+            display=DisplayConfig.from_dict(data.get("display", {})),
+            power=PowerConfig.from_dict(data.get("power", {})),
+            disks=[DiskConfig.from_dict(item) for item in data.get("disks", [])],
+            media=[MediaConfig.from_dict(item) for item in data.get("media", [])],
+            nics=[NicConfig.from_dict(item) for item in data.get("nics", [])],
+            extras=ExtraConfig.from_dict(data.get("extras", {})),
+        )
+        if not vm.created:
+            vm.created = utc_now()
+        if not vm.modified:
+            vm.modified = vm.created
+        return vm
+
+    def touch(self) -> None:
+        self.modified = utc_now()
