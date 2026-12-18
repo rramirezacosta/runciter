@@ -477,10 +477,11 @@ class DrivesPage(SettingsPage):
                 loc = f" · {path.parent}" if external else ""
                 tag = " · attached" if not disk.managed else ""
                 subtitle = (
-                    f"{virtual / GB:.1f} GB virtual · {actual / GB:.2f} GB on disk{tag}{loc}"
+                    f"{storage.format_bytes(virtual)} virtual · "
+                    f"{storage.format_bytes(actual)} on disk{tag}{loc}"
                 )
             else:
-                subtitle = f"{actual / GB:.2f} GB on disk"
+                subtitle = f"{storage.format_bytes(actual)} on disk"
             row = Adw.ActionRow(title=path.name, subtitle=subtitle)
             row.set_tooltip_text(str(path))
             move = self.button(None, "folder-symbolic")

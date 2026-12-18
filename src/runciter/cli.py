@@ -159,7 +159,8 @@ def _cmd_list(args: argparse.Namespace) -> int:
     for vm in vms:
         print(
             f"{vm.id[:8]}  {vm.name:<28} {vm.cpu.count} vCPU · "
-            f"{vm.memory.mb // 1024} GB · {vm.system.firmware:<4} · {_state_summary(store, vm.id)}"
+            f"{storage.format_bytes(vm.memory.mb * 1024 * 1024)} · "
+            f"{vm.system.firmware:<4} · {_state_summary(store, vm.id)}"
         )
     return 0
 
@@ -350,7 +351,7 @@ def _cmd_snapshot(args: argparse.Namespace) -> int:
         if not snapshots:
             print("no snapshots")
         for snap in snapshots:
-            print(f"{snap.tag:<32} {snap.date:<24} {snap.vm_size / 1024**3:.1f} GB")
+            print(f"{snap.tag:<32} {snap.date:<24} {storage.format_bytes(snap.vm_size)}")
     elif action == "create":
         asyncio.run(storage.create_snapshot(disk, args.name))
         print(f"created snapshot {args.name!r} of {vm.name}")

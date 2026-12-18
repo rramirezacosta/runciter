@@ -226,7 +226,8 @@ class VmDetail(Gtk.Box):
         self.mem_card.push(tick.rss_mb)
         pct = round(tick.rss_mb / self.vm.memory.mb * 100) if self.vm.memory.mb else 0
         self.mem_card.update(
-            f"{tick.rss_mb / 1024:.1f} / {self.vm.memory.mb / 1024:g} GB",
+            f"{storage.format_bytes(tick.rss_mb * 1024 * 1024)} / "
+            f"{storage.format_bytes(self.vm.memory.mb * 1024 * 1024)}",
             f"{pct}% used",
             active=True,
         )
@@ -419,7 +420,9 @@ class VmDetail(Gtk.Box):
         else:
             self.cpu_card.update("—", "not running", active=False)
             self.mem_card.update(
-                f"0 / {self.vm.memory.mb / 1024:g} GB", "not running", active=False
+                f"0 B / {storage.format_bytes(self.vm.memory.mb * 1024 * 1024)}",
+                "not running",
+                active=False,
             )
             self.net_card.update(self._net_label(), "idle", active=False)
         self._update_disk_card()
@@ -436,21 +439,21 @@ class VmDetail(Gtk.Box):
         self.disk_card.set_tooltip_text(str(disk))
         try:
             size = disk.stat().st_size
-            used_gb = size / 1024**3
             virtual = (
                 storage.qcow2_virtual_size(disk) if disk_cfg.format == "qcow2" else size
             )
             if virtual and virtual > 0:
-                virtual_gb = virtual / 1024**3
                 fraction = min(1.0, size / virtual)
                 self.disk_card.update(
-                    f"{used_gb:.1f} / {virtual_gb:g} GB",
+                    f"{storage.format_bytes(size)} / {storage.format_bytes(virtual)}",
                     f"{disk.name} · on disk",
                     active=True,
                 )
                 self.disk_card.push_fraction(fraction)
             else:
-                self.disk_card.update(f"{used_gb:.1f} GB", f"{disk.name} · on disk", active=True)
+                self.disk_card.update(
+                    storage.format_bytes(size), f"{disk.name} · on disk", active=True
+                )
                 self.disk_card.push_fraction(0.0)
         except OSError:
             self.disk_card.update("—", "disk missing (unmounted?)", active=False)
@@ -483,7 +486,7 @@ class VmDetail(Gtk.Box):
         chips = [
             (f"{self.vm.cpu.count} vCPU", "virtio"),
             (
-                f"{self.vm.memory.mb / 1024:g} GB RAM",
+                f"{storage.format_bytes(self.vm.memory.mb * 1024 * 1024)} RAM",
                 "balloon" if self.vm.extras.balloon else "static",
             ),
             (self.vm.disks[0].path.split("/")[-1] if self.vm.disks else "no disk", "boot"),

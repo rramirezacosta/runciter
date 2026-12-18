@@ -1,10 +1,44 @@
 import errno
 import os
+import shutil
+import struct
 from pathlib import Path
 
 import pytest
 
 from runciter.core import storage
+
+
+def test_format_bytes() -> None:
+    assert storage.format_bytes(0) == "0 B"
+    assert storage.format_bytes(512) == "512 B"
+    assert storage.format_bytes(1024) == "1 KB"
+    assert storage.format_bytes(196_608) == "192 KB"
+    assert storage.format_bytes(1536) == "1.5 KB"
+    assert storage.format_bytes(1024**2) == "1 MB"
+    assert storage.format_bytes(512 * 1024**2) == "512 MB"
+    assert storage.format_bytes(int(1.5 * 1024**3)) == "1.5 GB"
+    assert storage.format_bytes(32 * 1024**3) == "32 GB"
+    assert storage.format_bytes(1024**4) == "1 TB"
+    assert storage.format_bytes(int(2.5 * 1024**4)) == "2.5 TB"
+    assert storage.format_bytes(1023.96 * 1024**2) == "1 GB"
+
+
+def test_qcow2_virtual_size_header_offset(tmp_path: Path) -> None:
+    disk = tmp_path / "disk0.qcow2"
+    expected = 32 * 1024**3
+    # Header: magic (4), version (4), backing_offset (8), backing_size (4),
+    # cluster_bits (4 = 16), virtual size (8) at offset 24..32.
+    header = struct.pack(">4sIQIIQ", b"QFI\xfb", 3, 0, 0, 16, expected)
+    disk.write_bytes(header)
+    assert storage.qcow2_virtual_size(disk) == expected
+
+
+@pytest.mark.skipif(shutil.which("qemu-img") is None, reason="qemu-img not installed")
+async def test_qcow2_virtual_size_real_image(tmp_path: Path) -> None:
+    disk = tmp_path / "real.qcow2"
+    await storage.create_disk(disk, 16)
+    assert storage.qcow2_virtual_size(disk) == 16 * 1024**3
 
 
 def test_detect_disk_format(tmp_path: Path) -> None:

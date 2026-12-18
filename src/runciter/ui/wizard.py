@@ -395,12 +395,12 @@ class NewVmWizard(Adw.Dialog):
         if not existing:
             target = self.disk_dir or self.window.store.paths.vms_dir
             free = storage.free_space_bytes(target)
-            free_gb = free / 1024**3 if free is not None else None
             label_path = str(self.disk_dir) if self.disk_dir is not None else "Default (VM folder)"
-            if free_gb is not None:
+            if free is not None:
+                free_gb = free / 1024**3
                 warn = " · low free space" if self.disk_row.get_value() > free_gb else ""
                 self.disk_location_row.set_subtitle(
-                    f"{label_path} · {free_gb:.1f} GB free{warn}"
+                    f"{label_path} · {storage.format_bytes(free)} free{warn}"
                 )
             else:
                 self.disk_location_row.set_subtitle(label_path)

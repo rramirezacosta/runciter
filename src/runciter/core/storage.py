@@ -138,16 +138,38 @@ def iso_magic(path: Path) -> bool:
         return False
 
 
+_SIZE_UNITS = ("B", "KB", "MB", "GB", "TB", "PB")
+
+
+def format_bytes(size: int | float) -> str:
+    """Format a byte count using human-readable binary units (B, KB, MB, GB, TB, PB)."""
+    if size < 0:
+        return f"-{format_bytes(-size)}"
+    value = float(size)
+    unit_idx = 0
+    while value >= 1024.0 and unit_idx < len(_SIZE_UNITS) - 1:
+        value /= 1024.0
+        unit_idx += 1
+    if unit_idx == 0:
+        return f"{int(round(value))} B"
+    rounded = round(value, 1)
+    if rounded >= 1024.0 and unit_idx < len(_SIZE_UNITS) - 1:
+        rounded = round(rounded / 1024.0, 1)
+        unit_idx += 1
+    formatted = f"{rounded:.1f}".rstrip("0").rstrip(".")
+    return f"{formatted} {_SIZE_UNITS[unit_idx]}"
+
+
 def qcow2_virtual_size(path: Path) -> int | None:
     """Virtual size in bytes from the qcow2 header (no qemu-img needed)."""
     try:
         with open(path, "rb") as handle:
-            header = handle.read(24)
+            header = handle.read(32)
     except OSError:
         return None
-    if len(header) < 24 or header[:4] != b"QFI\xfb":
+    if len(header) < 32 or header[:4] != b"QFI\xfb":
         return None
-    size: int = struct.unpack(">Q", header[16:24])[0]
+    size: int = struct.unpack(">Q", header[24:32])[0]
     return size
 
 

@@ -17,7 +17,6 @@ from runciter.core import storage  # noqa: E402
 if TYPE_CHECKING:
     from runciter.app import RunciterApp
 
-_GB = 1024**3
 _THEMES = ("system", "light", "dark")
 _THEME_LABELS = ["Follow system", "Light", "Dark"]
 
@@ -26,7 +25,7 @@ def _format_free(path: Path) -> str:
     free = storage.free_space_bytes(path)
     if free is None:
         return ""
-    return f"{free / _GB:.1f} GB free"
+    return f"{storage.format_bytes(free)} free"
 
 
 class PreferencesDialog(Adw.PreferencesDialog):
