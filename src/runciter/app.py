@@ -6,11 +6,6 @@ import logging
 import os
 import sys
 
-# libmks 0.1.x imports QEMU DMA-BUFs via EGL/GdkGLTextureBuilder; GTK 4.14+
-# defaults to Vulkan, which leaves EGL uninitialized and causes libepoxy to
-# abort on eglCreateImageKHR. Respect an explicit GSK_RENDERER if set.
-os.environ.setdefault("GSK_RENDERER", "gl")
-
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -44,8 +39,12 @@ SHORTCUTS = {
 class RunciterApp(Adw.Application):
     """Application: owns the store, the engine bridge and the windows."""
 
-    def __init__(self) -> None:
-        super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+    def __init__(
+        self,
+        application_id: str = APP_ID,
+        flags: Gio.ApplicationFlags = Gio.ApplicationFlags.DEFAULT_FLAGS,
+    ) -> None:
+        super().__init__(application_id=application_id, flags=flags)
         self.store = Store()
         self.store.ensure_dirs()
         self.bridge = EngineBridge(self.store)
@@ -75,7 +74,16 @@ class RunciterApp(Adw.Application):
         self.bridge.subscribe(self._on_engine_event)
         for action, accels in SHORTCUTS.items():
             self.set_accels_for_action(action, accels)
+        self._shortcuts_inhibited = False
         self._setup_tray()
+
+    def set_console_shortcuts_inhibited(self, inhibited: bool) -> None:
+        """Temporarily disable window/app shortcuts while the embedded console is active."""
+        if inhibited == self._shortcuts_inhibited:
+            return
+        self._shortcuts_inhibited = inhibited
+        for action, accels in SHORTCUTS.items():
+            self.set_accels_for_action(action, [] if inhibited else accels)
 
     def do_activate(self) -> None:  # noqa: N802
         if self.console_vm is not None:
@@ -232,6 +240,15 @@ class RunciterApp(Adw.Application):
             item = Adw.ShortcutsItem(title=title, accelerator=accel)
             section.add(item)
         dialog.add(section)
+
+        console_section = Adw.ShortcutsSection(title="Console")
+        for accel, title in (
+            ("<Primary><Alt>G", "Release keyboard and pointer grab"),
+            ("F11", "Toggle fullscreen console"),
+        ):
+            item = Adw.ShortcutsItem(title=title, accelerator=accel)
+            console_section.add(item)
+        dialog.add(console_section)
         dialog.present(self.get_active_window())
 
     # -- preferences ---------------------------------------------------------

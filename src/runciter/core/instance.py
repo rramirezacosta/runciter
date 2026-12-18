@@ -183,7 +183,9 @@ class VmInstance:
             if supported and "dbus" not in supported:
                 missing_reason = "QEMU 'dbus' display is not available (install qemu-ui-dbus)"
             elif not host.libmks_available():
-                missing_reason = "libmks is not installed (install libmks or use the Flatpak)"
+                missing_reason = (
+                    "libmks >= 1.0 is not installed (install libmks >= 1.0 or use the Flatpak)"
+                )
 
             if missing_reason:
                 if "gtk" in supported:
@@ -302,12 +304,36 @@ class VmInstance:
         )
         self._set_state(VmState.RUNNING, f"{accel.upper()} · {'GL' if gl else 'CPU scanout'}")
 
+    async def _stop_stale_swtpm(self, pid_path: Path) -> None:
+        """Stop a leftover swtpm process recorded in `pid_path`, if still alive."""
+        try:
+            pid = int(pid_path.read_text(encoding="utf-8").strip())
+        except (OSError, ValueError):
+            return
+        if pid > 0 and _pid_alive(pid):
+            comm_path = Path(f"/proc/{pid}/comm")
+            try:
+                is_swtpm = comm_path.read_text(encoding="utf-8").strip() == "swtpm"
+            except OSError:
+                is_swtpm = True
+            if is_swtpm:
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(pid, 15)
+                if not await self._wait_pid_exit(pid, 2.0):
+                    with contextlib.suppress(ProcessLookupError):
+                        os.kill(pid, 9)
+                    await self._wait_pid_exit(pid, 2.0)
+        with contextlib.suppress(FileNotFoundError):
+            pid_path.unlink()
+
     async def _start_swtpm(self, runtime_dir: Path, vm_dir: Path) -> Path:
         """Start swtpm for this VM and wait for its control socket."""
         binary = os.environ.get("RUNCITER_SWTPM", "swtpm")
         state_dir = vm_dir / "tpm"
         state_dir.mkdir(parents=True, exist_ok=True)
         socket_path = runtime_dir / "swtpm.sock"
+        pid_path = runtime_dir / "swtpm.pid"
+        await self._stop_stale_swtpm(pid_path)
         with contextlib.suppress(FileNotFoundError):
             socket_path.unlink()
         log_path = vm_dir / "logs" / "swtpm.log"
@@ -319,7 +345,9 @@ class VmInstance:
                 "--tpmstate",
                 f"dir={state_dir}",
                 "--ctrl",
-                f"type=unixio,path={socket_path}",
+                f"type=unixio,path={socket_path},terminate",
+                "--pid",
+                f"file={pid_path}",
                 "--log",
                 f"file={log_path},level=1",
                 stdin=asyncio.subprocess.DEVNULL,
@@ -573,6 +601,7 @@ class VmInstance:
                         self._swtpm_process.kill()
                         await self._swtpm_process.wait()
                 self._swtpm_process = None
+            await self._stop_stale_swtpm(self.store.runtime_dir(self.vm.id) / "swtpm.pid")
             if self._sampler is not None:
                 await self._sampler.stop()
                 self._sampler = None

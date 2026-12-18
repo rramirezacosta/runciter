@@ -1,0 +1,480 @@
+"""Reusable VM console widget: the guest screen via libmks (QEMU D-Bus display).
+
+libmks is optional at import time so the app still runs where it is not
+installed; the view then shows an explanation instead of the console.
+
+Input: Mks.Display handles keyboard and pointer forwarding (default ungrab
+shortcut: Ctrl+Alt+G). Clipboard sharing goes through Mks.ClipboardRedirector
+when libmks supports it.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import logging
+from collections.abc import Callable
+from typing import TYPE_CHECKING
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+gi.require_version("Graphene", "1.0")
+
+from gi.repository import Adw, Gdk, Gio, GLib, Graphene, Gtk  # noqa: E402
+
+from runciter.core.events import StateChanged, VmState  # noqa: E402
+from runciter.core.models import VmConfig  # noqa: E402
+
+log = logging.getLogger(__name__)
+
+if TYPE_CHECKING:
+    from runciter.app import RunciterApp
+
+_MKS_ERROR: str | None = None
+try:
+    gi.require_version("Mks", "1")
+
+    from gi.repository import Mks
+
+    if not hasattr(Mks, "DBusTransport"):
+        ver = getattr(Mks, "VERSION_S", "0.x")
+        raise ImportError(f"libmks {ver} is too old; requires libmks >= 1.0")
+    try:
+        gi.require_version("Dex", "1")
+        from gi.repository import Dex
+
+        Dex.init()
+    except (ValueError, ImportError):
+        pass
+    Mks.init()
+except (ValueError, ImportError) as _exc:  # pragma: no cover - depends on host
+    Mks = None  # type: ignore[assignment]
+    _MKS_ERROR = str(_exc)
+
+GRAB_HINT = "Press Ctrl+Alt+G to release input"
+
+# QEMU QNum (AT Set 1) keycodes for the Send Key menu.
+SEND_KEY_COMBOS: dict[str, tuple[str, tuple[int, ...]]] = {
+    "ctrl-alt-del": ("Ctrl+Alt+Delete", (29, 56, 211)),
+    "ctrl-alt-bs": ("Ctrl+Alt+Backspace", (29, 56, 14)),
+    "ctrl-alt-f1": ("Ctrl+Alt+F1", (29, 56, 59)),
+    "ctrl-alt-f2": ("Ctrl+Alt+F2", (29, 56, 60)),
+    "ctrl-alt-f3": ("Ctrl+Alt+F3", (29, 56, 61)),
+    "print-screen": ("Print Screen", (183,)),
+}
+
+
+def _first_line(exc: BaseException) -> str:
+    text = str(exc).strip() or type(exc).__name__
+    return text.splitlines()[0]
+
+
+def build_send_key_button(
+    action_prefix: str, on_combo: Callable[[tuple[int, ...]], None]
+) -> tuple[Gtk.MenuButton, Gio.SimpleActionGroup]:
+    """Build a Send Key menu button and its matching action group."""
+    btn = Gtk.MenuButton()
+    btn.set_icon_name("input-keyboard-symbolic")
+    btn.add_css_class("icon-button")
+    btn.set_tooltip_text("Send key combination")
+    menu = Gio.Menu()
+    group = Gio.SimpleActionGroup()
+    for combo_id, (combo_label, codes) in SEND_KEY_COMBOS.items():
+        menu.append(combo_label, f"{action_prefix}.{combo_id}")
+        act = Gio.SimpleAction.new(combo_id, None)
+        act.connect("activate", lambda _a, _p, c=codes: on_combo(c))
+        group.add_action(act)
+    btn.set_menu_model(menu)
+    return btn, group
+
+
+class ConsoleView(Gtk.Box):
+    """Embeddable VM console: Mks.Display + hint overlay + status/error page."""
+
+    __gtype_name__ = "RunciterConsoleView"
+
+    def __init__(
+        self,
+        app: RunciterApp,
+        vm: VmConfig,
+        *,
+        close_label: str = "Back to Overview",
+        on_close: Callable[[], None] | None = None,
+        on_state_changed: Callable[[str, bool], None] | None = None,
+        on_clipboard_availability: Callable[[bool], None] | None = None,
+    ) -> None:
+        super().__init__(orientation=Gtk.Orientation.VERTICAL)
+        self.app = app
+        self.vm = vm
+        self.store = app.store
+        self.bridge = app.bridge
+        self._close_label = close_label
+        self._on_close = on_close
+        self._on_state_changed = on_state_changed
+        self._on_clipboard_availability = on_clipboard_availability
+
+        self.session = None
+        self.screen = None
+        self.keyboard = None
+        self.mouse = None
+        self.display_widget: Gtk.Widget | None = None
+        self._clipboard_redirector = None
+        self._auto_resize = False
+        self._clipboard_enabled = True
+        self._clipboard_available = (
+            hasattr(Mks, "ClipboardRedirector") if Mks is not None else False
+        )
+        self._hint_source = 0
+        self._vm_state_label = "Console"
+        self._is_paused = False
+        self._disposed = False
+
+        self.set_hexpand(True)
+        self.set_vexpand(True)
+
+        self.stack = Gtk.Stack()
+        self.stack.set_hexpand(True)
+        self.stack.set_vexpand(True)
+
+        self.console_box = Gtk.Box()
+        self.console_box.add_css_class("console-view")
+        self.console_box.set_hexpand(True)
+        self.console_box.set_vexpand(True)
+
+        self.hint_label = Gtk.Label()
+        self.hint_label.add_css_class("console-hint")
+        self.hint_label.set_halign(Gtk.Align.CENTER)
+        self.hint_label.set_valign(Gtk.Align.END)
+        self.hint_label.set_margin_bottom(24)
+        self.hint_revealer = Gtk.Revealer()
+        self.hint_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_UP)
+        self.hint_revealer.set_child(self.hint_label)
+        self.hint_overlay = Gtk.Overlay()
+        self.hint_overlay.set_child(self.console_box)
+        self.hint_overlay.add_overlay(self.hint_revealer)
+        self.stack.add_named(self.hint_overlay, "console-overlay")
+
+        self.error_page = Adw.StatusPage()
+        self.error_page.set_icon_name("dialog-warning-symbolic")
+        self.stack.add_named(self.error_page, "error")
+        self.stack.set_visible_child_name("error")
+
+        self.append(self.stack)
+
+        self.bridge.subscribe(self._on_engine_event)
+        if Mks is None:
+            self._show_error(
+                "Console support is not available",
+                f"libmks could not be loaded ({_MKS_ERROR}). Install libmks or use the Flatpak.",
+            )
+        else:
+            self.connect_display()
+            self.show_hint(GRAB_HINT)
+
+    # -- public properties & controls -------------------------------------
+
+    @property
+    def auto_resize(self) -> bool:
+        return self._auto_resize
+
+    @property
+    def clipboard_enabled(self) -> bool:
+        return self._clipboard_enabled
+
+    @property
+    def clipboard_available(self) -> bool:
+        return self._clipboard_available
+
+    @property
+    def state_label(self) -> str:
+        return self._vm_state_label
+
+    @property
+    def is_paused(self) -> bool:
+        return self._is_paused
+
+    def set_auto_resize(self, enabled: bool) -> None:
+        self._auto_resize = enabled
+        if Mks is not None and isinstance(self.display_widget, Mks.Display):
+            self.display_widget.set_auto_resize(enabled)
+
+    def set_clipboard_enabled(self, enabled: bool) -> None:
+        self._clipboard_enabled = enabled
+        self._apply_clipboard()
+
+    def focus_display(self) -> None:
+        if self.display_widget is not None:
+            self.display_widget.grab_focus()
+
+    def has_display_focus(self) -> bool:
+        if self.display_widget is None:
+            return False
+        if self.display_widget.has_focus():
+            return True
+        root = self.get_root()
+        if root is None:
+            return False
+        focus = root.get_focus()
+        if focus is None:
+            return False
+        return focus is self.display_widget or focus.is_ancestor(self.display_widget)
+
+    # -- connection -------------------------------------------------------
+
+    def connect_display(self) -> None:
+        if self._disposed or Mks is None:
+            return
+        state = self.store.read_state(self.vm.id)
+        bus_address = state.get("bus_address")
+        if not bus_address:
+            self._show_error(
+                "The VM is not running",
+                "Start the VM and the console will connect automatically.",
+                restart=True,
+            )
+            return
+        try:
+            connection = Gio.DBusConnection.new_for_address_sync(
+                bus_address,
+                Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT
+                | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION,
+                None,
+                None,
+            )
+        except GLib.Error as exc:
+            self._show_error("Could not reach the VM display", exc.message, restart=True)
+            return
+        transport = Mks.DBusTransport.new(connection, "org.qemu")
+        Mks.Session.new_async(transport, None, self._on_session)
+
+    def _on_session(self, _source: object, result, _data=None) -> None:
+        if self._disposed or Mks is None:
+            return
+        try:
+            session = Mks.Session.new_finish(result)
+        except GLib.Error as exc:
+            self._show_error("Could not connect to the VM display", exc.message, restart=True)
+            return
+        screen = session.dup_primary_screen()
+        if screen is None:
+            self._show_error(
+                "The VM exposed no screen", "QEMU's display has no primary screen.", restart=True
+            )
+            return
+        self._clear_display()
+        self.session = session
+        self.screen = screen
+        self.keyboard = screen.get_keyboard()
+        self.mouse = screen.get_mouse()
+
+        display = Mks.Display.new()
+        display.set_screen(screen)
+        display.set_auto_resize(self._auto_resize)
+        display.set_hexpand(True)
+        display.set_vexpand(True)
+        self.console_box.append(display)
+        self.display_widget = display
+        self.stack.set_visible_child_name("console-overlay")
+        display.grab_focus()
+        self._setup_clipboard()
+
+    def _clear_display(self) -> None:
+        while (child := self.console_box.get_first_child()) is not None:
+            self.console_box.remove(child)
+        if self._clipboard_redirector is not None:
+            with contextlib.suppress(Exception):
+                self._clipboard_redirector.set_enabled(False)
+            self._clipboard_redirector = None
+        self.session = None
+        self.screen = None
+        self.keyboard = None
+        self.mouse = None
+        self.display_widget = None
+
+    def reconnect(self) -> None:
+        self._clear_display()
+        self.connect_display()
+
+    def disconnect(self) -> None:
+        """Tear down display session, timers and engine subscription."""
+        if self._disposed:
+            return
+        self.capture_thumbnail()
+        self._disposed = True
+        if self._hint_source:
+            GLib.source_remove(self._hint_source)
+            self._hint_source = 0
+        self.bridge.unsubscribe(self._on_engine_event)
+        self._clear_display()
+
+    def _show_error(self, title: str, detail: str, *, restart: bool = False) -> None:
+        log.error("Console [%s]: %s — %s", self.vm.name, title, detail)
+        self.error_page.set_title(title)
+        self.error_page.set_description(detail)
+        if restart:
+            box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            box.set_halign(Gtk.Align.CENTER)
+            start = Gtk.Button(label="Start Again")
+            start.add_css_class("primary-button")
+            start.connect("clicked", lambda *_: self._restart())
+            box.append(start)
+            if self._on_close is not None:
+                close = Gtk.Button(label=self._close_label)
+                close.connect("clicked", lambda *_: self._on_close and self._on_close())
+                box.append(close)
+            self.error_page.set_child(box)
+        else:
+            self.error_page.set_child(None)
+        self.stack.set_visible_child_name("error")
+
+    def _restart(self) -> None:
+        manager = self.bridge.manager
+        if manager is None:
+            return
+        self._show_error("Starting the VM…", "The console reconnects when the VM is up.")
+        self.bridge.submit(
+            manager.start(self.vm.id),
+            on_done=lambda _result: self.reconnect(),
+            on_error=lambda exc: self._show_error(
+                "Could not start the VM", _first_line(exc), restart=True
+            ),
+        )
+
+    # -- clipboard --------------------------------------------------------
+
+    def _setup_clipboard(self) -> None:
+        available = Mks is not None and hasattr(Mks, "ClipboardRedirector")
+        self._clipboard_available = available
+        if self._on_clipboard_availability is not None:
+            self._on_clipboard_availability(available)
+        self._apply_clipboard()
+
+    def _apply_clipboard(self) -> None:
+        if Mks is None or not hasattr(Mks, "ClipboardRedirector") or self.session is None:
+            return
+        enabled = self._clipboard_enabled
+        if self._clipboard_redirector is None and enabled:
+            try:
+                self._clipboard_redirector = Mks.ClipboardRedirector.new(
+                    self.session.dup_clipboard(), Gdk.Display.get_default()
+                )
+            except (GLib.Error, AttributeError) as exc:
+                log.warning("Console [%s]: clipboard unavailable: %s", self.vm.name, exc)
+                self._clipboard_available = False
+                if self._on_clipboard_availability is not None:
+                    self._on_clipboard_availability(False)
+                return
+        if self._clipboard_redirector is not None:
+            self._clipboard_redirector.set_enabled(enabled)
+
+    # -- input & hints ----------------------------------------------------
+
+    def send_key_combo(self, codes: tuple[int, ...]) -> None:
+        if self.keyboard is None:
+            return
+        for code in codes:
+            self.keyboard.press_async(code, None, self._input_done, "press")
+        for code in reversed(codes):
+            self.keyboard.release_async(code, None, self._input_done, "release")
+
+    def _input_done(self, source: object, result, kind: str) -> None:
+        with contextlib.suppress(GLib.Error):
+            getattr(source, f"{kind}_finish")(result)
+
+    def show_hint(self, text: str) -> None:
+        if self._disposed:
+            return
+        self.hint_label.set_text(text)
+        self.hint_revealer.set_reveal_child(True)
+        if self._hint_source:
+            GLib.source_remove(self._hint_source)
+        self._hint_source = GLib.timeout_add_seconds(3, self._hide_hint)
+
+    def _hide_hint(self) -> bool:
+        self._hint_source = 0
+        self.hint_revealer.set_reveal_child(False)
+        return GLib.SOURCE_REMOVE
+
+    # -- thumbnails -------------------------------------------------------
+
+    def capture_thumbnail(self) -> None:
+        if self.display_widget is None:
+            return
+        width = self.display_widget.get_width()
+        height = self.display_widget.get_height()
+        if width <= 0 or height <= 0:
+            return
+        with contextlib.suppress(Exception):
+            native = self.get_native()
+            if native is None:
+                return
+            renderer = native.get_renderer()
+            if renderer is None:
+                return
+            paintable = Gtk.WidgetPaintable.new(self.display_widget)
+            snapshot = Gtk.Snapshot.new()
+            paintable.snapshot(snapshot, width, height)
+            node = snapshot.to_node()
+            if node is None:
+                return
+            texture = renderer.render_texture(node, Graphene.Rect().init(0, 0, width, height))
+            out_dir = self.store.paths.cache_dir / "thumbnails"
+            out_dir.mkdir(parents=True, exist_ok=True)
+            texture.save_to_png(str(out_dir / f"{self.vm.id}.png"))
+
+    # -- VM controls & events ---------------------------------------------
+
+    def toggle_pause(self) -> None:
+        manager = self.bridge.manager
+        if manager is None:
+            return
+        instance = manager.instance(self.vm.id)
+        if instance.state == VmState.PAUSED:
+            self.bridge.submit(manager.resume(self.vm.id))
+        else:
+            self.bridge.submit(manager.pause(self.vm.id))
+
+    def engine_action(self, action: str) -> None:
+        manager = self.bridge.manager
+        if manager is None:
+            return
+        coro = {
+            "stop": manager.stop(self.vm.id),
+            "reset": manager.reset(self.vm.id),
+        }.get(action)
+        if coro is not None:
+            self.bridge.submit(coro)
+
+    def _notify_state(self) -> None:
+        if self._on_state_changed is not None:
+            self._on_state_changed(self._vm_state_label, self._is_paused)
+
+    def _on_engine_event(self, event: object) -> None:
+        if self._disposed or not isinstance(event, StateChanged) or event.vm_id != self.vm.id:
+            return
+        self._is_paused = event.state == VmState.PAUSED
+        if event.state == VmState.PAUSED:
+            self.capture_thumbnail()
+            self._vm_state_label = "Paused"
+            self._notify_state()
+        elif event.state == VmState.RUNNING:
+            self._vm_state_label = "Running"
+            self._notify_state()
+        elif event.state == VmState.STOPPED:
+            self.capture_thumbnail()
+            self._vm_state_label = "Stopped"
+            self._notify_state()
+            self._show_error(
+                "The VM has stopped",
+                "You can start it again or return to the overview.",
+                restart=True,
+            )
+        elif event.state == VmState.ERROR:
+            self._vm_state_label = "Error"
+            self._notify_state()
+            self._show_error(
+                "The VM reported an error",
+                event.detail or "Unknown error",
+                restart=True,
+            )

@@ -10,7 +10,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 gi.require_version("Pango", "1.0")
 
-from gi.repository import Adw, Gio, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, Gio, Gtk  # noqa: E402
 
 from runciter.core import host, os_detect, storage  # noqa: E402
 from runciter.core.events import (  # noqa: E402
@@ -22,10 +22,12 @@ from runciter.core.events import (  # noqa: E402
     VmState,
 )
 from runciter.core.models import VmConfig  # noqa: E402
+from runciter.ui.console_view import ConsoleView, build_send_key_button  # noqa: E402
 from runciter.ui.detail_pane import VmDetail  # noqa: E402
 from runciter.ui.widgets import (  # noqa: E402
     VmRow,
     button,
+    icon,
     icon_button,
     label,
 )
@@ -49,7 +51,12 @@ class MainWindow(Adw.ApplicationWindow):
         self.gl_supported = host.gl_available()
         self.rows: dict[str, VmRow] = {}
         self.states: dict[str, VmState] = {}
-        self._consoles: dict[str, object] = {}
+        self._console_views: dict[str, ConsoleView] = {}
+        self._popout_consoles: dict[str, object] = {}
+        self._mode = "empty"
+        self._switching_mode = False
+        self._syncing_console_controls = False
+        self._fullscreen_prev_sidebar = True
         self.selected_id: str | None = None
         self.detail = VmDetail(self)
 
@@ -58,6 +65,10 @@ class MainWindow(Adw.ApplicationWindow):
         self.set_size_request(760, 540)
         self._allow_close = False
         self.connect("close-request", self._on_close_request)
+
+        key = Gtk.EventControllerKey()
+        key.connect("key-pressed", self._on_key_pressed)
+        self.add_controller(key)
 
         self._install_actions()
         self._build_ui()
@@ -87,14 +98,28 @@ class MainWindow(Adw.ApplicationWindow):
         brand.append(title)
         return brand
 
+    def _build_main_menu(self) -> Gtk.MenuButton:
+        menu_button = Gtk.MenuButton()
+        menu_button.set_icon_name("open-menu-symbolic")
+        menu_button.add_css_class("icon-button")
+        menu_button.set_tooltip_text("Main menu")
+        menu = Gio.Menu()
+        menu.append("New VM", "win.new-vm")
+        menu.append("Preferences", "app.preferences")
+        menu.append("Keyboard Shortcuts", "app.shortcuts")
+        menu.append("About Runciter", "app.about")
+        menu.append("Quit", "app.quit")
+        menu_button.set_menu_model(menu)
+        return menu_button
+
     def _build_sidebar(self) -> Adw.ToolbarView:
         toolbar = Adw.ToolbarView()
         toolbar.add_css_class("sidebar-pane")
 
         header = Adw.HeaderBar()
         header.add_css_class("sidebar-header")
-        header.set_show_title(False)
-        header.pack_start(self._build_brand())
+        header.set_title_widget(self._build_brand())
+        header.pack_end(self._build_main_menu())
         toolbar.add_top_bar(header)
 
         side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
@@ -157,6 +182,7 @@ class MainWindow(Adw.ApplicationWindow):
     def _build_content(self) -> Adw.ToolbarView:
         toolbar = Adw.ToolbarView()
         toolbar.add_css_class("content-pane")
+        self._content_toolbar = toolbar
 
         header = Adw.HeaderBar()
         header.add_css_class("content-header")
@@ -167,6 +193,22 @@ class MainWindow(Adw.ApplicationWindow):
         )
         header.pack_start(sidebar_toggle)
 
+        self._view_switcher = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
+        self._view_switcher.add_css_class("view-switcher")
+        self._view_switcher.set_valign(Gtk.Align.CENTER)
+        self._overview_tab = Gtk.ToggleButton(label="Overview")
+        self._overview_tab.add_css_class("view-switcher-btn")
+        self._overview_tab.set_active(True)
+        self._overview_tab.connect("toggled", self._on_overview_tab_toggled)
+        self._console_tab = Gtk.ToggleButton(label="Console")
+        self._console_tab.add_css_class("view-switcher-btn")
+        self._console_tab.set_group(self._overview_tab)
+        self._console_tab.connect("toggled", self._on_console_tab_toggled)
+        self._view_switcher.append(self._overview_tab)
+        self._view_switcher.append(self._console_tab)
+        self._view_switcher.set_visible(False)
+        header.pack_start(self._view_switcher)
+
         self.window_title = Adw.WindowTitle(title="", subtitle="")
         self._title_revealer = Gtk.Revealer()
         self._title_revealer.set_transition_type(Gtk.RevealerTransitionType.CROSSFADE)
@@ -174,21 +216,17 @@ class MainWindow(Adw.ApplicationWindow):
         self._title_revealer.set_child(self.window_title)
         header.set_title_widget(self._title_revealer)
 
+        self._header_end_stack = Gtk.Stack()
+        self._header_end_stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
+        self._header_end_stack.set_transition_duration(140)
+        self._header_end_stack.set_hhomogeneous(False)
+
         self.edit_button = button("Edit", "emblem-system-symbolic", "pill-button")
         self.edit_button.connect("clicked", lambda *_: self.activate_action("win.edit", None))
-        header.pack_end(self.edit_button)
-
-        menu_button = Gtk.MenuButton()
-        menu_button.set_icon_name("open-menu-symbolic")
-        menu_button.add_css_class("icon-button")
-        menu = Gio.Menu()
-        menu.append("New VM", "win.new-vm")
-        menu.append("Preferences", "app.preferences")
-        menu.append("Keyboard Shortcuts", "app.shortcuts")
-        menu.append("About Runciter", "app.about")
-        menu.append("Quit", "app.quit")
-        menu_button.set_menu_model(menu)
-        header.pack_end(menu_button)
+        self._header_end_stack.add_named(self.edit_button, "overview")
+        self._header_end_stack.add_named(self._build_console_controls(), "console")
+        self._header_end_stack.set_visible_child_name("overview")
+        header.pack_end(self._header_end_stack)
         toolbar.add_top_bar(header)
 
         self.toast_overlay = Adw.ToastOverlay()
@@ -220,9 +258,70 @@ class MainWindow(Adw.ApplicationWindow):
         detail_scroll.get_vadjustment().connect("value-changed", self._on_detail_scrolled)
         self.content_stack.add_named(detail_scroll, "detail")
 
+        # embedded console page (one cached ConsoleView per running VM)
+        self._console_stack = Gtk.Stack()
+        self._console_stack.set_hexpand(True)
+        self._console_stack.set_vexpand(True)
+        self.content_stack.add_named(self._console_stack, "console")
+
         self.toast_overlay.set_child(self.content_stack)
         toolbar.set_content(self.toast_overlay)
         return toolbar
+
+    def _build_console_controls(self) -> Gtk.Box:
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=2)
+        box.set_valign(Gtk.Align.CENTER)
+
+        self._console_clipboard_btn = Gtk.ToggleButton()
+        self._console_clipboard_btn.set_child(icon("edit-paste-symbolic", 16))
+        self._console_clipboard_btn.add_css_class("icon-button")
+        self._console_clipboard_btn.set_tooltip_text("Share clipboard with guest")
+        self._console_clipboard_btn.connect("toggled", self._on_console_clipboard_toggled)
+        box.append(self._console_clipboard_btn)
+
+        self._console_fit_btn = Gtk.ToggleButton()
+        self._console_fit_btn.set_child(icon("zoom-fit-best-symbolic", 16))
+        self._console_fit_btn.add_css_class("icon-button")
+        self._console_fit_btn.set_tooltip_text("Resize guest resolution to window")
+        self._console_fit_btn.connect("toggled", self._on_console_fit_toggled)
+        box.append(self._console_fit_btn)
+
+        send_key_btn, key_group = build_send_key_button("console-keys", self._on_console_send_key)
+        self.insert_action_group("console-keys", key_group)
+        box.append(send_key_btn)
+
+        self._console_pause_btn = icon_button(
+            "media-playback-pause-symbolic", tooltip="Pause guest"
+        )
+        self._console_pause_btn.connect("clicked", self._on_console_pause_clicked)
+        box.append(self._console_pause_btn)
+
+        reset_btn = icon_button("view-refresh-symbolic", tooltip="Reset guest")
+        reset_btn.connect("clicked", self._on_console_reset_clicked)
+        box.append(reset_btn)
+
+        self._console_fullscreen_btn = icon_button(
+            "view-fullscreen-symbolic", tooltip="Toggle fullscreen (F11)"
+        )
+        self._console_fullscreen_btn.connect(
+            "clicked", lambda *_: self._toggle_console_fullscreen()
+        )
+        box.append(self._console_fullscreen_btn)
+
+        popout_btn = icon_button(
+            "window-new-symbolic", tooltip="Pop out console to separate window"
+        )
+        popout_btn.connect("clicked", lambda *_: self._popout_console())
+        box.append(popout_btn)
+
+        stop_btn = icon_button(
+            "media-playback-stop-symbolic",
+            "destructive-icon",
+            tooltip="Shut down guest (graceful)",
+        )
+        stop_btn.connect("clicked", self._on_console_stop_clicked)
+        box.append(stop_btn)
+        return box
 
     # -- actions -----------------------------------------------------------
 
@@ -333,39 +432,249 @@ class MainWindow(Adw.ApplicationWindow):
             return
         self.open_console_for(vm.id)
 
-    def open_console_for(self, vm_id: str) -> None:
-        existing = self._consoles.get(vm_id)
-        if existing is not None:
-            existing.present()  # type: ignore[attr-defined]
+    def _active_console_view(self) -> ConsoleView | None:
+        if self._mode != "console" or self.selected_id is None:
+            return None
+        return self._console_views.get(self.selected_id)
+
+    def _set_mode(self, mode: str) -> None:
+        if mode != "console" and self.is_fullscreen():
+            self._set_console_fullscreen(False)
+        self._mode = mode
+        self.content_stack.set_visible_child_name(mode)
+        self._header_end_stack.set_visible_child_name(
+            "console" if mode == "console" else "overview"
+        )
+        self._view_switcher.set_visible(mode != "empty" and self.selected_id is not None)
+        self._switching_mode = True
+        try:
+            self._overview_tab.set_active(mode != "console")
+            self._console_tab.set_active(mode == "console")
+        finally:
+            self._switching_mode = False
+        self.app.set_console_shortcuts_inhibited(mode == "console")
+        if mode == "console":
+            self._title_revealer.set_reveal_child(True)
+        elif mode == "detail":
+            self._on_detail_scrolled(self._detail_scroll.get_vadjustment())
+        else:
+            self._title_revealer.set_reveal_child(True)
+
+    def _sync_view_switcher(self) -> None:
+        if self.selected_id is None:
+            self._view_switcher.set_visible(False)
             return
-        state = self.states.get(vm_id, VmState.STOPPED)
-        if state not in (VmState.RUNNING, VmState.PAUSED):
-            self._toast("Run the VM to open its console")
+        self._view_switcher.set_visible(True)
+        state = self.states.get(self.selected_id, VmState.STOPPED)
+        can_console = (
+            state in (VmState.RUNNING, VmState.PAUSED)
+            or self.selected_id in self._console_views
+        )
+        self._console_tab.set_sensitive(can_console)
+
+    def _sync_console_controls(self, view: ConsoleView) -> None:
+        self._syncing_console_controls = True
+        try:
+            self._console_fit_btn.set_active(view.auto_resize)
+            self._console_clipboard_btn.set_active(view.clipboard_enabled)
+            self._console_clipboard_btn.set_sensitive(view.clipboard_available)
+        finally:
+            self._syncing_console_controls = False
+        self._apply_console_state_chrome(view.state_label, view.is_paused)
+
+    def _apply_console_state_chrome(self, state_label: str, paused: bool) -> None:
+        if self._mode == "console":
+            self.window_title.set_subtitle(state_label)
+        self._console_pause_btn.set_child(
+            icon("media-playback-start-symbolic" if paused else "media-playback-pause-symbolic", 16)
+        )
+        self._console_pause_btn.set_tooltip_text("Resume guest" if paused else "Pause guest")
+
+    def _on_overview_tab_toggled(self, btn: Gtk.ToggleButton) -> None:
+        if self._switching_mode or not btn.get_active():
             return
-        runtime_state = self.store.read_state(vm_id)
-        display_mode = runtime_state.get("display")
-        if display_mode in ("gtk", "sdl"):
-            self._toast(
-                f"Using QEMU's native {display_mode.upper()} window "
-                "(embedded console needs libmks + qemu-ui-dbus)"
-            )
+        self.show_overview()
+
+    def _on_console_tab_toggled(self, btn: Gtk.ToggleButton) -> None:
+        if self._switching_mode or not btn.get_active():
+            return
+        if self.selected_id is not None:
+            self.open_console_for(self.selected_id)
+
+    def _on_console_clipboard_toggled(self, btn: Gtk.ToggleButton) -> None:
+        if self._syncing_console_controls:
+            return
+        view = self._active_console_view()
+        if view is not None:
+            view.set_clipboard_enabled(btn.get_active())
+
+    def _on_console_fit_toggled(self, btn: Gtk.ToggleButton) -> None:
+        if self._syncing_console_controls:
+            return
+        view = self._active_console_view()
+        if view is not None:
+            view.set_auto_resize(btn.get_active())
+
+    def _on_console_send_key(self, codes: tuple[int, ...]) -> None:
+        view = self._active_console_view()
+        if view is not None:
+            view.send_key_combo(codes)
+
+    def _on_console_pause_clicked(self, *_args) -> None:
+        view = self._active_console_view()
+        if view is not None:
+            view.toggle_pause()
+
+    def _on_console_reset_clicked(self, *_args) -> None:
+        view = self._active_console_view()
+        if view is not None:
+            view.engine_action("reset")
+
+    def _on_console_stop_clicked(self, *_args) -> None:
+        view = self._active_console_view()
+        if view is not None:
+            view.engine_action("stop")
+
+    def _set_console_fullscreen(self, entering: bool) -> None:
+        if entering:
+            self._fullscreen_prev_sidebar = self.split.get_show_sidebar()
+            self.split.set_show_sidebar(False)
+            self._content_toolbar.set_reveal_top_bars(False)
+            self.fullscreen()
+            view = self._active_console_view()
+            if view is not None:
+                view.show_hint("Fullscreen — press Ctrl+Alt+G then F11 to exit")
+        else:
+            self.unfullscreen()
+            self._content_toolbar.set_reveal_top_bars(True)
+            self.split.set_show_sidebar(self._fullscreen_prev_sidebar)
+        self._console_fullscreen_btn.set_child(
+            icon("view-restore-symbolic" if entering else "view-fullscreen-symbolic", 16)
+        )
+
+    def _toggle_console_fullscreen(self) -> None:
+        if self.is_fullscreen():
+            self._set_console_fullscreen(False)
+        elif self._mode == "console":
+            self._set_console_fullscreen(True)
+
+    def _on_key_pressed(
+        self, _c: Gtk.EventControllerKey, keyval: int, _keycode: int, _state
+    ) -> bool:
+        if keyval == Gdk.KEY_F11 and (self._mode == "console" or self.is_fullscreen()):
+            self._toggle_console_fullscreen()
+            return True
+        return False
+
+    def _dispose_console_view(self, vm_id: str) -> None:
+        view = self._console_views.pop(vm_id, None)
+        if view is not None:
+            view.disconnect()
+            self._console_stack.remove(view)
+
+    def show_overview(self) -> None:
+        """Switch from embedded console back to the selected VM's overview."""
+        view = self._active_console_view()
+        if view is not None:
+            view.capture_thumbnail()
+        if self.selected_id is None:
+            self._set_mode("empty")
+            return
+        self.window_title.set_subtitle("Overview")
+        self._set_mode("detail")
+        self.detail.refresh_preview()
+        if self.states.get(self.selected_id) in (VmState.STOPPED, VmState.ERROR):
+            self._dispose_console_view(self.selected_id)
+        self._sync_view_switcher()
+
+    def _popout_console(self) -> None:
+        vm_id = self.selected_id
+        if vm_id is None:
             return
         try:
             vm = self.store.load(vm_id)
         except (OSError, ValueError):
             return
+        self._dispose_console_view(vm_id)
+        self.show_overview()
+        self._open_console_window(vm)
+
+    def _open_console_window(self, vm: VmConfig) -> None:
+        existing = self._popout_consoles.get(vm.id)
+        if existing is not None:
+            existing.present()  # type: ignore[attr-defined]
+            return
         from runciter.ui.console_window import ConsoleWindow
 
         win = ConsoleWindow(self.app, vm)
-        self._consoles[vm_id] = win
+        self._popout_consoles[vm.id] = win
 
         def on_closed(*_args) -> None:
-            self._consoles.pop(vm_id, None)
-            if self.selected_id == vm_id:
+            self._popout_consoles.pop(vm.id, None)
+            if self.selected_id == vm.id:
                 self.detail.refresh_preview()
 
         win.connect("destroy", on_closed)
         win.present()
+
+    def open_console_for(self, vm_id: str) -> None:
+        popout = self._popout_consoles.get(vm_id)
+        if popout is not None:
+            popout.present()  # type: ignore[attr-defined]
+            return
+        state = self.states.get(vm_id, VmState.STOPPED)
+        if state not in (VmState.RUNNING, VmState.PAUSED) and vm_id not in self._console_views:
+            self._toast("Run the VM to open its console")
+            self._sync_view_switcher()
+            return
+        runtime_state = self.store.read_state(vm_id)
+        display_mode = runtime_state.get("display")
+        if display_mode in ("gtk", "sdl"):
+            if not host.dbus_display_available():
+                reason = "embedded console needs qemu-ui-dbus"
+            elif not host.libmks_available():
+                reason = "embedded console needs libmks >= 1.0 (or use the Flatpak)"
+            else:
+                reason = "VM was started with native display"
+            self._toast(f"Using QEMU's native {display_mode.upper()} window ({reason})")
+            self._set_mode("detail")
+            return
+        try:
+            vm = self.store.load(vm_id)
+        except (OSError, ValueError):
+            return
+        if self.selected_id != vm_id:
+            self.select_vm(vm_id)
+        view = self._console_views.get(vm_id)
+        if view is None:
+            view = ConsoleView(
+                self.app,
+                vm,
+                close_label="Back to Overview",
+                on_close=self.show_overview,
+                on_state_changed=lambda label_text, paused, vid=vm_id: (
+                    self._on_console_view_state(vid, label_text, paused)
+                ),
+                on_clipboard_availability=lambda avail, vid=vm_id: (
+                    self._on_console_clipboard_availability(vid, avail)
+                ),
+            )
+            self._console_views[vm_id] = view
+            self._console_stack.add_named(view, vm_id)
+        self._console_stack.set_visible_child_name(vm_id)
+        self.window_title.set_title(vm.name)
+        self._set_mode("console")
+        self._sync_view_switcher()
+        self._sync_console_controls(view)
+        view.focus_display()
+
+    def _on_console_view_state(self, vm_id: str, state_label: str, paused: bool) -> None:
+        if self._mode == "console" and self.selected_id == vm_id:
+            self._apply_console_state_chrome(state_label, paused)
+
+    def _on_console_clipboard_availability(self, vm_id: str, available: bool) -> None:
+        if self._mode == "console" and self.selected_id == vm_id:
+            self._console_clipboard_btn.set_sensitive(available)
 
     def _act_edit(self, *_args) -> None:
         vm = self._selected_vm()
@@ -401,6 +710,7 @@ class MainWindow(Adw.ApplicationWindow):
         def on_response(_dialog: Adw.AlertDialog, response: str) -> None:
             if response != "delete":
                 return
+            self._dispose_console_view(vm.id)
             remove_ext = delete_ext_check.get_active() if delete_ext_check is not None else False
             self.store.delete(vm.id, remove_external_disks=remove_ext)
             self.bridge.manager.forget(vm.id)  # type: ignore[union-attr]
@@ -505,8 +815,13 @@ class MainWindow(Adw.ApplicationWindow):
         row = self.rows.get(vm_id)
         if row is not None:
             row.set_state(state, detail)
+        if state in (VmState.STOPPED, VmState.ERROR) and (
+            self._mode != "console" or self.selected_id != vm_id
+        ):
+            self._dispose_console_view(vm_id)
         if vm_id == self.selected_id:
             self.detail.update_state(state, detail)
+            self._sync_view_switcher()
         self.listbox.invalidate_sort()
         self.listbox.invalidate_headers()
 
@@ -538,10 +853,9 @@ class MainWindow(Adw.ApplicationWindow):
         elif not vms:
             self.selected_id = None
             self.detail.set_visible(False)
-            self.content_stack.set_visible_child_name("empty")
+            self._set_mode("empty")
             self.window_title.set_title("Runciter")
             self.window_title.set_subtitle("No virtual machines")
-            self._title_revealer.set_reveal_child(True)
             self.edit_button.set_sensitive(False)
 
     def _sort_rows(self, row_a: VmRow, row_b: VmRow) -> int:
@@ -596,7 +910,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.activate_action(f"win.{action}", None)
 
     def _on_detail_scrolled(self, adj: Gtk.Adjustment) -> None:
-        if self.selected_id is None:
+        if self._mode == "console" or self.selected_id is None:
             self._title_revealer.set_reveal_child(True)
             return
         self._title_revealer.set_reveal_child(adj.get_value() > 56)
@@ -604,16 +918,36 @@ class MainWindow(Adw.ApplicationWindow):
     def _on_row_selected(self, _listbox: Gtk.ListBox, row: VmRow | None) -> None:
         if row is None:
             return
+        prev_view = self._active_console_view()
+        if prev_view is not None:
+            prev_view.capture_thumbnail()
+        prev_id = self.selected_id
         vm = self.store.load(row.vm.id)
         self.selected_id = vm.id
         state = self.states.get(vm.id, VmState.STOPPED)
         self.detail.load(vm, state)
-        self.content_stack.set_visible_child_name("detail")
         self._detail_scroll.get_vadjustment().set_value(0)
         self.window_title.set_title(vm.name)
-        self.window_title.set_subtitle("Overview")
-        self._title_revealer.set_reveal_child(False)
         self.edit_button.set_sensitive(True)
+
+        if (
+            prev_id is not None
+            and prev_id != vm.id
+            and self.states.get(prev_id) in (VmState.STOPPED, VmState.ERROR)
+        ):
+            self._dispose_console_view(prev_id)
+
+        if self._mode == "console" and vm.id in self._console_views:
+            view = self._console_views[vm.id]
+            self._console_stack.set_visible_child_name(vm.id)
+            self._set_mode("console")
+            self._sync_view_switcher()
+            self._sync_console_controls(view)
+            view.focus_display()
+        else:
+            self.window_title.set_subtitle("Overview")
+            self._set_mode("detail")
+            self._sync_view_switcher()
 
     def _selected_vm(self) -> VmConfig | None:
         if self.selected_id is None:
@@ -628,7 +962,10 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _on_close_request(self, *_args) -> bool:
         """Hide to the tray when one exists, else prompt/quit."""
+        for view in self._console_views.values():
+            view.capture_thumbnail()
         if self._allow_close:
+            self._dispose_all_consoles()
             return False
         if getattr(self.app, "tray", None) is not None:
             self.set_visible(False)
@@ -636,6 +973,7 @@ class MainWindow(Adw.ApplicationWindow):
         manager = self.bridge.manager
         running = manager.running_ids() if manager is not None else []
         if not running:
+            self._dispose_all_consoles()
             return False
         dialog = Adw.AlertDialog(
             heading="Stop running VMs?",
@@ -654,6 +992,11 @@ class MainWindow(Adw.ApplicationWindow):
         dialog.connect("response", on_response)
         dialog.present(self)
         return True
+
+    def _dispose_all_consoles(self) -> None:
+        self.app.set_console_shortcuts_inhibited(False)
+        for vm_id in list(self._console_views):
+            self._dispose_console_view(vm_id)
 
     def _toast(self, message: str) -> None:
         toast = Adw.Toast(title=message)

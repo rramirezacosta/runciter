@@ -62,6 +62,10 @@ class EngineBridge:
     def subscribe(self, callback: Callable[[Event], None]) -> None:
         self._callbacks.append(callback)
 
+    def unsubscribe(self, callback: Callable[[Event], None]) -> None:
+        with contextlib.suppress(ValueError):
+            self._callbacks.remove(callback)
+
     def _on_event(self, event: Event) -> None:
         GLib.idle_add(self._deliver, event)
 

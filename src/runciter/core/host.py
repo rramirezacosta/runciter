@@ -147,13 +147,26 @@ _TYPELIB_DIRS = (
 
 
 def libmks_available() -> bool:
-    """True when the `Mks-1.typelib` GI typelib is installed (pure path check)."""
+    """True when `libmks >= 1.0` (with `Mks.DBusTransport`) is installed.
+
+    libmks 0.1.x lacks DRM format modifiers for DMA-BUF scanouts (garbled video
+    on tiled GPUs) and uploads CPU scanouts with alpha=0, so we require 1.0+.
+    """
     search_dirs: list[Path] = []
     env_dirs = os.environ.get("GI_TYPELIB_PATH", "")
     if env_dirs:
         search_dirs.extend(Path(p) for p in env_dirs.split(os.pathsep) if p)
     search_dirs.extend(Path(p) for p in _TYPELIB_DIRS)
-    return any((directory / "Mks-1.typelib").is_file() for directory in search_dirs)
+    if not any((directory / "Mks-1.typelib").is_file() for directory in search_dirs):
+        return False
+    try:
+        import gi  # type: ignore[import-untyped]
+
+        gi.require_version("Mks", "1")
+        from gi.repository import Mks  # type: ignore[import-untyped]
+    except (ImportError, ValueError):
+        return False
+    return hasattr(Mks, "DBusTransport")
 
 
 # Candidate (code, vars) pairs, in preference order per architecture.

@@ -97,7 +97,9 @@ class OnboardingDialog(Adw.Dialog):
         elif not dbus_display:
             console_detail = "qemu-ui-dbus not installed; VMs will open in QEMU's native window"
         else:
-            console_detail = "libmks not installed; VMs will open in QEMU's native window"
+            console_detail = (
+                "libmks >= 1.0 not installed; VMs will open in QEMU's native window"
+            )
         box.append(_check_row("Embedded console", console_detail, embedded_ok))
         box.append(
             _check_row(
