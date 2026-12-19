@@ -88,7 +88,7 @@ class SettingsDialog(Adw.PreferencesDialog):
             if banner is not None:
                 banner.set_title(message)
                 banner.set_visible(True)
-        self.window._toast(message)
+        self.add_toast(Adw.Toast(title=message))
 
     def update_lock(self) -> None:
         for page in self._pages:

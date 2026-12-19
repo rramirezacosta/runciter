@@ -91,6 +91,36 @@ async def test_move_disk_cross_fs_fallback(tmp_path: Path, monkeypatch: pytest.M
     assert calls == 2
 
 
+async def test_move_disk_cross_fs_tolerates_copystat_eperm(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import shutil
+
+    src = tmp_path / "src" / "disk0.qcow2"
+    src.parent.mkdir()
+    src.write_bytes(b"QFI\xfbntfs-target")
+    dst = tmp_path / "dst" / "disk0.qcow2"
+
+    real_replace = os.replace
+    calls = 0
+
+    def fake_replace(a: os.PathLike[str] | str, b: os.PathLike[str] | str) -> None:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise OSError(errno.EXDEV, "Invalid cross-device link")
+        real_replace(a, b)
+
+    def fail_copystat(*_args: object, **_kwargs: object) -> None:
+        raise PermissionError(errno.EPERM, "Operation not permitted")
+
+    monkeypatch.setattr(os, "replace", fake_replace)
+    monkeypatch.setattr(shutil, "copystat", fail_copystat)
+    await storage.move_disk(src, dst)
+    assert not src.exists()
+    assert dst.read_bytes() == b"QFI\xfbntfs-target"
+
+
 async def test_disk_info_uses_force_share(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     seen: list[tuple[str, ...]] = []
 

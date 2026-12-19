@@ -230,7 +230,7 @@ class SettingsPage(Adw.PreferencesPage):
         return btn
 
     def toast(self, message: str) -> None:
-        self.dialog.window._toast(message)
+        self.dialog.add_toast(Adw.Toast(title=message))
 
 
 class GeneralPage(SettingsPage):
@@ -509,14 +509,15 @@ class DrivesPage(SettingsPage):
             move = self.button(None, "folder-symbolic")
             move.set_tooltip_text(_("Move disk to another folder"))
             move.set_sensitive(exists)
-            move.connect("clicked", lambda _b, i=index: self._move_disk(i))
+            move.connect("clicked", lambda _b, i=index, r=row: self._move_disk(i, r))
             row.add_suffix(move)
             grow = self.button(None, "view-fullscreen-symbolic")
             grow.set_tooltip_text(_("Grow this disk"))
             grow.set_sensitive(exists)
             grow.connect("clicked", lambda _b, i=index: self._grow_disk(i))
             row.add_suffix(grow)
-            self._locked += [move, grow]
+            if exists:
+                self._locked += [move, grow]
             if len(self.vm.disks) > 1:
                 remove = self.button(None, "user-trash-symbolic")
                 remove.set_tooltip_text(_("Remove this disk"))
@@ -650,30 +651,39 @@ class DrivesPage(SettingsPage):
         self.toast(f"Attached {path.name} ({fmt})")
         self._rebuild_disks()
 
-    def _move_disk(self, index: int) -> None:
+    def _move_disk(self, index: int, row: Adw.ActionRow | None = None) -> None:
         disk = self.vm.disks[index]
         src = self.store.resolve_path(self.vm, disk.path)
         if not src.is_file():
             self.toast("Disk file is missing and cannot be moved")
             return
         dialog = Gtk.FileDialog(title=f"Move {src.name} to folder")
+        with contextlib.suppress(Exception):
+            dialog.set_initial_folder(Gio.File.new_for_path(str(src.parent)))
 
         def on_chosen(fd: Gtk.FileDialog, result) -> None:
             try:
                 folder = fd.select_folder_finish(result)
-            except GLib.Error:
+            except GLib.Error as exc:
+                if not exc.matches(Gtk.DialogError.quark(), Gtk.DialogError.DISMISSED):
+                    self.toast(f"Could not choose folder: {exc.message}")
                 return
             dest_dir_str = folder.get_path()
             if not dest_dir_str:
+                self.toast("Selected folder is not a local path")
                 return
             dest_dir = Path(dest_dir_str)
-            if self.store.is_internal_path(self.vm, dest_dir):
+            if self.store.is_internal_path(self.vm, dest_dir) or dest_dir.name == self.vm.id:
                 dst = dest_dir / src.name
             else:
                 dst = dest_dir / self.vm.id / src.name
             if dst.resolve() == src.resolve():
                 self.toast("Disk is already in that location")
                 return
+
+            if row is not None:
+                row.set_sensitive(False)
+                row.set_subtitle(f"Moving to {dst.parent}…")
             self.toast(f"Moving {src.name}…")
 
             def done(_r: object) -> None:
@@ -684,6 +694,7 @@ class DrivesPage(SettingsPage):
 
             def failed(exc: BaseException) -> None:
                 self.toast(f"Move failed: {exc}")
+                self._rebuild_disks()
 
             self.bridge.submit(storage.move_disk(src, dst), on_done=done, on_error=failed)
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import errno
 import json
 import os
@@ -213,16 +214,20 @@ def _move_disk_sync(src: Path, dst: Path) -> None:
 
     tmp = dst.with_name(f".{dst.name}.moving.tmp")
     try:
-        shutil.copy2(src, tmp)
-        with open(tmp, "rb") as handle:
-            os.fsync(handle.fileno())
+        with open(src, "rb") as src_f, open(tmp, "wb") as dst_f:
+            shutil.copyfileobj(src_f, dst_f, length=1024 * 1024)
+            dst_f.flush()
+            with contextlib.suppress(OSError):
+                os.fsync(dst_f.fileno())
+        # Preserving permissions/timestamps is best-effort: NTFS/exFAT/FAT32/FUSE
+        # mounts often reject chmod/utime with EPERM/ENOTSUP.
+        with contextlib.suppress(OSError):
+            shutil.copystat(src, tmp)
         os.replace(tmp, dst)
     except BaseException as exc:
-        try:
+        with contextlib.suppress(OSError):
             if tmp.exists():
                 tmp.unlink()
-        except OSError:
-            pass
         if isinstance(exc, StorageError):
             raise
         raise StorageError(f"could not copy disk across filesystems: {exc}") from exc
