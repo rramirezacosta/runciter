@@ -63,6 +63,7 @@ SEND_KEY_COMBOS: dict[str, tuple[str, tuple[int, ...]]] = {
     "ctrl-alt-f1": ("Ctrl+Alt+F1", (29, 56, 59)),
     "ctrl-alt-f2": ("Ctrl+Alt+F2", (29, 56, 60)),
     "ctrl-alt-f3": ("Ctrl+Alt+F3", (29, 56, 61)),
+    "f11": ("F11", (87,)),
     "print-screen": ("Print Screen", (183,)),
 }
 
@@ -106,6 +107,8 @@ class ConsoleView(Gtk.Box):
         on_close: Callable[[], None] | None = None,
         on_state_changed: Callable[[str, bool], None] | None = None,
         on_clipboard_availability: Callable[[bool], None] | None = None,
+        on_exit_fullscreen: Callable[[], None] | None = None,
+        on_minimize: Callable[[], None] | None = None,
     ) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         self.app = app
@@ -116,6 +119,8 @@ class ConsoleView(Gtk.Box):
         self._on_close = on_close
         self._on_state_changed = on_state_changed
         self._on_clipboard_availability = on_clipboard_availability
+        self._on_exit_fullscreen = on_exit_fullscreen
+        self._on_minimize = on_minimize
 
         self.session = None
         self.screen = None
@@ -129,6 +134,9 @@ class ConsoleView(Gtk.Box):
             hasattr(Mks, "ClipboardRedirector") if Mks is not None else False
         )
         self._hint_source = 0
+        self._fs_show_source = 0
+        self._fs_hide_source = 0
+        self._is_fullscreen = False
         self._vm_state_label = "Console"
         self._is_paused = False
         self._disposed = False
@@ -160,6 +168,8 @@ class ConsoleView(Gtk.Box):
         self.hint_overlay = Gtk.Overlay()
         self.hint_overlay.set_child(self.console_box)
         self.hint_overlay.add_overlay(self.hint_revealer)
+        self._fs_top_box = self._build_fullscreen_hud()
+        self.hint_overlay.add_overlay(self._fs_top_box)
         self.stack.add_named(self.hint_overlay, "console-overlay")
 
         self.error_page = Adw.StatusPage()
@@ -312,6 +322,7 @@ class ConsoleView(Gtk.Box):
         if self._hint_source:
             GLib.source_remove(self._hint_source)
             self._hint_source = 0
+        self._cancel_fs_timers()
         self.bridge.unsubscribe(self._on_engine_event)
         self._clear_display()
 
@@ -401,6 +412,117 @@ class ConsoleView(Gtk.Box):
     def _hide_hint(self) -> bool:
         self._hint_source = 0
         self.hint_revealer.set_reveal_child(False)
+        return GLib.SOURCE_REMOVE
+
+    # -- fullscreen top-edge HUD ------------------------------------------
+
+    def _build_fullscreen_hud(self) -> Gtk.Box:
+        top = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        top.set_halign(Gtk.Align.CENTER)
+        top.set_valign(Gtk.Align.START)
+        top.set_visible(False)
+        top.set_can_target(False)
+
+        self._fs_hotzone = Gtk.Box()
+        self._fs_hotzone.set_size_request(280, 6)
+        self._fs_hotzone.set_halign(Gtk.Align.CENTER)
+        self._fs_hotzone.set_valign(Gtk.Align.START)
+        top.append(self._fs_hotzone)
+
+        hud = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        hud.add_css_class("console-fs-hud")
+        hud.set_halign(Gtk.Align.CENTER)
+        hud.set_margin_top(6)
+
+        title = Gtk.Label(label=self.vm.name)
+        title.add_css_class("console-fs-title")
+        hud.append(title)
+
+        exit_btn = Gtk.Button()
+        exit_btn.add_css_class("console-fs-btn")
+        exit_inner = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        exit_icon = Gtk.Image.new_from_icon_name("view-restore-symbolic")
+        exit_icon.set_pixel_size(14)
+        exit_inner.append(exit_icon)
+        exit_inner.append(Gtk.Label(label=_("Exit Fullscreen")))
+        exit_btn.set_child(exit_inner)
+        exit_btn.set_tooltip_text(_("Exit fullscreen (F11 or Ctrl+Alt+F)"))
+        exit_btn.connect(
+            "clicked", lambda *_: self._on_exit_fullscreen and self._on_exit_fullscreen()
+        )
+        self._fs_exit_btn = exit_btn
+        hud.append(exit_btn)
+
+        if self._on_minimize is not None:
+            min_btn = Gtk.Button()
+            min_btn.add_css_class("console-fs-icon-btn")
+            min_icon = Gtk.Image.new_from_icon_name("window-minimize-symbolic")
+            min_icon.set_pixel_size(15)
+            min_btn.set_child(min_icon)
+            min_btn.set_tooltip_text(_("Minimize to host desktop"))
+            min_btn.update_property([Gtk.AccessibleProperty.LABEL], ["Minimize to host desktop"])
+            min_btn.connect("clicked", lambda *_: self._on_minimize and self._on_minimize())
+            self._fs_minimize_btn = min_btn
+            hud.append(min_btn)
+
+        self._fs_revealer = Gtk.Revealer()
+        self._fs_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN)
+        self._fs_revealer.set_transition_duration(160)
+        self._fs_revealer.set_reveal_child(False)
+        self._fs_revealer.set_can_target(False)
+        self._fs_revealer.set_child(hud)
+        top.append(self._fs_revealer)
+
+        motion = Gtk.EventControllerMotion()
+        motion.connect("enter", self._on_fs_hud_enter)
+        motion.connect("leave", self._on_fs_hud_leave)
+        top.add_controller(motion)
+        return top
+
+    def set_fullscreen(self, active: bool) -> None:
+        """Enable or disable the top-edge hover-reveal fullscreen HUD."""
+        self._is_fullscreen = active
+        self._cancel_fs_timers()
+        self._fs_top_box.set_visible(active)
+        self._fs_top_box.set_can_target(active)
+        self._fs_revealer.set_reveal_child(False)
+        self._fs_revealer.set_can_target(False)
+
+    def _cancel_fs_timers(self) -> None:
+        if self._fs_show_source:
+            GLib.source_remove(self._fs_show_source)
+            self._fs_show_source = 0
+        if self._fs_hide_source:
+            GLib.source_remove(self._fs_hide_source)
+            self._fs_hide_source = 0
+
+    def _on_fs_hud_enter(self, *_args) -> None:
+        if not self._is_fullscreen:
+            return
+        if self._fs_hide_source:
+            GLib.source_remove(self._fs_hide_source)
+            self._fs_hide_source = 0
+        if not self._fs_revealer.get_reveal_child() and not self._fs_show_source:
+            self._fs_show_source = GLib.timeout_add(150, self._reveal_fs_hud)
+
+    def _on_fs_hud_leave(self, *_args) -> None:
+        if self._fs_show_source:
+            GLib.source_remove(self._fs_show_source)
+            self._fs_show_source = 0
+        if self._fs_revealer.get_reveal_child() and not self._fs_hide_source:
+            self._fs_hide_source = GLib.timeout_add(500, self._hide_fs_hud)
+
+    def _reveal_fs_hud(self) -> bool:
+        self._fs_show_source = 0
+        if self._is_fullscreen:
+            self._fs_revealer.set_can_target(True)
+            self._fs_revealer.set_reveal_child(True)
+        return GLib.SOURCE_REMOVE
+
+    def _hide_fs_hud(self) -> bool:
+        self._fs_hide_source = 0
+        self._fs_revealer.set_reveal_child(False)
+        self._fs_revealer.set_can_target(False)
         return GLib.SOURCE_REMOVE
 
     # -- thumbnails -------------------------------------------------------

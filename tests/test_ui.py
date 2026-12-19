@@ -218,6 +218,64 @@ def test_console_hint_overlay_does_not_intercept_pointer(
     interact(broadway_display, isolated_env, monkeypatch, action)
 
 
+def test_fullscreen_hud_and_shortcuts(broadway_display, isolated_env, monkeypatch) -> None:
+    from gi.repository import Gdk, Gtk
+
+    from runciter.ui.console_view import ConsoleView
+
+    def action(app):
+        vm = make_vm(app)
+        exited: list[bool] = []
+        minimized: list[bool] = []
+        view = ConsoleView(
+            app,
+            vm,
+            on_exit_fullscreen=lambda: exited.append(True),
+            on_minimize=lambda: minimized.append(True),
+        )
+        view.stack.set_visible_child_name("console-overlay")
+        win = Gtk.Window(application=app)
+        win.set_default_size(640, 480)
+        win.set_child(view)
+        win.present()
+
+        ctx = GLib.MainContext.default()
+        for _ in range(20):
+            ctx.iteration(False)
+
+        width = view.hint_overlay.get_width()
+        # Windowed mode: top-edge HUD is disabled and does not intercept pointer.
+        assert not view._fs_top_box.get_visible()
+        picked = view.hint_overlay.pick(width / 2, 3, Gtk.PickFlags.DEFAULT)
+        assert picked is view.console_box
+
+        # Fullscreen mode: hotzone activates and revealing HUD wires exit/minimize.
+        view.set_fullscreen(True)
+        assert view._fs_top_box.get_visible()
+        assert not view._fs_revealer.get_reveal_child()
+        view._reveal_fs_hud()
+        assert view._fs_revealer.get_reveal_child()
+        view._fs_exit_btn.emit("clicked")
+        view._fs_minimize_btn.emit("clicked")
+        assert exited == [True]
+        assert minimized == [True]
+
+        # MainWindow handles both F11 and Ctrl+Alt+F in console mode.
+        app.window._set_mode("console")
+        assert app.window._on_key_pressed(None, Gdk.KEY_F11, 0, Gdk.ModifierType(0))
+        assert app.window._on_key_pressed(
+            None,
+            Gdk.KEY_f,
+            0,
+            Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK,
+        )
+
+        view.disconnect()
+        win.close()
+
+    interact(broadway_display, isolated_env, monkeypatch, action)
+
+
 def test_every_symbolic_icon_used_exists(broadway_display, isolated_env, monkeypatch) -> None:
     """Icon-name typos should fail the suite, not render as broken images."""
     import re

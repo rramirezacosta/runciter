@@ -68,8 +68,10 @@ class MainWindow(Adw.ApplicationWindow):
         self.connect("close-request", self._on_close_request)
 
         key = Gtk.EventControllerKey()
+        key.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
         key.connect("key-pressed", self._on_key_pressed)
         self.add_controller(key)
+        self.connect("notify::fullscreened", self._on_fullscreened_changed)
 
         self._install_actions()
         self._build_ui()
@@ -424,20 +426,41 @@ class MainWindow(Adw.ApplicationWindow):
             self.window_title.set_subtitle(state_label)
         self._console_controls.set_paused(paused)
 
+    def _apply_fullscreen_chrome(self, entering: bool) -> None:
+        self._content_toolbar.set_reveal_top_bars(not entering)
+        if entering:
+            self.split.set_show_sidebar(False)
+        else:
+            self.split.set_show_sidebar(self._fullscreen_prev_sidebar)
+        self._console_controls.set_fullscreen(entering)
+        view = self._active_console_view()
+        if view is not None:
+            view.set_fullscreen(entering)
+
+    def _on_fullscreened_changed(self, *_args) -> None:
+        is_fs = self.is_fullscreen()
+        if self._mode == "console" or not is_fs:
+            self._apply_fullscreen_chrome(is_fs)
+
     def _set_console_fullscreen(self, entering: bool) -> None:
         if entering:
             self._fullscreen_prev_sidebar = self.split.get_show_sidebar()
-            self.split.set_show_sidebar(False)
-            self._content_toolbar.set_reveal_top_bars(False)
+            self._apply_fullscreen_chrome(True)
             self.fullscreen()
             view = self._active_console_view()
             if view is not None:
-                view.show_hint("Fullscreen — press Ctrl+Alt+G then F11 to exit")
+                view.show_hint(
+                    _("Fullscreen — move pointer to top edge or press F11 / Ctrl+Alt+F to exit"),
+                    duration_s=4,
+                )
         else:
+            self.set_focus(None)
             self.unfullscreen()
-            self._content_toolbar.set_reveal_top_bars(True)
-            self.split.set_show_sidebar(self._fullscreen_prev_sidebar)
-        self._console_controls.set_fullscreen(entering)
+            self._apply_fullscreen_chrome(False)
+
+    def _minimize_from_console(self) -> None:
+        self.set_focus(None)
+        self.minimize()
 
     def _toggle_console_fullscreen(self) -> None:
         if self.is_fullscreen():
@@ -446,9 +469,16 @@ class MainWindow(Adw.ApplicationWindow):
             self._set_console_fullscreen(True)
 
     def _on_key_pressed(
-        self, _c: Gtk.EventControllerKey, keyval: int, _keycode: int, _state
+        self, _c: Gtk.EventControllerKey, keyval: int, _keycode: int, state: Gdk.ModifierType
     ) -> bool:
-        if keyval == Gdk.KEY_F11 and (self._mode == "console" or self.is_fullscreen()):
+        mods = state & (
+            Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.SUPER_MASK
+        )
+        is_toggle = keyval == Gdk.KEY_F11 or (
+            keyval in (Gdk.KEY_f, Gdk.KEY_F)
+            and mods == (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK)
+        )
+        if is_toggle and (self._mode == "console" or self.is_fullscreen()):
             self._toggle_console_fullscreen()
             return True
         return False
@@ -543,6 +573,8 @@ class MainWindow(Adw.ApplicationWindow):
                 on_clipboard_availability=lambda avail, vid=vm_id: (
                     self._on_console_clipboard_availability(vid, avail)
                 ),
+                on_exit_fullscreen=lambda: self._set_console_fullscreen(False),
+                on_minimize=self._minimize_from_console,
             )
             self._console_views[vm_id] = view
             self._console_stack.add_named(view, vm_id)

@@ -79,7 +79,7 @@ class ConsoleControls(Gtk.Box):
 
         if on_fullscreen is not None:
             self.fullscreen_btn = icon_button(
-                "view-fullscreen-symbolic", tooltip="Toggle fullscreen (F11)"
+                "view-fullscreen-symbolic", tooltip="Toggle fullscreen (F11 or Ctrl+Alt+F)"
             )
             self.fullscreen_btn.connect("clicked", lambda *_: on_fullscreen())
             self.append(self.fullscreen_btn)

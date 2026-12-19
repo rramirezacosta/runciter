@@ -735,6 +735,50 @@ button.preset-card:checked {
   font-weight: 600;
 }
 
+.console-fs-hud {
+  background-color: $console_hint_bg;
+  color: $console_hint_fg;
+  border-radius: 999px;
+  padding: 5px 8px 5px 14px;
+  box-shadow: $shadow_card;
+}
+
+.console-fs-title {
+  color: $console_hint_fg;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+button.console-fs-btn,
+button.console-fs-icon-btn {
+  background-image: none;
+  box-shadow: none;
+  background-color: $accent;
+  color: $accent_fg;
+  border: none;
+  border-radius: 999px;
+  min-height: 28px;
+  padding: 0 11px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color $duration_base ease;
+}
+
+button.console-fs-btn:hover {
+  background-color: $accent_hover;
+}
+
+button.console-fs-icon-btn {
+  background-color: transparent;
+  color: $console_hint_fg;
+  min-width: 28px;
+  padding: 0;
+}
+
+button.console-fs-icon-btn:hover {
+  background-color: $accent_soft;
+}
+
 /* ---- Welcome screen ---- */
 
 .welcome-title {
@@ -838,6 +882,8 @@ button.icon-button:focus-visible,
 button.preset-card:focus-visible,
 button.welcome-template-card:focus-visible,
 button.welcome-drop-bar:focus-visible,
+button.console-fs-btn:focus-visible,
+button.console-fs-icon-btn:focus-visible,
 button.ram-chip:focus-visible,
 button.badge-picker-btn:focus-visible,
 .row-quick-action:focus-visible {
