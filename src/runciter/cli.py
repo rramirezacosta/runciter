@@ -14,10 +14,10 @@ import sys
 from pathlib import Path
 
 from runciter import __version__
-from runciter.core import host, network, os_detect, presets, storage, unattend, virtio
+from runciter.core import host, network, os_detect, presets, storage, unattend, virtio, virtiofs
 from runciter.core.events import StateChanged, VmState
 from runciter.core.manager import VmManager
-from runciter.core.models import ValidationError, VmConfig
+from runciter.core.models import SharedDirConfig, ValidationError, VmConfig
 from runciter.core.store import Store
 
 
@@ -70,6 +70,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--no-auto-logon",
         action="store_true",
         help="do not enable automatic sign-in for unattended Windows install",
+    )
+    p_create.add_argument(
+        "--share",
+        action="append",
+        default=[],
+        metavar="PATH[:TAG][:ro]",
+        help="share a host directory with the VM via virtiofs (repeatable)",
     )
     p_create.set_defaults(func=_cmd_create)
 
@@ -134,6 +141,25 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_unattend_rm.add_argument("vm")
     p_unattend.set_defaults(func=_cmd_unattend)
+
+    p_share = sub.add_parser("share", help="manage shared directories (virtiofs)")
+    share_sub = p_share.add_subparsers(dest="share_command", required=True, metavar="ACTION")
+    p_share_list = share_sub.add_parser("list", help="list shared directories on a VM")
+    p_share_list.add_argument("vm")
+    p_share_add = share_sub.add_parser("add", help="add a shared host directory to a VM")
+    p_share_add.add_argument("vm")
+    p_share_add.add_argument("path", help="host directory path to share")
+    p_share_add.add_argument(
+        "--tag", default=None, help="virtiofs mount tag (auto-generated if omitted)"
+    )
+    p_share_add.add_argument(
+        "--read-only", action="store_true", help="mount read-only in the guest"
+    )
+    for action in ("remove", "enable", "disable"):
+        p = share_sub.add_parser(action, help=f"{action} a shared directory on a VM")
+        p.add_argument("vm")
+        p.add_argument("target", help="share id or mount tag")
+    p_share.set_defaults(func=_cmd_share)
 
     return parser
 
@@ -233,6 +259,15 @@ def _cmd_create(args: argparse.Namespace) -> int:
         iso_path = asyncio.run(virtio.ensure_virtio_iso(store.paths))
         virtio.attach_virtio_iso(vm, iso_path)
 
+    for raw_spec in getattr(args, "share", []) or []:
+        try:
+            share = virtiofs.parse_share_spec(raw_spec, vm.shares)
+        except ValueError as exc:
+            raise SystemExit(f"error: {exc}") from None
+        if not Path(share.path).expanduser().is_dir():
+            raise SystemExit(f"error: shared directory not found: {share.path}")
+        vm.shares.append(share)
+
     unattend_cfg: unattend.UnattendConfig | None = None
     if getattr(args, "unattended", False):
         raw_user = args.win_user if args.win_user is not None else unattend.default_username()
@@ -289,6 +324,9 @@ def _cmd_create(args: argparse.Namespace) -> int:
             else:
                 label_name = "iso"
             print(f"  {label_name:<8} {item.path}")
+    for share in vm.shares:
+        mode = "ro" if share.read_only else "rw"
+        print(f"  share    {share.tag} -> {share.path} ({mode})")
     print(f"start it with: runciter start {vm.id[:8]}")
     return 0
 
@@ -527,6 +565,72 @@ def _cmd_unattend(args: argparse.Namespace) -> int:
         live = asyncio.run(_live_eject())
         suffix = " (ejected from running VM)" if live else ""
         print(f"removed unattended install media from {vm.name}{suffix}")
+    return 0
+
+
+def _find_share(vm: VmConfig, target: str) -> SharedDirConfig | None:
+    lowered = target.lower()
+    for share in vm.shares:
+        if share.id.lower() == lowered or share.tag.lower() == lowered:
+            return share
+    return None
+
+
+def _cmd_share(args: argparse.Namespace) -> int:
+    store = _store()
+    vm = _resolve_vm(store, args.vm)
+    action = args.share_command
+
+    if action == "list":
+        if not vm.shares:
+            print("no shared directories")
+            return 0
+        for share in vm.shares:
+            mode = "ro" if share.read_only else "rw"
+            status = "enabled" if share.enabled else "disabled"
+            print(f"{share.id:<4} {share.tag:<20} {mode:<3} {status:<9} {share.path}")
+            if share.enabled:
+                print(f"     guest mount: {virtiofs.linux_mount_command(share.tag)}")
+        return 0
+
+    if _state_summary(store, vm.id).startswith("running"):
+        raise SystemExit("error: VM is running; stop it before editing shared directories")
+
+    if action == "add":
+        resolved = Path(args.path).expanduser().resolve()
+        if not resolved.is_dir():
+            raise SystemExit(f"error: directory not found: {args.path}")
+        tag = args.tag or virtiofs.default_tag(resolved, (s.tag for s in vm.shares))
+        share = SharedDirConfig(
+            id=virtiofs.next_share_id(vm.shares),
+            path=str(resolved),
+            tag=tag,
+            read_only=bool(args.read_only),
+            enabled=True,
+        )
+        vm.shares.append(share)
+        store.save(vm)
+        mode = "ro" if share.read_only else "rw"
+        print(f"added share {share.tag!r} ({mode}) -> {share.path}")
+        print(f"  guest mount: {virtiofs.linux_mount_command(share.tag)}")
+        return 0
+
+    share = _find_share(vm, args.target)
+    if share is None:
+        raise SystemExit(f"error: no shared directory matches {args.target!r}")
+
+    if action == "remove":
+        vm.shares = [s for s in vm.shares if s.id != share.id]
+        store.save(vm)
+        print(f"removed share {share.tag!r} from {vm.name}")
+    elif action == "enable":
+        share.enabled = True
+        store.save(vm)
+        print(f"enabled share {share.tag!r} on {vm.name}")
+    elif action == "disable":
+        share.enabled = False
+        store.save(vm)
+        print(f"disabled share {share.tag!r} on {vm.name}")
     return 0
 
 

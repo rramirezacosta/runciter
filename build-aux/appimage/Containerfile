@@ -53,6 +53,7 @@ RUN dnf -y install --setopt=install_weak_deps=False \
         qemu-ui-opengl \
         swtpm \
         swtpm-tools \
+        virtiofsd \
         vte291-gtk4 \
         vte291-gtk4-devel && \
     ARCH="$(uname -m)" && \

@@ -49,6 +49,16 @@ def test_find_qemu_binary_override(tmp_path: Path) -> None:
     assert host.find_qemu_binary("x86_64", qemu_dir=tmp_path) == str(binary)
 
 
+def test_find_virtiofsd_override(tmp_path: Path, monkeypatch) -> None:
+    binary = tmp_path / "virtiofsd"
+    binary.write_text("#!/bin/sh\n")
+    binary.chmod(0o755)
+    monkeypatch.setenv("RUNCITER_VIRTIOFSD", str(binary))
+    assert host.find_virtiofsd() == str(binary)
+    monkeypatch.setenv("RUNCITER_VIRTIOFSD", str(tmp_path / "missing-virtiofsd"))
+    assert host.find_virtiofsd() is None
+
+
 def test_host_resources_are_positive() -> None:
     assert host.host_cpu_count() >= 1
     assert host.host_memory_mb() >= 512

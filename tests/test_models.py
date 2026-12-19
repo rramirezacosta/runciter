@@ -5,6 +5,7 @@ from runciter.core.models import (
     DiskConfig,
     HostFwd,
     NicConfig,
+    SharedDirConfig,
     ValidationError,
     VmConfig,
 )
@@ -88,3 +89,35 @@ def test_unknown_schema_version_rejected() -> None:
     vm.schema_version = 99
     with pytest.raises(ValidationError):
         vm.validate()
+
+
+def test_shared_dir_roundtrip_and_validation() -> None:
+    vm = make_vm()
+    vm.shares.append(
+        SharedDirConfig(id="s0", path="/tmp/shared", tag="shared", read_only=True, enabled=True)
+    )
+    vm.validate()
+    clone = VmConfig.from_dict(vm.to_dict())
+    assert clone.shares == vm.shares
+    clone.validate()
+
+
+def test_shared_dir_invalid_and_duplicate_tags_rejected() -> None:
+    vm = make_vm()
+    vm.shares = [SharedDirConfig(id="s0", path="/tmp/a", tag="bad tag!")]
+    with pytest.raises(ValidationError) as info:
+        vm.validate()
+    assert any("tag" in problem for problem in info.value.problems)
+
+    vm.shares = [SharedDirConfig(id="s0", path="/tmp/a", tag="a" * 37)]
+    with pytest.raises(ValidationError) as info:
+        vm.validate()
+    assert any("36 bytes" in problem for problem in info.value.problems)
+
+    vm.shares = [
+        SharedDirConfig(id="s0", path="/tmp/a", tag="docs"),
+        SharedDirConfig(id="s1", path="/tmp/b", tag="docs"),
+    ]
+    with pytest.raises(ValidationError) as info:
+        vm.validate()
+    assert any("share tags must be unique" in problem for problem in info.value.problems)

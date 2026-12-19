@@ -20,6 +20,7 @@ echo "==> Building Runciter ${VERSION} AppImage for ${ARCH} (Python ${PYVER})"
 rm -rf "${APPDIR}"
 mkdir -p \
     "${APPDIR}/usr/bin" \
+    "${APPDIR}/usr/libexec" \
     "${APPDIR}/usr/lib64/girepository-1.0" \
     "${APPDIR}/usr/lib64/qemu" \
     "${APPDIR}/usr/lib/python${PYVER}" \
@@ -30,11 +31,19 @@ mkdir -p \
     "${APPDIR}/usr/share/glib-2.0/schemas" \
     "${DIST_DIR}"
 
-# 1. Core binaries (Python, QEMU, qemu-img, swtpm, dbus-daemon)
+# 1. Core binaries (Python, QEMU, qemu-img, swtpm, dbus-daemon, virtiofsd)
 for bin in python3 "python${PYVER}" "${QEMU_BIN}" qemu-img swtpm dbus-daemon; do
     src="$(command -v "${bin}")"
     cp -L "${src}" "${APPDIR}/usr/bin/${bin}"
 done
+if [ -x /usr/libexec/virtiofsd ]; then
+    cp -L /usr/libexec/virtiofsd "${APPDIR}/usr/libexec/virtiofsd"
+elif command -v virtiofsd >/dev/null 2>&1; then
+    cp -L "$(command -v virtiofsd)" "${APPDIR}/usr/libexec/virtiofsd"
+else
+    echo "ERROR: virtiofsd not found (install virtiofsd)" >&2
+    exit 1
+fi
 
 # 2. Fedora modular QEMU plugins, QEMU data, and edk2 firmware
 if [ -d /usr/lib64/qemu ]; then
@@ -178,7 +187,7 @@ while true; do
     while IFS= read -r elf; do
         collect_deps "${elf}"
     done < <(
-        find "${APPDIR}/usr/bin" "${APPDIR}/usr/lib64" \
+        find "${APPDIR}/usr/bin" "${APPDIR}/usr/libexec" "${APPDIR}/usr/lib64" \
             -maxdepth 2 -type f \( -executable -o -name '*.so*' \)
     )
     while IFS= read -r pyext; do

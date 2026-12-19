@@ -24,6 +24,7 @@ if [ -z "${RUNCITER_FIRMWARE_DIR:-}" ]; then
     fi
 fi
 export RUNCITER_SWTPM="${RUNCITER_SWTPM:-$APPDIR/usr/bin/swtpm}"
+export RUNCITER_VIRTIOFSD="${RUNCITER_VIRTIOFSD:-$APPDIR/usr/libexec/virtiofsd}"
 export RUNCITER_DBUS_DAEMON="${RUNCITER_DBUS_DAEMON:-$APPDIR/usr/bin/dbus-daemon}"
 
 exec "$APPDIR/usr/bin/python3" -m runciter "$@"

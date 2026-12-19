@@ -46,3 +46,8 @@ Requires `org.gnome.Sdk//51` and `org.gnome.Platform//51` (install with
 - The `runciter` module needs network access at build time for the PyPI
   dependencies (`qemu-qmp`, `tomli-w`); pin them as offline sources before a
   Flathub submission.
+- Shared directories (`virtiofs`) look for `virtiofsd` in `/app/libexec/virtiofsd`
+  (and `/usr/libexec/virtiofsd` on the host) and automatically run it with
+  `--sandbox=none` when `FLATPAK_ID` is set. Bundle `virtiofsd` (with
+  `org.freedesktop.Sdk.Extension.rust-stable` + `libcap-ng`) before a Flathub
+  release so Flatpak builds do not rely on a host `virtiofsd`.

@@ -49,6 +49,13 @@ if ! grep -qx "dbus" <<<"${QEMU_DISPLAYS}"; then
     exit 1
 fi
 
+echo "==> Checking bundled virtiofsd"
+if [ ! -x "${APPDIR}/usr/libexec/virtiofsd" ]; then
+    echo "ERROR: virtiofsd missing from AppDir" >&2
+    exit 1
+fi
+LD_LIBRARY_PATH="${APPDIR}/usr/lib64" "${APPDIR}/usr/libexec/virtiofsd" --version >/dev/null
+
 echo "==> Checking bundled libmks typelib"
 if [ ! -f "${APPDIR}/usr/lib64/girepository-1.0/Mks-1.typelib" ]; then
     echo "ERROR: Mks-1.typelib missing from AppDir" >&2

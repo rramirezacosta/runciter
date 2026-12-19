@@ -265,3 +265,78 @@ async def test_start_reloads_updated_disk_config(store: Store) -> None:
         assert {"d0", "d1"}.issubset(devices)
     finally:
         await instance.stop(force=True)
+
+
+@pytest.mark.asyncio
+async def test_start_missing_shared_dir_fails(store: Store, tmp_path: Path) -> None:
+    from runciter.core import host
+    from runciter.core.instance import VmError
+    from runciter.core.models import SharedDirConfig
+
+    if host.find_virtiofsd() is None:
+        pytest.skip("virtiofsd not installed")
+
+    vm = await prepare(store)
+    vm.shares.append(SharedDirConfig(id="s0", path=str(tmp_path / "does-not-exist"), tag="missing"))
+    store.save(vm)
+
+    manager = VmManager(store)
+    instance = manager.instance(vm.id)
+    with pytest.raises(VmError, match="shared directory missing"):
+        await instance.start(display="none", accel="tcg")
+    assert instance.state == VmState.ERROR
+
+
+@pytest.mark.asyncio
+async def test_virtiofsd_fallback_and_cleanup(
+    store: Store, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """virtiofsd retries with --sandbox=none if namespace fails, and cleans up on finalize."""
+    import sys
+
+    from runciter.core.models import SharedDirConfig
+
+    fake_bin = tmp_path / "fake-virtiofsd"
+    fake_bin.write_text(
+        f"#!{sys.executable}\n"
+        "import os, signal, socket, sys, time\n"
+        "args = sys.argv[1:]\n"
+        "sandbox = args[args.index('--sandbox') + 1]\n"
+        "sock_path = args[args.index('--socket-path') + 1]\n"
+        "if sandbox == 'namespace':\n"
+        "    sys.stderr.write('userns unavailable\\n')\n"
+        "    sys.exit(1)\n"
+        "srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n"
+        "srv.bind(sock_path)\n"
+        "srv.listen(1)\n"
+        "signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))\n"
+        "while True:\n"
+        "    time.sleep(0.2)\n",
+        encoding="utf-8",
+    )
+    fake_bin.chmod(0o755)
+    monkeypatch.setenv("RUNCITER_VIRTIOFSD", str(fake_bin))
+    monkeypatch.delenv("FLATPAK_ID", raising=False)
+
+    shared = tmp_path / "host-share"
+    shared.mkdir()
+    vm = await prepare(store)
+    share = SharedDirConfig(id="s0", path=str(shared), tag="hostshare", read_only=True)
+    vm.shares.append(share)
+    store.save(vm)
+
+    manager = VmManager(store)
+    instance = manager.instance(vm.id)
+    runtime_dir = store.runtime_dir(vm.id)
+    runtime_dir.mkdir(parents=True, exist_ok=True)
+    sockets = await instance._start_virtiofsd([share], runtime_dir, store.vm_dir(vm.id))
+    assert len(sockets) == 1
+    assert sockets[0] == ("s0", "hostshare", runtime_dir / "vfs-s0.sock")
+    assert (runtime_dir / "vfs-s0.sock").exists()
+    assert (runtime_dir / "vfs-s0.pid").exists()
+    assert len(instance._virtiofsd_processes) == 1
+
+    await instance._finalize()
+    assert not instance._virtiofsd_processes
+    assert not (runtime_dir / "vfs-s0.sock").exists()
+    assert not (runtime_dir / "vfs-s0.pid").exists()

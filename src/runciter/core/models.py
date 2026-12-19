@@ -7,6 +7,7 @@ validates itself before anything is written to disk.
 from __future__ import annotations
 
 import random
+import re
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -22,6 +23,8 @@ DISK_FORMATS = ("qcow2", "raw")
 DISK_BUSES = ("virtio", "nvme", "sata")
 NIC_MODES = ("user", "none")
 MEDIA_TYPES = ("cdrom", "floppy")
+SHARE_TAG_MAX_BYTES = 36
+_SHARE_TAG_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 
 
 class ValidationError(ValueError):
@@ -315,6 +318,51 @@ class NicConfig:
 
 
 @dataclass(slots=True)
+class SharedDirConfig:
+    id: str
+    path: str
+    tag: str
+    read_only: bool = False
+    enabled: bool = True
+
+    def validate(self, problems: list[str]) -> None:
+        _require(bool(self.id), problems, "share.id must not be empty")
+        _require(bool(self.path.strip()), problems, f"share {self.id!r}: path must not be empty")
+        _require(bool(self.tag), problems, f"share {self.id!r}: tag must not be empty")
+        if self.tag:
+            _require(
+                bool(_SHARE_TAG_RE.match(self.tag)),
+                problems,
+                f"share {self.id!r}: tag {self.tag!r} must contain only ASCII "
+                "letters, digits, '.', '_' or '-'",
+            )
+            _require(
+                len(self.tag.encode("utf-8")) <= SHARE_TAG_MAX_BYTES,
+                problems,
+                f"share {self.id!r}: tag must be at most {SHARE_TAG_MAX_BYTES} bytes",
+            )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "id": self.id,
+            "path": self.path,
+            "tag": self.tag,
+            "read_only": self.read_only,
+            "enabled": self.enabled,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> SharedDirConfig:
+        return cls(
+            id=str(data.get("id", "s0")),
+            path=str(data.get("path", "")),
+            tag=str(data.get("tag", "")),
+            read_only=bool(data.get("read_only", False)),
+            enabled=bool(data.get("enabled", True)),
+        )
+
+
+@dataclass(slots=True)
 class ExtraConfig:
     rng: bool = True
     balloon: bool = False
@@ -349,6 +397,7 @@ class VmConfig:
     disks: list[DiskConfig] = field(default_factory=list)
     media: list[MediaConfig] = field(default_factory=list)
     nics: list[NicConfig] = field(default_factory=list)
+    shares: list[SharedDirConfig] = field(default_factory=list)
     extras: ExtraConfig = field(default_factory=ExtraConfig)
 
     # -- construction ---------------------------------------------------
@@ -392,6 +441,12 @@ class VmConfig:
         _require(len(set(nic_ids)) == len(nic_ids), problems, "nic ids must be unique")
         for nic in self.nics:
             nic.validate(problems)
+        share_ids = [share.id for share in self.shares]
+        _require(len(set(share_ids)) == len(share_ids), problems, "share ids must be unique")
+        share_tags = [share.tag for share in self.shares if share.tag]
+        _require(len(set(share_tags)) == len(share_tags), problems, "share tags must be unique")
+        for share in self.shares:
+            share.validate(problems)
         self.extras.validate(problems)
         if problems:
             raise ValidationError(problems)
@@ -399,7 +454,7 @@ class VmConfig:
     # -- serialization --------------------------------------------------
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        data: dict[str, Any] = {
             "schema_version": self.schema_version,
             "id": self.id,
             "name": self.name,
@@ -417,6 +472,9 @@ class VmConfig:
             "nics": [nic.to_dict() for nic in self.nics],
             "extras": self.extras.to_dict(),
         }
+        if self.shares:
+            data["shares"] = [share.to_dict() for share in self.shares]
+        return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> VmConfig:
@@ -436,6 +494,7 @@ class VmConfig:
             disks=[DiskConfig.from_dict(item) for item in data.get("disks", [])],
             media=[MediaConfig.from_dict(item) for item in data.get("media", [])],
             nics=[NicConfig.from_dict(item) for item in data.get("nics", [])],
+            shares=[SharedDirConfig.from_dict(item) for item in data.get("shares", [])],
             extras=ExtraConfig.from_dict(data.get("extras", {})),
         )
         if not vm.created:

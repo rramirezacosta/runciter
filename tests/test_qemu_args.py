@@ -117,6 +117,36 @@ def test_aarch64_uses_virt_machine_and_gpu(tmp_path: Path) -> None:
     assert "virtio-gpu-gl-pci" in text
 
 
+def test_shared_dirs_add_memfd_and_vhost_user_fs(tmp_path: Path) -> None:
+    vm = make_vm()
+    sock0 = tmp_path / "run" / "vfs-s0.sock"
+    sock1 = tmp_path / "run" / "vfs-s1.sock"
+    paths = RuntimePaths(
+        vm_dir=tmp_path,
+        runtime_dir=tmp_path / "run",
+        log_path=tmp_path / "logs" / "qemu.log",
+        nvram_path=tmp_path / "nvram.fd",
+        disk_paths=(tmp_path / "disks" / "disk0.qcow2",),
+        share_sockets=(("s0", "projects", sock0), ("s1", "docs", sock1)),
+    )
+    argv = build_argv(vm, paths, LaunchOptions(accel="kvm", display="none", gl=False))
+    text = argv_text(argv)
+    assert "-machine q35,accel=kvm,memory-backend=mem" in text
+    assert "-object memory-backend-memfd,id=mem,size=4096M,share=on" in text
+    assert f"-chardev socket,id=charvfs-s0,path={sock0}" in text
+    assert "-device vhost-user-fs-pci,chardev=charvfs-s0,tag=projects" in text
+    assert f"-chardev socket,id=charvfs-s1,path={sock1}" in text
+    assert "-device vhost-user-fs-pci,chardev=charvfs-s1,tag=docs" in text
+
+
+def test_no_shares_omits_memfd(tmp_path: Path) -> None:
+    vm = make_vm()
+    argv = build_argv(vm, make_paths(tmp_path), LaunchOptions(accel="kvm", display="none"))
+    text = argv_text(argv)
+    assert "memory-backend-memfd" not in text
+    assert "vhost-user-fs-pci" not in text
+
+
 def test_tpm_device_args(tmp_path: Path) -> None:
     vm = presets.build_vm("Windows 11", preset_id="windows11")
     paths = make_paths(tmp_path)

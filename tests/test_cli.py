@@ -150,3 +150,47 @@ def test_create_unattended_windows_and_remove(
     vm_after = store.load(vm.id)
     assert not unattend.has_unattend_iso(vm_after)
     assert not iso_path.exists()
+
+
+def test_cli_share_commands(isolated_env, tmp_path, capsys) -> None:
+    share_a = tmp_path / "Projects"
+    share_b = tmp_path / "Docs"
+    share_a.mkdir()
+    share_b.mkdir()
+
+    assert (
+        main(
+            [
+                "create",
+                "ShareBox",
+                "--preset",
+                "generic",
+                "--disk-size",
+                "1",
+                "--share",
+                f"{share_a}:proj:ro",
+            ]
+        )
+        == 0
+    )
+    out = capsys.readouterr().out
+    assert "proj" in out
+
+    assert main(["share", "list", "ShareBox"]) == 0
+    out = capsys.readouterr().out
+    assert "proj" in out
+    assert "mount -t virtiofs proj /mnt/proj" in out
+
+    assert main(["share", "add", "ShareBox", str(share_b), "--tag", "docs"]) == 0
+    capsys.readouterr()
+    assert main(["share", "disable", "ShareBox", "docs"]) == 0
+    assert main(["share", "enable", "ShareBox", "docs"]) == 0
+    assert main(["share", "remove", "ShareBox", "proj"]) == 0
+    capsys.readouterr()
+
+    from runciter.core.store import Store
+
+    store = Store()
+    vm = store.list_vms()[0]
+    assert [s.tag for s in vm.shares] == ["docs"]
+    assert vm.shares[0].enabled is True

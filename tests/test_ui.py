@@ -339,3 +339,45 @@ def test_theme_switch_reloads_palette(broadway_display, isolated_env, monkeypatc
         manager.set_color_scheme(Adw.ColorScheme.DEFAULT)
 
     interact(broadway_display, isolated_env, monkeypatch, action)
+
+
+def test_wizard_and_settings_shared_folders(
+    broadway_display, isolated_env, monkeypatch, tmp_path
+) -> None:
+    shared_dir = tmp_path / "HostShare"
+    shared_dir.mkdir()
+
+    def action(app):
+        from runciter.core import presets
+        from runciter.ui.settings_pages import SharingPage
+        from runciter.ui.settings_window import SettingsDialog
+        from runciter.ui.wizard import NewVmWizard
+
+        win = app.window
+        wizard = NewVmWizard(win)
+        share = wizard.add_share(shared_dir, read_only=True)
+        assert share.tag == "hostshare"
+        wizard._fill_summary()
+        assert wizard.summary_shares.get_visible()
+        assert "hostshare" in wizard.summary_shares.get_subtitle()
+        preview = wizard.argv_label.get_text()
+        assert "memory-backend-memfd" in preview
+        assert "vhost-user-fs-pci" in preview
+        wizard.remove_share(share.id)
+        assert wizard.shares == []
+
+        vm = presets.build_vm("Share UI VM", preset_id="linux")
+        win.store.create(vm)
+        win.reload_vms()
+        dlg = SettingsDialog(win, win.store.load(vm.id))
+        sharing_pages = [p for p in dlg._pages if isinstance(p, SharingPage)]
+        assert len(sharing_pages) == 1
+        page = sharing_pages[0]
+        assert page.add_share(shared_dir)
+        saved = win.store.load(vm.id)
+        assert len(saved.shares) == 1
+        assert saved.shares[0].tag == "hostshare"
+        page.remove_share(saved.shares[0].id)
+        assert win.store.load(vm.id).shares == []
+
+    interact(broadway_display, isolated_env, monkeypatch, action)

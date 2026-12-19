@@ -24,6 +24,7 @@ from runciter.ui.settings_pages import (  # noqa: E402
     GeneralPage,
     LogsPage,
     NetworkPage,
+    SharingPage,
     SnapshotsPage,
     SystemPage,
 )
@@ -55,6 +56,7 @@ class SettingsDialog(Adw.PreferencesDialog):
             GeneralPage,
             SystemPage,
             DrivesPage,
+            SharingPage,
             NetworkPage,
             DisplayPage,
             SnapshotsPage,

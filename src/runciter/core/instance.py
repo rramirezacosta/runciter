@@ -11,7 +11,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from runciter.core import host, network, qemu_args, secureboot, unattend, virtio
+from runciter.core import host, network, qemu_args, secureboot, unattend, virtio, virtiofs
 from runciter.core.display import PrivateBus
 from runciter.core.events import (
     ErrorEvent,
@@ -21,7 +21,7 @@ from runciter.core.events import (
     StatsTick,
     VmState,
 )
-from runciter.core.models import VmConfig
+from runciter.core.models import SharedDirConfig, VmConfig
 from runciter.core.qmp import QmpClient, QmpError
 from runciter.core.stats import ProcessSample, ProcessSampler
 from runciter.core.store import Store
@@ -126,6 +126,7 @@ class VmInstance:
         self._stop_requested = False
         self._cleanup_lock = asyncio.Lock()
         self._swtpm_process: asyncio.subprocess.Process | None = None
+        self._virtiofsd_processes: list[asyncio.subprocess.Process] = []
 
     # -- state -----------------------------------------------------------
 
@@ -255,6 +256,11 @@ class VmInstance:
         if vm.system.tpm:
             tpm_socket = await self._start_swtpm(runtime_dir, vm_dir)
 
+        enabled_shares = [share for share in vm.shares if share.enabled]
+        share_sockets: tuple[tuple[str, str, Path], ...] = ()
+        if enabled_shares:
+            share_sockets = await self._start_virtiofsd(enabled_shares, runtime_dir, vm_dir)
+
         disk_paths = tuple(self.store.resolve_path(vm, disk.path) for disk in vm.disks)
         for path in disk_paths:
             if not path.exists():
@@ -274,6 +280,7 @@ class VmInstance:
             disk_paths=disk_paths,
             media_paths=media_paths,
             tpm_socket=tpm_socket,
+            share_sockets=share_sockets,
         )
         qemu_data_dir_env = os.environ.get("RUNCITER_QEMU_DATA_DIR")
         options = qemu_args.LaunchOptions(
@@ -441,6 +448,130 @@ class VmInstance:
                 raise VmError(f"swtpm exited with code {process.returncode} (see {log_path})")
             await asyncio.sleep(0.05)
         raise VmError("swtpm did not create its control socket")
+
+    async def _stop_stale_virtiofsd(self, runtime_dir: Path) -> None:
+        """Stop any leftover virtiofsd processes recorded in `runtime_dir/vfs-*.pid`."""
+        if not runtime_dir.is_dir():
+            return
+        for pid_path in sorted(runtime_dir.glob("vfs-*.pid")):
+            try:
+                pid = int(pid_path.read_text(encoding="utf-8").strip())
+            except (OSError, ValueError):
+                pid = 0
+            if pid > 0 and _pid_alive(pid):
+                comm_path = Path(f"/proc/{pid}/comm")
+                try:
+                    is_vfsd = comm_path.read_text(encoding="utf-8").strip() == "virtiofsd"
+                except OSError:
+                    is_vfsd = True
+                if is_vfsd:
+                    with contextlib.suppress(ProcessLookupError):
+                        os.kill(pid, 15)
+                    if not await self._wait_pid_exit(pid, 2.0):
+                        with contextlib.suppress(ProcessLookupError):
+                            os.kill(pid, 9)
+                        await self._wait_pid_exit(pid, 2.0)
+            with contextlib.suppress(FileNotFoundError):
+                pid_path.unlink()
+        for sock_path in sorted(runtime_dir.glob("vfs-*.sock")):
+            with contextlib.suppress(FileNotFoundError):
+                sock_path.unlink()
+
+    async def _spawn_one_virtiofsd(
+        self,
+        binary: str,
+        share: SharedDirConfig,
+        shared_dir: Path,
+        socket_path: Path,
+        pid_path: Path,
+        log_path: Path,
+        sandbox: str,
+    ) -> asyncio.subprocess.Process:
+        with contextlib.suppress(FileNotFoundError):
+            socket_path.unlink()
+        argv = virtiofs.build_daemon_argv(
+            binary, share, socket_path, sandbox=sandbox, shared_dir=shared_dir
+        )
+        with open(log_path, "ab") as log_handle:
+            process = await asyncio.create_subprocess_exec(
+                *argv,
+                stdin=asyncio.subprocess.DEVNULL,
+                stdout=log_handle,
+                stderr=log_handle,
+            )
+        pid_path.write_text(f"{process.pid}\n", encoding="utf-8")
+        for _ in range(100):
+            if process.returncode is not None:
+                detail = _tail(log_path, 1024).strip()
+                suffix = f":\n{detail}" if detail else f" (see {log_path})"
+                raise VmError(
+                    f"virtiofsd exited with code {process.returncode} for share {share.tag!r}"
+                    f"{suffix}"
+                )
+            if socket_path.exists():
+                # virtiofsd binds its socket before finishing filesystem setup;
+                # give it a brief beat to catch immediate startup failures.
+                await asyncio.sleep(0.05)
+                if process.returncode is not None:
+                    detail = _tail(log_path, 1024).strip()
+                    suffix = f":\n{detail}" if detail else f" (see {log_path})"
+                    raise VmError(
+                        f"virtiofsd exited with code {process.returncode} for share {share.tag!r}"
+                        f"{suffix}"
+                    )
+                return process
+            await asyncio.sleep(0.05)
+        with contextlib.suppress(ProcessLookupError):
+            process.terminate()
+        raise VmError(f"virtiofsd did not create its socket for share {share.tag!r}")
+
+    async def _start_virtiofsd(
+        self,
+        shares: list[SharedDirConfig],
+        runtime_dir: Path,
+        vm_dir: Path,
+    ) -> tuple[tuple[str, str, Path], ...]:
+        """Start one virtiofsd daemon per enabled share and wait for its socket."""
+        binary = host.find_virtiofsd()
+        if binary is None:
+            raise VmError(
+                "virtiofsd not found (install virtiofsd or set RUNCITER_VIRTIOFSD)"
+            )
+        resolved_dirs: list[tuple[SharedDirConfig, Path]] = []
+        for share in shares:
+            resolved = Path(share.path).expanduser()
+            if not resolved.is_dir():
+                raise VmError(f"shared directory missing: {resolved}")
+            resolved_dirs.append((share, resolved))
+
+        await self._stop_stale_virtiofsd(runtime_dir)
+        logs_dir = vm_dir / "logs"
+        logs_dir.mkdir(parents=True, exist_ok=True)
+
+        sockets: list[tuple[str, str, Path]] = []
+        sandbox = virtiofs.preferred_sandbox()
+        for share, shared_dir in resolved_dirs:
+            socket_path = runtime_dir / f"vfs-{share.id}.sock"
+            pid_path = runtime_dir / f"vfs-{share.id}.pid"
+            log_path = logs_dir / f"virtiofsd-{share.id}.log"
+            try:
+                process = await self._spawn_one_virtiofsd(
+                    binary, share, shared_dir, socket_path, pid_path, log_path, sandbox
+                )
+            except VmError:
+                if sandbox == "namespace":
+                    log.warning(
+                        "virtiofsd --sandbox=namespace failed for %s; retrying with --sandbox=none",
+                        share.tag,
+                    )
+                    process = await self._spawn_one_virtiofsd(
+                        binary, share, shared_dir, socket_path, pid_path, log_path, "none"
+                    )
+                else:
+                    raise
+            self._virtiofsd_processes.append(process)
+            sockets.append((share.id, share.tag, socket_path))
+        return tuple(sockets)
 
     async def _connect_or_fail(
         self, qmp: QmpClient, process: asyncio.subprocess.Process, log_path: Path
@@ -798,6 +929,16 @@ class VmInstance:
                             await self._swtpm_process.wait()
                     self._swtpm_process = None
                 await self._stop_stale_swtpm(self.store.runtime_dir(self.vm.id) / "swtpm.pid")
+                for vfs_proc in self._virtiofsd_processes:
+                    if vfs_proc.returncode is None:
+                        vfs_proc.terminate()
+                        try:
+                            await asyncio.wait_for(vfs_proc.wait(), 5)
+                        except TimeoutError:
+                            vfs_proc.kill()
+                            await vfs_proc.wait()
+                self._virtiofsd_processes.clear()
+                await self._stop_stale_virtiofsd(self.store.runtime_dir(self.vm.id))
             if self._sampler is not None:
                 await self._sampler.stop()
                 self._sampler = None

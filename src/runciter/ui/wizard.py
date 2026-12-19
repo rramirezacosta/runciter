@@ -15,7 +15,8 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from runciter.core import host, network, os_detect, presets, storage, unattend, virtio  # noqa: E402
+from runciter.core import host, network, os_detect, presets, storage, unattend, virtio, virtiofs  # noqa: E402
+from runciter.core.models import SharedDirConfig  # noqa: E402
 from runciter.i18n import _  # noqa: E402
 from runciter.ui.widgets import guest_tile, icon, label  # noqa: E402
 
@@ -88,6 +89,8 @@ class NewVmWizard(Adw.Dialog):
         self.iso_volume: str | None = None
         self.disk_dir: Path | None = window.store.default_disks_dir()
         self.existing_disk: Path | None = existing_disk
+        self.shares: list[SharedDirConfig] = []
+        self._share_rows: list[Gtk.Widget] = []
         self.preset_id = preset_id if preset_id in presets.PRESETS else presets.DEFAULT_PRESET
         self._page = 0
 
@@ -375,6 +378,18 @@ class NewVmWizard(Adw.Dialog):
         page.append(storage_group)
         self._sync_disk_rows()
 
+        self.shares_group = Adw.PreferencesGroup(
+            title=_("Shared folders"),
+            description=_("Optional host folders exposed to the guest via virtiofs."),
+        )
+        add_share_btn = Gtk.Button(label=_("Add Folder…"))
+        add_share_btn.add_css_class("pill-button")
+        add_share_btn.set_valign(Gtk.Align.CENTER)
+        add_share_btn.connect("clicked", lambda *_: self._choose_share_dir())
+        self.shares_group.set_header_suffix(add_share_btn)
+        page.append(self.shares_group)
+        self._rebuild_share_rows()
+
         scrolled = Gtk.ScrolledWindow()
         scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         scrolled.set_child(page)
@@ -398,6 +413,9 @@ class NewVmWizard(Adw.Dialog):
         self.summary_unattend = Adw.ActionRow()
         self.summary_unattend.set_title(_("Unattended install"))
         self.summary_unattend.set_visible(False)
+        self.summary_shares = Adw.ActionRow()
+        self.summary_shares.set_title(_("Shared folders"))
+        self.summary_shares.set_visible(False)
         for row in (
             self.summary_name,
             self.summary_preset,
@@ -405,6 +423,7 @@ class NewVmWizard(Adw.Dialog):
             self.summary_disk,
             self.summary_iso,
             self.summary_unattend,
+            self.summary_shares,
         ):
             self.summary_group.add(row)
         page.append(self.summary_group)
@@ -711,6 +730,14 @@ class NewVmWizard(Adw.Dialog):
             self.summary_unattend.set_visible(True)
         else:
             self.summary_unattend.set_visible(False)
+        if self.shares:
+            tags = ", ".join(s.tag for s in self.shares)
+            count = len(self.shares)
+            noun = _("folder") if count == 1 else _("folders")
+            self.summary_shares.set_subtitle(f"{count} {noun} ({tags})")
+            self.summary_shares.set_visible(True)
+        else:
+            self.summary_shares.set_visible(False)
         if preset.experimental:
             self.summary_note.set_text(
                 _(
@@ -758,6 +785,11 @@ class NewVmWizard(Adw.Dialog):
             unattend_path = unattend.unattend_iso_path(vm_dir)
             unattend.attach_unattend_iso(vm, unattend.UNATTEND_FILENAME)
             media_paths.append(unattend_path)
+        share_sockets = tuple(
+            (share.id, share.tag, runtime_dir / f"vfs-{share.id}.sock")
+            for share in self.shares
+            if share.enabled
+        )
         runtime = qemu_args.RuntimePaths(
             vm_dir=vm_dir,
             runtime_dir=runtime_dir,
@@ -765,6 +797,7 @@ class NewVmWizard(Adw.Dialog):
             nvram_path=vm_dir / "nvram.fd",
             disk_paths=(disk_path,),
             media_paths=tuple(media_paths),
+            share_sockets=share_sockets,
         )
         options = qemu_args.LaunchOptions(
             qemu_binary=host.find_qemu_binary(arch) or f"qemu-system-{arch.replace('_', '-')}",
@@ -774,6 +807,88 @@ class NewVmWizard(Adw.Dialog):
             firmware=firmware,
         )
         return shlex.join(qemu_args.build_argv(vm, runtime, options))
+
+    def add_share(self, path: str | Path, *, read_only: bool = False) -> SharedDirConfig:
+        resolved = Path(path).expanduser()
+        share = SharedDirConfig(
+            id=virtiofs.next_share_id(self.shares),
+            path=str(resolved),
+            tag=virtiofs.default_tag(resolved, (s.tag for s in self.shares)),
+            read_only=read_only,
+            enabled=True,
+        )
+        self.shares.append(share)
+        self._rebuild_share_rows()
+        return share
+
+    def remove_share(self, share_id: str) -> None:
+        self.shares = [s for s in self.shares if s.id != share_id]
+        self._rebuild_share_rows()
+
+    def _choose_share_dir(self) -> None:
+        dialog = Gtk.FileDialog(title=_("Choose a folder to share"))
+        dialog.select_folder(self.window, None, self._on_share_dir_chosen)
+
+    def _on_share_dir_chosen(self, dialog: Gtk.FileDialog, result) -> None:
+        try:
+            folder = dialog.select_folder_finish(result)
+        except GLib.Error:
+            return
+        path = folder.get_path()
+        if path is not None:
+            self.add_share(path)
+
+    def _rebuild_share_rows(self) -> None:
+        for row in self._share_rows:
+            with contextlib.suppress(Exception):
+                self.shares_group.remove(row)
+        self._share_rows.clear()
+
+        if host.find_virtiofsd() is None:
+            warn = Adw.ActionRow(
+                title=_("virtiofsd is not installed"),
+                subtitle=_("Install virtiofsd to use shared folders when starting this VM."),
+            )
+            warn.add_prefix(Gtk.Image.new_from_icon_name("dialog-warning-symbolic"))
+            self.shares_group.add(warn)
+            self._share_rows.append(warn)
+
+        if not self.shares:
+            empty = Adw.ActionRow(
+                title=_("No shared folders"),
+                subtitle=_("You can also add or change shared folders later in VM settings."),
+            )
+            self.shares_group.add(empty)
+            self._share_rows.append(empty)
+            return
+
+        for share in self.shares:
+            row = Adw.ActionRow(title=share.tag, subtitle=share.path)
+            row.add_prefix(Gtk.Image.new_from_icon_name("folder-symbolic"))
+
+            ro_btn = Gtk.ToggleButton(
+                label=_("Read-only"),
+                active=share.read_only,
+                valign=Gtk.Align.CENTER,
+            )
+            ro_btn.add_css_class("pill-button")
+            ro_btn.connect(
+                "toggled",
+                lambda btn, s=share: setattr(s, "read_only", btn.get_active()),
+            )
+            row.add_suffix(ro_btn)
+
+            rm_btn = Gtk.Button(
+                icon_name="user-trash-symbolic",
+                valign=Gtk.Align.CENTER,
+                tooltip_text=_("Remove shared folder"),
+            )
+            rm_btn.add_css_class("flat")
+            rm_btn.connect("clicked", lambda _b, sid=share.id: self.remove_share(sid))
+            row.add_suffix(rm_btn)
+
+            self.shares_group.add(row)
+            self._share_rows.append(row)
 
     def _create(self) -> None:
         use_existing = self.use_existing_disk.get_active()
@@ -799,6 +914,16 @@ class NewVmWizard(Adw.Dialog):
             return
 
         vm.os_hint = self._effective_os_hint()
+        vm.shares = [
+            SharedDirConfig(
+                id=share.id,
+                path=share.path,
+                tag=share.tag,
+                read_only=share.read_only,
+                enabled=share.enabled,
+            )
+            for share in self.shares
+        ]
         if vm.nics and vm.nics[0].mode == "user" and vm.nics[0].hostfwd:
             used_ports = network.configured_host_ports(self.window.store.list_vms())
             rule = vm.nics[0].hostfwd[0]

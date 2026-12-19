@@ -32,6 +32,7 @@ class RuntimePaths:
     disk_paths: tuple[Path, ...] = ()
     media_paths: tuple[Path, ...] = ()
     tpm_socket: Path | None = None
+    share_sockets: tuple[tuple[str, str, Path], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,14 +76,20 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
         argv += ["-L", str(options.qemu_data_dir)]
 
     # Identity and machine
+    has_shares = bool(paths.share_sockets)
     argv += ["-name", f"{vm.name},process={slugify(vm.name)}"]
-    argv += ["-machine", f"{vm.system.machine},accel={options.accel}"]
+    machine_arg = f"{vm.system.machine},accel={options.accel}"
+    if has_shares:
+        machine_arg += ",memory-backend=mem"
+    argv += ["-machine", machine_arg]
     if options.accel == "kvm":
         argv += ["-cpu", vm.cpu.model or "host"]
     else:
         argv += ["-cpu", "max"]
     argv += ["-smp", str(vm.cpu.count)]
     argv += ["-m", str(vm.memory.mb)]
+    if has_shares:
+        argv += ["-object", f"memory-backend-memfd,id=mem,size={vm.memory.mb}M,share=on"]
 
     # Firmware
     firmware = options.firmware
@@ -207,6 +214,16 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
         ]
         tpm_device = "tpm-crb" if arch == "x86_64" else "tpm-tis-device"
         argv += ["-device", f"{tpm_device},tpmdev=tpm0"]
+
+    # Shared directories (virtiofsd on the other end of each chardev)
+    for share_id, tag, sock_path in paths.share_sockets:
+        chardev_id = f"charvfs-{share_id}"
+        argv += [
+            "-chardev",
+            f"socket,id={chardev_id},path={sock_path}",
+            "-device",
+            f"vhost-user-fs-pci,chardev={chardev_id},tag={tag}",
+        ]
 
     # Control and I/O channels
     argv += [

@@ -531,6 +531,11 @@ class VmDetail(Gtk.Box):
             (self.vm.system.firmware.upper(), "firmware"),
             (self.vm.nics[0].mode if self.vm.nics else "none", "network"),
         ]
+        enabled_shares = [s for s in self.vm.shares if s.enabled]
+        if enabled_shares:
+            count = len(enabled_shares)
+            noun = _("folder") if count == 1 else _("folders")
+            chips.append((f"{count} {noun}", "virtiofs"))
         for index, (key, value) in enumerate(chips):
             chip = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
             chip.add_css_class("chip")

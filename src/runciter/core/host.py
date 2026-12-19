@@ -94,6 +94,33 @@ def find_qemu_img(*, qemu_dir: str | os.PathLike[str] | None = None) -> str | No
     return shutil.which("qemu-img")
 
 
+_VIRTIOFSD_PATHS = (
+    "/app/libexec/virtiofsd",
+    "/app/bin/virtiofsd",
+    "/usr/libexec/virtiofsd",
+    "/usr/lib/virtiofsd",
+    "/usr/lib/qemu/virtiofsd",
+)
+
+
+def find_virtiofsd(*, binary: str | os.PathLike[str] | None = None) -> str | None:
+    """Locate the `virtiofsd` binary (explicit arg, env override, standard paths, PATH)."""
+    override = binary or os.environ.get("RUNCITER_VIRTIOFSD")
+    if override:
+        candidate = Path(override)
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+        found = shutil.which(str(override))
+        if found:
+            return found
+        return None
+    for raw in _VIRTIOFSD_PATHS:
+        candidate = Path(raw)
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return shutil.which("virtiofsd")
+
+
 @functools.lru_cache(maxsize=8)
 def qemu_displays(binary: str | None) -> frozenset[str]:
     """Return the set of display backends supported by `binary` (`-display help`)."""
@@ -255,6 +282,7 @@ def host_summary() -> dict[str, object]:
         "gl": gl_available(),
         "qemu": qemu,
         "qemu_img": find_qemu_img(),
+        "virtiofsd": find_virtiofsd(),
         "dbus_display": "dbus" in qemu_displays(qemu),
         "libmks": libmks_available(),
         "firmware": find_firmware(arch),
