@@ -292,12 +292,23 @@ def test_fullscreen_hud_and_shortcuts(broadway_display, isolated_env, monkeypatc
         picked = view.hint_overlay.pick(width / 2, 3, Gtk.PickFlags.DEFAULT)
         assert picked is view.console_box
 
-        # Fullscreen mode: hotzone activates and revealing HUD wires exit/minimize.
+        # Fullscreen mode: hidden HUD does not steal clicks, and top-edge motion
+        # anywhere across the width triggers reveal (even if pointer exits at top).
         view.set_fullscreen(True)
         assert view._fs_top_box.get_visible()
         assert not view._fs_revealer.get_reveal_child()
+        assert view.hint_overlay.pick(width / 2, 3, Gtk.PickFlags.DEFAULT) is view.console_box
+
+        view._on_fs_overlay_motion(None, 12.0, 4.0)
+        assert view._fs_show_source != 0
+        view._on_fs_overlay_leave()
+        assert view._fs_show_source != 0
+
         view._reveal_fs_hud()
         assert view._fs_revealer.get_reveal_child()
+        assert view._fs_top_box.get_can_target()
+        view._on_fs_overlay_motion(None, width / 2, 200.0)
+        assert view._fs_hide_source != 0
         view._fs_exit_btn.emit("clicked")
         view._fs_minimize_btn.emit("clicked")
         assert exited == [True]

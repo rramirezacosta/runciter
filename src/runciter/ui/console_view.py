@@ -136,6 +136,7 @@ class ConsoleView(Gtk.Box):
         self._hint_source = 0
         self._fs_show_source = 0
         self._fs_hide_source = 0
+        self._fs_last_y: float | None = None
         self._is_fullscreen = False
         self._vm_state_label = "Console"
         self._is_paused = False
@@ -170,6 +171,11 @@ class ConsoleView(Gtk.Box):
         self.hint_overlay.add_overlay(self.hint_revealer)
         self._fs_top_box = self._build_fullscreen_hud()
         self.hint_overlay.add_overlay(self._fs_top_box)
+        fs_motion = Gtk.EventControllerMotion()
+        fs_motion.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        fs_motion.connect("motion", self._on_fs_overlay_motion)
+        fs_motion.connect("leave", self._on_fs_overlay_leave)
+        self.hint_overlay.add_controller(fs_motion)
         self.stack.add_named(self.hint_overlay, "console-overlay")
 
         self.error_page = Adw.StatusPage()
@@ -416,6 +422,11 @@ class ConsoleView(Gtk.Box):
 
     # -- fullscreen top-edge HUD ------------------------------------------
 
+    _FS_TRIGGER_Y = 12.0
+    _FS_CANCEL_Y = 24.0
+    _FS_REVEAL_DELAY_MS = 80
+    _FS_HIDE_DELAY_MS = 500
+
     def _build_fullscreen_hud(self) -> Gtk.Box:
         top = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         top.set_halign(Gtk.Align.CENTER)
@@ -423,16 +434,10 @@ class ConsoleView(Gtk.Box):
         top.set_visible(False)
         top.set_can_target(False)
 
-        self._fs_hotzone = Gtk.Box()
-        self._fs_hotzone.set_size_request(280, 6)
-        self._fs_hotzone.set_halign(Gtk.Align.CENTER)
-        self._fs_hotzone.set_valign(Gtk.Align.START)
-        top.append(self._fs_hotzone)
-
         hud = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         hud.add_css_class("console-fs-hud")
         hud.set_halign(Gtk.Align.CENTER)
-        hud.set_margin_top(6)
+        hud.set_margin_top(10)
 
         title = Gtk.Label(label=self.vm.name)
         title.add_css_class("console-fs-title")
@@ -472,19 +477,15 @@ class ConsoleView(Gtk.Box):
         self._fs_revealer.set_can_target(False)
         self._fs_revealer.set_child(hud)
         top.append(self._fs_revealer)
-
-        motion = Gtk.EventControllerMotion()
-        motion.connect("enter", self._on_fs_hud_enter)
-        motion.connect("leave", self._on_fs_hud_leave)
-        top.add_controller(motion)
         return top
 
     def set_fullscreen(self, active: bool) -> None:
         """Enable or disable the top-edge hover-reveal fullscreen HUD."""
         self._is_fullscreen = active
+        self._fs_last_y = None
         self._cancel_fs_timers()
         self._fs_top_box.set_visible(active)
-        self._fs_top_box.set_can_target(active)
+        self._fs_top_box.set_can_target(False)
         self._fs_revealer.set_reveal_child(False)
         self._fs_revealer.set_can_target(False)
 
@@ -496,25 +497,55 @@ class ConsoleView(Gtk.Box):
             GLib.source_remove(self._fs_hide_source)
             self._fs_hide_source = 0
 
-    def _on_fs_hud_enter(self, *_args) -> None:
+    def _on_fs_overlay_motion(
+        self, _controller: Gtk.EventControllerMotion, _x: float, y: float
+    ) -> None:
         if not self._is_fullscreen:
             return
-        if self._fs_hide_source:
-            GLib.source_remove(self._fs_hide_source)
-            self._fs_hide_source = 0
-        if not self._fs_revealer.get_reveal_child() and not self._fs_show_source:
-            self._fs_show_source = GLib.timeout_add(150, self._reveal_fs_hud)
+        self._fs_last_y = y
+        revealed = self._fs_revealer.get_reveal_child()
+        if y <= self._FS_TRIGGER_Y:
+            if self._fs_hide_source:
+                GLib.source_remove(self._fs_hide_source)
+                self._fs_hide_source = 0
+            if not revealed and not self._fs_show_source:
+                self._fs_show_source = GLib.timeout_add(
+                    self._FS_REVEAL_DELAY_MS, self._reveal_fs_hud
+                )
+            return
+        if revealed:
+            keep_open_y = max(self._fs_top_box.get_height(), 48) + 16
+            if y <= keep_open_y:
+                if self._fs_hide_source:
+                    GLib.source_remove(self._fs_hide_source)
+                    self._fs_hide_source = 0
+            elif not self._fs_hide_source:
+                self._fs_hide_source = GLib.timeout_add(
+                    self._FS_HIDE_DELAY_MS, self._hide_fs_hud
+                )
+        elif self._fs_show_source and y > self._FS_CANCEL_Y:
+            GLib.source_remove(self._fs_show_source)
+            self._fs_show_source = 0
 
-    def _on_fs_hud_leave(self, *_args) -> None:
+    def _on_fs_overlay_leave(self, *_args) -> None:
+        if not self._is_fullscreen:
+            return
+        # If the pointer exited at the top edge (e.g. monitor top boundary),
+        # keep any pending reveal active instead of cancelling it.
+        if self._fs_last_y is not None and self._fs_last_y <= self._FS_TRIGGER_Y:
+            return
         if self._fs_show_source:
             GLib.source_remove(self._fs_show_source)
             self._fs_show_source = 0
         if self._fs_revealer.get_reveal_child() and not self._fs_hide_source:
-            self._fs_hide_source = GLib.timeout_add(500, self._hide_fs_hud)
+            self._fs_hide_source = GLib.timeout_add(
+                self._FS_HIDE_DELAY_MS, self._hide_fs_hud
+            )
 
     def _reveal_fs_hud(self) -> bool:
         self._fs_show_source = 0
         if self._is_fullscreen:
+            self._fs_top_box.set_can_target(True)
             self._fs_revealer.set_can_target(True)
             self._fs_revealer.set_reveal_child(True)
         return GLib.SOURCE_REMOVE
@@ -523,6 +554,7 @@ class ConsoleView(Gtk.Box):
         self._fs_hide_source = 0
         self._fs_revealer.set_reveal_child(False)
         self._fs_revealer.set_can_target(False)
+        self._fs_top_box.set_can_target(False)
         return GLib.SOURCE_REMOVE
 
     # -- thumbnails -------------------------------------------------------
