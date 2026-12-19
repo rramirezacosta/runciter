@@ -178,3 +178,28 @@ def test_sata_disks_and_cdrom_use_distinct_ide_buses(tmp_path: Path) -> None:
     assert "-device ide-hd,drive=d0,bus=ide.0,bootindex=1" in text
     assert "-device ide-hd,drive=d1,bus=ide.1" in text
     assert "-device ide-cd,drive=cd0,bus=ide.2" in text
+
+
+def test_windows_unattend_and_virtio_cdroms(tmp_path: Path) -> None:
+    from runciter.core import unattend, virtio
+
+    for arch, expected_dev in (("x86_64", "ide-cd"), ("aarch64", "scsi-cd")):
+        vm = presets.build_vm("Win11", preset_id="windows11", arch=arch, iso_path="/isos/win11.iso")
+        virtio.attach_virtio_iso(vm, Path("/isos/virtio-win.iso"))
+        unattend.attach_unattend_iso(vm, tmp_path / "unattend.iso")
+        paths = RuntimePaths(
+            vm_dir=tmp_path,
+            runtime_dir=tmp_path / "run",
+            log_path=tmp_path / "logs" / "qemu.log",
+            nvram_path=tmp_path / "nvram.fd",
+            disk_paths=(tmp_path / "disks" / "disk0.qcow2",),
+            media_paths=(
+                Path("/isos/win11.iso"),
+                Path("/isos/virtio-win.iso"),
+                tmp_path / "unattend.iso",
+            ),
+        )
+        text = argv_text(build_argv(vm, paths, LaunchOptions()))
+        assert f"{expected_dev},drive=cd0" in text
+        assert f"id={virtio.VIRTIO_DEVICE_ID}" in text
+        assert f"id={unattend.UNATTEND_DEVICE_ID}" in text

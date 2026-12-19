@@ -15,7 +15,7 @@ gi.require_version("Pango", "1.0")
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
-from runciter.core import os_detect, storage  # noqa: E402
+from runciter.core import os_detect, storage, unattend  # noqa: E402
 from runciter.core.events import StatsTick, VmState  # noqa: E402
 from runciter.core.models import VmConfig  # noqa: E402
 from runciter.i18n import _  # noqa: E402
@@ -114,6 +114,22 @@ class VmDetail(Gtk.Box):
         self._actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         self.append(self._actions)
 
+        # optional unattended-install cleanup banner
+        self._unattend_banner = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        self._unattend_banner.add_css_class("hint-row")
+        self._unattend_banner.set_visible(False)
+        self._unattend_banner.append(icon("media-optical-symbolic", 14))
+        banner_lbl = label(
+            _("Unattended install media is attached. Remove it once Windows setup finishes.")
+        )
+        banner_lbl.set_hexpand(True)
+        banner_lbl.set_wrap(True)
+        self._unattend_banner.append(banner_lbl)
+        remove_unattend_btn = button(_("Remove"), None, "small-button")
+        remove_unattend_btn.connect("clicked", lambda *_: self._remove_unattend_media())
+        self._unattend_banner.append(remove_unattend_btn)
+        self.append(self._unattend_banner)
+
         # stats
         palette = current_palette()
         stats_grid = Gtk.Grid()
@@ -175,6 +191,7 @@ class VmDetail(Gtk.Box):
         self._rebuild_preview()
         self._rebuild_badges()
         self._rebuild_actions()
+        self._unattend_banner.set_visible(unattend.has_unattend_iso(vm))
         self._rebuild_stats()
         self._rebuild_hardware()
         self._rebuild_logs()
@@ -725,3 +742,19 @@ class VmDetail(Gtk.Box):
         if self.vm is not None and self.vm.id == vm_id:
             self._rebuild_snapshots()
             self._update_disk_card()
+
+    def _remove_unattend_media(self) -> None:
+        if self.vm is None:
+            return
+        vm = self.vm
+        iso_path = unattend.unattend_iso_path(self.window.store.vm_dir(vm.id))
+        unattend.detach_unattend_iso(vm, delete_file=iso_path)
+        self.window.store.save(vm)
+        self._unattend_banner.set_visible(False)
+        manager = self.window.bridge.manager
+        if manager is not None and self.state in (VmState.RUNNING, VmState.PAUSED):
+            self.window.bridge.submit(
+                manager.eject_cdrom(vm.id, device_id=unattend.UNATTEND_DEVICE_ID),
+                on_error=lambda _exc: None,
+            )
+        self.window._toast(_("Removed unattended install media"))

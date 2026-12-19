@@ -106,3 +106,47 @@ def test_create_custom_disk_dir_and_attach_existing(
 
     assert main(["delete", "Attached", "--delete-external-disks"]) == 0
     assert not disk_file.exists()
+
+
+def test_create_unattended_windows_and_remove(
+    isolated_env: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from runciter.core import unattend
+    from runciter.core.store import Store
+
+    assert (
+        main(
+            [
+                "create",
+                "WinUnattend",
+                "--preset",
+                "windows11",
+                "--disk-size",
+                "1",
+                "--unattended",
+                "--win-user",
+                "alice",
+                "--win-password",
+                "topsecret-pw",
+                "--win-locale",
+                "en-US",
+            ]
+        )
+        == 0
+    )
+    out = capsys.readouterr().out
+    assert "unattend" in out
+
+    store = Store()
+    vm = next(v for v in store.list_vms() if v.name == "WinUnattend")
+    assert unattend.has_unattend_iso(vm)
+    iso_path = unattend.unattend_iso_path(store.vm_dir(vm.id))
+    assert iso_path.is_file()
+    # Password must never be persisted in vm.toml
+    toml_text = store.config_path(vm.id).read_text(encoding="utf-8")
+    assert "topsecret-pw" not in toml_text
+
+    assert main(["unattend", "remove", "WinUnattend"]) == 0
+    vm_after = store.load(vm.id)
+    assert not unattend.has_unattend_iso(vm_after)
+    assert not iso_path.exists()

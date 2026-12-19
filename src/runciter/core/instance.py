@@ -11,7 +11,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from runciter.core import host, qemu_args, secureboot, virtio
+from runciter.core import host, qemu_args, secureboot, unattend, virtio
 from runciter.core.display import PrivateBus
 from runciter.core.events import (
     ErrorEvent,
@@ -121,6 +121,7 @@ class VmInstance:
         self.last_stats: StatsTick | None = None
         self._external_pid: int | None = None
         self._monitor_task: asyncio.Task[None] | None = None
+        self._boot_key_task: asyncio.Task[None] | None = None
         self._sampler: ProcessSampler | None = None
         self._stop_requested = False
         self._cleanup_lock = asyncio.Lock()
@@ -343,6 +344,26 @@ class VmInstance:
             },
         )
         self._set_state(VmState.RUNNING, f"{accel.upper()} · {'GL' if gl else 'CPU scanout'}")
+        if unattend.has_unattend_iso(vm):
+            self._boot_key_task = asyncio.create_task(
+                self._auto_press_cd_boot_key(), name=f"vm-boot-key-{vm.id}"
+            )
+
+    async def _auto_press_cd_boot_key(self) -> None:
+        """Send gentle spacebar nudges so UEFI Windows ISOs pass 'Press any key to boot'."""
+        for delay in (2.0, 1.5, 1.5, 1.5):
+            await asyncio.sleep(delay)
+            qmp = self.qmp
+            if qmp is None or not qmp.connected or self.state != VmState.RUNNING:
+                return
+            try:
+                await qmp.execute(
+                    "send-key",
+                    {"keys": [{"type": "qcode", "data": "spc"}], "hold-time": 80},
+                    timeout=5,
+                )
+            except QmpError:
+                return
 
     async def _stop_stale_swtpm(self, pid_path: Path) -> None:
         """Stop a leftover swtpm process recorded in `pid_path`, if still alive."""
@@ -771,6 +792,11 @@ class VmInstance:
                 await self.bus.stop()
                 self.bus = None
             current = asyncio.current_task()
+            if self._boot_key_task is not None and self._boot_key_task is not current:
+                self._boot_key_task.cancel()
+                with contextlib.suppress(asyncio.CancelledError, Exception):
+                    await self._boot_key_task
+                self._boot_key_task = None
             if self._monitor_task is not None and self._monitor_task is not current:
                 self._monitor_task.cancel()
                 with contextlib.suppress(asyncio.CancelledError, Exception):

@@ -95,6 +95,20 @@ def test_wizard_prefill_preset_and_existing_disk(
         assert int(wizard.cpus_row.get_value()) == 4
         assert int(wizard.memory_row.get_value()) == 8192
         assert int(wizard.disk_row.get_value()) == 64
+        # Unattended install is visible for Windows, opt-in (off by default)
+        assert wizard.unattend_expander.get_visible()
+        assert not wizard.unattend_expander.get_enable_expansion()
+        wizard.unattend_expander.set_enable_expansion(True)
+        wizard.unattend_user.set_text("alice")
+        wizard._go(1)
+        wizard._go(1)
+        assert wizard.summary_unattend.get_visible()
+        assert "alice" in wizard.summary_unattend.get_subtitle()
+        assert "cdrom-unattend" in wizard.argv_label.get_text()
+
+        # Hidden for Linux preset
+        linux_wizard = NewVmWizard(app.window, preset_id="linux")
+        assert not linux_wizard.unattend_expander.get_visible()
 
         import_wizard = NewVmWizard(app.window, use_existing_disk=True)
         assert import_wizard.use_existing_disk.get_active()

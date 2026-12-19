@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 from runciter import __version__
-from runciter.core import host, os_detect, presets, storage, virtio
+from runciter.core import host, os_detect, presets, storage, unattend, virtio
 from runciter.core.events import StateChanged, VmState
 from runciter.core.manager import VmManager
 from runciter.core.models import ValidationError, VmConfig
@@ -56,6 +56,20 @@ def build_parser() -> argparse.ArgumentParser:
         "--virtio-drivers",
         action="store_true",
         help="download (if needed) and attach the Windows VirtIO drivers ISO",
+    )
+    p_create.add_argument(
+        "--unattended",
+        action="store_true",
+        help="generate and attach a Windows autounattend.xml ISO",
+    )
+    p_create.add_argument("--win-user", default=None, help="Windows local username")
+    p_create.add_argument("--win-password", default="", help="Windows local password")
+    p_create.add_argument("--win-locale", default=None, help="Windows locale/keyboard (e.g. en-US)")
+    p_create.add_argument("--win-product-key", default="", help="Windows product key (optional)")
+    p_create.add_argument(
+        "--no-auto-logon",
+        action="store_true",
+        help="do not enable automatic sign-in for unattended Windows install",
     )
     p_create.set_defaults(func=_cmd_create)
 
@@ -110,6 +124,16 @@ def build_parser() -> argparse.ArgumentParser:
         p = drv_sub.add_parser(action, help=f"{action} virtio-win.iso on a VM")
         p.add_argument("vm")
     p_drv.set_defaults(func=_cmd_drivers)
+
+    p_unattend = sub.add_parser("unattend", help="manage Windows unattended install media")
+    unattend_sub = p_unattend.add_subparsers(
+        dest="unattend_command", required=True, metavar="ACTION"
+    )
+    p_unattend_rm = unattend_sub.add_parser(
+        "remove", help="detach and delete unattend.iso from a VM"
+    )
+    p_unattend_rm.add_argument("vm")
+    p_unattend.set_defaults(func=_cmd_unattend)
 
     return parser
 
@@ -205,6 +229,27 @@ def _cmd_create(args: argparse.Namespace) -> int:
         iso_path = asyncio.run(virtio.ensure_virtio_iso(store.paths))
         virtio.attach_virtio_iso(vm, iso_path)
 
+    unattend_cfg: unattend.UnattendConfig | None = None
+    if getattr(args, "unattended", False):
+        raw_user = args.win_user if args.win_user is not None else unattend.default_username()
+        try:
+            username = unattend.validate_username(raw_user)
+        except ValueError as exc:
+            raise SystemExit(f"error: {exc}") from None
+        unattend_cfg = unattend.UnattendConfig(
+            username=username,
+            password=args.win_password or "",
+            computer_name=vm.name,
+            locale=args.win_locale or unattend.detect_host_locale(),
+            product_key=(args.win_product_key or "").strip(),
+            firmware=vm.system.firmware,
+            arch=args.arch,
+            auto_logon=not getattr(args, "no_auto_logon", False),
+            bypass_checks=not (vm.system.tpm and vm.system.secure_boot),
+            install_virtio_tools=virtio.has_virtio_iso(vm),
+        )
+        unattend.attach_unattend_iso(vm, unattend.UNATTEND_FILENAME)
+
     if args.disk:
         disk = Path(args.disk).expanduser().resolve()
         if not disk.is_file():
@@ -213,6 +258,8 @@ def _cmd_create(args: argparse.Namespace) -> int:
         vm.disks[0].format = storage.detect_disk_format(disk)
         vm.disks[0].managed = False
         vm_dir = store.create(vm)
+        if unattend_cfg is not None:
+            unattend.build_unattend_iso(unattend.unattend_iso_path(vm_dir), unattend_cfg)
         print(f"created {vm.name} ({vm.id})")
         print(f"  config: {vm_dir / 'vm.toml'}")
         print(f"  disk:   {disk} (existing {vm.disks[0].format})")
@@ -221,6 +268,8 @@ def _cmd_create(args: argparse.Namespace) -> int:
         disk = store.default_disk_path(vm, "disk0.qcow2", base_dir=base_dir)
         vm.disks[0].path = store.relative_path(vm, disk)
         vm_dir = store.create(vm)
+        if unattend_cfg is not None:
+            unattend.build_unattend_iso(unattend.unattend_iso_path(vm_dir), unattend_cfg)
         size = presets.disk_size_for(args.preset, args.disk_size)
         asyncio.run(storage.create_disk(disk, size))
         print(f"created {vm.name} ({vm.id})")
@@ -229,8 +278,13 @@ def _cmd_create(args: argparse.Namespace) -> int:
 
     for item in vm.media:
         if item.attached:
-            label_name = "virtio" if virtio.is_virtio_media(item) else "iso"
-            print(f"  {label_name:<7} {item.path}")
+            if virtio.is_virtio_media(item):
+                label_name = "virtio"
+            elif unattend.is_unattend_media(item):
+                label_name = "unattend"
+            else:
+                label_name = "iso"
+            print(f"  {label_name:<8} {item.path}")
     print(f"start it with: runciter start {vm.id[:8]}")
     return 0
 
@@ -442,6 +496,33 @@ def _cmd_drivers(args: argparse.Namespace) -> int:
         suffix = " (ejected from running VM)" if live else ""
         print(f"detached VirtIO drivers ISO from {vm.name}{suffix}")
         return 0
+    return 0
+
+
+def _cmd_unattend(args: argparse.Namespace) -> int:
+    store = _store()
+    vm = _resolve_vm(store, args.vm)
+    if args.unattend_command == "remove":
+        iso_path = unattend.unattend_iso_path(store.vm_dir(vm.id))
+        changed = unattend.detach_unattend_iso(vm, delete_file=iso_path)
+        if changed:
+            store.save(vm)
+
+        async def _live_eject() -> bool:
+            manager = VmManager(store)
+            inst = manager.instance(vm.id)
+            if await inst.attach():
+                try:
+                    await inst.eject_cdrom(device_id=unattend.UNATTEND_DEVICE_ID)
+                    return True
+                finally:
+                    if inst.qmp is not None:
+                        await inst.qmp.disconnect()
+            return False
+
+        live = asyncio.run(_live_eject())
+        suffix = " (ejected from running VM)" if live else ""
+        print(f"removed unattended install media from {vm.name}{suffix}")
     return 0
 
 

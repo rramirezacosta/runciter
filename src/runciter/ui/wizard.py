@@ -15,7 +15,7 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from runciter.core import host, os_detect, presets, storage, virtio  # noqa: E402
+from runciter.core import host, os_detect, presets, storage, unattend, virtio  # noqa: E402
 from runciter.i18n import _  # noqa: E402
 from runciter.ui.widgets import guest_tile, icon, label  # noqa: E402
 
@@ -184,6 +184,7 @@ class NewVmWizard(Adw.Dialog):
             )
         self._sync_badge_preview()
         self._sync_virtio_row()
+        self._sync_unattend_row()
 
     # -- pages -------------------------------------------------------------
 
@@ -233,9 +234,53 @@ class NewVmWizard(Adw.Dialog):
         self.attach_virtio.set_title(_("Attach VirtIO drivers ISO"))
         self.attach_virtio.set_active(True)
         iso_group.add(self.attach_virtio)
+
+        self.unattend_expander = Adw.ExpanderRow()
+        self.unattend_expander.set_title(_("Unattended install"))
+        self.unattend_expander.set_subtitle(
+            _("Automatically configure Windows Setup, local account, and OOBE.")
+        )
+        self.unattend_expander.set_show_enable_switch(True)
+        self.unattend_expander.set_enable_expansion(False)
+
+        self.unattend_user = Adw.EntryRow(title=_("Username"))
+        self.unattend_user.set_text(unattend.default_username())
+        self.unattend_expander.add_row(self.unattend_user)
+
+        self.unattend_password = Adw.PasswordEntryRow(title=_("Password (optional)"))
+        self.unattend_expander.add_row(self.unattend_password)
+
+        self.unattend_autologin = Adw.SwitchRow(
+            title=_("Automatic sign-in"),
+            subtitle=_("Sign in to the local account automatically on boot"),
+        )
+        self.unattend_autologin.set_active(True)
+        self.unattend_expander.add_row(self.unattend_autologin)
+
+        self.unattend_locale = Adw.ComboRow(title=_("Language & keyboard"))
+        locale_model = Gtk.StringList.new(
+            [f"{label_text} ({code})" for code, label_text in unattend.COMMON_LOCALES]
+        )
+        self.unattend_locale.set_model(locale_model)
+        default_locale = unattend.detect_host_locale()
+        for idx, (code, _label_text) in enumerate(unattend.COMMON_LOCALES):
+            if code == default_locale:
+                self.unattend_locale.set_selected(idx)
+                break
+        self.unattend_expander.add_row(self.unattend_locale)
+
+        self.unattend_key = Adw.EntryRow(title=_("Product key (optional)"))
+        self.unattend_expander.add_row(self.unattend_key)
+
+        iso_group.add(self.unattend_expander)
         self._sync_virtio_row()
+        self._sync_unattend_row()
         page.append(iso_group)
-        return page
+
+        scrolled = Gtk.ScrolledWindow()
+        scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scrolled.set_child(page)
+        return scrolled
 
     def _page_hardware(self) -> Gtk.Widget:
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
@@ -347,12 +392,16 @@ class NewVmWizard(Adw.Dialog):
         self.summary_disk.set_title(_("Disk"))
         self.summary_iso = Adw.ActionRow()
         self.summary_iso.set_title(_("Installer"))
+        self.summary_unattend = Adw.ActionRow()
+        self.summary_unattend.set_title(_("Unattended install"))
+        self.summary_unattend.set_visible(False)
         for row in (
             self.summary_name,
             self.summary_preset,
             self.summary_cpu,
             self.summary_disk,
             self.summary_iso,
+            self.summary_unattend,
         ):
             self.summary_group.add(row)
         page.append(self.summary_group)
@@ -390,6 +439,7 @@ class NewVmWizard(Adw.Dialog):
         self.disk_row.set_value(preset.disk_gb)
         self._sync_badge_preview()
         self._sync_virtio_row()
+        self._sync_unattend_row()
 
     def _on_preset_toggled(self, card: _PresetCard, preset_id: str) -> None:
         if not card.get_active():
@@ -410,6 +460,26 @@ class NewVmWizard(Adw.Dialog):
             and self._is_windows_selected()
             and self.attach_virtio.get_active()
         )
+
+    def _wants_unattend(self) -> bool:
+        return (
+            hasattr(self, "unattend_expander")
+            and self._is_windows_selected()
+            and not self.install_later.get_active()
+            and self.unattend_expander.get_enable_expansion()
+        )
+
+    def _selected_unattend_locale(self) -> str:
+        idx = int(self.unattend_locale.get_selected())
+        if 0 <= idx < len(unattend.COMMON_LOCALES):
+            return unattend.COMMON_LOCALES[idx][0]
+        return "en-US"
+
+    def _sync_unattend_row(self) -> None:
+        if not hasattr(self, "unattend_expander"):
+            return
+        show = self._is_windows_selected() and not self.install_later.get_active()
+        self.unattend_expander.set_visible(show)
 
     def _sync_virtio_row(self) -> None:
         if not hasattr(self, "attach_virtio"):
@@ -457,6 +527,7 @@ class NewVmWizard(Adw.Dialog):
             self.iso_row.set_subtitle(
                 self.iso_path or "Choose or drop an ISO/IMG file here, or install later."
             )
+        self._sync_unattend_row()
 
     def _sync_disk_rows(self) -> None:
         existing = self.use_existing_disk.get_active()
@@ -553,6 +624,8 @@ class NewVmWizard(Adw.Dialog):
         if delta > 0 and self._page == len(self.pages) - 1:
             self._create()
             return
+        if delta > 0 and self._page == 0 and not self._validate_os():
+            return
         if delta > 0 and self._page == 1 and not self._validate_hardware():
             return
         self._page = max(0, min(len(self.pages) - 1, self._page + delta))
@@ -561,6 +634,17 @@ class NewVmWizard(Adw.Dialog):
             self._fill_summary()
         self._refresh_nav()
         self._focus_page()
+
+    def _validate_os(self) -> bool:
+        """Check OS / unattended options before moving to the hardware page."""
+        if self._wants_unattend():
+            try:
+                unattend.validate_username(self.unattend_user.get_text())
+            except ValueError as exc:
+                self.window._toast(str(exc))
+                self.unattend_user.grab_focus()
+                return False
+        return True
 
     def _validate_hardware(self) -> bool:
         """Check the hardware page before moving on; focus the offending row."""
@@ -617,6 +701,13 @@ class NewVmWizard(Adw.Dialog):
         if self._wants_virtio_drivers():
             iso_text = f"{iso_text} + {_('VirtIO drivers ISO')}"
         self.summary_iso.set_subtitle(iso_text)
+        if self._wants_unattend():
+            user = self.unattend_user.get_text().strip() or "user"
+            locale = self._selected_unattend_locale()
+            self.summary_unattend.set_subtitle(f"{user} · {locale}")
+            self.summary_unattend.set_visible(True)
+        else:
+            self.summary_unattend.set_visible(False)
         if preset.experimental:
             self.summary_note.set_text(
                 _(
@@ -660,6 +751,10 @@ class NewVmWizard(Adw.Dialog):
             virtio_path = virtio.find_virtio_iso(paths) or virtio.cached_iso_path(paths)
             virtio.attach_virtio_iso(vm, virtio_path)
             media_paths.append(virtio_path)
+        if self._wants_unattend():
+            unattend_path = unattend.unattend_iso_path(vm_dir)
+            unattend.attach_unattend_iso(vm, unattend.UNATTEND_FILENAME)
+            media_paths.append(unattend_path)
         runtime = qemu_args.RuntimePaths(
             vm_dir=vm_dir,
             runtime_dir=runtime_dir,
@@ -713,6 +808,27 @@ class NewVmWizard(Adw.Dialog):
             virtio.attach_virtio_iso(vm, cached_virtio)
         needs_virtio_download = wants_virtio and cached_virtio is None
 
+        unattend_cfg: unattend.UnattendConfig | None = None
+        if self._wants_unattend():
+            try:
+                username = unattend.validate_username(self.unattend_user.get_text())
+            except ValueError as exc:
+                self.window._toast(str(exc))
+                return
+            unattend_cfg = unattend.UnattendConfig(
+                username=username,
+                password=self.unattend_password.get_text(),
+                computer_name=vm.name,
+                locale=self._selected_unattend_locale(),
+                product_key=self.unattend_key.get_text().strip(),
+                firmware=vm.system.firmware,
+                arch=arch,
+                auto_logon=self.unattend_autologin.get_active(),
+                bypass_checks=not (vm.system.tpm and vm.system.secure_boot),
+                install_virtio_tools=wants_virtio,
+            )
+            unattend.attach_unattend_iso(vm, unattend.UNATTEND_FILENAME)
+
         disk_gb = int(self.disk_row.get_value())
 
         def done(_result: object) -> None:
@@ -735,7 +851,7 @@ class NewVmWizard(Adw.Dialog):
             self.next_button.set_label("Create")
             self.window._toast(f"Could not create the VM: {exc}")
 
-        if use_existing and not needs_virtio_download:
+        if use_existing and not needs_virtio_download and unattend_cfg is None:
             try:
                 self.window.store.create(vm)
             except Exception as exc:  # noqa: BLE001
@@ -770,6 +886,11 @@ class NewVmWizard(Adw.Dialog):
                 virtio.attach_virtio_iso(vm, iso_path)
                 GLib.idle_add(busy_label.set_label, _("Creating…"))
             self.window.store.create(vm)
+            if unattend_cfg is not None:
+                unattend.build_unattend_iso(
+                    unattend.unattend_iso_path(self.window.store.vm_dir(vm.id)),
+                    unattend_cfg,
+                )
             if not use_existing:
                 await storage.create_disk(disk, disk_gb)
 

@@ -10,7 +10,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from runciter.core import host, virtio
+from runciter.core import host, unattend, virtio
 from runciter.core.models import VmConfig
 
 _DISPLAY_DEVICE = {
@@ -112,6 +112,7 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
 
     # Removable media
     has_virtio_cdrom = False
+    has_unattend_cdrom = False
     has_scsi_cd_bus = False
     use_scsi_cd = vm.system.machine == "virt"
 
@@ -131,6 +132,9 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
             if virtio.is_virtio_media(media) and not has_virtio_cdrom:
                 dev_id = virtio.VIRTIO_DEVICE_ID
                 has_virtio_cdrom = True
+            elif unattend.is_unattend_media(media) and not has_unattend_cdrom:
+                dev_id = unattend.UNATTEND_DEVICE_ID
+                has_unattend_cdrom = True
             else:
                 dev_id = f"cdrom-{index}"
             if use_scsi_cd:
