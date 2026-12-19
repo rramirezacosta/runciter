@@ -340,3 +340,72 @@ async def test_virtiofsd_fallback_and_cleanup(
     assert not instance._virtiofsd_processes
     assert not (runtime_dir / "vfs-s0.sock").exists()
     assert not (runtime_dir / "vfs-s0.pid").exists()
+
+
+@pytest.mark.asyncio
+async def test_start_reattaches_when_pidfile_locked(store: Store) -> None:
+    """start() re-attaches instead of spawning a duplicate QEMU when qemu.pid is locked."""
+    vm = await prepare(store)
+
+    async def start_and_abandon() -> int:
+        manager = VmManager(store)
+        instance = manager.instance(vm.id)
+        await instance.start(display="none", accel="tcg")
+        assert instance.runtime is not None
+        if instance.qmp is not None:
+            await instance.qmp.disconnect()
+        return instance.runtime.pid
+
+    pid = run_in_thread(start_and_abandon())
+    assert pid
+
+    manager = VmManager(store)
+    instance = manager.instance(vm.id)
+    await instance.start(display="none", accel="tcg")
+    try:
+        assert instance.state == VmState.RUNNING
+        assert instance.qmp is not None
+        assert (store.runtime_dir(vm.id) / "qmp.sock").exists()
+    finally:
+        await instance.stop(force=True)
+    assert instance.state == VmState.STOPPED
+
+
+@pytest.mark.asyncio
+async def test_start_locked_pidfile_unreachable_preserves_state(store: Store) -> None:
+    """When qemu.pid is locked in another namespace and QMP is gone, fail cleanly and keep state."""
+    import os
+
+    from runciter.core.instance import VmError
+
+    vm = await prepare(store)
+
+    async def start_and_abandon() -> int:
+        manager = VmManager(store)
+        instance = manager.instance(vm.id)
+        await instance.start(display="none", accel="tcg")
+        assert instance.runtime is not None
+        if instance.qmp is not None:
+            await instance.qmp.disconnect()
+        return instance.runtime.pid
+
+    pid = run_in_thread(start_and_abandon())
+    assert pid
+    try:
+        runtime_dir = store.runtime_dir(vm.id)
+        saved = store.read_state(vm.id)
+        saved["pid"] = 99999999
+        store.write_state(vm.id, saved)
+        (runtime_dir / "qemu.pid").write_text("99999999\n", encoding="utf-8")
+        (runtime_dir / "qmp.sock").unlink()
+
+        manager = VmManager(store)
+        instance = manager.instance(vm.id)
+        assert await instance.attach() is False
+        assert store.read_state(vm.id).get("pid") == 99999999
+
+        with pytest.raises(VmError, match="already running"):
+            await instance.start(display="none", accel="tcg")
+        assert store.read_state(vm.id).get("pid") == 99999999
+    finally:
+        os.kill(pid, 9)

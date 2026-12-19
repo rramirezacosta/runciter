@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import errno
+import fcntl
 import logging
 import os
 import shutil
@@ -62,6 +64,31 @@ def _read_pidfile(path: Path) -> int:
         return int(path.read_text(encoding="utf-8").strip())
     except (OSError, ValueError):
         return 0
+
+
+def _pidfile_is_locked(path: Path) -> bool:
+    """Return True if another process holds a POSIX lock on `path`.
+
+    QEMU acquires an exclusive `lockf(F_TLOCK)` lock on its pidfile; testing
+    that lock works even across Flatpak PID namespaces where `os.kill(pid, 0)`
+    cannot see the process.
+    """
+    if not path.is_file():
+        return False
+    try:
+        fd = os.open(path, os.O_WRONLY)
+    except OSError:
+        return False
+    try:
+        try:
+            fcntl.lockf(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return True
+        except OSError as exc:
+            return exc.errno in (errno.EAGAIN, errno.EACCES)
+        return False
+    finally:
+        os.close(fd)
 
 
 def _is_vm_qemu_pid(pid: int, vm_id: str) -> bool:
@@ -155,6 +182,16 @@ class VmInstance:
     ) -> None:
         if self.is_running or self.state == VmState.STOPPING:
             raise VmError(f"VM is {self.state.value}; cannot start")
+        pid_path = self.store.runtime_dir(self.vm.id) / "qemu.pid"
+        if _pidfile_is_locked(pid_path):
+            if await self.attach():
+                log.info("VM %s is already running; re-attached", self.vm.name)
+                return
+            raise VmError(
+                f"VM {self.vm.name!r} is already running in another session "
+                f"(PID file {pid_path} is locked by an active QEMU process). "
+                "Stop the existing QEMU process before starting it again."
+            )
         self._stop_requested = False
         self._set_state(VmState.STARTING)
         try:
@@ -699,12 +736,15 @@ class VmInstance:
         return not _pid_alive(pid)
 
     async def _wait_qmp_exit(self, qmp: QmpClient, timeout: float) -> bool:
+        pid_path = self.store.runtime_dir(self.vm.id) / "qemu.pid"
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             try:
                 await qmp.execute("query-status", timeout=2)
             except QmpError:
-                return True
+                while time.monotonic() < deadline and _pidfile_is_locked(pid_path):
+                    await asyncio.sleep(WAIT_STEP)
+                return not _pidfile_is_locked(pid_path)
             await asyncio.sleep(WAIT_STEP)
         return False
 
@@ -864,6 +904,13 @@ class VmInstance:
                 await candidate.disconnect()
 
         if not pid_local and qmp is None:
+            if _pidfile_is_locked(runtime_dir / "qemu.pid"):
+                log.warning(
+                    "VM %s appears to be running in another session (qemu.pid is locked), "
+                    "but neither its PID nor QMP socket is reachable",
+                    self.vm.name,
+                )
+                return False
             self.store.clear_state(self.vm.id)
             return False
 
@@ -915,8 +962,11 @@ class VmInstance:
     async def _finalize(self) -> None:
         async with self._cleanup_lock:
             pid = self.process.pid if self.process is not None else self._external_pid
-            still_alive = (self.process is not None and self.process.returncode is None) or (
-                pid is not None and _pid_alive(pid) and _is_vm_qemu_pid(pid, self.vm.id)
+            pid_path = self.store.runtime_dir(self.vm.id) / "qemu.pid"
+            still_alive = (
+                (self.process is not None and self.process.returncode is None)
+                or (pid is not None and _pid_alive(pid) and _is_vm_qemu_pid(pid, self.vm.id))
+                or _pidfile_is_locked(pid_path)
             )
             if not still_alive:
                 if self._swtpm_process is not None:
