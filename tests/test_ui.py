@@ -149,6 +149,23 @@ def test_vm_row_and_detail(broadway_display, isolated_env, monkeypatch) -> None:
         assert not row.sub_label.has_css_class("vm-sub-error")
         assert row.sub_label.get_tooltip_text() is None
 
+        # Hover and state transitions must update the quick-action icon in place
+        # (never unparenting the button's child during crossing events).
+        quick_icon = row._quick_btn.get_child()
+        assert quick_icon is not None
+        assert quick_icon.get_icon_name() == "media-playback-start-symbolic"
+        row._set_hovered(True)
+        assert row._quick_btn.get_visible()
+        assert row._quick_btn.get_child() is quick_icon
+        row.set_state(VmState.RUNNING)
+        assert row._quick_btn.get_child() is quick_icon
+        assert quick_icon.get_icon_name() == "utilities-terminal-symbolic"
+        row._set_hovered(False)
+        assert not row._quick_btn.get_visible()
+        assert row._quick_btn.get_child() is quick_icon
+        row.set_state(VmState.STOPPED)
+        assert quick_icon.get_icon_name() == "media-playback-start-symbolic"
+
         app.window.select_vm(vm.id)
         assert app.window.content_stack.get_visible_child_name() == "detail"
         assert app.window.detail._hero_title.get_text() == vm.name

@@ -14,7 +14,7 @@ from gi.repository import Gdk, Gio, Gtk, Pango  # noqa: E402
 from runciter.core.events import VmState  # noqa: E402
 from runciter.core.models import VmConfig  # noqa: E402
 from runciter.i18n import _  # noqa: E402
-from runciter.ui.widgets.common import guest_tile, icon, icon_button, label, status_dot  # noqa: E402
+from runciter.ui.widgets.common import guest_tile, icon, label, status_dot  # noqa: E402
 
 _STATE_TEXT = {
     VmState.RUNNING: "Running",
@@ -88,9 +88,13 @@ class VmRow(Gtk.ListBoxRow):
         trailing.set_halign(Gtk.Align.CENTER)
         trailing.set_valign(Gtk.Align.CENTER)
 
-        self._quick_btn = icon_button(
-            "media-playback-start-symbolic", "row-quick-action", tooltip="Run VM"
-        )
+        self._quick_icon = icon("media-playback-start-symbolic", 14)
+        self._quick_btn = Gtk.Button()
+        self._quick_btn.set_child(self._quick_icon)
+        self._quick_btn.add_css_class("icon-button")
+        self._quick_btn.add_css_class("row-quick-action")
+        self._quick_btn.set_tooltip_text(_("Run VM"))
+        self._quick_btn.update_property([Gtk.AccessibleProperty.LABEL], ["Run VM"])
         self._quick_btn.set_halign(Gtk.Align.CENTER)
         self._quick_btn.set_valign(Gtk.Align.CENTER)
         self._quick_btn.set_visible(False)
@@ -158,13 +162,21 @@ class VmRow(Gtk.ListBoxRow):
             return
         running = self.state in (VmState.RUNNING, VmState.PAUSED)
         if running:
-            self._quick_btn.set_child(icon("utilities-terminal-symbolic", 14))
-            self._quick_btn.set_tooltip_text(_("Open Console"))
-            self._quick_btn.update_property([Gtk.AccessibleProperty.LABEL], ["Open Console"])
+            icon_name = "utilities-terminal-symbolic"
+            tooltip = _("Open Console")
+            a11y_label = "Open Console"
         else:
-            self._quick_btn.set_child(icon("media-playback-start-symbolic", 14))
-            self._quick_btn.set_tooltip_text(_("Run VM"))
-            self._quick_btn.update_property([Gtk.AccessibleProperty.LABEL], ["Run VM"])
+            icon_name = "media-playback-start-symbolic"
+            tooltip = _("Run VM")
+            a11y_label = "Run VM"
+        # Update the existing Gtk.Image in place rather than replacing the
+        # button's child: _sync_quick_button runs from EventControllerMotion
+        # enter/leave callbacks, and unparenting a child mid-crossing causes
+        # GTK4's gtk_synthesize_crossing_events to dereference a NULL parent.
+        if self._quick_icon.get_icon_name() != icon_name:
+            self._quick_icon.set_from_icon_name(icon_name)
+            self._quick_btn.set_tooltip_text(tooltip)
+            self._quick_btn.update_property([Gtk.AccessibleProperty.LABEL], [a11y_label])
         show_quick = self._hovered or self._selected
         self._quick_btn.set_visible(show_quick)
         self.dot.set_visible(not show_quick)
