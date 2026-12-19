@@ -10,7 +10,8 @@
     {
       "type": "git",
       "url": "https://github.com/stefanberger/swtpm.git",
-      "tag": "v0.10.2"
+      "tag": "v0.10.2",
+      "commit": "32b5a0575991a73398de9749d63cafd847008af2"
     }
   ]
 }

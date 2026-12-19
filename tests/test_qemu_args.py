@@ -158,3 +158,23 @@ def test_qemu_data_dir_adds_dash_l(tmp_path: Path) -> None:
     data_dir = tmp_path / "share" / "qemu"
     argv = build_argv(vm, make_paths(tmp_path), LaunchOptions(qemu_data_dir=data_dir))
     assert argv[1:3] == ["-L", str(data_dir)]
+
+
+def test_sata_disks_and_cdrom_use_distinct_ide_buses(tmp_path: Path) -> None:
+    from runciter.core.models import DiskConfig
+
+    vm = make_vm(iso_path="/isos/linux.iso")
+    vm.disks[0].bus = "sata"
+    vm.disks.append(DiskConfig(id="d1", path="disks/disk1.qcow2", bus="sata", boot_index=0))
+    paths = RuntimePaths(
+        vm_dir=tmp_path,
+        runtime_dir=tmp_path / "run",
+        log_path=tmp_path / "logs" / "qemu.log",
+        nvram_path=tmp_path / "nvram.fd",
+        disk_paths=(tmp_path / "disks" / "disk0.qcow2", tmp_path / "disks" / "disk1.qcow2"),
+        media_paths=(Path("/isos/linux.iso"),),
+    )
+    text = argv_text(build_argv(vm, paths, LaunchOptions()))
+    assert "-device ide-hd,drive=d0,bus=ide.0,bootindex=1" in text
+    assert "-device ide-hd,drive=d1,bus=ide.1" in text
+    assert "-device ide-cd,drive=cd0,bus=ide.2" in text

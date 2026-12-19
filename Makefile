@@ -26,7 +26,7 @@ FLATPAK_BUNDLE := $(DIST_DIR)/runciter-$(VERSION)-$(ARCH).flatpak
 
 .DEFAULT_GOAL := help
 
-.PHONY: help test lint format-check typecheck check \
+.PHONY: help test lint format-check typecheck check pot translations \
         flatpak flatpak-install flatpak-run flatpak-bundle flatpak-clean \
         appimage-image appimage appimage-verify appimage-clean \
         clean
@@ -50,15 +50,15 @@ check: lint format-check typecheck test ## Run lint, format check, typecheck, an
 
 flatpak: ## Build Flatpak into local OSTree repo
 	mkdir -p $(dir $(FLATPAK_BUILD_DIR))
-	flatpak-builder --user --force-clean --install-deps-from=flathub \
+	flatpak-builder --user --force-clean --disable-updates --install-deps-from=flathub \
 		--repo=$(FLATPAK_REPO_DIR) --state-dir=$(FLATPAK_STATE_DIR) \
-		$(FLATPAK_BUILD_DIR) $(FLATPAK_MANIFEST)
+		$(FLATPAK_BUILDER_FLAGS) $(FLATPAK_BUILD_DIR) $(FLATPAK_MANIFEST)
 
 flatpak-install: ## Build and install Flatpak for current user
 	mkdir -p $(dir $(FLATPAK_BUILD_DIR))
-	flatpak-builder --user --force-clean --install-deps-from=flathub --install \
+	flatpak-builder --user --force-clean --disable-updates --install-deps-from=flathub --install \
 		--repo=$(FLATPAK_REPO_DIR) --state-dir=$(FLATPAK_STATE_DIR) \
-		$(FLATPAK_BUILD_DIR) $(FLATPAK_MANIFEST)
+		$(FLATPAK_BUILDER_FLAGS) $(FLATPAK_BUILD_DIR) $(FLATPAK_MANIFEST)
 
 flatpak-run: ## Run installed Flatpak
 	flatpak run $(APP_ID)
@@ -93,6 +93,21 @@ appimage-verify: ## Audit and smoke-test the built AppImage
 
 appimage-clean: ## Remove AppImage build outputs
 	rm -rf $(APPIMAGE_BUILD_DIR) $(DIST_DIR)/Runciter-*.AppImage
+
+pot: ## Regenerate the gettext template from the sources
+	mkdir -p po
+	xgettext --language=Python --keyword=_ --keyword=ngettext:1,2 \
+		--from-code=UTF-8 --package-name=runciter --add-comments=Translators: \
+		-o po/runciter.pot $$(find src -name '*.py' | sort)
+
+translations: ## Compile po/*.po catalogs into the bundled locale directory
+	@for po in po/*.po; do \
+		[ -e "$$po" ] || continue; \
+		lang=$$(basename $$po .po); \
+		mkdir -p src/runciter/locale/$$lang/LC_MESSAGES; \
+		msgfmt -o src/runciter/locale/$$lang/LC_MESSAGES/runciter.mo $$po; \
+		echo "compiled $$lang"; \
+	done
 
 clean: appimage-clean flatpak-clean ## Remove build and packaging artifacts
 	rm -rf build dist

@@ -36,18 +36,32 @@ class QmpClient:
         loop = asyncio.get_running_loop()
         deadline = loop.time() + timeout
         last_error: Exception | None = None
-        while loop.time() < deadline:
+        connected = False
+        while True:
+            remaining = deadline - loop.time()
+            if remaining <= 0:
+                break
             if not self.socket_path.exists():
                 last_error = FileNotFoundError(f"socket not created yet: {self.socket_path}")
-                await asyncio.sleep(0.05)
+                await asyncio.sleep(min(0.05, remaining))
                 continue
             try:
-                await self._client.connect(str(self.socket_path))
+                await asyncio.wait_for(
+                    self._client.connect(str(self.socket_path)),
+                    timeout=remaining,
+                )
+                connected = True
                 break
-            except (OSError, QMPError) as exc:
+            except (OSError, QMPError, TimeoutError, EOFError) as exc:
                 last_error = exc
-                await asyncio.sleep(0.05)
-        else:
+                with contextlib.suppress(QMPError, OSError, EOFError, asyncio.CancelledError):
+                    await self._client.disconnect()
+                self._client = QMPClient("runciter")
+                remaining = deadline - loop.time()
+                if remaining <= 0:
+                    break
+                await asyncio.sleep(min(0.05, remaining))
+        if not connected:
             raise QmpError(f"could not connect to QMP socket {self.socket_path}: {last_error}")
         self._client.register_listener(self._listener)
         # qemu.qmp negotiates capabilities itself during connect().

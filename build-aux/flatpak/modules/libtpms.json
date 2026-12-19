@@ -10,7 +10,8 @@
     {
       "type": "git",
       "url": "https://github.com/stefanberger/libtpms.git",
-      "tag": "v0.10.2"
+      "tag": "v0.10.2",
+      "commit": "03ff2481e133540be3b3ffe3daa1483d2a73d967"
     }
   ]
 }

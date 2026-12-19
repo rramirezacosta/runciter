@@ -40,13 +40,16 @@ class Paths:
         data_home = Path(os.environ.get("XDG_DATA_HOME", home / ".local/share"))
         cache_home = Path(os.environ.get("XDG_CACHE_HOME", home / ".cache"))
         runtime_base = Path(os.environ.get("XDG_RUNTIME_DIR", tempfile.gettempdir()))
+        flatpak_id = os.environ.get("FLATPAK_ID", "").strip()
+        # In Flatpak, XDG_RUNTIME_DIR is a private per-sandbox tmpfs; only
+        # $XDG_RUNTIME_DIR/app/$FLATPAK_ID is shared across sandbox instances.
+        # Outside Flatpak, keep the name short for the 108-byte Unix socket limit.
+        runtime_dir = runtime_base / "app" / flatpak_id if flatpak_id else runtime_base / "runciter"
         return cls(
             config_dir=config_home / app_id,
             data_dir=data_home / app_id,
             cache_dir=cache_home / app_id,
-            # Short name on purpose: qmp.sock/serial.sock live below this and
-            # unix socket paths are limited to 108 bytes.
-            runtime_dir=runtime_base / "runciter",
+            runtime_dir=runtime_dir,
         )
 
     @property

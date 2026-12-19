@@ -57,6 +57,40 @@ def _pid_alive(pid: int) -> bool:
     return True
 
 
+def _read_pidfile(path: Path) -> int:
+    try:
+        return int(path.read_text(encoding="utf-8").strip())
+    except (OSError, ValueError):
+        return 0
+
+
+def _is_vm_qemu_pid(pid: int, vm_id: str) -> bool:
+    """Verify `pid` belongs to this VM's QEMU process (guards against PID reuse)."""
+    try:
+        raw = Path(f"/proc/{pid}/cmdline").read_bytes()
+    except OSError:
+        return True
+    args = [part.decode("utf-8", "replace") for part in raw.split(b"\x00") if part]
+    if not args:
+        return False
+    if any(vm_id in arg for arg in args):
+        return True
+    return Path(args[0]).name.startswith("qemu")
+
+
+def _read_proc_env(pid: int, key: str) -> str | None:
+    """Read an environment variable from `/proc/<pid>/environ`, if accessible."""
+    prefix = f"{key}=".encode()
+    try:
+        raw = Path(f"/proc/{pid}/environ").read_bytes()
+    except OSError:
+        return None
+    for entry in raw.split(b"\x00"):
+        if entry.startswith(prefix):
+            return entry[len(prefix) :].decode("utf-8", "replace") or None
+    return None
+
+
 def _tail(path: Path, max_bytes: int = 4096) -> str:
     try:
         with open(path, "rb") as handle:
@@ -139,6 +173,8 @@ class VmInstance:
         serial: str,
         extra_args: tuple[str, ...],
     ) -> None:
+        if self.store.config_path(self.vm.id).is_file():
+            self.vm = self.store.load(self.vm.id)
         vm = self.vm
         vm_dir = self.store.vm_dir(vm.id)
         runtime_dir = self.store.runtime_dir(vm.id)
@@ -396,7 +432,12 @@ class VmInstance:
                     await task
 
     async def stop(self, *, force: bool = False) -> None:
-        if self.state == VmState.STOPPED and self.process is None and self._external_pid is None:
+        if (
+            self.state == VmState.STOPPED
+            and self.process is None
+            and self._external_pid is None
+            and self.qmp is None
+        ):
             return
         self._stop_requested = True
         self._set_state(VmState.STOPPING)
@@ -412,26 +453,39 @@ class VmInstance:
     async def _stop_locked(self, *, force: bool) -> None:
         qmp = self.qmp
         process = self.process
-        external = self.process is None and self._external_pid is not None
+        external = self.process is None and (self._external_pid is not None or qmp is not None)
 
         if external:
-            assert self._external_pid is not None
             if qmp is not None and qmp.connected:
-                with contextlib.suppress(QmpError):
-                    await qmp.execute("system_powerdown", timeout=5)
-                if await self._wait_pid_exit(self._external_pid, self.vm.power.shutdown_timeout_s):
-                    return
+                if not force:
+                    with contextlib.suppress(QmpError):
+                        await qmp.execute("system_powerdown", timeout=5)
+                    exited = (
+                        await self._wait_pid_exit(
+                            self._external_pid, self.vm.power.shutdown_timeout_s
+                        )
+                        if self._external_pid is not None
+                        else await self._wait_qmp_exit(qmp, self.vm.power.shutdown_timeout_s)
+                    )
+                    if exited:
+                        return
                 with contextlib.suppress(QmpError):
                     await qmp.execute("quit", timeout=5)
-                if await self._wait_pid_exit(self._external_pid, 3):
+                exited = (
+                    await self._wait_pid_exit(self._external_pid, 3)
+                    if self._external_pid is not None
+                    else await self._wait_qmp_exit(qmp, 3)
+                )
+                if exited:
                     return
-            with contextlib.suppress(ProcessLookupError):
-                os.kill(self._external_pid, 15)
-            if await self._wait_pid_exit(self._external_pid, 2):
-                return
-            with contextlib.suppress(ProcessLookupError):
-                os.kill(self._external_pid, 9)
-            await self._wait_pid_exit(self._external_pid, 2)
+            if self._external_pid is not None:
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(self._external_pid, 15)
+                if await self._wait_pid_exit(self._external_pid, 2):
+                    return
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(self._external_pid, 9)
+                await self._wait_pid_exit(self._external_pid, 2)
             return
 
         if process is None or process.returncode is not None:
@@ -476,6 +530,16 @@ class VmInstance:
             await asyncio.sleep(WAIT_STEP)
         return not _pid_alive(pid)
 
+    async def _wait_qmp_exit(self, qmp: QmpClient, timeout: float) -> bool:
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            try:
+                await qmp.execute("query-status", timeout=2)
+            except QmpError:
+                return True
+            await asyncio.sleep(WAIT_STEP)
+        return False
+
     async def pause(self) -> None:
         await self._require_qmp().execute("stop", timeout=10)
 
@@ -514,9 +578,16 @@ class VmInstance:
         await self._finalize()
 
     async def _monitor_external(self) -> None:
-        assert self._external_pid is not None
-        while _pid_alive(self._external_pid):
-            await asyncio.sleep(1.0)
+        if self._external_pid is not None:
+            while _pid_alive(self._external_pid):
+                await asyncio.sleep(1.0)
+        elif self.qmp is not None:
+            while self.qmp is not None and self.qmp.connected:
+                try:
+                    await self.qmp.execute("query-status", timeout=5)
+                except QmpError:
+                    break
+                await asyncio.sleep(2.0)
         if not self._stop_requested:
             self._set_state(VmState.ERROR, "QEMU exited unexpectedly")
         await self._finalize()
@@ -551,30 +622,62 @@ class VmInstance:
 
     async def attach(self) -> bool:
         """Best-effort re-attach to a QEMU left running by a previous session."""
+        runtime_dir = self.store.runtime_dir(self.vm.id)
         saved = self.store.read_state(self.vm.id)
         try:
             pid = int(saved.get("pid") or 0)
         except (TypeError, ValueError):
             pid = 0
-        qmp_path = Path(str(saved.get("qmp_path") or ""))
-        if not pid or not _pid_alive(pid) or not qmp_path.exists():
+        pid_local = bool(pid and _pid_alive(pid) and _is_vm_qemu_pid(pid, self.vm.id))
+        if not pid_local:
+            pidfile_pid = _read_pidfile(runtime_dir / "qemu.pid")
+            if pidfile_pid and _pid_alive(pidfile_pid) and _is_vm_qemu_pid(pidfile_pid, self.vm.id):
+                pid = pidfile_pid
+                pid_local = True
+
+        saved_qmp = str(saved.get("qmp_path") or "").strip()
+        qmp_path = Path(saved_qmp) if saved_qmp else (runtime_dir / "qmp.sock")
+        if not qmp_path.exists():
+            qmp_path = runtime_dir / "qmp.sock"
+
+        # Always try QMP when the socket exists: inside Flatpak each launch gets
+        # a new PID namespace so `_pid_alive(pid)` is False even when QEMU is
+        # still running on the shared runtime socket.
+        qmp: QmpClient | None = None
+        status = "running"
+        if qmp_path.exists():
+            candidate = QmpClient(qmp_path)
+            try:
+                await candidate.connect(timeout=3.0)
+                reply = await candidate.execute("query-status", timeout=5)
+                if isinstance(reply, dict):
+                    status = str(reply.get("status", "running"))
+                qmp = candidate
+            except QmpError as exc:
+                if pid_local:
+                    log.warning(
+                        "VM %s (pid %d) is running, but QMP re-attach failed: %s",
+                        self.vm.name,
+                        pid,
+                        exc,
+                    )
+                await candidate.disconnect()
+
+        if not pid_local and qmp is None:
             self.store.clear_state(self.vm.id)
             return False
-        qmp = QmpClient(qmp_path)
-        try:
-            await qmp.connect(timeout=2.0)
-            reply = await qmp.execute("query-status", timeout=5)
-        except QmpError:
-            self.store.clear_state(self.vm.id)
-            return False
-        status = str(reply.get("status", "running")) if isinstance(reply, dict) else "running"
+
         self.qmp = qmp
-        self._external_pid = pid
-        self.bus_address = saved.get("bus_address") or None
+        self._external_pid = pid if pid_local else None
+        self.bus_address = (
+            saved.get("bus_address")
+            or (_read_proc_env(pid, "DBUS_SESSION_BUS_ADDRESS") if pid_local else None)
+            or None
+        )
         self.display_mode = str(saved.get("display", "dbus"))
         self.gl = bool(saved.get("gl", False))
         self.runtime = RuntimeInfo(
-            pid=pid,
+            pid=pid if pid_local else 0,
             started_at=float(saved.get("started_at") or time.time()),
             bus_address=self.bus_address,
             display=self.display_mode,
@@ -582,37 +685,57 @@ class VmInstance:
             qmp_path=qmp_path,
             log_path=self.store.vm_dir(self.vm.id) / "logs" / "qemu.log",
         )
-        qmp.on_event(self._on_qmp_event)
+        if not saved:
+            self.store.write_state(
+                self.vm.id,
+                {
+                    "pid": self.runtime.pid,
+                    "started_at": self.runtime.started_at,
+                    "bus_address": self.bus_address,
+                    "display": self.display_mode,
+                    "gl": self.gl,
+                    "qmp_path": str(qmp_path),
+                },
+            )
+        if qmp is not None:
+            qmp.on_event(self._on_qmp_event)
         self._monitor_task = asyncio.create_task(
             self._monitor_external(), name=f"vm-monitor-{self.vm.id}"
         )
-        self._sampler = ProcessSampler(pid)
-        self._sampler.start(self._on_sample)
+        if pid_local:
+            self._sampler = ProcessSampler(pid)
+            self._sampler.start(self._on_sample)
         state = VmState.PAUSED if status == "paused" else VmState.RUNNING
-        self._set_state(state, "re-attached")
+        detail = "re-attached" if qmp is not None else "re-attached (no QMP)"
+        self._set_state(state, detail)
         return True
 
     # -- cleanup -----------------------------------------------------------
 
     async def _finalize(self) -> None:
         async with self._cleanup_lock:
-            if self._swtpm_process is not None:
-                if self._swtpm_process.returncode is None:
-                    self._swtpm_process.terminate()
-                    try:
-                        await asyncio.wait_for(self._swtpm_process.wait(), 5)
-                    except TimeoutError:
-                        self._swtpm_process.kill()
-                        await self._swtpm_process.wait()
-                self._swtpm_process = None
-            await self._stop_stale_swtpm(self.store.runtime_dir(self.vm.id) / "swtpm.pid")
+            pid = self.process.pid if self.process is not None else self._external_pid
+            still_alive = (self.process is not None and self.process.returncode is None) or (
+                pid is not None and _pid_alive(pid) and _is_vm_qemu_pid(pid, self.vm.id)
+            )
+            if not still_alive:
+                if self._swtpm_process is not None:
+                    if self._swtpm_process.returncode is None:
+                        self._swtpm_process.terminate()
+                        try:
+                            await asyncio.wait_for(self._swtpm_process.wait(), 5)
+                        except TimeoutError:
+                            self._swtpm_process.kill()
+                            await self._swtpm_process.wait()
+                    self._swtpm_process = None
+                await self._stop_stale_swtpm(self.store.runtime_dir(self.vm.id) / "swtpm.pid")
             if self._sampler is not None:
                 await self._sampler.stop()
                 self._sampler = None
             if self.qmp is not None:
                 await self.qmp.disconnect()
                 self.qmp = None
-            if self.bus is not None:
+            if not still_alive and self.bus is not None:
                 await self.bus.stop()
                 self.bus = None
             current = asyncio.current_task()
@@ -624,7 +747,8 @@ class VmInstance:
                 self._monitor_task = None
             self.process = None
             self._external_pid = None
-            self.store.clear_state(self.vm.id)
+            if not still_alive:
+                self.store.clear_state(self.vm.id)
 
     def runtime_info(self) -> dict[str, object]:
         """Small serializable dict for UI display."""

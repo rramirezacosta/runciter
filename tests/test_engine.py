@@ -141,6 +141,92 @@ async def test_reattach_after_app_exit(store: Store) -> None:
 
 
 @pytest.mark.asyncio
+async def test_reattach_without_state_json(store: Store) -> None:
+    """Re-attach falls back to qemu.pid + qmp.sock if state.json was cleared."""
+    vm = await prepare(store)
+
+    async def start_and_abandon() -> int:
+        manager = VmManager(store)
+        instance = manager.instance(vm.id)
+        await instance.start(display="none", accel="tcg")
+        assert instance.runtime is not None
+        if instance.qmp is not None:
+            await instance.qmp.disconnect()
+        return instance.runtime.pid
+
+    pid = run_in_thread(start_and_abandon())
+    assert pid
+    store.clear_state(vm.id)
+
+    manager = VmManager(store)
+    instance = manager.instance(vm.id)
+    assert await instance.attach() is True
+    assert instance.state == VmState.RUNNING
+    assert instance.qmp is not None
+    await instance.stop(force=True)
+    assert instance.state == VmState.STOPPED
+
+
+@pytest.mark.asyncio
+async def test_reattach_when_qmp_unavailable(store: Store) -> None:
+    """A live QEMU process is still recognized as RUNNING if QMP cannot connect."""
+    vm = await prepare(store)
+
+    async def start_and_abandon() -> int:
+        manager = VmManager(store)
+        instance = manager.instance(vm.id)
+        await instance.start(display="none", accel="tcg")
+        assert instance.runtime is not None
+        if instance.qmp is not None:
+            await instance.qmp.disconnect()
+        return instance.runtime.pid
+
+    pid = run_in_thread(start_and_abandon())
+    assert pid
+    (store.runtime_dir(vm.id) / "qmp.sock").unlink()
+
+    manager = VmManager(store)
+    instance = manager.instance(vm.id)
+    assert await instance.attach() is True
+    assert instance.state == VmState.RUNNING
+    assert instance.qmp is None
+    await instance.stop(force=True)
+    assert instance.state == VmState.STOPPED
+
+
+@pytest.mark.asyncio
+async def test_reattach_across_pid_namespace(store: Store) -> None:
+    """When PID isn't visible (e.g. Flatpak PID namespace), re-attach via QMP."""
+    vm = await prepare(store)
+
+    async def start_and_abandon() -> int:
+        manager = VmManager(store)
+        instance = manager.instance(vm.id)
+        await instance.start(display="none", accel="tcg")
+        assert instance.runtime is not None
+        if instance.qmp is not None:
+            await instance.qmp.disconnect()
+        return instance.runtime.pid
+
+    pid = run_in_thread(start_and_abandon())
+    assert pid
+    # Overwrite saved PIDs with a non-existent PID to simulate a different PID namespace.
+    saved = store.read_state(vm.id)
+    saved["pid"] = 99999999
+    store.write_state(vm.id, saved)
+    (store.runtime_dir(vm.id) / "qemu.pid").write_text("99999999\n", encoding="utf-8")
+
+    manager = VmManager(store)
+    instance = manager.instance(vm.id)
+    assert await instance.attach() is True
+    assert instance.state == VmState.RUNNING
+    assert instance.qmp is not None
+    assert instance._external_pid is None
+    await instance.stop(force=True)
+    assert instance.state == VmState.STOPPED
+
+
+@pytest.mark.asyncio
 async def test_start_missing_disk_fails(store: Store) -> None:
     from runciter.core.instance import VmError
 
@@ -150,3 +236,32 @@ async def test_start_missing_disk_fails(store: Store) -> None:
     with pytest.raises(VmError):
         await instance.start(display="none", accel="tcg")
     assert instance.state == VmState.ERROR
+
+
+@pytest.mark.asyncio
+async def test_start_reloads_updated_disk_config(store: Store) -> None:
+    from runciter.core.models import DiskConfig
+
+    vm = await prepare(store)
+    manager = VmManager(store)
+    # Cache the instance before editing vm.toml (mirrors app startup reconcile()).
+    instance = manager.instance(vm.id)
+    assert len(instance.vm.disks) == 1
+
+    # Add a second disk and switch bus, then persist via store.save().
+    disk1 = store.vm_dir(vm.id) / "disks" / "disk1.qcow2"
+    await storage.create_disk(disk1, 1)
+    updated = store.load(vm.id)
+    updated.disks[0].bus = "sata"
+    updated.disks.append(DiskConfig(id="d1", path="disks/disk1.qcow2", bus="sata", boot_index=0))
+    store.save(updated)
+
+    await instance.start(display="none", accel="tcg")
+    try:
+        assert len(instance.vm.disks) == 2
+        assert instance.qmp is not None
+        blocks = await instance.qmp.execute("query-block")
+        devices = {entry["device"] for entry in blocks["value"]}
+        assert {"d0", "d1"}.issubset(devices)
+    finally:
+        await instance.stop(force=True)

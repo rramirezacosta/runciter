@@ -92,6 +92,7 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
             argv += ["-drive", f"if=pflash,format=raw,file={paths.nvram_path}"]
 
     # Disks
+    ide_bus = 0
     for index, disk in enumerate(vm.disks):
         drive_id = f"d{index}"
         path = paths.disk_paths[index] if index < len(paths.disk_paths) else disk.path
@@ -105,7 +106,9 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
         elif disk.bus == "nvme":
             argv += ["-device", f"nvme,drive={drive_id},serial=runciter{drive_id}{boot}"]
         else:  # sata
-            argv += ["-device", f"ide-hd,drive={drive_id}{boot}"]
+            bus_arg = f",bus=ide.{ide_bus}" if vm.system.machine == "q35" else ""
+            ide_bus += 1
+            argv += ["-device", f"ide-hd,drive={drive_id}{bus_arg}{boot}"]
 
     # Removable media
     for index, media in enumerate(vm.media):
@@ -114,8 +117,12 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
         media_id = f"cd{index}"
         path = paths.media_paths[index] if index < len(paths.media_paths) else media.path
         argv += ["-drive", f"if=none,id={media_id},media=cdrom,readonly=on,file={path}"]
-        device = "ide-cd" if media.type == "cdrom" else "floppy"
-        argv += ["-device", f"{device},drive={media_id}"]
+        if media.type == "cdrom":
+            bus_arg = f",bus=ide.{ide_bus}" if vm.system.machine == "q35" else ""
+            ide_bus += 1
+            argv += ["-device", f"ide-cd,drive={media_id}{bus_arg}"]
+        else:
+            argv += ["-device", f"floppy,drive={media_id}"]
 
     # Display
     gl_device, cpu_device = _DISPLAY_DEVICE.get(arch, _DISPLAY_DEVICE["x86_64"])

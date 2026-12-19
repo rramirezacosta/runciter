@@ -425,6 +425,7 @@ class DrivesPage(SettingsPage):
 
     def build(self) -> None:
         self._disk_rows: list[Gtk.Widget] = []
+        self._bus_rows: list[Gtk.Widget] = []
         self._media_rows: list[Gtk.Widget] = []
         self.disks_group = self.group("Disks")
         header_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
@@ -438,13 +439,22 @@ class DrivesPage(SettingsPage):
         header_box.append(add_button)
         self.disks_group.set_header_suffix(header_box)
         self._locked += [attach_button, add_button]
-        self._rebuild_disks()
 
         advanced = self.group("Advanced")
-        expander = Adw.ExpanderRow(
+        self._bus_expander = Adw.ExpanderRow(
             title="Disk bus & details",
             subtitle="Use NVMe or SATA for Windows guests without VirtIO drivers",
         )
+        advanced.add(self._bus_expander)
+        self._rebuild_disks()
+
+        self.media_group = self.group("Installer media")
+        self._rebuild_media()
+
+    def _rebuild_bus_rows(self) -> None:
+        for row in self._bus_rows:
+            self._bus_expander.remove(row)
+        self._bus_rows.clear()
         bus_labels = {"virtio": "VirtIO", "nvme": "NVMe", "sata": "SATA"}
         bus_options = [bus_labels.get(b, b) for b in DISK_BUSES]
         for disk in self.vm.disks:
@@ -460,12 +470,9 @@ class DrivesPage(SettingsPage):
                 self.dialog.save()
 
             bus_row.connect("notify::selected", on_bus_changed)
-            expander.add_row(bus_row)
+            self._bus_expander.add_row(bus_row)
+            self._bus_rows.append(bus_row)
             self._locked.append(bus_row)
-        advanced.add(expander)
-
-        self.media_group = self.group("Installer media")
-        self._rebuild_media()
 
     # -- disks --------------------------------------------------------
 
@@ -518,6 +525,7 @@ class DrivesPage(SettingsPage):
                 self._locked.append(remove)
             self.disks_group.add(row)
             self._disk_rows.append(row)
+        self._rebuild_bus_rows()
         self.update_lock()
 
     def _next_disk_slot(self) -> int:
@@ -586,7 +594,10 @@ class DrivesPage(SettingsPage):
             else self.store.vm_dir(self.vm.id) / "disks" / filename
         )
         stored = self.store.relative_path(self.vm, path)
-        self.vm.disks.append(DiskConfig(id=f"d{index}", path=stored, boot_index=0, managed=True))
+        bus = self.vm.disks[0].bus if self.vm.disks else "virtio"
+        self.vm.disks.append(
+            DiskConfig(id=f"d{index}", path=stored, bus=bus, boot_index=0, managed=True)
+        )
         self.dialog.save()
 
         def done(_result: object) -> None:
@@ -629,8 +640,11 @@ class DrivesPage(SettingsPage):
         index = self._next_disk_slot()
         fmt = storage.detect_disk_format(path)
         stored = self.store.relative_path(self.vm, path)
+        bus = self.vm.disks[0].bus if self.vm.disks else "virtio"
         self.vm.disks.append(
-            DiskConfig(id=f"d{index}", path=stored, format=fmt, boot_index=0, managed=False)
+            DiskConfig(
+                id=f"d{index}", path=stored, format=fmt, bus=bus, boot_index=0, managed=False
+            )
         )
         self.dialog.save()
         self.toast(f"Attached {path.name} ({fmt})")

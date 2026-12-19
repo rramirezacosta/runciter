@@ -121,3 +121,14 @@ def test_delete_external_disk_safety(tmp_path: Path) -> None:
     store.delete(vm2.id, remove_external_disks=True)
     assert not disk2.exists()
     assert not disk2.parent.exists()
+
+
+def test_flatpak_runtime_dir(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path))
+    monkeypatch.setenv("FLATPAK_ID", "io.github.rramirezacosta.runciter")
+    paths = Paths.default()
+    assert paths.runtime_dir == tmp_path / "app" / "io.github.rramirezacosta.runciter"
+
+    monkeypatch.delenv("FLATPAK_ID")
+    paths_native = Paths.default()
+    assert paths_native.runtime_dir == tmp_path / "runciter"
