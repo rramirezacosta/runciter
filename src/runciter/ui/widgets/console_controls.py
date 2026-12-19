@@ -15,7 +15,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 
-from gi.repository import Gtk  # noqa: E402
+from gi.repository import Gio, Gtk  # noqa: E402
 
 from runciter.i18n import _  # noqa: E402
 from runciter.ui.console_view import build_send_key_button  # noqa: E402
@@ -64,6 +64,10 @@ class ConsoleControls(Gtk.Box):
         send_key_btn, key_group = build_send_key_button("console-keys", self._on_send_key)
         self.insert_action_group("console-keys", key_group)
         self.append(send_key_btn)
+
+        media_btn, media_group = self._build_media_button()
+        self.insert_action_group("console-media", media_group)
+        self.append(media_btn)
 
         self.pause_btn = icon_button("media-playback-pause-symbolic", tooltip="Pause guest")
         self.pause_btn.connect("clicked", lambda *_: self._with_view(lambda v: v.toggle_pause()))
@@ -143,3 +147,26 @@ class ConsoleControls(Gtk.Box):
 
     def _on_send_key(self, codes: tuple[int, ...]) -> None:
         self._with_view(lambda v: v.send_key_combo(codes))
+
+    def _build_media_button(self) -> tuple[Gtk.MenuButton, Gio.SimpleActionGroup]:
+        btn = Gtk.MenuButton()
+        btn.set_icon_name("media-optical-symbolic")
+        btn.add_css_class("icon-button")
+        btn.set_tooltip_text(_("Guest media & VirtIO drivers"))
+        btn.update_property([Gtk.AccessibleProperty.LABEL], ["Guest media & VirtIO drivers"])
+        menu = Gio.Menu()
+        menu.append(_("Insert VirtIO Drivers CD"), "console-media.insert-virtio")
+        menu.append(_("Eject VirtIO Drivers CD"), "console-media.eject-virtio")
+        group = Gio.SimpleActionGroup()
+        insert_act = Gio.SimpleAction.new("insert-virtio", None)
+        insert_act.connect(
+            "activate", lambda *_a: self._with_view(lambda v: v.insert_virtio_drivers())
+        )
+        group.add_action(insert_act)
+        eject_act = Gio.SimpleAction.new("eject-virtio", None)
+        eject_act.connect(
+            "activate", lambda *_a: self._with_view(lambda v: v.eject_virtio_drivers())
+        )
+        group.add_action(eject_act)
+        btn.set_menu_model(menu)
+        return btn, group

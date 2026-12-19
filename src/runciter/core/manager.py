@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+from pathlib import Path
 
+from runciter.core import virtio
 from runciter.core.events import EventBus
 from runciter.core.instance import VmInstance
 from runciter.core.models import VmConfig
@@ -87,6 +89,16 @@ class VmManager:
 
     async def reset(self, vm_id: str) -> None:
         await self.instance(vm_id).reset()
+
+    async def insert_cdrom(
+        self, vm_id: str, iso_path: Path, *, device_id: str = virtio.VIRTIO_DEVICE_ID
+    ) -> None:
+        await self.instance(vm_id).insert_cdrom(iso_path, device_id=device_id)
+
+    async def eject_cdrom(
+        self, vm_id: str, *, device_id: str = virtio.VIRTIO_DEVICE_ID
+    ) -> None:
+        await self.instance(vm_id).eject_cdrom(device_id=device_id)
 
     async def shutdown_all(self) -> None:
         """Gracefully stop every running VM (used on app quit)."""

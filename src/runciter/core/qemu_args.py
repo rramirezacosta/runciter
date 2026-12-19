@@ -10,7 +10,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from runciter.core import host
+from runciter.core import host, virtio
 from runciter.core.models import VmConfig
 
 _DISPLAY_DEVICE = {
@@ -111,6 +111,16 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
             argv += ["-device", f"ide-hd,drive={drive_id}{bus_arg}{boot}"]
 
     # Removable media
+    has_virtio_cdrom = False
+    has_scsi_cd_bus = False
+    use_scsi_cd = vm.system.machine == "virt"
+
+    def _ensure_scsi_cd_bus() -> None:
+        nonlocal has_scsi_cd_bus
+        if not has_scsi_cd_bus:
+            argv.extend(["-device", "virtio-scsi-pci,id=scsi-cd"])
+            has_scsi_cd_bus = True
+
     for index, media in enumerate(vm.media):
         if not media.attached:
             continue
@@ -118,11 +128,31 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
         path = paths.media_paths[index] if index < len(paths.media_paths) else media.path
         argv += ["-drive", f"if=none,id={media_id},media=cdrom,readonly=on,file={path}"]
         if media.type == "cdrom":
-            bus_arg = f",bus=ide.{ide_bus}" if vm.system.machine == "q35" else ""
-            ide_bus += 1
-            argv += ["-device", f"ide-cd,drive={media_id}{bus_arg}"]
+            if virtio.is_virtio_media(media) and not has_virtio_cdrom:
+                dev_id = virtio.VIRTIO_DEVICE_ID
+                has_virtio_cdrom = True
+            else:
+                dev_id = f"cdrom-{index}"
+            if use_scsi_cd:
+                _ensure_scsi_cd_bus()
+                argv += ["-device", f"scsi-cd,drive={media_id},bus=scsi-cd.0,id={dev_id}"]
+            else:
+                bus_arg = f",bus=ide.{ide_bus}" if vm.system.machine == "q35" else ""
+                ide_bus += 1
+                argv += ["-device", f"ide-cd,drive={media_id}{bus_arg},id={dev_id}"]
         else:
             argv += ["-device", f"floppy,drive={media_id}"]
+
+    # Always expose one empty hot-swappable CD-ROM slot for live guest-driver
+    # insertion (e.g. virtio-win.iso) if not already occupied.
+    if not has_virtio_cdrom:
+        if use_scsi_cd:
+            _ensure_scsi_cd_bus()
+            argv += ["-device", f"scsi-cd,bus=scsi-cd.0,id={virtio.VIRTIO_DEVICE_ID}"]
+        elif vm.system.machine != "q35" or ide_bus < 6:
+            bus_arg = f",bus=ide.{ide_bus}" if vm.system.machine == "q35" else ""
+            ide_bus += 1
+            argv += ["-device", f"ide-cd{bus_arg},id={virtio.VIRTIO_DEVICE_ID}"]
 
     # Display
     gl_device, cpu_device = _DISPLAY_DEVICE.get(arch, _DISPLAY_DEVICE["x86_64"])

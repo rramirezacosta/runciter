@@ -11,7 +11,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from runciter.core import host, qemu_args, secureboot
+from runciter.core import host, qemu_args, secureboot, virtio
 from runciter.core.display import PrivateBus
 from runciter.core.events import (
     ErrorEvent,
@@ -548,6 +548,38 @@ class VmInstance:
 
     async def reset(self) -> None:
         await self._require_qmp().execute("system_reset", timeout=10)
+
+    async def insert_cdrom(
+        self, iso_path: Path, *, device_id: str = virtio.VIRTIO_DEVICE_ID
+    ) -> None:
+        """Hot-insert an ISO into a running VM's CD-ROM device via QMP."""
+        resolved = Path(iso_path).expanduser().resolve()
+        if not resolved.is_file():
+            raise VmError(f"ISO file not found: {resolved}")
+        qmp = self._require_qmp()
+        try:
+            await qmp.execute(
+                "blockdev-change-medium",
+                {
+                    "id": device_id,
+                    "filename": str(resolved),
+                    "format": "raw",
+                    "read-only-mode": "read-only",
+                },
+                timeout=15,
+            )
+        except QmpError as exc:
+            raise VmError(f"could not insert CD-ROM {resolved.name}: {exc}") from exc
+        self.events.publish(LogLine(self.vm.id, f"inserted CD-ROM: {resolved.name}"))
+
+    async def eject_cdrom(self, *, device_id: str = virtio.VIRTIO_DEVICE_ID) -> None:
+        """Hot-eject the medium from a running VM's CD-ROM device via QMP."""
+        qmp = self._require_qmp()
+        try:
+            await qmp.execute("eject", {"id": device_id, "force": True}, timeout=15)
+        except QmpError as exc:
+            raise VmError(f"could not eject CD-ROM: {exc}") from exc
+        self.events.publish(LogLine(self.vm.id, f"ejected CD-ROM ({device_id})"))
 
     def _require_qmp(self) -> QmpClient:
         if self.qmp is None or not self.qmp.connected:

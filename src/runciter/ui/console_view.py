@@ -23,6 +23,7 @@ gi.require_version("Graphene", "1.0")
 
 from gi.repository import Adw, Gdk, Gio, GLib, Graphene, Gtk  # noqa: E402
 
+from runciter.core import storage, virtio  # noqa: E402
 from runciter.core.events import StateChanged, VmState  # noqa: E402
 from runciter.core.models import VmConfig  # noqa: E402
 from runciter.i18n import _  # noqa: E402
@@ -388,14 +389,14 @@ class ConsoleView(Gtk.Box):
         with contextlib.suppress(GLib.Error):
             getattr(source, f"{kind}_finish")(result)
 
-    def show_hint(self, text: str) -> None:
+    def show_hint(self, text: str, *, duration_s: int = 3) -> None:
         if self._disposed:
             return
         self.hint_label.set_text(text)
         self.hint_revealer.set_reveal_child(True)
         if self._hint_source:
             GLib.source_remove(self._hint_source)
-        self._hint_source = GLib.timeout_add_seconds(3, self._hide_hint)
+        self._hint_source = GLib.timeout_add_seconds(duration_s, self._hide_hint)
 
     def _hide_hint(self) -> bool:
         self._hint_source = 0
@@ -451,6 +452,59 @@ class ConsoleView(Gtk.Box):
         }.get(action)
         if coro is not None:
             self.bridge.submit(coro)
+
+    def insert_virtio_drivers(self) -> None:
+        """Download (if needed) and live-insert virtio-win.iso into the VM."""
+        manager = self.bridge.manager
+        if manager is None:
+            return
+
+        last_pct = -1
+
+        def on_progress(downloaded: int, total: int | None) -> None:
+            nonlocal last_pct
+            if total and total > 0:
+                pct = min(100, int(downloaded * 100 / total))
+                if pct == last_pct:
+                    return
+                last_pct = pct
+                msg = _("Downloading VirtIO drivers… %d%%") % pct
+            else:
+                msg = _("Downloading VirtIO drivers… %s") % storage.format_bytes(downloaded)
+            GLib.idle_add(self.show_hint, msg)
+
+        if virtio.find_virtio_iso(self.store.paths) is None:
+            self.show_hint(_("Downloading VirtIO drivers…"))
+
+        async def _run() -> None:
+            iso_path = await virtio.ensure_virtio_iso(self.store.paths, on_progress=on_progress)
+            await manager.insert_cdrom(self.vm.id, iso_path)
+
+        self.bridge.submit(
+            _run(),
+            on_done=lambda _r: self.show_hint(
+                _("VirtIO drivers CD inserted — run virtio-win-guest-tools.exe in Windows"),
+                duration_s=6,
+            ),
+            on_error=lambda exc: self.show_hint(
+                _("Could not insert VirtIO drivers: %s") % _first_line(exc),
+                duration_s=5,
+            ),
+        )
+
+    def eject_virtio_drivers(self) -> None:
+        """Live-eject the VirtIO drivers CD from the running VM."""
+        manager = self.bridge.manager
+        if manager is None:
+            return
+        self.bridge.submit(
+            manager.eject_cdrom(self.vm.id),
+            on_done=lambda _r: self.show_hint(_("VirtIO drivers CD ejected")),
+            on_error=lambda exc: self.show_hint(
+                _("Could not eject VirtIO drivers CD: %s") % _first_line(exc),
+                duration_s=5,
+            ),
+        )
 
     def _notify_state(self) -> None:
         if self._on_state_changed is not None:

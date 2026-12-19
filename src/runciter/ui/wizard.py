@@ -15,7 +15,7 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from runciter.core import host, os_detect, presets, storage  # noqa: E402
+from runciter.core import host, os_detect, presets, storage, virtio  # noqa: E402
 from runciter.i18n import _  # noqa: E402
 from runciter.ui.widgets import guest_tile, icon, label  # noqa: E402
 
@@ -156,6 +156,7 @@ class NewVmWizard(Adw.Dialog):
                 self.iso_volume.title() if self.iso_volume else Path(path).stem[:60]
             )
         self._sync_badge_preview()
+        self._sync_virtio_row()
         return True
 
     # -- pages -------------------------------------------------------------
@@ -201,6 +202,12 @@ class NewVmWizard(Adw.Dialog):
         self.install_later.set_subtitle(_("Create the VM with an empty disk."))
         self.install_later.connect("notify::active", lambda *_: self._sync_iso_row())
         iso_group.add(self.install_later)
+
+        self.attach_virtio = Adw.SwitchRow()
+        self.attach_virtio.set_title(_("Attach VirtIO drivers ISO"))
+        self.attach_virtio.set_active(True)
+        iso_group.add(self.attach_virtio)
+        self._sync_virtio_row()
         page.append(iso_group)
         return page
 
@@ -359,6 +366,38 @@ class NewVmWizard(Adw.Dialog):
         self.memory_row.set_value(preset.memory_mb)
         self.disk_row.set_value(preset.disk_gb)
         self._sync_badge_preview()
+        self._sync_virtio_row()
+
+    def _is_windows_selected(self) -> bool:
+        if self.preset_id == "windows11":
+            return True
+        if hasattr(self, "name_row"):
+            return self._effective_os_hint().lower().startswith("windows")
+        return False
+
+    def _wants_virtio_drivers(self) -> bool:
+        return (
+            hasattr(self, "attach_virtio")
+            and self._is_windows_selected()
+            and self.attach_virtio.get_active()
+        )
+
+    def _sync_virtio_row(self) -> None:
+        if not hasattr(self, "attach_virtio"):
+            return
+        show = self._is_windows_selected()
+        self.attach_virtio.set_visible(show)
+        if not show:
+            return
+        cached = virtio.find_virtio_iso(self.window.store.paths)
+        if cached is not None:
+            self.attach_virtio.set_subtitle(
+                _("Attaches cached virtio-win.iso for Windows display, network, and guest tools.")
+            )
+        else:
+            self.attach_virtio.set_subtitle(
+                _("Downloads virtio-win.iso from Fedora and attaches it as a second CD.")
+            )
 
     def _effective_os_hint(self) -> str:
         preset = presets.get_preset(self.preset_id)
@@ -487,6 +526,7 @@ class NewVmWizard(Adw.Dialog):
             stem = Path(path).stem
             self.name_row.set_text(self.iso_volume.title() if self.iso_volume else stem[:60])
         self._sync_badge_preview()
+        self._sync_virtio_row()
 
     def _go(self, delta: int) -> None:
         if delta > 0 and self._page == len(self.pages) - 1:
@@ -550,9 +590,12 @@ class NewVmWizard(Adw.Dialog):
             loc = str(self.disk_dir) if self.disk_dir is not None else "Default VM folder"
             self.summary_disk.set_subtitle(f"{int(self.disk_row.get_value())} GB qcow2 · {loc}")
         if self.install_later.get_active():
-            self.summary_iso.set_subtitle(_("Install later (no ISO)"))
+            iso_text = _("Install later (no ISO)")
         else:
-            self.summary_iso.set_subtitle(self.iso_path or "No ISO selected")
+            iso_text = self.iso_path or _("No ISO selected")
+        if self._wants_virtio_drivers():
+            iso_text = f"{iso_text} + {_('VirtIO drivers ISO')}"
+        self.summary_iso.set_subtitle(iso_text)
         if preset.experimental:
             self.summary_note.set_text(
                 _(
@@ -591,13 +634,18 @@ class NewVmWizard(Adw.Dialog):
         disk_path = self._target_disk_path(vm.id)
         if self.use_existing_disk.get_active() and self.existing_disk is not None:
             vm.disks[0].format = storage.detect_disk_format(self.existing_disk)
+        media_paths: list[Path] = [Path(self.iso_path)] if iso and self.iso_path else []
+        if self._wants_virtio_drivers():
+            virtio_path = virtio.find_virtio_iso(paths) or virtio.cached_iso_path(paths)
+            virtio.attach_virtio_iso(vm, virtio_path)
+            media_paths.append(virtio_path)
         runtime = qemu_args.RuntimePaths(
             vm_dir=vm_dir,
             runtime_dir=runtime_dir,
             log_path=vm_dir / "logs" / "qemu.log",
             nvram_path=vm_dir / "nvram.fd",
             disk_paths=(disk_path,),
-            media_paths=(Path(self.iso_path),) if iso and self.iso_path else (),
+            media_paths=tuple(media_paths),
         )
         options = qemu_args.LaunchOptions(
             qemu_binary=host.find_qemu_binary(arch) or f"qemu-system-{arch.replace('_', '-')}",
@@ -638,13 +686,13 @@ class NewVmWizard(Adw.Dialog):
             vm.disks[0].format = storage.detect_disk_format(disk)
             vm.disks[0].managed = False
 
+        wants_virtio = self._wants_virtio_drivers()
+        cached_virtio = virtio.find_virtio_iso(self.window.store.paths) if wants_virtio else None
+        if cached_virtio is not None:
+            virtio.attach_virtio_iso(vm, cached_virtio)
+        needs_virtio_download = wants_virtio and cached_virtio is None
+
         disk_gb = int(self.disk_row.get_value())
-        try:
-            self.window.store.create(vm)
-        except Exception as exc:  # noqa: BLE001
-            log.exception("Wizard: could not save VM %r", vm.name)
-            self.window._toast(f"Could not save the VM: {exc}")
-            return
 
         def done(_result: object) -> None:
             self.window.reload_vms()
@@ -664,15 +712,44 @@ class NewVmWizard(Adw.Dialog):
             self.next_button.set_sensitive(True)
             self.next_button.set_child(None)
             self.next_button.set_label("Create")
-            self.window._toast(f"Could not create the disk: {exc}")
+            self.window._toast(f"Could not create the VM: {exc}")
 
-        if use_existing:
+        if use_existing and not needs_virtio_download:
+            try:
+                self.window.store.create(vm)
+            except Exception as exc:  # noqa: BLE001
+                log.exception("Wizard: could not save VM %r", vm.name)
+                self.window._toast(f"Could not save the VM: {exc}")
+                return
             done(None)
             return
 
         self.next_button.set_sensitive(False)
         busy = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=7)
         busy.append(Gtk.Spinner(spinning=True))
-        busy.append(Gtk.Label(label=_("Creating…")))
+        busy_label = Gtk.Label(
+            label=_("Downloading VirtIO drivers…") if needs_virtio_download else _("Creating…")
+        )
+        busy.append(busy_label)
         self.next_button.set_child(busy)
-        self.window.bridge.submit(storage.create_disk(disk, disk_gb), on_done=done, on_error=failed)
+
+        def on_progress(downloaded: int, total: int | None) -> None:
+            if total and total > 0:
+                pct = min(100, int(downloaded * 100 / total))
+                text = _("Downloading VirtIO drivers… %d%%") % pct
+            else:
+                text = _("Downloading VirtIO drivers… %s") % storage.format_bytes(downloaded)
+            GLib.idle_add(busy_label.set_label, text)
+
+        async def prepare() -> None:
+            if needs_virtio_download:
+                iso_path = await virtio.ensure_virtio_iso(
+                    self.window.store.paths, on_progress=on_progress
+                )
+                virtio.attach_virtio_iso(vm, iso_path)
+                GLib.idle_add(busy_label.set_label, _("Creating…"))
+            self.window.store.create(vm)
+            if not use_existing:
+                await storage.create_disk(disk, disk_gb)
+
+        self.window.bridge.submit(prepare(), on_done=done, on_error=failed)

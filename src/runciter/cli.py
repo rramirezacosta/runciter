@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 from runciter import __version__
-from runciter.core import host, os_detect, presets, storage
+from runciter.core import host, os_detect, presets, storage, virtio
 from runciter.core.events import StateChanged, VmState
 from runciter.core.manager import VmManager
 from runciter.core.models import ValidationError, VmConfig
@@ -52,6 +52,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="attach an existing qcow2 or raw disk image instead of creating one",
     )
     p_create.add_argument("--arch", default=host.host_arch(), choices=("x86_64", "aarch64"))
+    p_create.add_argument(
+        "--virtio-drivers",
+        action="store_true",
+        help="download (if needed) and attach the Windows VirtIO drivers ISO",
+    )
     p_create.set_defaults(func=_cmd_create)
 
     p_info = sub.add_parser("info", help="show a VM's configuration")
@@ -96,6 +101,15 @@ def build_parser() -> argparse.ArgumentParser:
         if action != "list":
             p.add_argument("name")
     p_snap.set_defaults(func=_cmd_snapshot)
+
+    p_drv = sub.add_parser("drivers", help="manage Windows VirtIO guest drivers ISO")
+    drv_sub = p_drv.add_subparsers(dest="drivers_command", required=True, metavar="ACTION")
+    drv_sub.add_parser("status", help="show whether virtio-win.iso is cached")
+    drv_sub.add_parser("download", help="download and cache virtio-win.iso")
+    for action in ("attach", "detach"):
+        p = drv_sub.add_parser(action, help=f"{action} virtio-win.iso on a VM")
+        p.add_argument("vm")
+    p_drv.set_defaults(func=_cmd_drivers)
 
     return parser
 
@@ -187,6 +201,10 @@ def _cmd_create(args: argparse.Namespace) -> int:
         fallback=vm.os_hint,
     )
 
+    if getattr(args, "virtio_drivers", False):
+        iso_path = asyncio.run(virtio.ensure_virtio_iso(store.paths))
+        virtio.attach_virtio_iso(vm, iso_path)
+
     if args.disk:
         disk = Path(args.disk).expanduser().resolve()
         if not disk.is_file():
@@ -209,8 +227,10 @@ def _cmd_create(args: argparse.Namespace) -> int:
         print(f"  config: {vm_dir / 'vm.toml'}")
         print(f"  disk:   {disk} ({size} GB)")
 
-    if vm.media:
-        print(f"  iso:    {vm.media[0].path}")
+    for item in vm.media:
+        if item.attached:
+            label_name = "virtio" if virtio.is_virtio_media(item) else "iso"
+            print(f"  {label_name:<7} {item.path}")
     print(f"start it with: runciter start {vm.id[:8]}")
     return 0
 
@@ -361,6 +381,67 @@ def _cmd_snapshot(args: argparse.Namespace) -> int:
     elif action == "delete":
         asyncio.run(storage.delete_snapshot(disk, args.name))
         print(f"deleted snapshot {args.name!r} of {vm.name}")
+    return 0
+
+
+def _cmd_drivers(args: argparse.Namespace) -> int:
+    store = _store()
+    action = args.drivers_command
+    if action == "status":
+        found = virtio.find_virtio_iso(store.paths)
+        if found is None:
+            print(f"not downloaded (target: {virtio.cached_iso_path(store.paths)})")
+            return 0
+        size = storage.format_bytes(found.stat().st_size)
+        print(f"{found} ({size})")
+        return 0
+    if action == "download":
+        path = asyncio.run(virtio.download_virtio_iso(store.paths))
+        print(f"downloaded VirtIO drivers ISO: {path}")
+        return 0
+    vm = _resolve_vm(store, args.vm)
+    if action == "attach":
+        iso_path = asyncio.run(virtio.ensure_virtio_iso(store.paths))
+        virtio.attach_virtio_iso(vm, iso_path)
+        store.save(vm)
+
+        async def _live_insert() -> bool:
+            manager = VmManager(store)
+            inst = manager.instance(vm.id)
+            if await inst.attach():
+                try:
+                    await inst.insert_cdrom(iso_path)
+                    return True
+                finally:
+                    if inst.qmp is not None:
+                        await inst.qmp.disconnect()
+            return False
+
+        live = asyncio.run(_live_insert())
+        suffix = " (inserted into running VM)" if live else ""
+        print(f"attached VirtIO drivers ISO to {vm.name}{suffix}: {iso_path}")
+        return 0
+    if action == "detach":
+        changed = virtio.detach_virtio_iso(vm)
+        if changed:
+            store.save(vm)
+
+        async def _live_eject() -> bool:
+            manager = VmManager(store)
+            inst = manager.instance(vm.id)
+            if await inst.attach():
+                try:
+                    await inst.eject_cdrom()
+                    return True
+                finally:
+                    if inst.qmp is not None:
+                        await inst.qmp.disconnect()
+            return False
+
+        live = asyncio.run(_live_eject())
+        suffix = " (ejected from running VM)" if live else ""
+        print(f"detached VirtIO drivers ISO from {vm.name}{suffix}")
+        return 0
     return 0
 
 

@@ -14,7 +14,7 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
-from runciter.core import os_detect, storage  # noqa: E402
+from runciter.core import os_detect, storage, virtio  # noqa: E402
 from runciter.core.models import (  # noqa: E402
     DISK_BUSES,
     DiskConfig,
@@ -760,9 +760,21 @@ class DrivesPage(SettingsPage):
 
     # -- media ---------------------------------------------------------
 
+    def _installer_media(self) -> MediaConfig | None:
+        for item in self.vm.media:
+            if not virtio.is_virtio_media(item):
+                return item
+        return None
+
+    def _virtio_media(self) -> MediaConfig | None:
+        for item in self.vm.media:
+            if virtio.is_virtio_media(item):
+                return item
+        return None
+
     def _rebuild_media(self) -> None:
         _clear_rows(self.media_group, self._media_rows)
-        media = self.vm.media[0] if self.vm.media else None
+        media = self._installer_media()
         row = Adw.ActionRow()
         if media and media.attached:
             row.set_title(Path(media.path).name)
@@ -783,7 +795,70 @@ class DrivesPage(SettingsPage):
             self._locked.append(attach)
         self.media_group.add(row)
         self._media_rows.append(row)
+
+        virtio_entry = self._virtio_media()
+        vrow = Adw.ActionRow()
+        if virtio_entry and virtio_entry.attached:
+            vrow.set_title(_("VirtIO drivers ISO"))
+            vrow.set_subtitle(virtio_entry.path)
+            vdetach = self.button("Detach", None)
+            vdetach.connect("clicked", lambda *_: self._detach_virtio_iso())
+            vrow.add_suffix(vdetach)
+            self._locked.append(vdetach)
+        else:
+            cached = virtio.find_virtio_iso(self.store.paths)
+            vrow.set_title(_("VirtIO drivers ISO"))
+            if cached is not None:
+                vrow.set_subtitle(_("Cached virtio-win.iso ready for Windows guests"))
+                vattach = self.button("Attach", None)
+            else:
+                vrow.set_subtitle(_("Download virtio-win.iso from Fedora for Windows guests"))
+                vattach = self.button("Download & attach", None)
+            vattach.connect("clicked", lambda btn: self._attach_virtio_iso(btn, vrow))
+            vrow.add_suffix(vattach)
+            self._locked.append(vattach)
+        self.media_group.add(vrow)
+        self._media_rows.append(vrow)
         self.update_lock()
+
+    def _attach_virtio_iso(self, btn: Gtk.Button, row: Adw.ActionRow) -> None:
+        cached = virtio.find_virtio_iso(self.store.paths)
+        if cached is not None:
+            virtio.attach_virtio_iso(self.vm, cached)
+            self.dialog.save()
+            self._rebuild_media()
+            return
+
+        btn.set_sensitive(False)
+        btn.set_label(_("Downloading…"))
+
+        def on_progress(downloaded: int, total: int | None) -> None:
+            if total and total > 0:
+                pct = min(100, int(downloaded * 100 / total))
+                text = _("Downloading… %d%%") % pct
+            else:
+                text = _("Downloading… %s") % storage.format_bytes(downloaded)
+            GLib.idle_add(row.set_subtitle, text)
+
+        def on_done(iso_path: Path) -> None:
+            virtio.attach_virtio_iso(self.vm, iso_path)
+            self.dialog.save()
+            self._rebuild_media()
+
+        def on_error(exc: BaseException) -> None:
+            self.dialog.window._toast(f"Could not download VirtIO drivers: {exc}")
+            self._rebuild_media()
+
+        self.dialog.window.bridge.submit(
+            virtio.ensure_virtio_iso(self.store.paths, on_progress=on_progress),
+            on_done=on_done,
+            on_error=on_error,
+        )
+
+    def _detach_virtio_iso(self) -> None:
+        virtio.detach_virtio_iso(self.vm)
+        self.dialog.save()
+        self._rebuild_media()
 
     def _choose_iso(self) -> None:
         dialog = Gtk.FileDialog(title=_("Choose an installer ISO"))
@@ -805,16 +880,17 @@ class DrivesPage(SettingsPage):
         path = file.get_path()
         if path is None:
             return
-        if self.vm.media:
-            self.vm.media[0].path = path
-            self.vm.media[0].attached = True
+        installer = self._installer_media()
+        if installer is not None:
+            installer.path = path
+            installer.attached = True
         else:
-            self.vm.media = [MediaConfig(id="cd0", type="cdrom", path=path)]
+            self.vm.media.insert(0, MediaConfig(id="cd0", type="cdrom", path=path))
         self.dialog.save()
         self._rebuild_media()
 
     def _detach_iso(self) -> None:
-        self.vm.media = []
+        self.vm.media = [item for item in self.vm.media if virtio.is_virtio_media(item)]
         self.dialog.save()
         self._rebuild_media()
 
