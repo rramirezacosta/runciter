@@ -735,6 +735,78 @@ button.preset-card:checked {
   font-weight: 600;
 }
 
+/* ---- Welcome screen ---- */
+
+.welcome-title {
+  font-family: "Inter", "Cantarell", sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: $text;
+}
+
+.welcome-sub {
+  font-size: 14px;
+  color: $muted;
+}
+
+button.welcome-template-card {
+  background-image: none;
+  background-color: $card;
+  border: 1px solid $card_border;
+  border-radius: 14px;
+  box-shadow: $shadow_card;
+  padding: 14px;
+  transition: background-color $duration_base ease, border-color $duration_base ease;
+}
+
+button.welcome-template-card:hover {
+  background-color: $card_hover;
+  border-color: $accent;
+}
+
+button.welcome-template-card:active {
+  background-color: $accent_soft;
+  border-color: $accent;
+}
+
+.welcome-card-title {
+  font-family: "Inter", "Cantarell", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: $text;
+}
+
+.welcome-card-meta {
+  font-size: 11.5px;
+  color: $muted;
+  font-feature-settings: "tnum" 1;
+}
+
+.welcome-card-arrow {
+  color: $faint;
+}
+
+button.welcome-drop-bar {
+  background-image: none;
+  background-color: transparent;
+  border: 1px dashed $sidebar_border;
+  border-radius: 14px;
+  box-shadow: none;
+  padding: 12px 14px;
+  transition: background-color $duration_base ease, border-color $duration_base ease;
+}
+
+button.welcome-drop-bar:hover {
+  background-color: $card;
+  border-color: $accent;
+}
+
+.welcome-drop-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: $text;
+}
+
 /* ---- Focus: every custom control keeps a visible keyboard ring ---- */
 
 button:focus-visible,
@@ -764,6 +836,8 @@ button.small-button:focus-visible,
 button.pill-button:focus-visible,
 button.icon-button:focus-visible,
 button.preset-card:focus-visible,
+button.welcome-template-card:focus-visible,
+button.welcome-drop-bar:focus-visible,
 button.ram-chip:focus-visible,
 button.badge-picker-btn:focus-visible,
 .row-quick-action:focus-visible {

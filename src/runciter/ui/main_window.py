@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import gi
@@ -25,8 +26,8 @@ from runciter.core.models import VmConfig  # noqa: E402
 from runciter.i18n import _  # noqa: E402
 from runciter.ui.console_view import ConsoleView  # noqa: E402
 from runciter.ui.detail_pane import VmDetail  # noqa: E402
+from runciter.ui.welcome_pane import WelcomePane  # noqa: E402
 from runciter.ui.widgets import (  # noqa: E402
-    EmptyStateIllustration,
     VmRow,
     button,
     icon_button,
@@ -75,6 +76,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         if app.theme is not None:
             app.theme.subscribe(self.detail.apply_palette)
+            app.theme.subscribe(self.welcome.refresh_theme)
         self.bridge.subscribe(self._on_engine_event)
         self.reload_vms()
         self._reconcile()
@@ -89,6 +91,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.split.set_max_sidebar_width(300)
         self.split.set_sidebar(self._build_sidebar())
         self.split.set_content(self._build_content())
+        self.split.connect("notify::show-sidebar", lambda *_: self._sync_empty_header_title())
         self.set_content(self.split)
 
     def _build_brand(self) -> Gtk.Box:
@@ -223,26 +226,9 @@ class MainWindow(Adw.ApplicationWindow):
         self.content_stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
         self.content_stack.set_transition_duration(180)
 
-        # empty page
-        empty_page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        empty_page.set_valign(Gtk.Align.CENTER)
-        empty_page.set_halign(Gtk.Align.CENTER)
-        empty_page.set_vexpand(True)
-        empty_page.set_hexpand(True)
-        empty_page.append(EmptyStateIllustration())
-        empty_title = Gtk.Label(label=_("No virtual machines yet"))
-        empty_title.add_css_class("title-1")
-        empty_page.append(empty_title)
-        empty_desc = Gtk.Label(label=_("Create a VM to get started."))
-        empty_desc.add_css_class("body")
-        empty_desc.add_css_class("dim-label")
-        empty_page.append(empty_desc)
-        empty_button = button(_("Create your first VM"), "list-add-symbolic", "primary-button")
-        empty_button.set_halign(Gtk.Align.CENTER)
-        empty_button.set_margin_top(6)
-        empty_button.connect("clicked", lambda *_: self.activate_action("win.new-vm", None))
-        empty_page.append(empty_button)
-        self.content_stack.add_named(empty_page, "empty")
+        # empty / welcome page
+        self.welcome = WelcomePane(self)
+        self.content_stack.add_named(self.welcome, "empty")
 
         # detail page
         clamp = Adw.Clamp()
@@ -299,10 +285,26 @@ class MainWindow(Adw.ApplicationWindow):
             group.add_action(action)
         self.insert_action_group("win", group)
 
-    def _act_new_vm(self, *_args) -> None:
+    def open_new_vm_wizard(
+        self,
+        *,
+        preset_id: str | None = None,
+        iso_path: Path | None = None,
+        existing_disk: Path | None = None,
+        use_existing_disk: bool = False,
+    ) -> None:
         from runciter.ui.wizard import NewVmWizard
 
-        NewVmWizard(self).present(self)
+        NewVmWizard(
+            self,
+            preset_id=preset_id,
+            iso_path=iso_path,
+            existing_disk=existing_disk,
+            use_existing_disk=use_existing_disk,
+        ).present(self)
+
+    def _act_new_vm(self, *_args) -> None:
+        self.open_new_vm_wizard()
 
     def _act_start(self, *_args) -> None:
         vm = self._selected_vm()
@@ -407,7 +409,11 @@ class MainWindow(Adw.ApplicationWindow):
         elif mode == "detail":
             self._on_detail_scrolled(self._detail_scroll.get_vadjustment())
         else:
-            self._title_revealer.set_reveal_child(True)
+            self._sync_empty_header_title()
+
+    def _sync_empty_header_title(self) -> None:
+        if self._mode == "empty":
+            self._title_revealer.set_reveal_child(not self.split.get_show_sidebar())
 
     def _sync_console_controls(self, view: ConsoleView) -> None:
         self._console_controls.sync(view)

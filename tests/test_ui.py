@@ -75,6 +75,31 @@ def test_main_window_empty(broadway_display, isolated_env, monkeypatch) -> None:
         assert window is not None
         assert window.content_stack.get_visible_child_name() == "empty"
         assert window.count_label.get_text() == "0"
+        assert not window._title_revealer.get_reveal_child()
+        window.split.set_show_sidebar(False)
+        assert window._title_revealer.get_reveal_child()
+        window.split.set_show_sidebar(True)
+        assert not window._title_revealer.get_reveal_child()
+
+    interact(broadway_display, isolated_env, monkeypatch, action)
+
+
+def test_wizard_prefill_preset_and_existing_disk(
+    broadway_display, isolated_env, monkeypatch
+) -> None:
+    def action(app):
+        from runciter.ui.wizard import NewVmWizard
+
+        wizard = NewVmWizard(app.window, preset_id="windows11")
+        assert wizard.preset_id == "windows11"
+        assert int(wizard.cpus_row.get_value()) == 4
+        assert int(wizard.memory_row.get_value()) == 8192
+        assert int(wizard.disk_row.get_value()) == 64
+
+        import_wizard = NewVmWizard(app.window, use_existing_disk=True)
+        assert import_wizard.use_existing_disk.get_active()
+        assert import_wizard.install_later.get_active()
+        assert import_wizard.stack.get_visible_child_name() == "page-1"
 
     interact(broadway_display, isolated_env, monkeypatch, action)
 

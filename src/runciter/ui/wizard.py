@@ -69,7 +69,15 @@ class NewVmWizard(Adw.Dialog):
 
     __gtype_name__ = "RunciterNewVmWizard"
 
-    def __init__(self, window: MainWindow) -> None:
+    def __init__(
+        self,
+        window: MainWindow,
+        *,
+        preset_id: str | None = None,
+        iso_path: Path | None = None,
+        existing_disk: Path | None = None,
+        use_existing_disk: bool = False,
+    ) -> None:
         super().__init__()
         self.window = window
         self.set_title(_("New Virtual Machine"))
@@ -78,8 +86,8 @@ class NewVmWizard(Adw.Dialog):
         self.iso_path: str | None = None
         self.iso_volume: str | None = None
         self.disk_dir: Path | None = window.store.default_disks_dir()
-        self.existing_disk: Path | None = None
-        self.preset_id = presets.DEFAULT_PRESET
+        self.existing_disk: Path | None = existing_disk
+        self.preset_id = preset_id if preset_id in presets.PRESETS else presets.DEFAULT_PRESET
         self._page = 0
 
         toolbar = Adw.ToolbarView()
@@ -131,6 +139,21 @@ class NewVmWizard(Adw.Dialog):
         drop.connect("leave", self._on_drag_leave)
         drop.connect("drop", self._on_iso_dropped)
         self.add_controller(drop)
+
+        self._apply_preset_hardware(self.preset_id)
+        if iso_path is not None:
+            self._apply_iso(str(iso_path))
+        if use_existing_disk or existing_disk is not None:
+            self.install_later.set_active(True)
+            self.use_existing_disk.set_active(True)
+            if existing_disk is not None:
+                self.existing_disk = existing_disk
+                if self.name_row.get_text() in ("", "New VM"):
+                    self.name_row.set_text(existing_disk.stem[:60])
+            self._sync_disk_rows()
+            self._sync_badge_preview()
+            self._page = 1
+            self.stack.set_visible_child_name("page-1")
         self._refresh_nav()
 
     def _on_drag_enter(self, *_args) -> Gdk.DragAction:
@@ -147,6 +170,10 @@ class NewVmWizard(Adw.Dialog):
         path = value.get_path()
         if path is None or Path(path).suffix.lower() not in (".iso", ".img"):
             return False
+        self._apply_iso(path)
+        return True
+
+    def _apply_iso(self, path: str) -> None:
         self.iso_path = path
         self.iso_volume = storage.iso_volume_label(Path(path))
         self.iso_row.set_title(Path(path).name)
@@ -157,7 +184,6 @@ class NewVmWizard(Adw.Dialog):
             )
         self._sync_badge_preview()
         self._sync_virtio_row()
-        return True
 
     # -- pages -------------------------------------------------------------
 
@@ -355,10 +381,7 @@ class NewVmWizard(Adw.Dialog):
 
     # -- behaviour -----------------------------------------------------------
 
-    def _on_preset_toggled(self, card: _PresetCard, preset_id: str) -> None:
-        if not card.get_active():
-            return
-        self.preset_id = preset_id
+    def _apply_preset_hardware(self, preset_id: str) -> None:
         if not hasattr(self, "cpus_row"):
             return  # page 2 is still being built
         preset = presets.get_preset(preset_id)
@@ -367,6 +390,12 @@ class NewVmWizard(Adw.Dialog):
         self.disk_row.set_value(preset.disk_gb)
         self._sync_badge_preview()
         self._sync_virtio_row()
+
+    def _on_preset_toggled(self, card: _PresetCard, preset_id: str) -> None:
+        if not card.get_active():
+            return
+        self.preset_id = preset_id
+        self._apply_preset_hardware(preset_id)
 
     def _is_windows_selected(self) -> bool:
         if self.preset_id == "windows11":
@@ -518,15 +547,7 @@ class NewVmWizard(Adw.Dialog):
         path = file.get_path()
         if path is None:
             return
-        self.iso_path = path
-        self.iso_volume = storage.iso_volume_label(Path(path))
-        self.iso_row.set_title(Path(path).name)
-        self._sync_iso_row()
-        if self.name_row.get_text() in ("", "New VM"):
-            stem = Path(path).stem
-            self.name_row.set_text(self.iso_volume.title() if self.iso_volume else stem[:60])
-        self._sync_badge_preview()
-        self._sync_virtio_row()
+        self._apply_iso(path)
 
     def _go(self, delta: int) -> None:
         if delta > 0 and self._page == len(self.pages) - 1:
