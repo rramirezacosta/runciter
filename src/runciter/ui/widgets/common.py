@@ -84,8 +84,12 @@ def guest_tile(name: str, os_hint: str, size: int = 36) -> Gtk.Box:
     box.add_css_class("tile")
     box.add_css_class(f"tile-{size}")
     box.add_css_class(f"tile-{badge.id}")
+    box.set_size_request(size, size)
+    box.set_hexpand(False)
+    box.set_vexpand(False)
     box.set_halign(Gtk.Align.CENTER)
     box.set_valign(Gtk.Align.CENTER)
+    box.set_overflow(Gtk.Overflow.HIDDEN)
     box.set_accessible_role(Gtk.AccessibleRole.IMG)
     box.update_property([Gtk.AccessibleProperty.LABEL], [badge.label])
     if badge.id != "generic":
@@ -96,6 +100,7 @@ def guest_tile(name: str, os_hint: str, size: int = 36) -> Gtk.Box:
         glyph_px = 36 if size >= 64 else 20
         pic = Gtk.Picture.new_for_filename(str(svg))
         pic.set_content_fit(Gtk.ContentFit.CONTAIN)
+        pic.set_can_shrink(True)
         pic.set_size_request(glyph_px, glyph_px)
         pic.set_halign(Gtk.Align.CENTER)
         pic.set_valign(Gtk.Align.CENTER)

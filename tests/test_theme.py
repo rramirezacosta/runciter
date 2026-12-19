@@ -59,3 +59,11 @@ def test_metrics_are_substituted() -> None:
     css = render_css(False)
     assert METRICS["radius_card"] in css
     assert METRICS["duration_base"] in css
+
+
+def test_vm_list_uses_gtk4_list_node_and_error_styles() -> None:
+    css = render_css(False)
+    assert "listbox.vm-list" not in css
+    assert "list.vm-list > row.vm-row:selected" in css
+    assert ".dot-error" in css
+    assert ".vm-sub-error" in css

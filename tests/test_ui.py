@@ -119,10 +119,36 @@ def test_wizard_prefill_preset_and_existing_disk(
 
 
 def test_vm_row_and_detail(broadway_display, isolated_env, monkeypatch) -> None:
+    from gi.repository import Gtk
+
+    from runciter.core.events import VmState
+
     def action(app):
         vm = make_vm(app)
         app.window.reload_vms()
         assert vm.id in app.window.rows
+        row = app.window.rows[vm.id]
+
+        # Guest tiles must not propagate expand flags into sidebar rows.
+        tile = row._tile_slot.get_first_child()
+        assert tile is not None
+        assert not tile.compute_expand(Gtk.Orientation.HORIZONTAL)
+        assert not tile.compute_expand(Gtk.Orientation.VERTICAL)
+        assert not row._tile_slot.compute_expand(Gtk.Orientation.HORIZONTAL)
+        assert not row._tile_slot.compute_expand(Gtk.Orientation.VERTICAL)
+
+        # Error state uses error dot, error subtitle style, and full-detail tooltip.
+        row.set_state(VmState.ERROR, "QEMU exited during startup: missing firmware")
+        assert row.dot.has_css_class("dot-error")
+        assert row.sub_label.has_css_class("vm-sub-error")
+        assert row.sub_label.get_tooltip_text() == "QEMU exited during startup: missing firmware"
+
+        row.set_state(VmState.STOPPED)
+        assert row.dot.has_css_class("dot-stopped")
+        assert not row.dot.has_css_class("dot-error")
+        assert not row.sub_label.has_css_class("vm-sub-error")
+        assert row.sub_label.get_tooltip_text() is None
+
         app.window.select_vm(vm.id)
         assert app.window.content_stack.get_visible_child_name() == "detail"
         assert app.window.detail._hero_title.get_text() == vm.name

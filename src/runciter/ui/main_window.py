@@ -791,7 +791,9 @@ class MainWindow(Adw.ApplicationWindow):
             self.states.get(before.vm.id) in _RUNNING_STATES if before is not None else None
         )
         if before is None:
-            row.set_header(label("RUNNING" if row_running else "STOPPED", "sidebar-group-header"))
+            row.set_header(
+                label(_("RUNNING") if row_running else _("STOPPED"), "sidebar-group-header")
+            )
         elif row_running != before_running:
             row.set_header(label(_("STOPPED"), "sidebar-group-header"))
         else:

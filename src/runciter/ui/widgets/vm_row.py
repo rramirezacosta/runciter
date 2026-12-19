@@ -30,7 +30,7 @@ _DOT_STATE = {
     VmState.PAUSED: "paused",
     VmState.STARTING: "paused",
     VmState.STOPPING: "paused",
-    VmState.ERROR: "stopped",
+    VmState.ERROR: "error",
     VmState.STOPPED: "stopped",
 }
 
@@ -64,6 +64,8 @@ class VmRow(Gtk.ListBoxRow):
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         box.add_css_class("vm-row-inner")
         self._tile_slot = Gtk.Box()
+        self._tile_slot.set_hexpand(False)
+        self._tile_slot.set_vexpand(False)
         self._tile_slot.set_valign(Gtk.Align.CENTER)
         self._tile_slot.append(guest_tile(vm.name, vm.os_hint, 36))
         box.append(self._tile_slot)
@@ -79,16 +81,27 @@ class VmRow(Gtk.ListBoxRow):
         text.append(self.sub_label)
         box.append(text)
 
+        trailing = Gtk.Box()
+        trailing.set_size_request(26, 26)
+        trailing.set_hexpand(False)
+        trailing.set_vexpand(False)
+        trailing.set_halign(Gtk.Align.CENTER)
+        trailing.set_valign(Gtk.Align.CENTER)
+
         self._quick_btn = icon_button(
             "media-playback-start-symbolic", "row-quick-action", tooltip="Run VM"
         )
+        self._quick_btn.set_halign(Gtk.Align.CENTER)
         self._quick_btn.set_valign(Gtk.Align.CENTER)
         self._quick_btn.set_visible(False)
         self._quick_btn.connect("clicked", self._on_quick_clicked)
-        box.append(self._quick_btn)
+        trailing.append(self._quick_btn)
 
         self.dot = status_dot("stopped")
-        box.append(self.dot)
+        self.dot.set_hexpand(True)
+        self.dot.set_vexpand(True)
+        trailing.append(self.dot)
+        box.append(trailing)
         self.set_child(box)
 
         if on_action is not None:
@@ -215,15 +228,22 @@ class VmRow(Gtk.ListBoxRow):
 
     def set_state(self, state: VmState, detail: str = "") -> None:
         self.state = state
-        self.dot.remove_css_class("dot-running")
-        self.dot.remove_css_class("dot-paused")
-        self.dot.remove_css_class("dot-stopped")
+        for cls in ("dot-running", "dot-paused", "dot-stopped", "dot-error"):
+            self.dot.remove_css_class(cls)
         self.dot.add_css_class(f"dot-{_DOT_STATE[state]}")
+        is_error = state == VmState.ERROR
+        if is_error:
+            self.sub_label.add_css_class("vm-sub-error")
+        else:
+            self.sub_label.remove_css_class("vm-sub-error")
         parts = [_STATE_TEXT[state]]
         if state in (VmState.RUNNING, VmState.PAUSED, VmState.STOPPED, VmState.STARTING):
             parts.append(f"{self.vm.cpu.count} vCPU · {format_memory(self.vm.memory.mb)}")
-        if state == VmState.ERROR and detail:
-            parts.append(detail.splitlines()[0][:60])
+        if is_error and detail.strip():
+            parts.append(detail.strip().splitlines()[0])
+            self.sub_label.set_tooltip_text(detail.strip())
+        else:
+            self.sub_label.set_tooltip_text(None)
         self.sub_label.set_text(" · ".join(parts))
         self.update_property(
             [Gtk.AccessibleProperty.LABEL],
