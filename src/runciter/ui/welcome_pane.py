@@ -141,9 +141,10 @@ class WelcomePane(Gtk.ScrolledWindow):
         grid = Gtk.Grid()
         grid.set_column_homogeneous(True)
         grid.set_column_spacing(12)
+        grid.set_row_spacing(12)
 
-        for col, preset in enumerate(presets.PRESETS.values()):
-            grid.attach(self._build_template_card(preset), col, 0, 1, 1)
+        for idx, preset in enumerate(presets.PRESETS.values()):
+            grid.attach(self._build_template_card(preset), idx % 2, idx // 2, 1, 1)
 
         section.append(grid)
         return section

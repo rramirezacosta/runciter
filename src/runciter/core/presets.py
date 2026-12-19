@@ -29,6 +29,7 @@ class Preset:
     disk_gb: int
     disk_bus: str = "virtio"
     nic_model: str = "virtio-net-pci"
+    display_gl: str = "auto"
     experimental: bool = False
 
 
@@ -44,6 +45,19 @@ PRESETS: dict[str, Preset] = {
         cpus=2,
         memory_mb=4096,
         disk_gb=32,
+    ),
+    "freebsd": Preset(
+        id="freebsd",
+        label="FreeBSD",
+        description="UEFI, virtio disk & NIC, 2D display, 4 GB RAM, 2 vCPU, 32 GB disk.",
+        os_hint="freebsd",
+        firmware="uefi",
+        secure_boot=False,
+        tpm=False,
+        cpus=2,
+        memory_mb=4096,
+        disk_gb=32,
+        display_gl="off",
     ),
     "windows11": Preset(
         id="windows11",
@@ -113,6 +127,7 @@ def build_vm(
     vm.system.tpm = preset.tpm
     vm.cpu.count = cpus or preset.cpus
     vm.memory.mb = memory_mb or preset.memory_mb
+    vm.display.gl = preset.display_gl
     vm.disks = [DiskConfig(id="d0", path="disks/disk0.qcow2", bus=preset.disk_bus, boot_index=1)]
     if iso_path:
         vm.media = [MediaConfig(id="cd0", type="cdrom", path=iso_path, attached=True)]

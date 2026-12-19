@@ -26,6 +26,7 @@ if TYPE_CHECKING:
 
 _PRESET_ICONS = {
     "linux": "computer-symbolic",
+    "freebsd": "utilities-terminal-symbolic",
     "windows11": "emblem-system-symbolic",
     "generic": "drive-harddisk-symbolic",
 }
@@ -198,16 +199,18 @@ class NewVmWizard(Adw.Dialog):
             )
         )
 
-        cards = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        cards.set_homogeneous(True)
+        cards = Gtk.Grid()
+        cards.set_column_homogeneous(True)
+        cards.set_column_spacing(10)
+        cards.set_row_spacing(10)
         group: _PresetCard | None = None
         self.preset_cards: dict[str, _PresetCard] = {}
-        for preset in presets.PRESETS.values():
+        for idx, preset in enumerate(presets.PRESETS.values()):
             card = _PresetCard(preset, group)
             group = group or card
             card.connect("toggled", self._on_preset_toggled, preset.id)
             self.preset_cards[preset.id] = card
-            cards.append(card)
+            cards.attach(card, idx % 2, idx // 2, 1, 1)
         self.preset_cards[self.preset_id].set_active(True)
         page.append(cards)
 

@@ -4,7 +4,7 @@ from runciter.core import presets
 
 
 def test_presets_exist() -> None:
-    assert set(presets.PRESETS) == {"linux", "windows11", "generic"}
+    assert set(presets.PRESETS) == {"linux", "freebsd", "windows11", "generic"}
 
 
 def test_linux_preset_defaults() -> None:
@@ -27,6 +27,20 @@ def test_windows_preset_is_experimental_with_tpm() -> None:
     assert vm.memory.mb == 8192 and vm.cpu.count == 4
     assert vm.disks[0].bus == "nvme"
     assert vm.nics and vm.nics[0].model == "e1000e"
+
+
+def test_freebsd_preset_defaults() -> None:
+    from runciter.core import qemu_args
+
+    vm = presets.build_vm("FreeBSD 14", preset_id="freebsd")
+    assert vm.os_hint == "freebsd"
+    assert vm.system.firmware == "uefi"
+    assert not vm.system.secure_boot and not vm.system.tpm
+    assert vm.cpu.count == 2 and vm.memory.mb == 4096
+    assert vm.disks[0].bus == "virtio"
+    assert vm.nics and vm.nics[0].model == "virtio-net-pci"
+    assert vm.display.gl == "off"
+    assert qemu_args.effective_gl(vm, gl_supported=True) is False
 
 
 def test_iso_is_attached() -> None:
