@@ -494,7 +494,14 @@ class VmDetail(Gtk.Box):
         if nic.mode == "none":
             return "None"
         forward = ""
-        if nic.hostfwd:
+        if self.state in (VmState.RUNNING, VmState.PAUSED):
+            runtime_state = self.window.store.read_state(self.vm.id)
+            runtime_fwds = runtime_state.get("hostfwd")
+            if isinstance(runtime_fwds, list) and runtime_fwds:
+                first = runtime_fwds[0]
+                if isinstance(first, dict) and "host_port" in first and "guest_port" in first:
+                    forward = f" · {first['host_port']}→{first['guest_port']}"
+        if not forward and nic.hostfwd:
             rule = nic.hostfwd[0]
             forward = f" · {rule.host_port}→{rule.guest_port}"
         return f"User{forward}"

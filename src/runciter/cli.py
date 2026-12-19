@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 from runciter import __version__
-from runciter.core import host, os_detect, presets, storage, unattend, virtio
+from runciter.core import host, network, os_detect, presets, storage, unattend, virtio
 from runciter.core.events import StateChanged, VmState
 from runciter.core.manager import VmManager
 from runciter.core.models import ValidationError, VmConfig
@@ -224,6 +224,10 @@ def _cmd_create(args: argparse.Namespace) -> int:
         name=args.name,
         fallback=vm.os_hint,
     )
+    if vm.nics and vm.nics[0].mode == "user" and vm.nics[0].hostfwd:
+        used_ports = network.configured_host_ports(store.list_vms())
+        rule = vm.nics[0].hostfwd[0]
+        rule.host_port = network.pick_free_port(rule.proto, rule.host_port, reserved=used_ports)
 
     if getattr(args, "virtio_drivers", False):
         iso_path = asyncio.run(virtio.ensure_virtio_iso(store.paths))

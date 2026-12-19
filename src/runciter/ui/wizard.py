@@ -15,7 +15,7 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from runciter.core import host, os_detect, presets, storage, unattend, virtio  # noqa: E402
+from runciter.core import host, network, os_detect, presets, storage, unattend, virtio  # noqa: E402
 from runciter.i18n import _  # noqa: E402
 from runciter.ui.widgets import guest_tile, icon, label  # noqa: E402
 
@@ -799,6 +799,10 @@ class NewVmWizard(Adw.Dialog):
             return
 
         vm.os_hint = self._effective_os_hint()
+        if vm.nics and vm.nics[0].mode == "user" and vm.nics[0].hostfwd:
+            used_ports = network.configured_host_ports(self.window.store.list_vms())
+            rule = vm.nics[0].hostfwd[0]
+            rule.host_port = network.pick_free_port(rule.proto, rule.host_port, reserved=used_ports)
         disk = self._target_disk_path(vm.id)
         vm.disks[0].path = self.window.store.relative_path(vm, disk)
         if use_existing:

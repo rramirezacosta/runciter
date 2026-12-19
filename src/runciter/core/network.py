@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-from runciter.core.models import HostFwd, NicConfig
+import copy
+import socket
+from collections.abc import Iterable
+
+from runciter.core.models import HostFwd, NicConfig, VmConfig
 
 
 def hostfwd_args(rules: list[HostFwd]) -> list[str]:
@@ -32,3 +36,77 @@ def validate_ports(nics: list[NicConfig]) -> list[str]:
             else:
                 seen[key] = nic.id
     return problems
+
+
+def is_port_available(proto: str, port: int, host: str = "127.0.0.1") -> bool:
+    """True when `(host, port)` can be bound right now without `SO_REUSEADDR`."""
+    sock_type = socket.SOCK_DGRAM if proto == "udp" else socket.SOCK_STREAM
+    with socket.socket(socket.AF_INET, sock_type) as sock:
+        try:
+            sock.bind((host, port))
+        except OSError:
+            return False
+    return True
+
+
+def pick_free_port(
+    proto: str = "tcp",
+    start: int = 2222,
+    *,
+    reserved: set[tuple[str, int]] | None = None,
+    max_attempts: int = 200,
+) -> int:
+    """Find an available host port starting at `start`, skipping `reserved`."""
+    taken = reserved or set()
+    for offset in range(max_attempts):
+        candidate = start + offset
+        if candidate > 65535:
+            break
+        if (proto, candidate) in taken:
+            continue
+        if is_port_available(proto, candidate):
+            return candidate
+    # Fall back to an OS-assigned ephemeral port.
+    sock_type = socket.SOCK_DGRAM if proto == "udp" else socket.SOCK_STREAM
+    with socket.socket(socket.AF_INET, sock_type) as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
+
+
+def configured_host_ports(vms: Iterable[VmConfig]) -> set[tuple[str, int]]:
+    """Collect all `(proto, host_port)` pairs configured across `vms`."""
+    used: set[tuple[str, int]] = set()
+    for vm in vms:
+        for nic in vm.nics:
+            if nic.mode == "user":
+                for rule in nic.hostfwd:
+                    used.add((rule.proto, rule.host_port))
+    return used
+
+
+def resolve_runtime_hostfwds(
+    vm: VmConfig,
+) -> tuple[VmConfig, list[tuple[str, int, int, int]]]:
+    """Return a copy of `vm` with any busy hostfwd ports reassigned to free ports.
+
+    Returns `(effective_vm, remapped)` where each remapped tuple is
+    `(proto, requested_host_port, actual_host_port, guest_port)`.
+    """
+    effective = copy.deepcopy(vm)
+    reserved: set[tuple[str, int]] = set()
+    remapped: list[tuple[str, int, int, int]] = []
+
+    for nic in effective.nics:
+        if nic.mode != "user":
+            continue
+        for rule in nic.hostfwd:
+            key = (rule.proto, rule.host_port)
+            if key not in reserved and is_port_available(rule.proto, rule.host_port):
+                reserved.add(key)
+                continue
+            new_port = pick_free_port(rule.proto, rule.host_port + 1, reserved=reserved)
+            reserved.add((rule.proto, new_port))
+            remapped.append((rule.proto, rule.host_port, new_port, rule.guest_port))
+            rule.host_port = new_port
+
+    return effective, remapped

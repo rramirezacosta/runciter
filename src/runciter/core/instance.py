@@ -11,7 +11,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from runciter.core import host, qemu_args, secureboot, unattend, virtio
+from runciter.core import host, network, qemu_args, secureboot, unattend, virtio
 from runciter.core.display import PrivateBus
 from runciter.core.events import (
     ErrorEvent,
@@ -286,7 +286,16 @@ class VmInstance:
             serial=serial,
             extra_args=extra_args,
         )
-        argv = qemu_args.build_argv(vm, rpaths, options)
+        effective_vm, remapped = network.resolve_runtime_hostfwds(vm)
+        for proto, requested, actual, guest_port in remapped:
+            msg = (
+                f"host port {requested}/{proto} already in use; "
+                f"forwarding 127.0.0.1:{actual} -> guest:{guest_port}"
+            )
+            log.warning("VM %s: %s", vm.name, msg)
+            self.events.publish(LogLine(vm.id, msg))
+
+        argv = qemu_args.build_argv(effective_vm, rpaths, options)
         log.info("starting VM %s: %s", vm.name, " ".join(argv))
 
         qmp_path = runtime_dir / "qmp.sock"
@@ -332,6 +341,12 @@ class VmInstance:
         self._monitor_task = asyncio.create_task(self._monitor(), name=f"vm-monitor-{vm.id}")
         self._sampler = ProcessSampler(process.pid)
         self._sampler.start(self._on_sample)
+        active_hostfwd = [
+            rule.to_dict()
+            for nic in effective_vm.nics
+            if nic.mode == "user"
+            for rule in nic.hostfwd
+        ]
         self.store.write_state(
             vm.id,
             {
@@ -341,6 +356,7 @@ class VmInstance:
                 "display": display,
                 "gl": gl,
                 "qmp_path": str(runtime_dir / "qmp.sock"),
+                "hostfwd": active_hostfwd,
             },
         )
         self._set_state(VmState.RUNNING, f"{accel.upper()} · {'GL' if gl else 'CPU scanout'}")
