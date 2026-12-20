@@ -20,6 +20,12 @@ _DISPLAY_DEVICE = {
 
 _FIRMWARE_TIMEOUT = 0
 
+_WINDOWS_HYPERV_FLAGS = (
+    "hv_relaxed,hv_vapic,hv_spinlocks=0x1fff,hv_vpindex,hv_runtime,"
+    "hv_synic,hv_stimer,hv_reset,hv_time,hv_frequencies,"
+    "hv_reenlightenment,hv_tlbflush,hv_ipi"
+)
+
 
 @dataclass(frozen=True, slots=True)
 class RuntimePaths:
@@ -83,11 +89,16 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
         machine_arg += ",memory-backend=mem"
     argv += ["-machine", machine_arg]
     if options.accel == "kvm":
-        argv += ["-cpu", vm.cpu.model or "host"]
+        cpu_arg = vm.cpu.model or "host"
+        if arch == "x86_64" and vm.os_hint == "windows" and "hv_" not in cpu_arg:
+            cpu_arg = f"{cpu_arg},{_WINDOWS_HYPERV_FLAGS}"
+        argv += ["-cpu", cpu_arg]
     else:
         argv += ["-cpu", "max"]
-    argv += ["-smp", str(vm.cpu.count)]
+    argv += ["-smp", f"{vm.cpu.count},sockets=1,cores={vm.cpu.count},threads=1"]
     argv += ["-m", str(vm.memory.mb)]
+    if vm.os_hint == "windows":
+        argv += ["-rtc", "base=localtime,driftfix=slew"]
     if has_shares:
         argv += ["-object", f"memory-backend-memfd,id=mem,size={vm.memory.mb}M,share=on"]
 

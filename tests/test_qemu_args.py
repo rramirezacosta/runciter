@@ -233,3 +233,18 @@ def test_windows_unattend_and_virtio_cdroms(tmp_path: Path) -> None:
         assert f"{expected_dev},drive=cd0" in text
         assert f"id={virtio.VIRTIO_DEVICE_ID}" in text
         assert f"id={unattend.UNATTEND_DEVICE_ID}" in text
+
+
+def test_windows_x86_64_kvm_enables_hyperv_single_socket_and_rtc(tmp_path: Path) -> None:
+    vm = presets.build_vm("Win11", preset_id="windows11")
+    text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions(accel="kvm")))
+    assert "-cpu host,hv_relaxed,hv_vapic," in text
+    assert "hv_tlbflush,hv_ipi" in text
+    assert "-smp 4,sockets=1,cores=4,threads=1" in text
+    assert "-rtc base=localtime,driftfix=slew" in text
+
+    # Non-Windows VMs do not get Hyper-V flags or localtime RTC
+    linux_text = argv_text(build_argv(make_vm(), make_paths(tmp_path), LaunchOptions(accel="kvm")))
+    assert "hv_relaxed" not in linux_text
+    assert "-rtc" not in linux_text
+    assert "-smp 2,sockets=1,cores=2,threads=1" in linux_text
