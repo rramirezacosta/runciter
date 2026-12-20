@@ -236,6 +236,7 @@ def render_autounattend_xml(cfg: UnattendConfig) -> str:
     _sub(intl_pe, "InputLocale", locale)
     _sub(intl_pe, "SystemLocale", locale)
     _sub(intl_pe, "UILanguage", locale)
+    _sub(intl_pe, "UILanguageFallback", "en-US")
     _sub(intl_pe, "UserLocale", locale)
 
     setup = _component(pe, "Microsoft-Windows-Setup", win_arch)
@@ -366,6 +367,14 @@ def render_autounattend_xml(cfg: UnattendConfig) -> str:
         r"/v BypassNRO /t REG_DWORD /d 1 /f",
         "Allow local account during Windows 11 OOBE",
     )
+    _add_sync_command(
+        spec_sync,
+        2,
+        'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "'
+        'Get-NetAdapter -ErrorAction SilentlyContinue | '
+        'Disable-NetAdapter -Confirm:$false -ErrorAction SilentlyContinue"',
+        "Disable network adapters during OOBE to skip OOBEZDP",
+    )
 
     # -- Pass 3: oobeSystem -------------------------------------------------
     oobe_pass = ET.SubElement(root, "settings", {"pass": "oobeSystem"})
@@ -373,6 +382,7 @@ def render_autounattend_xml(cfg: UnattendConfig) -> str:
     _sub(intl_oobe, "InputLocale", locale)
     _sub(intl_oobe, "SystemLocale", locale)
     _sub(intl_oobe, "UILanguage", locale)
+    _sub(intl_oobe, "UILanguageFallback", "en-US")
     _sub(intl_oobe, "UserLocale", locale)
 
     shell_oobe = _component(oobe_pass, "Microsoft-Windows-Shell-Setup", win_arch)
@@ -404,11 +414,23 @@ def render_autounattend_xml(cfg: UnattendConfig) -> str:
         _sub(auto_pw, "Value", cfg.password)
         _sub(auto_pw, "PlainText", "true")
 
+    first_logon = _sub(shell_oobe, "FirstLogonCommands")
+    net_cmd = _sub(first_logon, "SynchronousCommand")
+    _wcm_action(net_cmd, "add")
+    _sub(net_cmd, "Order", "1")
+    _sub(net_cmd, "Description", "Re-enable network adapters after OOBE")
+    _sub(
+        net_cmd,
+        "CommandLine",
+        'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "'
+        'Get-NetAdapter -ErrorAction SilentlyContinue | '
+        'Enable-NetAdapter -Confirm:$false -ErrorAction SilentlyContinue"',
+    )
+
     if cfg.install_virtio_tools:
-        first_logon = _sub(shell_oobe, "FirstLogonCommands")
         cmd = _sub(first_logon, "SynchronousCommand")
         _wcm_action(cmd, "add")
-        _sub(cmd, "Order", "1")
+        _sub(cmd, "Order", "2")
         _sub(cmd, "Description", "Install VirtIO Windows guest tools")
         _sub(
             cmd,

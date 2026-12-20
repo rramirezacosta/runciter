@@ -44,14 +44,18 @@ def test_render_uefi_x86_64_xml_structure() -> None:
     # UEFI GPT partition layout targets PartitionID 3
     assert root.findtext(".//u:InstallTo/u:PartitionID", namespaces=NS) == "3"
 
-    # BypassNRO & LabConfig bypasses present
+    # BypassNRO, OOBEZDP network disable, & LabConfig bypasses present
     sync_paths = [el.text or "" for el in root.findall(".//u:RunSynchronousCommand/u:Path", NS)]
     assert any("BypassNRO" in p for p in sync_paths)
+    assert any("Disable-NetAdapter" in p for p in sync_paths)
     assert any("BypassTPMCheck" in p for p in sync_paths)
 
-    # FirstLogonCommands for VirtIO guest tools present
-    first_logon = root.findall(".//u:FirstLogonCommands/u:SynchronousCommand", NS)
-    assert len(first_logon) == 1
+    # FirstLogonCommands re-enables network and installs VirtIO guest tools
+    first_logon = root.findall(".//u:FirstLogonCommands/u:SynchronousCommand/u:CommandLine", NS)
+    first_logon_cmds = [el.text or "" for el in first_logon]
+    assert len(first_logon_cmds) == 2
+    assert "Enable-NetAdapter" in first_logon_cmds[0]
+    assert "runciter-firstlogon.ps1" in first_logon_cmds[1]
 
 
 def test_render_bios_arm64_no_virtio_no_bypass() -> None:
@@ -69,7 +73,9 @@ def test_render_bios_arm64_no_virtio_no_bypass() -> None:
     assert root.findtext(".//u:InstallTo/u:PartitionID", namespaces=NS) == "2"
     assert root.findtext(".//u:ComputerName", namespaces=NS) == "WIN-VM"
     assert root.find(".//u:AutoLogon", NS) is None
-    assert root.find(".//u:FirstLogonCommands", NS) is None
+    first_logon = root.findall(".//u:FirstLogonCommands/u:SynchronousCommand/u:CommandLine", NS)
+    assert len(first_logon) == 1
+    assert "Enable-NetAdapter" in (first_logon[0].text or "")
     comps = root.findall(".//u:component", NS)
     assert all(c.attrib["processorArchitecture"] == "arm64" for c in comps)
 
