@@ -121,3 +121,29 @@ def test_shared_dir_invalid_and_duplicate_tags_rejected() -> None:
     with pytest.raises(ValidationError) as info:
         vm.validate()
     assert any("share tags must be unique" in problem for problem in info.value.problems)
+
+
+def test_audio_config_roundtrip_and_validation() -> None:
+    vm = make_vm()
+    assert vm.audio.enabled is True
+    assert vm.audio.model == "hda"
+    assert vm.audio.microphone is False
+
+    # Backward compatibility: missing [audio] section gets defaults
+    raw = vm.to_dict()
+    del raw["audio"]
+    legacy = VmConfig.from_dict(raw)
+    assert legacy.audio.enabled is True
+    assert legacy.audio.model == "hda"
+    assert legacy.audio.microphone is False
+
+    vm.audio.model = "virtio"
+    vm.audio.microphone = True
+    vm.validate()
+    clone = VmConfig.from_dict(vm.to_dict())
+    assert clone.audio == vm.audio
+
+    vm.audio.model = "ac97"
+    with pytest.raises(ValidationError) as info:
+        vm.validate()
+    assert any("audio.model" in problem for problem in info.value.problems)

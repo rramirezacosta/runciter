@@ -25,6 +25,7 @@ def test_create_list_info(isolated_env: Path, capsys: pytest.CaptureFixture[str]
     assert main(["info", "Test VM"]) == 0
     info = capsys.readouterr().out
     assert "schema_version = 1" in info
+    assert "[audio]" in info
 
     assert main(["delete", "Test VM"]) == 0
     capsys.readouterr()

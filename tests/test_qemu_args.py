@@ -248,3 +248,32 @@ def test_windows_x86_64_kvm_enables_hyperv_single_socket_and_rtc(tmp_path: Path)
     assert "hv_relaxed" not in linux_text
     assert "-rtc" not in linux_text
     assert "-smp 2,sockets=1,cores=2,threads=1" in linux_text
+
+
+def test_audio_devices_and_backends(tmp_path: Path) -> None:
+    vm = make_vm()
+    # Default: HDA output-only (no mic)
+    text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions(audio_backend="pipewire")))
+    assert "-audiodev pipewire,id=snd0" in text
+    assert "-device ich9-intel-hda" in text
+    assert "-device hda-output,audiodev=snd0" in text
+    assert "hda-duplex" not in text
+
+    # Microphone enabled -> hda-duplex
+    vm.audio.microphone = True
+    text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions(audio_backend="pa")))
+    assert "-audiodev pa,id=snd0" in text
+    assert "-device hda-duplex,audiodev=snd0" in text
+
+    # VirtIO sound model
+    vm.audio.model = "virtio"
+    text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions(audio_backend="pipewire")))
+    assert "-audiodev pipewire,id=snd0" in text
+    assert "-device virtio-sound-pci,audiodev=snd0" in text
+    assert "ich9-intel-hda" not in text
+
+    # Audio disabled -> no audio flags at all
+    vm.audio.enabled = False
+    text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions(audio_backend="pipewire")))
+    assert "-audiodev" not in text
+    assert "snd0" not in text

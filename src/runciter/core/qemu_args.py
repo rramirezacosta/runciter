@@ -48,6 +48,7 @@ class LaunchOptions:
     accel: str = "kvm"  # "kvm" | "tcg"
     display: str = "dbus"  # "dbus" | "gtk" | "sdl" | "none"
     gl: bool = False
+    audio_backend: str = "none"  # "pipewire" | "pa" | "none"
     firmware: host.Firmware | None = None
     serial: str = "socket"  # "socket" | "stdio"
     extra_args: tuple[str, ...] = field(default_factory=tuple)
@@ -187,6 +188,15 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
         argv += ["-display", f"{options.display},gl=on" if options.gl else options.display]
     else:
         argv += ["-display", "none"]
+
+    # Audio
+    if vm.audio.enabled:
+        argv += ["-audiodev", f"{options.audio_backend},id=snd0"]
+        if vm.audio.model == "virtio":
+            argv += ["-device", "virtio-sound-pci,audiodev=snd0"]
+        else:
+            codec = "hda-duplex" if vm.audio.microphone else "hda-output"
+            argv += ["-device", "ich9-intel-hda", "-device", f"{codec},audiodev=snd0"]
 
     # Network
     if vm.nics:

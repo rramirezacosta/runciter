@@ -2,7 +2,7 @@
   "name": "qemu",
   "buildsystem": "simple",
   "build-commands": [
-    "./configure --prefix=${FLATPAK_DEST} --target-list=x86_64-softmmu --enable-kvm --enable-dbus-display --enable-opengl --enable-virglrenderer --enable-slirp --disable-gtk --disable-sdl --disable-spice --disable-spice-protocol --disable-vnc --disable-docs --disable-guest-agent --disable-pipewire --disable-fdt --disable-werror",
+    "./configure --prefix=${FLATPAK_DEST} --target-list=x86_64-softmmu --enable-kvm --enable-dbus-display --enable-opengl --enable-virglrenderer --enable-slirp --enable-pa --disable-gtk --disable-sdl --disable-spice --disable-spice-protocol --disable-vnc --disable-docs --disable-guest-agent --disable-pipewire --disable-fdt --disable-werror",
     "ninja -C build -j ${FLATPAK_BUILDER_N_JOBS}",
     "ninja -C build install"
   ],

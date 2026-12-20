@@ -19,6 +19,7 @@ ARCHES = ("x86_64", "aarch64")
 MACHINES = {"x86_64": "q35", "aarch64": "virt"}
 FIRMWARE_KINDS = ("bios", "uefi")
 GL_MODES = ("auto", "on", "off")
+AUDIO_MODELS = ("hda", "virtio")
 DISK_FORMATS = ("qcow2", "raw")
 DISK_BUSES = ("virtio", "nvme", "sata")
 NIC_MODES = ("user", "none")
@@ -161,6 +162,35 @@ class DisplayConfig:
             gl=str(data.get("gl", "auto")),
             width=int(data.get("width", 1920)),
             height=int(data.get("height", 1080)),
+        )
+
+
+@dataclass(slots=True)
+class AudioConfig:
+    enabled: bool = True
+    model: str = "hda"
+    microphone: bool = False
+
+    def validate(self, problems: list[str]) -> None:
+        _require(
+            self.model in AUDIO_MODELS,
+            problems,
+            f"audio.model must be one of {AUDIO_MODELS}",
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "enabled": self.enabled,
+            "model": self.model,
+            "microphone": self.microphone,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> AudioConfig:
+        return cls(
+            enabled=bool(data.get("enabled", True)),
+            model=str(data.get("model", "hda")),
+            microphone=bool(data.get("microphone", False)),
         )
 
 
@@ -393,6 +423,7 @@ class VmConfig:
     cpu: CpuConfig = field(default_factory=CpuConfig)
     memory: MemoryConfig = field(default_factory=MemoryConfig)
     display: DisplayConfig = field(default_factory=DisplayConfig)
+    audio: AudioConfig = field(default_factory=AudioConfig)
     power: PowerConfig = field(default_factory=PowerConfig)
     disks: list[DiskConfig] = field(default_factory=list)
     media: list[MediaConfig] = field(default_factory=list)
@@ -429,6 +460,7 @@ class VmConfig:
         self.cpu.validate(problems)
         self.memory.validate(problems)
         self.display.validate(problems)
+        self.audio.validate(problems)
         self.power.validate(problems)
         _require(bool(self.disks), problems, "at least one disk is required")
         disk_ids = [disk.id for disk in self.disks]
@@ -466,6 +498,7 @@ class VmConfig:
             "cpu": self.cpu.to_dict(),
             "memory": self.memory.to_dict(),
             "display": self.display.to_dict(),
+            "audio": self.audio.to_dict(),
             "power": self.power.to_dict(),
             "disks": [disk.to_dict() for disk in self.disks],
             "media": [item.to_dict() for item in self.media],
@@ -490,6 +523,7 @@ class VmConfig:
             cpu=CpuConfig.from_dict(data.get("cpu", {})),
             memory=MemoryConfig.from_dict(data.get("memory", {})),
             display=DisplayConfig.from_dict(data.get("display", {})),
+            audio=AudioConfig.from_dict(data.get("audio", {})),
             power=PowerConfig.from_dict(data.get("power", {})),
             disks=[DiskConfig.from_dict(item) for item in data.get("disks", [])],
             media=[MediaConfig.from_dict(item) for item in data.get("media", [])],

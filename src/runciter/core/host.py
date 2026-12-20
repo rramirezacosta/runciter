@@ -161,6 +161,81 @@ def dbus_display_available(arch: str | None = None) -> bool:
     return "dbus" in qemu_displays(binary)
 
 
+@functools.lru_cache(maxsize=8)
+def qemu_audio_backends(binary: str | None) -> frozenset[str]:
+    """Return the set of audio backends supported by `binary` (`-audiodev help`)."""
+    if not binary:
+        return frozenset()
+    try:
+        result = subprocess.run(
+            [binary, "-audiodev", "help"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return frozenset()
+    return parse_audio_help(result.stdout)
+
+
+def parse_audio_help(output: str) -> frozenset[str]:
+    """Parse `qemu-system-* -audiodev help` output into driver names."""
+    drivers: set[str] = set()
+    in_list = False
+    for raw in output.splitlines():
+        line = raw.strip()
+        if not in_list:
+            if line.lower().startswith("available audio driver"):
+                in_list = True
+            continue
+        if not line:
+            break
+        drivers.add(line)
+    return frozenset(drivers)
+
+
+def _pipewire_socket_available() -> bool:
+    if os.environ.get("PIPEWIRE_REMOTE", "").strip():
+        return True
+    runtime = os.environ.get("XDG_RUNTIME_DIR", "").strip()
+    if not runtime:
+        return False
+    return (Path(runtime) / "pipewire-0").exists()
+
+
+def _pulse_socket_available() -> bool:
+    if os.environ.get("PULSE_SERVER", "").strip():
+        return True
+    runtime = os.environ.get("XDG_RUNTIME_DIR", "").strip()
+    if not runtime:
+        return False
+    return (Path(runtime) / "pulse" / "native").exists()
+
+
+def preferred_audio_backend(binary: str | None) -> str:
+    """Choose the best usable QEMU `-audiodev` backend for the current session.
+
+    Inside Flatpak, prefer PulseAudio (`--socket=pulseaudio`, served by PipeWire
+    or PulseAudio on the host). Outside Flatpak, prefer native PipeWire when its
+    runtime socket is present, then PulseAudio, falling back to `none` when no
+    audio server is reachable (e.g. headless/CI environments).
+    """
+    supported = qemu_audio_backends(binary)
+    if not supported:
+        return "none"
+    in_flatpak = bool(os.environ.get("FLATPAK_ID", "").strip())
+    order = ("pa", "pipewire") if in_flatpak else ("pipewire", "pa")
+    for backend in order:
+        if backend not in supported:
+            continue
+        if backend == "pipewire" and _pipewire_socket_available():
+            return "pipewire"
+        if backend == "pa" and _pulse_socket_available():
+            return "pa"
+    return "none"
+
+
 _TYPELIB_DIRS = (
     "/app/lib/girepository-1.0",
     "/app/lib64/girepository-1.0",

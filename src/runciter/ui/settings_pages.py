@@ -1269,7 +1269,7 @@ class NetworkPage(SettingsPage):
 
 
 class DisplayPage(SettingsPage):
-    title = "Display"
+    title = "Display & Audio"
     icon_name = "video-display-symbolic"
 
     def build(self) -> None:
@@ -1312,11 +1312,65 @@ class DisplayPage(SettingsPage):
         res_row.add_suffix(presets_box)
         graphics.add(res_row)
         self._locked.append(res_row)
+
+        audio = self.group("Audio")
+        self._audio_enabled_row = self.switch(
+            audio,
+            _("Enable audio"),
+            _("Route guest sound output to the host audio server"),
+            self.vm.audio.enabled,
+            self._on_audio_enabled,
+        )
+        self._audio_model_row = self.combo(
+            audio,
+            _("Audio device"),
+            [_("Intel HDA (recommended)"), _("VirtIO Sound")],
+            {"hda": 0, "virtio": 1}.get(self.vm.audio.model, 0),
+            self._on_audio_model,
+            subtitle=_("Intel HDA works out of the box on Linux, Windows and FreeBSD"),
+        )
+        self._audio_mic_row = self.switch(
+            audio,
+            _("Microphone input"),
+            _("Allow guest access to the host microphone (Intel HDA duplex)"),
+            self.vm.audio.microphone,
+            lambda value: setattr(self.vm.audio, "microphone", value),
+        )
+        self._sync_audio_sensitivity()
+
         info = self.group("Details")
         device = "virtio-vga-gl" if self.vm.system.arch == "x86_64" else "virtio-gpu-gl-pci"
         info.add(self.action("Display device", device))
         info.add(self.action("Console connection", "QEMU D-Bus display + libmks"))
+        binary = host.find_qemu_binary(self.vm.system.arch)
+        audio_backend = host.preferred_audio_backend(binary)
+        backend_labels = {
+            "pipewire": _("PipeWire"),
+            "pa": _("PulseAudio"),
+            "none": _("Unavailable (no host audio backend)"),
+        }
+        info.add(
+            self.action(_("Host audio backend"), backend_labels.get(audio_backend, audio_backend))
+        )
         info.add(self.action("Changes apply", "On the next VM start"))
+
+    def _on_audio_enabled(self, enabled: bool) -> None:
+        self.vm.audio.enabled = enabled
+        self._sync_audio_sensitivity()
+
+    def _on_audio_model(self, index: int) -> None:
+        self.vm.audio.model = ("hda", "virtio")[index]
+        self._sync_audio_sensitivity()
+
+    def _sync_audio_sensitivity(self) -> None:
+        unlocked = not self.dialog.running
+        audio_on = self.vm.audio.enabled
+        self._audio_model_row.set_sensitive(unlocked and audio_on)
+        self._audio_mic_row.set_sensitive(unlocked and audio_on and self.vm.audio.model == "hda")
+
+    def on_lock_changed(self) -> None:
+        super().on_lock_changed()
+        self._sync_audio_sensitivity()
 
     def _apply_resolution(self, width: int, height: int) -> None:
         self._width_row.set_value(width)

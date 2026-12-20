@@ -41,6 +41,8 @@ RUN dnf -y install --setopt=install_weak_deps=False \
         python3-cairo \
         python3-gobject \
         python3-pip \
+        qemu-audio-pa \
+        qemu-audio-pipewire \
         qemu-common \
         qemu-device-display-virtio-gpu \
         qemu-device-display-virtio-gpu-gl \

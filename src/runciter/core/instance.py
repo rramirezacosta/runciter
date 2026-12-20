@@ -319,6 +319,11 @@ class VmInstance:
             tpm_socket=tpm_socket,
             share_sockets=share_sockets,
         )
+        audio_backend = (
+            host.preferred_audio_backend(binary)
+            if vm.audio.enabled and display != "none"
+            else "none"
+        )
         qemu_data_dir_env = os.environ.get("RUNCITER_QEMU_DATA_DIR")
         options = qemu_args.LaunchOptions(
             qemu_binary=binary,
@@ -326,6 +331,7 @@ class VmInstance:
             accel=accel,
             display=display,
             gl=gl,
+            audio_backend=audio_backend,
             firmware=firmware,
             serial=serial,
             extra_args=extra_args,

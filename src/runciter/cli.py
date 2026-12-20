@@ -17,7 +17,7 @@ from runciter import __version__
 from runciter.core import host, network, os_detect, presets, storage, unattend, virtio, virtiofs
 from runciter.core.events import StateChanged, VmState
 from runciter.core.manager import VmManager
-from runciter.core.models import SharedDirConfig, ValidationError, VmConfig
+from runciter.core.models import AUDIO_MODELS, SharedDirConfig, ValidationError, VmConfig
 from runciter.core.store import Store
 
 
@@ -77,6 +77,22 @@ def build_parser() -> argparse.ArgumentParser:
         default=[],
         metavar="PATH[:TAG][:ro]",
         help="share a host directory with the VM via virtiofs (repeatable)",
+    )
+    p_create.add_argument(
+        "--no-audio",
+        action="store_true",
+        help="disable the virtual audio device",
+    )
+    p_create.add_argument(
+        "--audio-model",
+        choices=AUDIO_MODELS,
+        default=None,
+        help="virtual audio device model (hda or virtio)",
+    )
+    p_create.add_argument(
+        "--microphone",
+        action="store_true",
+        help="enable guest microphone input (Intel HDA duplex)",
     )
     p_create.set_defaults(func=_cmd_create)
 
@@ -254,6 +270,13 @@ def _cmd_create(args: argparse.Namespace) -> int:
         used_ports = network.configured_host_ports(store.list_vms())
         rule = vm.nics[0].hostfwd[0]
         rule.host_port = network.pick_free_port(rule.proto, rule.host_port, reserved=used_ports)
+
+    if getattr(args, "no_audio", False):
+        vm.audio.enabled = False
+    if getattr(args, "audio_model", None):
+        vm.audio.model = args.audio_model
+    if getattr(args, "microphone", False):
+        vm.audio.microphone = True
 
     if getattr(args, "virtio_drivers", False):
         iso_path = asyncio.run(virtio.ensure_virtio_iso(store.paths))

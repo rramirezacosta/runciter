@@ -83,3 +83,36 @@ def test_parse_display_help() -> None:
         "Some display backends support suboptions...\n"
     )
     assert host.parse_display_help(sample) == frozenset({"none", "gtk", "sdl", "dbus"})
+
+
+def test_parse_audio_help() -> None:
+    sample = "Available audio drivers:\nnone\nalsa\npa\npipewire\n\n"
+    assert host.parse_audio_help(sample) == frozenset({"none", "alsa", "pa", "pipewire"})
+
+
+def test_preferred_audio_backend(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(
+        host,
+        "qemu_audio_backends",
+        lambda _bin: frozenset({"none", "pa", "pipewire"}),
+    )
+    monkeypatch.delenv("FLATPAK_ID", raising=False)
+    monkeypatch.delenv("PIPEWIRE_REMOTE", raising=False)
+    monkeypatch.delenv("PULSE_SERVER", raising=False)
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path))
+
+    # No audio sockets present -> safe fallback to none
+    assert host.preferred_audio_backend("/usr/bin/qemu") == "none"
+
+    # PulseAudio socket only -> pa
+    (tmp_path / "pulse").mkdir()
+    (tmp_path / "pulse" / "native").write_text("")
+    assert host.preferred_audio_backend("/usr/bin/qemu") == "pa"
+
+    # PipeWire socket present -> prefers pipewire outside Flatpak
+    (tmp_path / "pipewire-0").write_text("")
+    assert host.preferred_audio_backend("/usr/bin/qemu") == "pipewire"
+
+    # Inside Flatpak -> prefers pa (--socket=pulseaudio)
+    monkeypatch.setenv("FLATPAK_ID", "io.github.rramirezacosta.runciter")
+    assert host.preferred_audio_backend("/usr/bin/qemu") == "pa"
