@@ -187,10 +187,10 @@ def libmks_available() -> bool:
     if not any((directory / "Mks-1.typelib").is_file() for directory in search_dirs):
         return False
     try:
-        import gi  # type: ignore[import-untyped]
+        import gi
 
         gi.require_version("Mks", "1")
-        from gi.repository import Mks  # type: ignore[import-untyped]
+        from gi.repository import Mks
     except (ImportError, ValueError):
         return False
     return hasattr(Mks, "DBusTransport")
