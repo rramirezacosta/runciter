@@ -520,9 +520,7 @@ class ConsoleView(Gtk.Box):
                     GLib.source_remove(self._fs_hide_source)
                     self._fs_hide_source = 0
             elif not self._fs_hide_source:
-                self._fs_hide_source = GLib.timeout_add(
-                    self._FS_HIDE_DELAY_MS, self._hide_fs_hud
-                )
+                self._fs_hide_source = GLib.timeout_add(self._FS_HIDE_DELAY_MS, self._hide_fs_hud)
         elif self._fs_show_source and y > self._FS_CANCEL_Y:
             GLib.source_remove(self._fs_show_source)
             self._fs_show_source = 0
@@ -538,9 +536,7 @@ class ConsoleView(Gtk.Box):
             GLib.source_remove(self._fs_show_source)
             self._fs_show_source = 0
         if self._fs_revealer.get_reveal_child() and not self._fs_hide_source:
-            self._fs_hide_source = GLib.timeout_add(
-                self._FS_HIDE_DELAY_MS, self._hide_fs_hud
-            )
+            self._fs_hide_source = GLib.timeout_add(self._FS_HIDE_DELAY_MS, self._hide_fs_hud)
 
     def _reveal_fs_hud(self) -> bool:
         self._fs_show_source = 0

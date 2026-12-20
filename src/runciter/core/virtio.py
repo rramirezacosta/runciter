@@ -20,8 +20,7 @@ from runciter.core.store import Paths
 log = logging.getLogger(__name__)
 
 VIRTIO_WIN_URL = (
-    "https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/"
-    "stable-virtio/virtio-win.iso"
+    "https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/stable-virtio/virtio-win.iso"
 )
 VIRTIO_WIN_FILENAME = "virtio-win.iso"
 VIRTIO_MEDIA_ID = "virtio-win"
@@ -142,9 +141,7 @@ async def download_virtio_iso(
 ) -> Path:
     """Download `virtio-win.iso` into `paths.data_dir / 'drivers'` atomically."""
     dest = cached_iso_path(paths)
-    return await asyncio.to_thread(
-        _download_sync, dest, url, on_progress, cancel_event, timeout
-    )
+    return await asyncio.to_thread(_download_sync, dest, url, on_progress, cancel_event, timeout)
 
 
 async def ensure_virtio_iso(

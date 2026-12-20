@@ -95,9 +95,7 @@ class VmManager:
     ) -> None:
         await self.instance(vm_id).insert_cdrom(iso_path, device_id=device_id)
 
-    async def eject_cdrom(
-        self, vm_id: str, *, device_id: str = virtio.VIRTIO_DEVICE_ID
-    ) -> None:
+    async def eject_cdrom(self, vm_id: str, *, device_id: str = virtio.VIRTIO_DEVICE_ID) -> None:
         await self.instance(vm_id).eject_cdrom(device_id=device_id)
 
     async def shutdown_all(self) -> None:

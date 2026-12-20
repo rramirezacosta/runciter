@@ -571,9 +571,7 @@ class VmInstance:
         """Start one virtiofsd daemon per enabled share and wait for its socket."""
         binary = host.find_virtiofsd()
         if binary is None:
-            raise VmError(
-                "virtiofsd not found (install virtiofsd or set RUNCITER_VIRTIOFSD)"
-            )
+            raise VmError("virtiofsd not found (install virtiofsd or set RUNCITER_VIRTIOFSD)")
         resolved_dirs: list[tuple[SharedDirConfig, Path]] = []
         for share in shares:
             resolved = Path(share.path).expanduser()
