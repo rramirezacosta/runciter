@@ -18,19 +18,25 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 from runciter.core import host, network, os_detect, presets, storage, unattend, virtio, virtiofs  # noqa: E402
 from runciter.core.models import SharedDirConfig  # noqa: E402
 from runciter.i18n import _  # noqa: E402
-from runciter.ui.widgets import guest_tile, icon, label  # noqa: E402
+from runciter.ui.widgets import guest_tile, icon, label, text_pill  # noqa: E402
 
 log = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     from runciter.ui.main_window import MainWindow
 
-_PRESET_ICONS = {
-    "linux": "computer-symbolic",
-    "freebsd": "utilities-terminal-symbolic",
-    "windows11": "emblem-system-symbolic",
-    "generic": "drive-harddisk-symbolic",
+_PRESET_TRAITS = {
+    "linux": "UEFI · VirtIO · 3D GL",
+    "freebsd": "UEFI · VirtIO · 2D display",
+    "windows11": "UEFI · Secure Boot · vTPM · NVMe",
+    "generic": "UEFI · Standard hardware",
 }
+
+_STEP_NAMES = (
+    "System",
+    "Hardware",
+    "Summary",
+)
 
 
 class _PresetCard(Gtk.ToggleButton):
@@ -40,30 +46,63 @@ class _PresetCard(Gtk.ToggleButton):
         if group is not None:
             self.set_group(group)
         self.add_css_class("preset-card")
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        box.set_margin_top(14)
-        box.set_margin_bottom(14)
-        box.set_margin_start(12)
-        box.set_margin_end(12)
-        badge = Gtk.Box()
-        badge.add_css_class("icon-badge")
-        badge.set_halign(Gtk.Align.CENTER)
-        badge.append(icon(_PRESET_ICONS.get(preset.id, "computer-symbolic"), 18))
-        box.append(badge)
-        title = label(preset.label, "preset-title", xalign=0.5)
-        title.set_halign(Gtk.Align.CENTER)
-        box.append(title)
-        desc = label(preset.description, "preset-desc", xalign=0.5)
-        desc.set_halign(Gtk.Align.CENTER)
-        desc.set_justify(Gtk.Justification.CENTER)
-        desc.set_wrap(True)
-        desc.set_max_width_chars(22)
-        box.append(desc)
+        self.set_hexpand(True)
+        self.set_tooltip_text(preset.description)
+
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        body.set_hexpand(True)
+        body.set_halign(Gtk.Align.FILL)
+        body.set_margin_top(14)
+        body.set_margin_bottom(14)
+        body.set_margin_start(14)
+        body.set_margin_end(14)
+
+        top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        top.set_hexpand(True)
+        tile = guest_tile(preset.label, preset.os_hint, 36)
+        tile.set_hexpand(False)
+        tile.set_vexpand(False)
+        tile.set_halign(Gtk.Align.START)
+        tile.set_valign(Gtk.Align.CENTER)
+        top.append(tile)
+
+        spacer = Gtk.Box()
+        spacer.set_hexpand(True)
+        top.append(spacer)
+
         if preset.experimental:
-            exp = label(_("Experimental"), "preset-experimental", xalign=0.5)
-            exp.set_halign(Gtk.Align.CENTER)
-            box.append(exp)
-        self.set_child(box)
+            exp_pill = text_pill(_("Experimental"), "pill-experimental")
+            exp_pill.set_valign(Gtk.Align.CENTER)
+            top.append(exp_pill)
+
+        check = Gtk.Box()
+        check.add_css_class("preset-check")
+        check.set_hexpand(False)
+        check.set_vexpand(False)
+        check.set_halign(Gtk.Align.END)
+        check.set_valign(Gtk.Align.CENTER)
+        check_icon = icon("object-select-symbolic", 12, "preset-check-icon")
+        check_icon.set_halign(Gtk.Align.CENTER)
+        check_icon.set_valign(Gtk.Align.CENTER)
+        check_icon.set_hexpand(True)
+        check_icon.set_vexpand(True)
+        check.append(check_icon)
+        top.append(check)
+        body.append(top)
+
+        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+        text_box.append(label(preset.label, "preset-title"))
+        traits = _PRESET_TRAITS.get(preset.id, preset.description)
+        desc = label(traits, "preset-desc")
+        desc.set_wrap(True)
+        text_box.append(desc)
+        body.append(text_box)
+
+        ram_gb = preset.memory_mb // 1024
+        specs = f"{ram_gb} GB RAM · {preset.cpus} vCPU · {preset.disk_gb} GB"
+        body.append(label(specs, "preset-specs"))
+
+        self.set_child(body)
 
 
 class NewVmWizard(Adw.Dialog):
@@ -96,15 +135,17 @@ class NewVmWizard(Adw.Dialog):
 
         toolbar = Adw.ToolbarView()
         header = Adw.HeaderBar()
+        header.add_css_class("wizard-header")
         self._header_title = Adw.WindowTitle(
             title=_("New Virtual Machine"), subtitle=_("Step 1 of 3")
         )
         header.set_title_widget(self._header_title)
-        self.back_button = Gtk.Button(label="Back")
-        self.back_button.add_css_class("pill-button")
+        self.back_button = Gtk.Button(label=_("Back"))
+        self.back_button.add_css_class("small-button")
         self.back_button.connect("clicked", lambda *_: self._go(-1))
-        self.next_button = Gtk.Button(label="Next")
+        self.next_button = Gtk.Button(label=_("Next"))
         self.next_button.add_css_class("primary-button")
+        self.next_button.add_css_class("wizard-next-button")
         self.next_button.connect("clicked", lambda *_: self._go(1))
         header.pack_start(self.back_button)
         header.pack_end(self.next_button)
@@ -112,26 +153,38 @@ class NewVmWizard(Adw.Dialog):
 
         content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
 
-        self._step_dots: list[Gtk.Box] = []
-        dots_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        dots_row.set_halign(Gtk.Align.CENTER)
-        dots_row.set_margin_top(6)
-        dots_row.set_margin_bottom(4)
-        for _index in range(3):
-            dot = Gtk.Box()
-            dot.add_css_class("step-dot")
-            self._step_dots.append(dot)
-            dots_row.append(dot)
-        content_box.append(dots_row)
+        self._step_pills: list[Gtk.Box] = []
+        stepper = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        stepper.add_css_class("wizard-stepper")
+        stepper.set_halign(Gtk.Align.CENTER)
+        stepper.set_margin_top(6)
+        stepper.set_margin_bottom(8)
+        for index, step_name in enumerate(_STEP_NAMES):
+            pill = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+            pill.add_css_class("step-pill")
+            num = Gtk.Label(label=str(index + 1))
+            num.add_css_class("step-pill-num")
+            num.set_halign(Gtk.Align.CENTER)
+            num.set_valign(Gtk.Align.CENTER)
+            pill.append(num)
+            pill.append(label(_(step_name), "step-pill-label"))
+            self._step_pills.append(pill)
+            stepper.append(pill)
+            if index < len(_STEP_NAMES) - 1:
+                sep = Gtk.Box()
+                sep.add_css_class("step-connector")
+                sep.set_valign(Gtk.Align.CENTER)
+                stepper.append(sep)
+        content_box.append(stepper)
 
         self.stack = Gtk.Stack()
         self.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT)
         self.stack.set_transition_duration(200)
         self.stack.set_vexpand(True)
-        self.stack.set_margin_top(8)
-        self.stack.set_margin_bottom(16)
-        self.stack.set_margin_start(16)
-        self.stack.set_margin_end(16)
+        self.stack.set_margin_top(6)
+        self.stack.set_margin_bottom(18)
+        self.stack.set_margin_start(20)
+        self.stack.set_margin_end(20)
         self.pages = [self._page_os(), self._page_hardware(), self._page_summary()]
         for index, page in enumerate(self.pages):
             self.stack.add_named(page, f"page-{index}")
@@ -193,19 +246,21 @@ class NewVmWizard(Adw.Dialog):
     # -- pages -------------------------------------------------------------
 
     def _page_os(self) -> Gtk.Widget:
-        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
-        page.append(label(_("What are you installing?"), "wizard-title"))
-        page.append(
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
+        heading = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        heading.append(label(_("What are you installing?"), "wizard-title"))
+        heading.append(
             label(
                 _("Pick a template; you can fine-tune hardware on the next page."),
                 "wizard-sub",
             )
         )
+        page.append(heading)
 
         cards = Gtk.Grid()
         cards.set_column_homogeneous(True)
-        cards.set_column_spacing(10)
-        cards.set_row_spacing(10)
+        cards.set_column_spacing(12)
+        cards.set_row_spacing(12)
         group: _PresetCard | None = None
         self.preset_cards: dict[str, _PresetCard] = {}
         for idx, preset in enumerate(presets.PRESETS.values()):
@@ -223,8 +278,23 @@ class NewVmWizard(Adw.Dialog):
         self.iso_row = Adw.ActionRow()
         self.iso_row.set_title(_("No ISO selected"))
         self.iso_row.set_subtitle(_("Choose or drop an ISO/IMG file here, or install later."))
-        browse = Gtk.Button(label="Choose…")
-        browse.add_css_class("pill-button")
+        iso_badge = Gtk.Box()
+        iso_badge.add_css_class("icon-badge")
+        iso_badge.add_css_class("icon-badge-muted")
+        iso_badge.set_hexpand(False)
+        iso_badge.set_vexpand(False)
+        iso_badge.set_halign(Gtk.Align.START)
+        iso_badge.set_valign(Gtk.Align.CENTER)
+        iso_badge.set_size_request(32, 32)
+        iso_glyph = icon("media-optical-symbolic", 16)
+        iso_glyph.set_halign(Gtk.Align.CENTER)
+        iso_glyph.set_valign(Gtk.Align.CENTER)
+        iso_glyph.set_hexpand(True)
+        iso_glyph.set_vexpand(True)
+        iso_badge.append(iso_glyph)
+        self.iso_row.add_prefix(iso_badge)
+        browse = Gtk.Button(label=_("Choose…"))
+        browse.add_css_class("small-button")
         browse.set_valign(Gtk.Align.CENTER)
         browse.connect("clicked", lambda *_: self._choose_iso())
         self.iso_row.add_suffix(browse)
@@ -289,9 +359,13 @@ class NewVmWizard(Adw.Dialog):
         return scrolled
 
     def _page_hardware(self) -> Gtk.Widget:
-        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
-        page.append(label(_("Hardware"), "wizard-title"))
-        page.append(label(_("You can change all of this later in the VM settings."), "wizard-sub"))
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
+        heading = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        heading.append(label(_("Hardware"), "wizard-title"))
+        heading.append(
+            label(_("You can change all of this later in the VM settings."), "wizard-sub")
+        )
+        page.append(heading)
 
         host_cpus = host.host_cpu_count()
         host_ram_mb = host.host_memory_mb()
@@ -352,12 +426,12 @@ class NewVmWizard(Adw.Dialog):
         storage_group.add(self.disk_row)
 
         self.disk_location_row = Adw.ActionRow(title=_("Disk location"))
-        self._disk_reset_btn = Gtk.Button(label="Default")
-        self._disk_reset_btn.add_css_class("pill-button")
+        self._disk_reset_btn = Gtk.Button(label=_("Default"))
+        self._disk_reset_btn.add_css_class("small-button")
         self._disk_reset_btn.set_valign(Gtk.Align.CENTER)
         self._disk_reset_btn.connect("clicked", lambda *_: self._set_disk_dir(None))
-        disk_dir_btn = Gtk.Button(label="Choose…")
-        disk_dir_btn.add_css_class("pill-button")
+        disk_dir_btn = Gtk.Button(label=_("Choose…"))
+        disk_dir_btn.add_css_class("small-button")
         disk_dir_btn.set_valign(Gtk.Align.CENTER)
         disk_dir_btn.connect("clicked", lambda *_: self._choose_disk_dir())
         self.disk_location_row.add_suffix(self._disk_reset_btn)
@@ -368,8 +442,8 @@ class NewVmWizard(Adw.Dialog):
             title=_("No disk image selected"),
             subtitle=_("Choose an existing .qcow2, .raw, or .img file"),
         )
-        existing_btn = Gtk.Button(label="Choose…")
-        existing_btn.add_css_class("pill-button")
+        existing_btn = Gtk.Button(label=_("Choose…"))
+        existing_btn.add_css_class("small-button")
         existing_btn.set_valign(Gtk.Align.CENTER)
         existing_btn.connect("clicked", lambda *_: self._choose_existing_disk())
         self.existing_disk_row.add_suffix(existing_btn)
@@ -383,7 +457,7 @@ class NewVmWizard(Adw.Dialog):
             description=_("Optional host folders exposed to the guest via virtiofs."),
         )
         add_share_btn = Gtk.Button(label=_("Add Folder…"))
-        add_share_btn.add_css_class("pill-button")
+        add_share_btn.add_css_class("small-button")
         add_share_btn.set_valign(Gtk.Align.CENTER)
         add_share_btn.connect("clicked", lambda *_: self._choose_share_dir())
         self.shares_group.set_header_suffix(add_share_btn)
@@ -396,9 +470,11 @@ class NewVmWizard(Adw.Dialog):
         return scrolled
 
     def _page_summary(self) -> Gtk.Widget:
-        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
-        page.append(label(_("Summary"), "wizard-title"))
-        page.append(label(_("Review and create the VM."), "wizard-sub"))
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
+        heading = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        heading.append(label(_("Summary"), "wizard-title"))
+        heading.append(label(_("Review and create the VM."), "wizard-sub"))
+        page.append(heading)
         self.summary_group = Adw.PreferencesGroup()
         self.summary_name = Adw.ActionRow()
         self.summary_name.set_title(_("Name"))
@@ -691,14 +767,20 @@ class NewVmWizard(Adw.Dialog):
             self.next_button.grab_focus()
 
     def _refresh_nav(self) -> None:
+        self.back_button.set_visible(self._page > 0)
         self.back_button.set_sensitive(self._page > 0)
-        self.next_button.set_label("Create" if self._page == len(self.pages) - 1 else "Next")
+        self.next_button.set_label(_("Create") if self._page == len(self.pages) - 1 else _("Next"))
         self._header_title.set_subtitle(f"Step {self._page + 1} of {len(self.pages)}")
-        for idx, dot in enumerate(self._step_dots):
+        for idx, pill in enumerate(self._step_pills):
             if idx == self._page:
-                dot.add_css_class("step-dot-active")
+                pill.add_css_class("step-pill-active")
+                pill.remove_css_class("step-pill-done")
+            elif idx < self._page:
+                pill.remove_css_class("step-pill-active")
+                pill.add_css_class("step-pill-done")
             else:
-                dot.remove_css_class("step-dot-active")
+                pill.remove_css_class("step-pill-active")
+                pill.remove_css_class("step-pill-done")
 
     def _fill_summary(self) -> None:
         preset = presets.get_preset(self.preset_id)

@@ -677,7 +677,66 @@ popover > arrow {
   background-color: $card;
 }
 
-/* ---- Phase 2 app additions ---- */
+/* ---- Wizard ---- */
+
+button.wizard-next-button {
+  min-height: 30px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.step-pill {
+  padding: 4px 10px 4px 6px;
+  border-radius: 999px;
+  background-color: transparent;
+  transition: background-color $duration_base ease;
+}
+
+.step-pill-active {
+  background-color: $accent_soft;
+}
+
+.step-pill-num {
+  min-width: 18px;
+  min-height: 18px;
+  border-radius: 999px;
+  background-color: $input_bg;
+  color: $muted;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-feature-settings: "tnum" 1;
+}
+
+.step-pill-active .step-pill-num {
+  background-color: $accent;
+  color: $accent_fg;
+}
+
+.step-pill-done .step-pill-num {
+  background-color: $success_soft;
+  color: $success;
+}
+
+.step-pill-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: $faint;
+}
+
+.step-pill-active .step-pill-label {
+  color: $text;
+}
+
+.step-pill-done .step-pill-label {
+  color: $muted;
+}
+
+.step-connector {
+  min-width: 18px;
+  min-height: 1px;
+  background-color: $card_border;
+}
 
 .wizard-title {
   font-family: "Inter", "Cantarell", sans-serif;
@@ -687,20 +746,23 @@ popover > arrow {
 }
 
 .wizard-sub {
-  font-size: 12.5px;
+  font-size: 13px;
   color: $muted;
 }
 
 button.preset-card {
   background-color: $card;
   border: 1px solid $card_border;
-  border-radius: 12px;
-  box-shadow: none;
+  border-radius: 14px;
+  box-shadow: $shadow_card;
   background-image: none;
+  padding: 0;
+  transition: background-color $duration_base ease, border-color $duration_base ease, box-shadow $duration_base ease;
 }
 
 button.preset-card:hover {
   background-color: $card_hover;
+  border-color: $sidebar_border;
 }
 
 button.preset-card:checked {
@@ -709,22 +771,50 @@ button.preset-card:checked {
   box-shadow: 0 0 0 1px $accent;
 }
 
+.preset-check {
+  min-width: 20px;
+  min-height: 20px;
+  border-radius: 999px;
+  border: 1.5px solid $sidebar_border;
+  background-color: transparent;
+  transition: background-color $duration_base ease, border-color $duration_base ease;
+}
+
+.preset-check-icon {
+  opacity: 0;
+  color: $accent_fg;
+}
+
+button.preset-card:checked .preset-check {
+  background-color: $accent;
+  border-color: $accent;
+}
+
+button.preset-card:checked .preset-check-icon {
+  opacity: 1;
+}
+
 .preset-title {
   font-family: "Inter", "Cantarell", sans-serif;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 700;
   color: $text;
 }
 
 .preset-desc {
-  font-size: 11.5px;
+  font-size: 12px;
   color: $muted;
 }
 
-.preset-experimental {
-  font-size: 10.5px;
-  font-weight: 700;
-  color: $warning;
+.preset-specs {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: $faint;
+  font-feature-settings: "tnum" 1;
+}
+
+button.preset-card:checked .preset-specs {
+  color: $muted;
 }
 
 .console-view {
