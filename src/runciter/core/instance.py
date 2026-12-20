@@ -324,6 +324,7 @@ class VmInstance:
             if vm.audio.enabled and display != "none"
             else "none"
         )
+        audio_server = host.pulse_server_address() if audio_backend == "pa" else None
         qemu_data_dir_env = os.environ.get("RUNCITER_QEMU_DATA_DIR")
         options = qemu_args.LaunchOptions(
             qemu_binary=binary,
@@ -332,6 +333,7 @@ class VmInstance:
             display=display,
             gl=gl,
             audio_backend=audio_backend,
+            audio_server=audio_server,
             firmware=firmware,
             serial=serial,
             extra_args=extra_args,

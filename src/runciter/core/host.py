@@ -204,13 +204,27 @@ def _pipewire_socket_available() -> bool:
     return (Path(runtime) / "pipewire-0").exists()
 
 
-def _pulse_socket_available() -> bool:
-    if os.environ.get("PULSE_SERVER", "").strip():
-        return True
+def pulse_server_address() -> str | None:
+    """Return the PulseAudio server address for QEMU `-audiodev pa,server=...`.
+
+    QEMU's `pa` driver stats `$XDG_RUNTIME_DIR/pulse/pid` when `server` is
+    omitted, which fails inside Flatpak (`--socket=pulseaudio`) and on
+    PipeWire-Pulse hosts that expose only the `pulse/native` socket.
+    """
+    server = os.environ.get("PULSE_SERVER", "").strip()
+    if server:
+        return server
     runtime = os.environ.get("XDG_RUNTIME_DIR", "").strip()
     if not runtime:
-        return False
-    return (Path(runtime) / "pulse" / "native").exists()
+        return None
+    socket_path = Path(runtime) / "pulse" / "native"
+    if socket_path.exists():
+        return f"unix:{socket_path}"
+    return None
+
+
+def _pulse_socket_available() -> bool:
+    return pulse_server_address() is not None
 
 
 def preferred_audio_backend(binary: str | None) -> str:

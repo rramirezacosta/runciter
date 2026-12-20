@@ -259,10 +259,16 @@ def test_audio_devices_and_backends(tmp_path: Path) -> None:
     assert "-device hda-output,audiodev=snd0" in text
     assert "hda-duplex" not in text
 
-    # Microphone enabled -> hda-duplex
+    # Microphone enabled -> hda-duplex; explicit PA server avoids pidfile check
     vm.audio.microphone = True
-    text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions(audio_backend="pa")))
-    assert "-audiodev pa,id=snd0" in text
+    text = argv_text(
+        build_argv(
+            vm,
+            make_paths(tmp_path),
+            LaunchOptions(audio_backend="pa", audio_server="unix:/run/user/1000/pulse/native"),
+        )
+    )
+    assert "-audiodev pa,id=snd0,server=unix:/run/user/1000/pulse/native" in text
     assert "-device hda-duplex,audiodev=snd0" in text
 
     # VirtIO sound model

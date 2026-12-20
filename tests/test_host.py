@@ -116,3 +116,8 @@ def test_preferred_audio_backend(tmp_path: Path, monkeypatch) -> None:
     # Inside Flatpak -> prefers pa (--socket=pulseaudio)
     monkeypatch.setenv("FLATPAK_ID", "io.github.rramirezacosta.runciter")
     assert host.preferred_audio_backend("/usr/bin/qemu") == "pa"
+    assert host.pulse_server_address() == f"unix:{tmp_path / 'pulse' / 'native'}"
+
+    # Explicit PULSE_SERVER env var takes precedence
+    monkeypatch.setenv("PULSE_SERVER", "unix:/run/user/1000/pulse/custom")
+    assert host.pulse_server_address() == "unix:/run/user/1000/pulse/custom"

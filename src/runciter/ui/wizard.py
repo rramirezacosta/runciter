@@ -882,12 +882,14 @@ class NewVmWizard(Adw.Dialog):
             share_sockets=share_sockets,
         )
         qemu_bin = host.find_qemu_binary(arch)
+        audio_backend = host.preferred_audio_backend(qemu_bin) if vm.audio.enabled else "none"
         options = qemu_args.LaunchOptions(
             qemu_binary=qemu_bin or f"qemu-system-{arch.replace('_', '-')}",
             accel=qemu_args.accel_for(),
             display="dbus",
             gl=qemu_args.effective_gl(vm, host.gl_available()),
-            audio_backend=host.preferred_audio_backend(qemu_bin) if vm.audio.enabled else "none",
+            audio_backend=audio_backend,
+            audio_server=host.pulse_server_address() if audio_backend == "pa" else None,
             firmware=firmware,
         )
         return shlex.join(qemu_args.build_argv(vm, runtime, options))
