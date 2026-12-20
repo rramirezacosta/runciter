@@ -4,7 +4,7 @@
 
 # Runciter
 
-**A virtual machine manager for Linux with the visual clarity of UTM.**
+**A clean, modern virtual machine manager for Linux.**
 Built with Python, GTK4 & libadwaita — driving QEMU directly, with no libvirt.
 
 [![CI](https://github.com/rramirezacosta/runciter/actions/workflows/ci.yml/badge.svg)](https://github.com/rramirezacosta/runciter/actions/workflows/ci.yml)

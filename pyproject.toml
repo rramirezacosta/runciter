@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "runciter"
 version = "0.1.0.dev0"
-description = "A virtual machine manager for Linux with the visual clarity of UTM, driving QEMU directly"
+description = "A clean, modern virtual machine manager for Linux, driving QEMU directly"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "GPL-3.0-or-later"

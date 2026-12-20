@@ -10,9 +10,9 @@
 
   <description>
     <p>
-      Runciter is a virtual machine manager for Linux with the visual clarity of
-      UTM. It drives QEMU directly (no libvirt) and focuses on a clean, native
-      GTK4 experience for creating, running and managing local VMs.
+      Runciter is a clean, modern virtual machine manager for Linux. It drives
+      QEMU directly (no libvirt) and focuses on a native GTK4 experience for
+      creating, running and managing local VMs.
     </p>
     <p>Features planned for 0.1:</p>
     <ul>

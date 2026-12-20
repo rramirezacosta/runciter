@@ -17,7 +17,7 @@ Status: **done** (`tools/spikes/s1_design/`).
   the prototype sets `font-family: "Inter"` in CSS rather than overriding
   `gtk-font-name`.
 - `Adw.OverlaySplitView` with a sidebar width fraction of ~0.23 and an
-  `Adw.Clamp`-ed detail pane reads like "UTM on Linux" at 1240x820; the dark
+  `Adw.Clamp`-ed detail pane gives a clean, balanced layout at 1240x820; the dark
   palette is a straight token swap.
 - Screenshots are captured without the compositor by rendering the widget
   tree offscreen: `Gtk.WidgetPaintable` + `Gtk.Snapshot` +
