@@ -1,9 +1,9 @@
 """Header-bar controls for a VM console, shared by every console surface.
 
 The embedded console (main window) and the standalone console window need the
-same cluster of buttons; they differ only in whether a "pop out" action exists
-and in what fullscreen means for them. Each button operates on the view
-returned by `get_view`, so the same widget works for both.
+same cluster of buttons; they differ only in whether a "pop out" or "attach"
+action exists and in what fullscreen means for them. Each button operates on
+the view returned by `get_view`, so the same widget works for both.
 """
 
 from __future__ import annotations
@@ -33,6 +33,7 @@ class ConsoleControls(Gtk.Box):
         get_view: Callable[[], ConsoleView | None],
         *,
         on_popout: Callable[[], None] | None = None,
+        on_attach: Callable[[], None] | None = None,
         on_fullscreen: Callable[[], None] | None = None,
     ) -> None:
         super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=2)
@@ -85,11 +86,18 @@ class ConsoleControls(Gtk.Box):
             self.append(self.fullscreen_btn)
 
         if on_popout is not None:
-            popout_btn = icon_button(
+            self.popout_btn = icon_button(
                 "window-new-symbolic", tooltip="Pop out console to separate window"
             )
-            popout_btn.connect("clicked", lambda *_: on_popout())
-            self.append(popout_btn)
+            self.popout_btn.connect("clicked", lambda *_: on_popout())
+            self.append(self.popout_btn)
+
+        if on_attach is not None:
+            self.attach_btn = icon_button(
+                "window-restore-symbolic", tooltip="Attach console back to main window"
+            )
+            self.attach_btn.connect("clicked", lambda *_: on_attach())
+            self.append(self.attach_btn)
 
         stop_btn = icon_button(
             "media-playback-stop-symbolic",

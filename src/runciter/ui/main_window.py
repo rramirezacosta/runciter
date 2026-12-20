@@ -37,6 +37,7 @@ from runciter.ui.widgets.console_controls import ConsoleControls  # noqa: E402
 
 if TYPE_CHECKING:
     from runciter.app import RunciterApp
+    from runciter.ui.console_window import ConsoleWindow
 
 _RUNNING_STATES = (VmState.RUNNING, VmState.PAUSED, VmState.STARTING, VmState.STOPPING)
 
@@ -55,7 +56,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.rows: dict[str, VmRow] = {}
         self.states: dict[str, VmState] = {}
         self._console_views: dict[str, ConsoleView] = {}
-        self._popout_consoles: dict[str, object] = {}
+        self._popout_consoles: dict[str, ConsoleWindow] = {}
         self._mode = "empty"
         self._fullscreen_prev_sidebar = True
         self.selected_id: str | None = None
@@ -511,32 +512,76 @@ class MainWindow(Adw.ApplicationWindow):
             vm = self.store.load(vm_id)
         except (OSError, ValueError):
             return
+        existing_view = self._console_views.get(vm_id)
+        auto_resize = existing_view.auto_resize if existing_view is not None else False
+        clipboard_enabled = existing_view.clipboard_enabled if existing_view is not None else True
         self._dispose_console_view(vm_id)
         self.show_overview()
-        self._open_console_window(vm)
+        self._open_console_window(
+            vm, auto_resize=auto_resize, clipboard_enabled=clipboard_enabled
+        )
 
-    def _open_console_window(self, vm: VmConfig) -> None:
+    def _open_console_window(
+        self,
+        vm: VmConfig,
+        *,
+        auto_resize: bool = False,
+        clipboard_enabled: bool = True,
+    ) -> None:
         existing = self._popout_consoles.get(vm.id)
         if existing is not None:
-            existing.present()  # type: ignore[attr-defined]
+            existing.present()
             return
         from runciter.ui.console_window import ConsoleWindow
 
-        win = ConsoleWindow(self.app, vm)
+        win = ConsoleWindow(
+            self.app,
+            vm,
+            on_attach=lambda vid=vm.id: self._attach_console_window(vid),
+        )
+        win.view.set_auto_resize(auto_resize)
+        win.view.set_clipboard_enabled(clipboard_enabled)
+        win.controls.sync(win.view)
         self._popout_consoles[vm.id] = win
 
         def on_closed(*_args) -> None:
-            self._popout_consoles.pop(vm.id, None)
+            if self._popout_consoles.get(vm.id) is win:
+                self._popout_consoles.pop(vm.id, None)
             if self.selected_id == vm.id:
                 self.detail.refresh_preview()
 
         win.connect("destroy", on_closed)
         win.present()
 
+    def _attach_console_window(self, vm_id: str) -> None:
+        win = self._popout_consoles.pop(vm_id, None)
+        auto_resize = False
+        clipboard_enabled = True
+        if win is not None:
+            auto_resize = win.view.auto_resize
+            clipboard_enabled = win.view.clipboard_enabled
+            win.view.disconnect()
+            win.close()
+        self.set_visible(True)
+        self.present()
+        self.open_console_for(vm_id)
+        view = self._console_views.get(vm_id)
+        if view is not None:
+            view.set_auto_resize(auto_resize)
+            view.set_clipboard_enabled(clipboard_enabled)
+            if self._mode == "console" and self.selected_id == vm_id:
+                self._sync_console_controls(view)
+
+    def _close_popout_console(self, vm_id: str) -> None:
+        win = self._popout_consoles.pop(vm_id, None)
+        if win is not None:
+            win.view.disconnect()
+            win.close()
+
     def open_console_for(self, vm_id: str) -> None:
         popout = self._popout_consoles.get(vm_id)
         if popout is not None:
-            popout.present()  # type: ignore[attr-defined]
+            popout.present()
             return
         state = self.states.get(vm_id, VmState.STOPPED)
         if state not in (VmState.RUNNING, VmState.PAUSED) and vm_id not in self._console_views:
@@ -627,6 +672,7 @@ class MainWindow(Adw.ApplicationWindow):
             if response != "delete":
                 return
             self._dispose_console_view(vm.id)
+            self._close_popout_console(vm.id)
             remove_ext = delete_ext_check.get_active() if delete_ext_check is not None else False
             self.store.delete(vm.id, remove_external_disks=remove_ext)
             self.bridge.manager.forget(vm.id)  # type: ignore[union-attr]
@@ -731,6 +777,8 @@ class MainWindow(Adw.ApplicationWindow):
         row = self.rows.get(vm_id)
         if row is not None:
             row.set_state(state, detail)
+        if state == VmState.STOPPED:
+            self._close_popout_console(vm_id)
         if state in (VmState.STOPPED, VmState.ERROR) and (
             self._mode != "console" or self.selected_id != vm_id
         ):
@@ -910,6 +958,8 @@ class MainWindow(Adw.ApplicationWindow):
         self.app.set_console_shortcuts_inhibited(False)
         for vm_id in list(self._console_views):
             self._dispose_console_view(vm_id)
+        for vm_id in list(self._popout_consoles):
+            self._close_popout_console(vm_id)
 
     def _toast(self, message: str) -> None:
         toast = Adw.Toast(title=message)

@@ -6,6 +6,7 @@ out of the main window into its own window.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import gi
@@ -34,7 +35,13 @@ class ConsoleWindow(Adw.ApplicationWindow):
 
     __gtype_name__ = "RunciterConsoleWindow"
 
-    def __init__(self, app: RunciterApp, vm: VmConfig) -> None:
+    def __init__(
+        self,
+        app: RunciterApp,
+        vm: VmConfig,
+        *,
+        on_attach: Callable[[], None] | None = None,
+    ) -> None:
         super().__init__(application=app)
         self.app = app
         self.vm = vm
@@ -60,7 +67,12 @@ class ConsoleWindow(Adw.ApplicationWindow):
             on_minimize=self._minimize_window,
         )
 
-        self.controls = ConsoleControls(lambda: self.view, on_fullscreen=self._toggle_fullscreen)
+        self.controls = ConsoleControls(
+            lambda: self.view,
+            on_attach=on_attach,
+            on_fullscreen=self._toggle_fullscreen,
+        )
+        self.controls.sync(self.view)
         header.pack_end(self.controls)
 
         toolbar.add_top_bar(header)

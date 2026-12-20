@@ -118,3 +118,145 @@ def test_console_view_lifecycle_and_events(tmp_path) -> None:
     # Disconnected view ignores further events and unsubscribed from bridge
     assert len(state_updates) == 3
     assert not closed
+
+
+def test_popout_console_closes_on_vm_stop() -> None:
+    from runciter.ui.main_window import MainWindow
+
+    events: list[str] = []
+
+    class FakeView:
+        def disconnect(self) -> None:
+            events.append("disconnect")
+
+    class FakePopout:
+        def __init__(self) -> None:
+            self.view = FakeView()
+
+        def close(self) -> None:
+            events.append("close")
+
+    class FakeListBox:
+        def invalidate_sort(self) -> None:
+            pass
+
+        def invalidate_headers(self) -> None:
+            pass
+
+    fake_win = SimpleNamespace(
+        states={"vm-1": VmState.RUNNING},
+        rows={},
+        selected_id=None,
+        _mode="detail",
+        _console_views={},
+        _popout_consoles={"vm-1": FakePopout()},
+        listbox=FakeListBox(),
+    )
+    fake_win._close_popout_console = lambda vm_id: MainWindow._close_popout_console(
+        fake_win, vm_id  # type: ignore[arg-type]
+    )
+    fake_win._dispose_console_view = lambda vm_id: None
+
+    MainWindow._apply_state(fake_win, "vm-1", VmState.STOPPED)  # type: ignore[arg-type]
+
+    assert events == ["disconnect", "close"]
+    assert "vm-1" not in fake_win._popout_consoles
+
+
+def test_attach_console_window_reopens_embedded_console() -> None:
+    from runciter.ui.main_window import MainWindow
+
+    calls: list[object] = []
+
+    class FakeView:
+        def __init__(self, *, auto_resize: bool = False, clipboard_enabled: bool = True) -> None:
+            self.auto_resize = auto_resize
+            self.clipboard_enabled = clipboard_enabled
+
+        def set_auto_resize(self, enabled: bool) -> None:
+            self.auto_resize = enabled
+
+        def set_clipboard_enabled(self, enabled: bool) -> None:
+            self.clipboard_enabled = enabled
+
+        def disconnect(self) -> None:
+            calls.append("popout.disconnect")
+
+    class FakePopout:
+        def __init__(self) -> None:
+            self.view = FakeView(auto_resize=True, clipboard_enabled=False)
+
+        def close(self) -> None:
+            calls.append("popout.close")
+
+    embedded_view = FakeView()
+    fake_win = SimpleNamespace(
+        _popout_consoles={"vm-1": FakePopout()},
+        _console_views={},
+        _mode="detail",
+        selected_id="vm-1",
+    )
+
+    def fake_set_visible(visible: bool) -> None:
+        calls.append(("visible", visible))
+
+    def fake_present() -> None:
+        calls.append("present")
+
+    def fake_open_console_for(vm_id: str) -> None:
+        calls.append(("open_console_for", vm_id))
+        fake_win._console_views[vm_id] = embedded_view
+        fake_win._mode = "console"
+
+    def fake_sync(view: object) -> None:
+        calls.append(("sync", view))
+
+    fake_win.set_visible = fake_set_visible
+    fake_win.present = fake_present
+    fake_win.open_console_for = fake_open_console_for
+    fake_win._sync_console_controls = fake_sync
+
+    MainWindow._attach_console_window(fake_win, "vm-1")  # type: ignore[arg-type]
+
+    assert "vm-1" not in fake_win._popout_consoles
+    assert calls == [
+        "popout.disconnect",
+        "popout.close",
+        ("visible", True),
+        "present",
+        ("open_console_for", "vm-1"),
+        ("sync", embedded_view),
+    ]
+    assert embedded_view.auto_resize is True
+    assert embedded_view.clipboard_enabled is False
+
+
+def test_console_controls_attach_button() -> None:
+    try:
+        import gi
+
+        gi.require_version("Gtk", "4.0")
+        gi.require_version("Adw", "1")
+        from gi.repository import Adw, Gdk, Gtk
+
+        if not Gtk.init_check() or Gdk.Display.get_default() is None:
+            pytest.skip("GTK display not available in this environment")
+        Adw.init()
+    except Exception:
+        pytest.skip("GTK4 / libadwaita not available")
+
+    from runciter.ui.widgets.console_controls import ConsoleControls
+
+    standalone = ConsoleControls(lambda: None)
+    assert not hasattr(standalone, "attach_btn")
+
+    attached = False
+
+    def on_attach() -> None:
+        nonlocal attached
+        attached = True
+
+    detached = ConsoleControls(lambda: None, on_attach=on_attach)
+    assert hasattr(detached, "attach_btn")
+    detached.attach_btn.emit("clicked")
+    assert attached
