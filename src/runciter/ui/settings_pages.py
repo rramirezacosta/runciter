@@ -20,6 +20,7 @@ from runciter.core import host, os_detect, storage, virtio, virtiofs  # noqa: E4
 from runciter.core.models import (  # noqa: E402
     COLOR_TAGS,
     DISK_BUSES,
+    DISK_CACHE_MODES,
     DiskConfig,
     HostFwd,
     MediaConfig,
@@ -418,6 +419,22 @@ class SystemPage(SettingsPage):
             self.vm.memory.mb,
             lambda value: setattr(self.vm.memory, "mb", int(value)),
         )
+        self.switch(
+            compute,
+            "Preallocate memory",
+            "Reserve guest RAM up front for steadier performance",
+            self.vm.memory.prealloc,
+            lambda value: setattr(self.vm.memory, "prealloc", value),
+        )
+        hugepages_row = self.switch(
+            compute,
+            "Use huge pages",
+            "Requires HugePages reserved on the host",
+            self.vm.memory.hugepages,
+            lambda value: setattr(self.vm.memory, "hugepages", value),
+        )
+        if host.hugepages_free_mb() <= 0:
+            hugepages_row.set_sensitive(False)
         self.combo(
             compute,
             "CPU model",
@@ -552,6 +569,15 @@ class DrivesPage(SettingsPage):
         self._bus_rows.clear()
         bus_labels = {"virtio": "VirtIO", "nvme": "NVMe", "sata": "SATA"}
         bus_options = [bus_labels.get(b, b) for b in DISK_BUSES]
+        cache_values = ["", *DISK_CACHE_MODES]
+        cache_labels = {
+            "": "Default (writeback)",
+            "writeback": "Writeback — fastest",
+            "none": "None — O_DIRECT, safe",
+            "directsync": "Direct sync — safe, slower",
+            "writethrough": "Write through — slowest",
+        }
+        cache_options = [cache_labels.get(mode, mode) for mode in cache_values]
         for disk in self.vm.disks:
             bus_row = Adw.ComboRow(
                 title=f"{disk.id} bus",
@@ -568,6 +594,23 @@ class DrivesPage(SettingsPage):
             self._bus_expander.add_row(bus_row)
             self._bus_rows.append(bus_row)
             self._locked.append(bus_row)
+
+            cache_row = Adw.ComboRow(
+                title=f"{disk.id} cache",
+                subtitle="Host page cache and flush policy for this disk",
+            )
+            cache_row.set_model(Gtk.StringList.new(cache_options))
+            selected = cache_values.index(disk.cache) if disk.cache in cache_values else 0
+            cache_row.set_selected(selected)
+
+            def on_cache_changed(combo: Adw.ComboRow, _pspec: object, d: DiskConfig = disk) -> None:
+                d.cache = cache_values[combo.get_selected()]
+                self.dialog.save()
+
+            cache_row.connect("notify::selected", on_cache_changed)
+            self._bus_expander.add_row(cache_row)
+            self._bus_rows.append(cache_row)
+            self._locked.append(cache_row)
 
     # -- disks --------------------------------------------------------
 

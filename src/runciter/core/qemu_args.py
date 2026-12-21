@@ -87,9 +87,14 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
 
     # Identity and machine
     has_shares = bool(paths.share_sockets)
+    # Hugepages must be reserved on the host; fall back to preallocation when
+    # the request cannot be satisfied so the VM still starts.
+    hugepages = vm.memory.hugepages and host.hugepages_free_mb() >= vm.memory.mb
+    prealloc = vm.memory.prealloc or (vm.memory.hugepages and not hugepages)
+    needs_mem_backend = has_shares or hugepages or prealloc
     argv += ["-name", f"{vm.name},process={slugify(vm.name)}"]
     machine_arg = f"{vm.system.machine},accel={options.accel}"
-    if has_shares:
+    if needs_mem_backend:
         machine_arg += ",memory-backend=mem"
     argv += ["-machine", machine_arg]
     if options.accel == "kvm":
@@ -103,8 +108,15 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
     argv += ["-m", str(vm.memory.mb)]
     if vm.os_hint == "windows":
         argv += ["-rtc", "base=localtime,driftfix=slew"]
-    if has_shares:
-        argv += ["-object", f"memory-backend-memfd,id=mem,size={vm.memory.mb}M,share=on"]
+    if needs_mem_backend:
+        backend = f"memory-backend-memfd,id=mem,size={vm.memory.mb}M"
+        if has_shares:
+            backend += ",share=on"
+        if hugepages:
+            backend += ",hugetlb=on,hugetlbsize=2M"
+        elif prealloc:
+            backend += ",prealloc=on"
+        argv += ["-object", backend]
 
     # Firmware
     firmware = options.firmware
@@ -121,10 +133,11 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
     for index, disk in enumerate(vm.disks):
         drive_id = f"d{index}"
         path = paths.disk_paths[index] if index < len(paths.disk_paths) else disk.path
+        cache = disk.cache or options.disk_cache
         argv += [
             "-drive",
             f"if=none,id={drive_id},format={disk.format},"
-            f"cache={options.disk_cache},aio={options.disk_aio},"
+            f"cache={cache},aio={options.disk_aio},"
             f"discard=unmap,file={path}",
         ]
         boot = f",bootindex={disk.boot_index}" if disk.boot_index > 0 else ""

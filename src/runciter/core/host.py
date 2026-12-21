@@ -96,6 +96,31 @@ def preferred_disk_aio() -> str:
     return "io_uring" if io_uring_available() else "threads"
 
 
+def parse_hugepages_free_mb(meminfo: str) -> int:
+    """Free hugepage memory in MiB from `/proc/meminfo` contents."""
+    values: dict[str, int] = {}
+    for raw in meminfo.splitlines():
+        key, sep, rest = raw.partition(":")
+        if not sep or key not in ("HugePages_Free", "Hugepagesize"):
+            continue
+        parts = rest.split()
+        if parts:
+            try:
+                values[key] = int(parts[0])
+            except ValueError:
+                continue
+    return values.get("HugePages_Free", 0) * values.get("Hugepagesize", 0) // 1024
+
+
+def hugepages_free_mb() -> int:
+    """Free hugepage memory on this host in MiB (0 when none is reserved)."""
+    try:
+        meminfo = Path("/proc/meminfo").read_text(encoding="utf-8")
+    except OSError:
+        return 0
+    return parse_hugepages_free_mb(meminfo)
+
+
 @dataclass(frozen=True, slots=True)
 class Firmware:
     """edk2 firmware split for QEMU pflash: code + a VARS template."""

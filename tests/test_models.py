@@ -140,6 +140,33 @@ def test_shared_dir_invalid_and_duplicate_tags_rejected() -> None:
     assert any("share tags must be unique" in problem for problem in info.value.problems)
 
 
+def test_memory_backend_roundtrip() -> None:
+    vm = make_vm()
+    assert "hugepages" not in vm.memory.to_dict()
+    assert "prealloc" not in vm.memory.to_dict()
+
+    vm.memory.prealloc = True
+    vm.memory.hugepages = True
+    vm.validate()
+    clone = VmConfig.from_dict(vm.to_dict())
+    assert clone.memory.prealloc is True
+    assert clone.memory.hugepages is True
+
+
+def test_disk_cache_roundtrip_and_validation() -> None:
+    vm = make_vm()
+    assert "cache" not in vm.disks[0].to_dict()
+
+    vm.disks[0].cache = "none"
+    vm.validate()
+    assert VmConfig.from_dict(vm.to_dict()).disks[0].cache == "none"
+
+    vm.disks[0].cache = "turbo"
+    with pytest.raises(ValidationError) as info:
+        vm.validate()
+    assert any("cache" in problem for problem in info.value.problems)
+
+
 def test_audio_config_roundtrip_and_validation() -> None:
     vm = make_vm()
     assert vm.audio.enabled is True

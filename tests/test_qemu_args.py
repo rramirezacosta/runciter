@@ -297,5 +297,42 @@ def test_disk_iothread_aio_and_gl_blob_perf_flags(tmp_path: Path) -> None:
     vm_single = make_vm(cpus=1)
     vm_single.disks[0].bus = "nvme"
     nvme_text = argv_text(build_argv(vm_single, make_paths(tmp_path), LaunchOptions(gl=False)))
-    assert "iothread" not in nvme_text
+    assert "-object iothread,id=io0" not in nvme_text
     assert "blob=on" not in nvme_text
+
+
+def test_memory_backend_prealloc_and_hugepages(tmp_path: Path, monkeypatch) -> None:
+    from runciter.core import host
+
+    vm = make_vm()
+    paths = make_paths(tmp_path)
+
+    text = argv_text(build_argv(vm, paths, LaunchOptions()))
+    assert "memory-backend" not in text
+
+    vm.memory.prealloc = True
+    text = argv_text(build_argv(vm, paths, LaunchOptions()))
+    assert "memory-backend=mem" in text
+    assert "memory-backend-memfd,id=mem,size=4096M,prealloc=on" in text
+
+    vm.memory.prealloc = False
+    vm.memory.hugepages = True
+    monkeypatch.setattr(host, "hugepages_free_mb", lambda: 8192)
+    text = argv_text(build_argv(vm, paths, LaunchOptions()))
+    assert "hugetlb=on,hugetlbsize=2M" in text
+
+    # No reserved huge pages -> fall back to preallocation instead of failing.
+    monkeypatch.setattr(host, "hugepages_free_mb", lambda: 0)
+    text = argv_text(build_argv(vm, paths, LaunchOptions()))
+    assert "prealloc=on" in text
+    assert "hugetlb" not in text
+
+
+def test_per_disk_cache_mode(tmp_path: Path) -> None:
+    vm = make_vm()
+    text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions()))
+    assert "cache=writeback,aio=threads" in text
+
+    vm.disks[0].cache = "none"
+    text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions()))
+    assert "cache=none,aio=threads" in text

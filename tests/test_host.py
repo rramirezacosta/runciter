@@ -85,6 +85,17 @@ def test_io_uring_available_by_kernel(monkeypatch) -> None:
     assert not host.io_uring_available()
 
 
+def test_parse_hugepages_free_mb() -> None:
+    meminfo = (
+        "MemTotal:       32000000 kB\n"
+        "HugePages_Total:    2048\n"
+        "HugePages_Free:     1024\n"
+        "Hugepagesize:       2048 kB\n"
+    )
+    assert host.parse_hugepages_free_mb(meminfo) == 2048
+    assert host.parse_hugepages_free_mb("MemTotal: 1 kB\n") == 0
+
+
 def test_preferred_disk_aio(monkeypatch) -> None:
     monkeypatch.delenv("RUNCITER_DISK_AIO", raising=False)
     monkeypatch.setattr(host, "io_uring_available", lambda: True)

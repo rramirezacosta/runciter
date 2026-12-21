@@ -22,6 +22,7 @@ GL_MODES = ("auto", "on", "off")
 AUDIO_MODELS = ("hda", "virtio")
 DISK_FORMATS = ("qcow2", "raw")
 DISK_BUSES = ("virtio", "nvme", "sata")
+DISK_CACHE_MODES = ("writeback", "none", "directsync", "writethrough")
 NIC_MODES = ("user", "none")
 MEDIA_TYPES = ("cdrom", "floppy")
 COLOR_TAGS = ("", "indigo", "blue", "teal", "green", "amber", "orange", "red", "purple")
@@ -128,16 +129,27 @@ class CpuConfig:
 @dataclass(slots=True)
 class MemoryConfig:
     mb: int = 4096
+    hugepages: bool = False
+    prealloc: bool = False
 
     def validate(self, problems: list[str]) -> None:
         _require(256 <= self.mb <= 1_048_576, problems, "memory.mb must be between 256 and 1048576")
 
     def to_dict(self) -> dict[str, Any]:
-        return {"mb": self.mb}
+        data: dict[str, Any] = {"mb": self.mb}
+        if self.hugepages:
+            data["hugepages"] = True
+        if self.prealloc:
+            data["prealloc"] = True
+        return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> MemoryConfig:
-        return cls(mb=int(data.get("mb", 4096)))
+        return cls(
+            mb=int(data.get("mb", 4096)),
+            hugepages=bool(data.get("hugepages", False)),
+            prealloc=bool(data.get("prealloc", False)),
+        )
 
 
 @dataclass(slots=True)
@@ -220,12 +232,18 @@ class DiskConfig:
     bus: str = "virtio"
     boot_index: int = 0
     managed: bool = True
+    cache: str = ""
 
     def validate(self, problems: list[str]) -> None:
         _require(bool(self.id), problems, "disk.id must not be empty")
         _require(bool(self.path), problems, f"disk {self.id!r}: path must not be empty")
         _require(self.format in DISK_FORMATS, problems, f"disk {self.id!r}: unsupported format")
         _require(self.bus in DISK_BUSES, problems, f"disk {self.id!r}: unsupported bus")
+        _require(
+            self.cache in ("", *DISK_CACHE_MODES),
+            problems,
+            f"disk {self.id!r}: unsupported cache mode",
+        )
         _require(self.boot_index >= 0, problems, f"disk {self.id!r}: boot_index must be >= 0")
 
     def to_dict(self) -> dict[str, Any]:
@@ -238,6 +256,8 @@ class DiskConfig:
         }
         if not self.managed:
             data["managed"] = False
+        if self.cache:
+            data["cache"] = self.cache
         return data
 
     @classmethod
@@ -249,6 +269,7 @@ class DiskConfig:
             bus=str(data.get("bus", "virtio")),
             boot_index=int(data.get("boot_index", 0)),
             managed=bool(data.get("managed", True)),
+            cache=str(data.get("cache", "")),
         )
 
 
