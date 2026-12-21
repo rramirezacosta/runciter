@@ -5,6 +5,7 @@ from __future__ import annotations
 import functools
 import os
 import platform
+import re
 import shutil
 import subprocess
 from dataclasses import dataclass
@@ -58,6 +59,41 @@ def gl_available() -> bool:
     """True when a DRM render node we can open exists (needed for GL scanout)."""
     nodes = sorted(Path("/dev/dri").glob("renderD*"))
     return any(os.access(node, os.R_OK | os.W_OK) for node in nodes)
+
+
+def _io_uring_disabled() -> int | None:
+    """Value of `/proc/sys/kernel/io_uring_disabled`, or None when not readable."""
+    try:
+        raw = Path("/proc/sys/kernel/io_uring_disabled").read_text(encoding="utf-8")
+    except OSError:
+        return None
+    try:
+        return int(raw.strip())
+    except ValueError:
+        return None
+
+
+def io_uring_available() -> bool:
+    """True when the kernel can service unprivileged io_uring requests.
+
+    io_uring needs Linux >= 5.1. Since 6.6 the kernel exposes
+    `/proc/sys/kernel/io_uring_disabled`: 0 = enabled, 1 = disabled for
+    unprivileged processes, 2 = disabled entirely.
+    """
+    match = re.match(r"^(\d+)\.(\d+)", platform.release())
+    if match is None:
+        return False
+    if (int(match.group(1)), int(match.group(2))) < (5, 1):
+        return False
+    return _io_uring_disabled() in (None, 0)
+
+
+def preferred_disk_aio() -> str:
+    """Best QEMU disk aio mode for this host ("io_uring" or "threads")."""
+    override = os.environ.get("RUNCITER_DISK_AIO", "").strip()
+    if override in ("threads", "native", "io_uring"):
+        return override
+    return "io_uring" if io_uring_available() else "threads"
 
 
 @dataclass(frozen=True, slots=True)

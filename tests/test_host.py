@@ -64,6 +64,41 @@ def test_host_resources_are_positive() -> None:
     assert host.host_memory_mb() >= 512
 
 
+def test_io_uring_available_by_kernel(monkeypatch) -> None:
+    monkeypatch.setattr(host.platform, "release", lambda: "6.8.0-arch1-1")
+    monkeypatch.setattr(host, "_io_uring_disabled", lambda: None)
+    assert host.io_uring_available()
+    monkeypatch.setattr(host, "_io_uring_disabled", lambda: 0)
+    assert host.io_uring_available()
+    monkeypatch.setattr(host, "_io_uring_disabled", lambda: 1)
+    assert not host.io_uring_available()
+    monkeypatch.setattr(host, "_io_uring_disabled", lambda: 2)
+    assert not host.io_uring_available()
+
+    # io_uring does not exist before Linux 5.1
+    monkeypatch.setattr(host.platform, "release", lambda: "4.19.0-1")
+    monkeypatch.setattr(host, "_io_uring_disabled", lambda: None)
+    assert not host.io_uring_available()
+
+    # Unparsable kernel version -> conservative fallback
+    monkeypatch.setattr(host.platform, "release", lambda: "unknown")
+    assert not host.io_uring_available()
+
+
+def test_preferred_disk_aio(monkeypatch) -> None:
+    monkeypatch.delenv("RUNCITER_DISK_AIO", raising=False)
+    monkeypatch.setattr(host, "io_uring_available", lambda: True)
+    assert host.preferred_disk_aio() == "io_uring"
+    monkeypatch.setattr(host, "io_uring_available", lambda: False)
+    assert host.preferred_disk_aio() == "threads"
+
+    # Explicit override wins, invalid values are ignored.
+    monkeypatch.setenv("RUNCITER_DISK_AIO", "native")
+    assert host.preferred_disk_aio() == "native"
+    monkeypatch.setenv("RUNCITER_DISK_AIO", "bogus")
+    assert host.preferred_disk_aio() == "threads"
+
+
 def test_format_memory() -> None:
     from runciter.ui.widgets.vm_row import format_memory
 

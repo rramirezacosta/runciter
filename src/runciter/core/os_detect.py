@@ -6,6 +6,7 @@ settings dialog so every surface agrees on OS ids, labels and detection.
 
 from __future__ import annotations
 
+import functools
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -86,6 +87,7 @@ def detect_os_hint(
     return "generic"
 
 
+@functools.lru_cache(maxsize=512)
 def resolve_badge(os_hint: str, name: str = "") -> OsBadge:
     """Resolve the display badge for a VM's stored `os_hint` and `name`.
 

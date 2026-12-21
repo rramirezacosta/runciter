@@ -890,6 +890,7 @@ class NewVmWizard(Adw.Dialog):
             gl=qemu_args.effective_gl(vm, host.gl_available()),
             audio_backend=audio_backend,
             audio_server=host.pulse_server_address() if audio_backend == "pa" else None,
+            disk_aio=host.preferred_disk_aio(),
             firmware=firmware,
         )
         return shlex.join(qemu_args.build_argv(vm, runtime, options))

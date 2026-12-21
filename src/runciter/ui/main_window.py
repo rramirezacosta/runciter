@@ -60,6 +60,8 @@ class MainWindow(Adw.ApplicationWindow):
         self._popout_consoles: dict[str, ConsoleWindow] = {}
         self._mode = "empty"
         self._fullscreen_prev_sidebar = True
+        self._any_running = False
+        self._filter_needle: str | None = None
         self.selected_id: str | None = None
         self.detail = VmDetail(self)
 
@@ -793,6 +795,15 @@ class MainWindow(Adw.ApplicationWindow):
             self._dispose_console_view(vm_id)
         if vm_id == self.selected_id:
             self.detail.update_state(state, detail)
+        self._invalidate_rows()
+
+    def _invalidate_rows(self) -> None:
+        """Recompute the cached running flag, then resort and rebuild headers once.
+
+        `_update_row_header` runs per row, so recomputing the running flag
+        there would make every invalidation quadratic in the VM count.
+        """
+        self._any_running = any(state in _RUNNING_STATES for state in self.states.values())
         self.listbox.invalidate_sort()
         self.listbox.invalidate_headers()
 
@@ -800,21 +811,22 @@ class MainWindow(Adw.ApplicationWindow):
 
     def reload_vms(self) -> None:
         vms = self.store.list_vms()
+        by_id = {vm.id: vm for vm in vms}
         current = set(self.rows)
-        wanted = {vm.id for vm in vms}
+        wanted = set(by_id)
         for vm_id in current - wanted:
             self.listbox.remove(self.rows.pop(vm_id))
         for vm in vms:
-            if vm.id not in self.rows:
+            row = self.rows.get(vm.id)
+            if row is None:
                 row = VmRow(vm, on_action=self._on_row_action)
                 self.rows[vm.id] = row
                 self.listbox.append(row)
                 row.set_state(self.states.get(vm.id, VmState.STOPPED))
-        for vm_id, row in self.rows.items():
-            row.vm = next(vm for vm in vms if vm.id == vm_id)
+            else:
+                row.vm = vm
         self.count_label.set_text(str(len(vms)))
-        self.listbox.invalidate_sort()
-        self.listbox.invalidate_headers()
+        self._invalidate_rows()
         self._filter_rows()
 
         if vms and self.selected_id not in wanted:
@@ -838,8 +850,7 @@ class MainWindow(Adw.ApplicationWindow):
         return (ka > kb) - (ka < kb)
 
     def _update_row_header(self, row: VmRow, before: VmRow | None) -> None:
-        any_running = any(s in _RUNNING_STATES for s in self.states.values())
-        if not any_running:
+        if not self._any_running:
             row.set_header(None)
             return
         row_running = self.states.get(row.vm.id) in _RUNNING_STATES
@@ -857,22 +868,24 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _filter_rows(self) -> None:
         needle = self.search_entry.get_text().strip().lower()
-
-        def visible(row: VmRow) -> bool:
-            if not needle:
-                return True
-            vm = row.vm
-            badge_label = os_detect.resolve_badge(vm.os_hint, vm.name).label.lower()
-            return (
-                needle in vm.name.lower() or needle in vm.os_hint.lower() or needle in badge_label
-            )
-
         self._search_empty.set_text(
             f"No VMs match “{self.search_entry.get_text().strip()}”" if needle else "No VMs yet"
         )
-        self.listbox.set_filter_func(visible)
+        # Only swap the filter function when the query changes; otherwise just
+        # re-run it over the (possibly changed) row set.
+        if needle != self._filter_needle:
+            self._filter_needle = needle
+            self.listbox.set_filter_func(self._row_visible if needle else None)
         self.listbox.invalidate_filter()
         self.listbox.invalidate_headers()
+
+    def _row_visible(self, row: VmRow) -> bool:
+        needle = self._filter_needle or ""
+        if not needle:
+            return True
+        vm = row.vm
+        badge_label = os_detect.resolve_badge(vm.os_hint, vm.name).label.lower()
+        return needle in vm.name.lower() or needle in vm.os_hint.lower() or needle in badge_label
 
     def _on_row_action(self, vm_id: str, action: str) -> None:
         self.select_vm(vm_id)
@@ -994,8 +1007,7 @@ class MainWindow(Adw.ApplicationWindow):
         if vm_id == self.selected_id:
             self.window_title.set_title(vm.name)
             self.detail.load(vm, self.states.get(vm_id, VmState.STOPPED))
-        self.listbox.invalidate_sort()
-        self.listbox.invalidate_headers()
+        self._invalidate_rows()
 
 
 def _first_line(exc: BaseException) -> str:

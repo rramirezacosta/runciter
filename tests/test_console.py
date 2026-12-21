@@ -150,12 +150,14 @@ def test_popout_console_closes_on_vm_stop() -> None:
         _mode="detail",
         _console_views={},
         _popout_consoles={"vm-1": FakePopout()},
+        _last_stats={},
         listbox=FakeListBox(),
     )
     fake_win._close_popout_console = lambda vm_id: MainWindow._close_popout_console(
         fake_win, vm_id  # type: ignore[arg-type]
     )
     fake_win._dispose_console_view = lambda vm_id: None
+    fake_win._invalidate_rows = lambda: None
 
     MainWindow._apply_state(fake_win, "vm-1", VmState.STOPPED)  # type: ignore[arg-type]
 

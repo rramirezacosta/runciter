@@ -365,6 +365,7 @@ class VmInstance:
             gl=gl,
             audio_backend=audio_backend,
             audio_server=audio_server,
+            disk_aio=host.preferred_disk_aio(),
             firmware=firmware,
             serial=serial,
             extra_args=extra_args,

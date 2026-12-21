@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -234,8 +235,31 @@ class WelcomePane(Gtk.ScrolledWindow):
         strip = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         strip.set_halign(Gtk.Align.CENTER)
         strip.set_margin_top(2)
+        self._host_strip = strip
+        strip.append(text_pill(_("Checking host…"), "pill-neutral"))
+        self._load_host_summary()
+        return strip
 
-        summary = host.host_summary()
+    def _load_host_summary(self) -> None:
+        """Probe host capabilities off the GTK thread and fill the strip later.
+
+        `host_summary` spawns QEMU subprocesses (display/audio backend probing),
+        so running it inline would stall the welcome screen on every startup.
+        """
+        self.window.bridge.submit(
+            asyncio.to_thread(host.host_summary),
+            on_done=self._fill_host_strip,
+            on_error=lambda _exc: self._fill_host_strip(None),
+        )
+
+    def _fill_host_strip(self, summary: dict[str, object] | None) -> None:
+        strip = self._host_strip
+        while (child := strip.get_first_child()) is not None:
+            strip.remove(child)
+        if summary is None:
+            strip.append(text_pill(_("Host check unavailable"), "pill-neutral"))
+            return
+
         kvm = bool(summary["kvm"])
         qemu = summary["qemu"]
         gl = bool(summary["gl"])
@@ -279,8 +303,6 @@ class WelcomePane(Gtk.ScrolledWindow):
         host_pill = text_pill(f"{arch} · {cpus} CPUs · {ram_gb:g} GB", "pill-neutral")
         host_pill.set_tooltip_text(_("Host system resources"))
         strip.append(host_pill)
-
-        return strip
 
     # -- drag & drop / file picker -------------------------------------------
 

@@ -221,6 +221,37 @@ def test_console_fallback_without_libmks(broadway_display, isolated_env, monkeyp
     interact(broadway_display, isolated_env, monkeypatch, action)
 
 
+def test_thumbnail_png_helper(broadway_display, isolated_env, monkeypatch, tmp_path) -> None:
+    def action(app):
+        import time
+
+        from gi.repository import Gdk, GLib
+
+        from runciter.core import presets
+        from runciter.ui.console_view import ConsoleView, _save_texture_png
+
+        pixels = GLib.Bytes.new(bytes((255, 0, 0, 255)) * (8 * 8))
+        texture = Gdk.MemoryTexture.new(8, 8, Gdk.MemoryFormat.R8G8B8A8, pixels, 8 * 4)
+        out = tmp_path / "thumbnails" / "vm.png"
+        _save_texture_png(texture, out)
+        assert out.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+
+        # Queued captures encode on a worker thread and land back on the GTK loop.
+        vm = presets.build_vm("Thumb VM", preset_id="linux")
+        view = ConsoleView(app, vm)
+        thumb = view._thumbnail_path()
+        thumb.unlink(missing_ok=True)
+        view._queue_thumbnail(texture)
+        ctx = GLib.MainContext.default()
+        deadline = time.monotonic() + 5
+        while not thumb.exists() and time.monotonic() < deadline:
+            ctx.iteration(False)
+        assert thumb.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+        view.disconnect()
+
+    interact(broadway_display, isolated_env, monkeypatch, action)
+
+
 def test_console_hint_overlay_does_not_intercept_pointer(
     broadway_display, isolated_env, monkeypatch
 ) -> None:

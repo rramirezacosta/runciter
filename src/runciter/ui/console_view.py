@@ -10,6 +10,7 @@ when libmks supports it.
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import logging
 from collections.abc import Callable
@@ -73,6 +74,12 @@ SEND_KEY_COMBOS: dict[str, tuple[str, tuple[int, ...]]] = {
 def _first_line(exc: BaseException) -> str:
     text = str(exc).strip() or type(exc).__name__
     return text.splitlines()[0]
+
+
+def _save_texture_png(texture: Gdk.Texture, path: Path) -> None:
+    """Encode `texture` as PNG on disk; runs on a worker thread."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    texture.save_to_png(str(path))
 
 
 def build_send_key_button(
@@ -145,6 +152,7 @@ class ConsoleView(Gtk.Box):
         self._vm_state_label = "Console"
         self._is_paused = False
         self._disposed = False
+        self._thumb_gen = 0
 
         self.set_hexpand(True)
         self.set_vexpand(True)
@@ -596,7 +604,60 @@ class ConsoleView(Gtk.Box):
         texture = self._render_display_texture()
         if texture is None:
             return False
-        return self._save_thumbnail_texture(texture)
+        self._queue_thumbnail(texture)
+        return True
+
+    def _thumbnail_path(self) -> Path:
+        return self.store.paths.cache_dir / "thumbnails" / f"{self.vm.id}.png"
+
+    def _queue_thumbnail(self, texture: Gdk.Texture) -> None:
+        """Persist `texture` as the VM thumbnail without blocking the main loop.
+
+        The GPU readback must happen on the GTK thread, but PNG encoding and
+        the file write run on a worker thread. A generation counter drops
+        captures superseded by a newer one.
+        """
+        self._thumb_gen += 1
+        gen = self._thumb_gen
+        if not hasattr(Gdk, "TextureDownloader"):
+            # GTK < 4.10 has no downloader; fall back to the synchronous path.
+            self._write_thumbnail(gen, texture)
+            return
+        try:
+            downloader = Gdk.TextureDownloader.new(texture)
+            downloader.set_format(Gdk.MemoryFormat.R8G8B8A8)
+            pixels, stride = downloader.download_bytes()
+        except GLib.Error as exc:
+            log.warning("Console [%s]: thumbnail download failed: %s", self.vm.name, exc.message)
+            return
+        memory = Gdk.MemoryTexture.new(
+            texture.get_width(),
+            texture.get_height(),
+            Gdk.MemoryFormat.R8G8B8A8,
+            pixels,
+            stride,
+        )
+        self.bridge.submit(
+            asyncio.to_thread(_save_texture_png, memory, self._thumbnail_path()),
+            on_done=lambda _result: self._thumbnail_saved(gen),
+            on_error=lambda exc: log.warning(
+                "Console [%s]: thumbnail write failed: %s", self.vm.name, exc
+            ),
+        )
+
+    def _write_thumbnail(self, gen: int, texture: Gdk.Texture) -> None:
+        try:
+            _save_texture_png(texture, self._thumbnail_path())
+        except Exception as exc:
+            log.warning("Console [%s]: thumbnail write failed: %s", self.vm.name, exc)
+            return
+        self._thumbnail_saved(gen)
+
+    def _thumbnail_saved(self, gen: int) -> None:
+        if gen != self._thumb_gen:
+            return
+        if self._on_thumbnail_updated is not None:
+            self._on_thumbnail_updated()
 
     def _default_screenshots_dir(self) -> Path:
         pictures = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES)
@@ -626,7 +687,7 @@ class ConsoleView(Gtk.Box):
             self.show_hint(f"Could not save screenshot: {_first_line(exc)}", duration_s=4)
             return None
 
-        self._save_thumbnail_texture(texture)
+        self._queue_thumbnail(texture)
         copied = False
         with contextlib.suppress(Exception):
             display = Gdk.Display.get_default()
