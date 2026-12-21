@@ -283,3 +283,19 @@ def test_audio_devices_and_backends(tmp_path: Path) -> None:
     text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions(audio_backend="pipewire")))
     assert "-audiodev" not in text
     assert "snd0" not in text
+
+
+def test_disk_iothread_aio_and_gl_blob_perf_flags(tmp_path: Path) -> None:
+    vm = make_vm(cpus=4)
+    text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions(gl=True)))
+    assert "-object iothread,id=io0" in text
+    assert "cache=writeback,aio=threads,discard=unmap" in text
+    assert "virtio-blk-pci,drive=d0,bootindex=1,iothread=io0,num-queues=4" in text
+    assert "virtio-vga-gl,xres=1920,yres=1080,blob=on" in text
+
+    # Single-vCPU VM omits num-queues; NVMe omits iothread object
+    vm_single = make_vm(cpus=1)
+    vm_single.disks[0].bus = "nvme"
+    nvme_text = argv_text(build_argv(vm_single, make_paths(tmp_path), LaunchOptions(gl=False)))
+    assert "iothread" not in nvme_text
+    assert "blob=on" not in nvme_text

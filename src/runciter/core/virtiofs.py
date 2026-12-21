@@ -98,6 +98,7 @@ def build_daemon_argv(
     *,
     sandbox: str | None = None,
     shared_dir: Path | None = None,
+    thread_pool_size: int = 4,
 ) -> list[str]:
     """Build the `virtiofsd` command line for one shared directory."""
     resolved_dir = shared_dir if shared_dir is not None else Path(share.path).expanduser()
@@ -113,6 +114,10 @@ def build_daemon_argv(
         "--cache",
         "auto",
     ]
+    if thread_pool_size > 0:
+        argv += ["--thread-pool-size", str(thread_pool_size)]
+    if mode == "namespace":
+        argv += ["--inode-file-handles=prefer"]
     if share.read_only:
         argv.append("--readonly")
     return argv

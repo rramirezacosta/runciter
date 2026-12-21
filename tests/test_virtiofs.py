@@ -71,8 +71,12 @@ def test_build_daemon_argv(tmp_path: Path) -> None:
         "none",
         "--cache",
         "auto",
+        "--thread-pool-size",
+        "4",
         "--readonly",
     ]
+    ns_argv = virtiofs.build_daemon_argv("/usr/libexec/virtiofsd", share, sock, sandbox="namespace")
+    assert "--inode-file-handles=prefer" in ns_argv
 
 
 def test_mount_helpers() -> None:

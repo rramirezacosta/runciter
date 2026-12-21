@@ -50,6 +50,8 @@ class LaunchOptions:
     gl: bool = False
     audio_backend: str = "none"  # "pipewire" | "pa" | "none"
     audio_server: str | None = None
+    disk_aio: str = "threads"  # "threads" | "io_uring" | "native"
+    disk_cache: str = "writeback"  # "writeback" | "none" | "writethrough"
     firmware: host.Firmware | None = None
     serial: str = "socket"  # "socket" | "stdio"
     extra_args: tuple[str, ...] = field(default_factory=tuple)
@@ -112,17 +114,23 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
             argv += ["-drive", f"if=pflash,format=raw,file={paths.nvram_path}"]
 
     # Disks
+    has_virtio_disk = any(disk.bus == "virtio" for disk in vm.disks)
+    if has_virtio_disk:
+        argv += ["-object", "iothread,id=io0"]
     ide_bus = 0
     for index, disk in enumerate(vm.disks):
         drive_id = f"d{index}"
         path = paths.disk_paths[index] if index < len(paths.disk_paths) else disk.path
         argv += [
             "-drive",
-            f"if=none,id={drive_id},format={disk.format},discard=unmap,file={path}",
+            f"if=none,id={drive_id},format={disk.format},"
+            f"cache={options.disk_cache},aio={options.disk_aio},"
+            f"discard=unmap,file={path}",
         ]
         boot = f",bootindex={disk.boot_index}" if disk.boot_index > 0 else ""
         if disk.bus == "virtio":
-            argv += ["-device", f"virtio-blk-pci,drive={drive_id}{boot}"]
+            queues = f",num-queues={min(vm.cpu.count, 4)}" if vm.cpu.count > 1 else ""
+            argv += ["-device", f"virtio-blk-pci,drive={drive_id}{boot},iothread=io0{queues}"]
         elif disk.bus == "nvme":
             argv += ["-device", f"nvme,drive={drive_id},serial=runciter{drive_id}{boot}"]
         else:  # sata
@@ -181,9 +189,10 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
     # Display
     gl_device, cpu_device = _DISPLAY_DEVICE.get(arch, _DISPLAY_DEVICE["x86_64"])
     device = gl_device if options.gl else cpu_device
+    blob = ",blob=on" if options.gl else ""
     argv += [
         "-device",
-        f"{device},xres={vm.display.width},yres={vm.display.height}",
+        f"{device},xres={vm.display.width},yres={vm.display.height}{blob}",
     ]
     if options.display in ("dbus", "gtk", "sdl"):
         argv += ["-display", f"{options.display},gl=on" if options.gl else options.display]

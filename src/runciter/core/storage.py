@@ -50,7 +50,8 @@ async def _run(*args: str, timeout: float = 120.0) -> str:
 
 async def create_disk(path: Path, size_gb: int, *, fmt: str = "qcow2") -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    await _run("create", "-f", fmt, str(path), f"{size_gb}G")
+    extra = ("-o", "extended_l2=on") if fmt == "qcow2" else ()
+    await _run("create", "-f", fmt, *extra, str(path), f"{size_gb}G")
 
 
 async def disk_info(path: Path) -> dict[str, object]:
@@ -304,6 +305,8 @@ async def compact_disk(
         "convert",
         "-O",
         "qcow2",
+        "-o",
+        "extended_l2=on",
         "-p",
         str(path),
         str(tmp),
