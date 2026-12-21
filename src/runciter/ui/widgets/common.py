@@ -104,8 +104,6 @@ def guest_tile(name: str, os_hint: str, size: int = 36) -> Gtk.Box:
         pic.set_size_request(glyph_px, glyph_px)
         pic.set_halign(Gtk.Align.CENTER)
         pic.set_valign(Gtk.Align.CENTER)
-        pic.set_hexpand(True)
-        pic.set_vexpand(True)
         box.append(pic)
         return box
 
@@ -113,8 +111,6 @@ def guest_tile(name: str, os_hint: str, size: int = 36) -> Gtk.Box:
     lbl.add_css_class(f"tile-label-{size}")
     lbl.set_halign(Gtk.Align.CENTER)
     lbl.set_valign(Gtk.Align.CENTER)
-    lbl.set_hexpand(True)
-    lbl.set_vexpand(True)
     box.append(lbl)
     return box
 

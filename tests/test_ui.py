@@ -154,6 +154,7 @@ def test_vm_row_and_detail(broadway_display, isolated_env, monkeypatch) -> None:
         quick_icon = row._quick_btn.get_child()
         assert quick_icon is not None
         assert quick_icon.get_icon_name() == "media-playback-start-symbolic"
+        row.set_selected(False)  # isolate hover from the automatic selection
         row._set_hovered(True)
         assert row._quick_btn.get_visible()
         assert row._quick_btn.get_child() is quick_icon
@@ -201,7 +202,7 @@ def test_settings_dialog(broadway_display, isolated_env, monkeypatch) -> None:
         vm = make_vm(app)
         dialog = SettingsDialog(app.window, vm)
         dialog.present(app.window)
-        assert len(dialog._pages) == 7
+        assert len(dialog._pages) == 8
         dialog.close()
 
     interact(broadway_display, isolated_env, monkeypatch, action)
