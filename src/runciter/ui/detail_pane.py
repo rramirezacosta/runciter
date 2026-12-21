@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import time
 from collections import deque
 from pathlib import Path
@@ -78,6 +79,10 @@ class VmDetail(Gtk.Box):
         self._log_lines: deque[str] = deque(maxlen=_MAX_LOG_LINES)
         self._started_at: dict[str, float] = {}
         self._uptime_source = 0
+        self._disk_stat_gen = 0
+        self._runtime_hostfwd_cache: tuple[str, VmState, list[dict[str, object]] | None] | None = (
+            None
+        )
         self.set_margin_start(26)
         self.set_margin_end(26)
         self.set_margin_top(14)
@@ -197,6 +202,7 @@ class VmDetail(Gtk.Box):
         self.vm = vm
         self.state = state
         self.state_detail = detail
+        self._runtime_hostfwd_cache = None
         if state == VmState.RUNNING and vm.id not in self._started_at:
             self._started_at[vm.id] = time.monotonic()
         elif state in (VmState.STOPPED, VmState.ERROR):
@@ -228,6 +234,7 @@ class VmDetail(Gtk.Box):
             return
         self.state = state
         self.state_detail = detail
+        self._runtime_hostfwd_cache = None
         if state == VmState.RUNNING and self.vm.id not in self._started_at:
             self._started_at[self.vm.id] = time.monotonic()
         elif state in (VmState.STOPPED, VmState.ERROR):
@@ -252,7 +259,8 @@ class VmDetail(Gtk.Box):
         if self.vm is None or self.state != VmState.RUNNING:
             self._uptime_source = 0
             return GLib.SOURCE_REMOVE
-        self._rebuild_badges()
+        if self.get_mapped():
+            self._rebuild_badges()
         return GLib.SOURCE_CONTINUE
 
     def update_stats(self, tick: StatsTick) -> None:
@@ -488,9 +496,20 @@ class VmDetail(Gtk.Box):
             self.disk_card.push_fraction(0.0)
             return
         self.disk_card.set_tooltip_text(str(disk))
-        try:
+        self._disk_stat_gen += 1
+        gen = self._disk_stat_gen
+        vm_id = self.vm.id
+        disk_fmt = disk_cfg.format
+
+        def measure() -> tuple[int, int | None]:
             size = disk.stat().st_size
-            virtual = storage.qcow2_virtual_size(disk) if disk_cfg.format == "qcow2" else size
+            virtual = storage.qcow2_virtual_size(disk) if disk_fmt == "qcow2" else size
+            return size, virtual
+
+        def done(result: tuple[int, int | None]) -> None:
+            if self.vm is None or self.vm.id != vm_id or self._disk_stat_gen != gen:
+                return
+            size, virtual = result
             if virtual and virtual > 0:
                 fraction = min(1.0, size / virtual)
                 self.disk_card.update(
@@ -504,9 +523,26 @@ class VmDetail(Gtk.Box):
                     storage.format_bytes(size), f"{disk.name} · on disk", active=True
                 )
                 self.disk_card.push_fraction(0.0)
-        except (OSError, storage.StorageError):
+
+        def failed(_exc: BaseException) -> None:
+            if self.vm is None or self.vm.id != vm_id or self._disk_stat_gen != gen:
+                return
             self.disk_card.update("—", "disk missing (unmounted?)", active=False)
             self.disk_card.push_fraction(0.0)
+
+        self.window.bridge.submit(asyncio.to_thread(measure), on_done=done, on_error=failed)
+
+    def _runtime_hostfwds(self) -> list[dict[str, object]] | None:
+        if self.vm is None or self.state not in (VmState.RUNNING, VmState.PAUSED):
+            return None
+        cache = self._runtime_hostfwd_cache
+        if cache is not None and cache[0] == self.vm.id and cache[1] == self.state:
+            return cache[2]
+        runtime_state = self.window.store.read_state(self.vm.id)
+        raw = runtime_state.get("hostfwd")
+        result = raw if isinstance(raw, list) else None
+        self._runtime_hostfwd_cache = (self.vm.id, self.state, result)
+        return result
 
     def _net_label(self) -> str:
         assert self.vm is not None
@@ -516,13 +552,11 @@ class VmDetail(Gtk.Box):
         if nic.mode == "none":
             return "None"
         forward = ""
-        if self.state in (VmState.RUNNING, VmState.PAUSED):
-            runtime_state = self.window.store.read_state(self.vm.id)
-            runtime_fwds = runtime_state.get("hostfwd")
-            if isinstance(runtime_fwds, list) and runtime_fwds:
-                first = runtime_fwds[0]
-                if isinstance(first, dict) and "host_port" in first and "guest_port" in first:
-                    forward = f" · {first['host_port']}→{first['guest_port']}"
+        runtime_fwds = self._runtime_hostfwds()
+        if runtime_fwds:
+            first = runtime_fwds[0]
+            if isinstance(first, dict) and "host_port" in first and "guest_port" in first:
+                forward = f" · {first['host_port']}→{first['guest_port']}"
         if not forward and nic.hostfwd:
             rule = nic.hostfwd[0]
             forward = f" · {rule.host_port}→{rule.guest_port}"
@@ -534,13 +568,7 @@ class VmDetail(Gtk.Box):
     def _current_ssh_command(self) -> str | None:
         if self.vm is None:
             return None
-        runtime_fwds: list[dict[str, object]] | None = None
-        if self.state in (VmState.RUNNING, VmState.PAUSED):
-            runtime_state = self.window.store.read_state(self.vm.id)
-            raw = runtime_state.get("hostfwd")
-            if isinstance(raw, list):
-                runtime_fwds = raw
-        return network.ssh_command(self.vm, runtime_fwds)
+        return network.ssh_command(self.vm, self._runtime_hostfwds())
 
     def _update_ssh_button(self) -> None:
         cmd = self._current_ssh_command()

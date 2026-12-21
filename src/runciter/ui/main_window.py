@@ -55,6 +55,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.gl_supported = host.gl_available()
         self.rows: dict[str, VmRow] = {}
         self.states: dict[str, VmState] = {}
+        self._last_stats: dict[str, StatsTick] = {}
         self._console_views: dict[str, ConsoleView] = {}
         self._popout_consoles: dict[str, ConsoleWindow] = {}
         self._mode = "empty"
@@ -501,6 +502,9 @@ class MainWindow(Adw.ApplicationWindow):
         self.window_title.set_subtitle(_("Overview"))
         self._set_mode("detail")
         self.detail.refresh_preview()
+        last_tick = self._last_stats.get(self.selected_id)
+        if last_tick is not None:
+            self.detail.update_stats(last_tick)
         if self.states.get(self.selected_id) in (VmState.STOPPED, VmState.ERROR):
             self._dispose_console_view(self.selected_id)
 
@@ -766,7 +770,8 @@ class MainWindow(Adw.ApplicationWindow):
                 name = row.vm.name if row is not None else "VM"
                 self._toast(f"{name}: {_first_line(event.detail) or 'error'}")
         elif isinstance(event, StatsTick):
-            if event.vm_id == self.selected_id:
+            self._last_stats[event.vm_id] = event
+            if event.vm_id == self.selected_id and self._mode == "detail" and self.is_visible():
                 self.detail.update_stats(event)
         elif isinstance(event, ErrorEvent):
             self._toast(_first_line(event.message))
@@ -775,6 +780,8 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _apply_state(self, vm_id: str, state: VmState, detail: str = "") -> None:
         self.states[vm_id] = state
+        if state in (VmState.STOPPED, VmState.ERROR):
+            self._last_stats.pop(vm_id, None)
         row = self.rows.get(vm_id)
         if row is not None:
             row.set_state(state, detail)
