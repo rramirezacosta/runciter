@@ -32,6 +32,12 @@ log = logging.getLogger(__name__)
 
 LOG_KEEP_BYTES = 1024 * 1024
 WAIT_STEP = 0.1
+POLL_INITIAL = 0.015
+POLL_BACKOFF = 1.5
+
+
+def _next_poll_delay(current: float, maximum: float = WAIT_STEP) -> float:
+    return min(maximum, current * POLL_BACKOFF)
 
 
 class VmError(RuntimeError):
@@ -285,18 +291,43 @@ class VmInstance:
         elif gl:
             gl = host.gl_available()
         accel = qemu_args.accel_for(accel)
-        if display == "dbus":
-            self.bus = await PrivateBus.start()
-            self.bus_address = self.bus.address
-
-        tpm_socket = None
-        if vm.system.tpm:
-            tpm_socket = await self._start_swtpm(runtime_dir, vm_dir)
-
         enabled_shares = [share for share in vm.shares if share.enabled]
-        share_sockets: tuple[tuple[str, str, Path], ...] = ()
-        if enabled_shares:
-            share_sockets = await self._start_virtiofsd(enabled_shares, runtime_dir, vm_dir)
+
+        # Launch independent pre-start helpers (D-Bus display, swtpm, virtiofsd)
+        # concurrently to reduce VM startup latency.
+        bus_task: asyncio.Task[PrivateBus] | None = (
+            asyncio.create_task(PrivateBus.start(), name=f"vm-dbus-{vm.id}")
+            if display == "dbus"
+            else None
+        )
+        tpm_task: asyncio.Task[Path] | None = (
+            asyncio.create_task(self._start_swtpm(runtime_dir, vm_dir), name=f"vm-swtpm-{vm.id}")
+            if vm.system.tpm
+            else None
+        )
+        shares_task: asyncio.Task[tuple[tuple[str, str, Path], ...]] | None = (
+            asyncio.create_task(
+                self._start_virtiofsd(enabled_shares, runtime_dir, vm_dir),
+                name=f"vm-virtiofsd-{vm.id}",
+            )
+            if enabled_shares
+            else None
+        )
+        helper_tasks = [t for t in (bus_task, tpm_task, shares_task) if t is not None]
+        if helper_tasks:
+            results = await asyncio.gather(*helper_tasks, return_exceptions=True)
+            # Record any started bus even if a sibling helper failed, so _finalize cleans it up.
+            if bus_task is not None and not bus_task.cancelled() and bus_task.exception() is None:
+                self.bus = bus_task.result()
+                self.bus_address = self.bus.address
+            for result in results:
+                if isinstance(result, BaseException):
+                    raise result
+
+        tpm_socket = tpm_task.result() if tpm_task is not None else None
+        share_sockets: tuple[tuple[str, str, Path], ...] = (
+            shares_task.result() if shares_task is not None else ()
+        )
 
         disk_paths = tuple(self.store.resolve_path(vm, disk.path) for disk in vm.disks)
         for path in disk_paths:
@@ -486,12 +517,15 @@ class VmInstance:
         except FileNotFoundError as exc:
             raise VmError("swtpm not found (install swtpm or set RUNCITER_SWTPM)") from exc
         self._swtpm_process = process
-        for _ in range(100):
+        deadline = time.monotonic() + 5.0
+        delay = POLL_INITIAL
+        while time.monotonic() < deadline:
             if socket_path.exists():
                 return socket_path
             if process.returncode is not None:
                 raise VmError(f"swtpm exited with code {process.returncode} (see {log_path})")
-            await asyncio.sleep(0.05)
+            await asyncio.sleep(delay)
+            delay = _next_poll_delay(delay)
         raise VmError("swtpm did not create its control socket")
 
     async def _stop_stale_virtiofsd(self, runtime_dir: Path) -> None:
@@ -545,7 +579,9 @@ class VmInstance:
                 stderr=log_handle,
             )
         pid_path.write_text(f"{process.pid}\n", encoding="utf-8")
-        for _ in range(100):
+        deadline = time.monotonic() + 5.0
+        delay = POLL_INITIAL
+        while time.monotonic() < deadline:
             if process.returncode is not None:
                 detail = _tail(log_path, 1024).strip()
                 suffix = f":\n{detail}" if detail else f" (see {log_path})"
@@ -556,7 +592,7 @@ class VmInstance:
             if socket_path.exists():
                 # virtiofsd binds its socket before finishing filesystem setup;
                 # give it a brief beat to catch immediate startup failures.
-                await asyncio.sleep(0.05)
+                await asyncio.sleep(0.03)
                 if process.returncode is not None:
                     detail = _tail(log_path, 1024).strip()
                     suffix = f":\n{detail}" if detail else f" (see {log_path})"
@@ -565,7 +601,8 @@ class VmInstance:
                         f"{suffix}"
                     )
                 return process
-            await asyncio.sleep(0.05)
+            await asyncio.sleep(delay)
+            delay = _next_poll_delay(delay)
         with contextlib.suppress(ProcessLookupError):
             process.terminate()
         raise VmError(f"virtiofsd did not create its socket for share {share.tag!r}")
@@ -591,9 +628,11 @@ class VmInstance:
         logs_dir = vm_dir / "logs"
         logs_dir.mkdir(parents=True, exist_ok=True)
 
-        sockets: list[tuple[str, str, Path]] = []
         sandbox = virtiofs.preferred_sandbox()
-        for share, shared_dir in resolved_dirs:
+
+        async def start_one(
+            share: SharedDirConfig, shared_dir: Path
+        ) -> tuple[asyncio.subprocess.Process, tuple[str, str, Path]]:
             socket_path = runtime_dir / f"vfs-{share.id}.sock"
             pid_path = runtime_dir / f"vfs-{share.id}.pid"
             log_path = logs_dir / f"virtiofsd-{share.id}.log"
@@ -612,8 +651,24 @@ class VmInstance:
                     )
                 else:
                     raise
-            self._virtiofsd_processes.append(process)
-            sockets.append((share.id, share.tag, socket_path))
+            return process, (share.id, share.tag, socket_path)
+
+        results = await asyncio.gather(
+            *(start_one(share, shared_dir) for share, shared_dir in resolved_dirs),
+            return_exceptions=True,
+        )
+        sockets: list[tuple[str, str, Path]] = []
+        first_error: BaseException | None = None
+        for result in results:
+            if isinstance(result, BaseException):
+                if first_error is None:
+                    first_error = result
+            else:
+                process, sock_entry = result
+                self._virtiofsd_processes.append(process)
+                sockets.append(sock_entry)
+        if first_error is not None:
+            raise first_error
         return tuple(sockets)
 
     async def _connect_or_fail(
@@ -726,32 +781,39 @@ class VmInstance:
         await process.wait()
 
     async def _wait_exit(self, process: asyncio.subprocess.Process, timeout: float) -> bool:
-        deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline:
-            if process.returncode is not None:
-                return True
-            await asyncio.sleep(WAIT_STEP)
-        return process.returncode is not None
+        if process.returncode is not None:
+            return True
+        try:
+            await asyncio.wait_for(process.wait(), timeout=timeout)
+            return True
+        except TimeoutError:
+            return process.returncode is not None
 
     async def _wait_pid_exit(self, pid: int, timeout: float) -> bool:
         deadline = time.monotonic() + timeout
+        delay = POLL_INITIAL
         while time.monotonic() < deadline:
             if not _pid_alive(pid):
                 return True
-            await asyncio.sleep(WAIT_STEP)
+            await asyncio.sleep(delay)
+            delay = _next_poll_delay(delay)
         return not _pid_alive(pid)
 
     async def _wait_qmp_exit(self, qmp: QmpClient, timeout: float) -> bool:
         pid_path = self.store.runtime_dir(self.vm.id) / "qemu.pid"
         deadline = time.monotonic() + timeout
+        delay = POLL_INITIAL
         while time.monotonic() < deadline:
             try:
                 await qmp.execute("query-status", timeout=2)
             except QmpError:
+                lock_delay = POLL_INITIAL
                 while time.monotonic() < deadline and _pidfile_is_locked(pid_path):
-                    await asyncio.sleep(WAIT_STEP)
+                    await asyncio.sleep(lock_delay)
+                    lock_delay = _next_poll_delay(lock_delay)
                 return not _pidfile_is_locked(pid_path)
-            await asyncio.sleep(WAIT_STEP)
+            await asyncio.sleep(delay)
+            delay = _next_poll_delay(delay)
         return False
 
     async def pause(self) -> None:

@@ -37,13 +37,15 @@ class QmpClient:
         deadline = loop.time() + timeout
         last_error: Exception | None = None
         connected = False
+        delay = 0.015
         while True:
             remaining = deadline - loop.time()
             if remaining <= 0:
                 break
             if not self.socket_path.exists():
                 last_error = FileNotFoundError(f"socket not created yet: {self.socket_path}")
-                await asyncio.sleep(min(0.05, remaining))
+                await asyncio.sleep(min(delay, remaining))
+                delay = min(0.05, delay * 1.5)
                 continue
             try:
                 await asyncio.wait_for(
@@ -60,7 +62,8 @@ class QmpClient:
                 remaining = deadline - loop.time()
                 if remaining <= 0:
                     break
-                await asyncio.sleep(min(0.05, remaining))
+                await asyncio.sleep(min(delay, remaining))
+                delay = min(0.05, delay * 1.5)
         if not connected:
             raise QmpError(f"could not connect to QMP socket {self.socket_path}: {last_error}")
         self._client.register_listener(self._listener)
