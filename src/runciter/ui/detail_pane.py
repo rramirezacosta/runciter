@@ -77,6 +77,8 @@ class VmDetail(Gtk.Box):
         self.state = VmState.STOPPED
         self.state_detail = ""
         self._log_lines: deque[str] = deque(maxlen=_MAX_LOG_LINES)
+        self._log_placeholder: Gtk.Label | None = None
+        self._log_widgets = 0
         self._started_at: dict[str, float] = {}
         self._uptime_source = 0
         self._disk_stat_gen = 0
@@ -287,8 +289,18 @@ class VmDetail(Gtk.Box):
         text = line.rstrip()
         if not text:
             return
-        self._log_lines.append(text)
-        self._render_log_lines()
+        if self._log_placeholder is not None:
+            self._log_lines_box.remove(self._log_placeholder)
+            self._log_placeholder = None
+        self._log_lines.append(text)  # maxlen drops the oldest line
+        self._log_lines_box.append(self._make_log_label(text))
+        self._log_widgets += 1
+        while self._log_widgets > len(self._log_lines):
+            first = self._log_lines_box.get_first_child()
+            if first is None:
+                break
+            self._log_lines_box.remove(first)
+            self._log_widgets -= 1
 
     # -- helpers ----------------------------------------------------------
 
@@ -741,20 +753,26 @@ class VmDetail(Gtk.Box):
         self._log_lines = deque(lines, maxlen=_MAX_LOG_LINES)
         self._render_log_lines()
 
+    def _make_log_label(self, line: str) -> Gtk.Label:
+        lbl = label(line, "log-line")
+        lbl.set_ellipsize(Pango.EllipsizeMode.END)
+        lbl.set_hexpand(True)
+        lbl.set_tooltip_text(line)
+        return lbl
+
     def _render_log_lines(self) -> None:
         self._clear(self._log_lines_box)
+        self._log_placeholder = None
         lines = list(self._log_lines)
+        self._log_widgets = len(lines)
         if not lines:
             empty = label(_("No output yet. Run the VM to see QEMU's log here."), "log-line")
             empty.set_wrap(True)
             self._log_lines_box.append(empty)
+            self._log_placeholder = empty
             return
         for line in lines:
-            lbl = label(line, "log-line")
-            lbl.set_ellipsize(Pango.EllipsizeMode.END)
-            lbl.set_hexpand(True)
-            lbl.set_tooltip_text(line)
-            self._log_lines_box.append(lbl)
+            self._log_lines_box.append(self._make_log_label(line))
 
     def _copy_logs(self) -> None:
         if not self._log_lines:

@@ -16,7 +16,7 @@ from typing import Any
 
 from gi.repository import GLib
 
-from runciter.core.events import Event
+from runciter.core.events import Event, StatsTick
 from runciter.core.manager import VmManager
 from runciter.core.store import Store
 
@@ -33,6 +33,9 @@ class EngineBridge:
         self._ready = threading.Event()
         self._thread = threading.Thread(target=self._run, name="runciter-engine", daemon=True)
         self._callbacks: list[Callable[[Event], None]] = []
+        self._pending_stats: dict[str, StatsTick] = {}
+        self._stats_lock = threading.Lock()
+        self._stats_scheduled = False
 
     # -- thread bootstrap -------------------------------------------------
 
@@ -67,7 +70,26 @@ class EngineBridge:
             self._callbacks.remove(callback)
 
     def _on_event(self, event: Event) -> None:
+        if isinstance(event, StatsTick):
+            # Keep only the newest sample per VM and flush them together, so
+            # many running VMs don't each post an idle callback every second.
+            with self._stats_lock:
+                self._pending_stats[event.vm_id] = event
+                if self._stats_scheduled:
+                    return
+                self._stats_scheduled = True
+            GLib.idle_add(self._flush_stats)
+            return
         GLib.idle_add(self._deliver, event)
+
+    def _flush_stats(self) -> bool:
+        with self._stats_lock:
+            pending = self._pending_stats
+            self._pending_stats = {}
+            self._stats_scheduled = False
+        for event in pending.values():
+            self._deliver(event)
+        return GLib.SOURCE_REMOVE
 
     def _deliver(self, event: Event) -> bool:
         for callback in list(self._callbacks):

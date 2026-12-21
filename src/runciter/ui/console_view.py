@@ -153,6 +153,8 @@ class ConsoleView(Gtk.Box):
         self._is_paused = False
         self._disposed = False
         self._thumb_gen = 0
+        self._connect_gen = 0
+        self._transport = None
 
         self.set_hexpand(True)
         self.set_vexpand(True)
@@ -269,22 +271,32 @@ class ConsoleView(Gtk.Box):
                 restart=True,
             )
             return
+        self._connect_gen += 1
+        Gio.DBusConnection.new_for_address(
+            bus_address,
+            Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT
+            | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION,
+            None,
+            None,
+            self._on_bus_connected,
+            self._connect_gen,
+        )
+
+    def _on_bus_connected(self, _source: object, result, gen: int) -> None:
+        if self._disposed or Mks is None or gen != self._connect_gen:
+            return
         try:
-            connection = Gio.DBusConnection.new_for_address_sync(
-                bus_address,
-                Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT
-                | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION,
-                None,
-                None,
-            )
+            connection = Gio.DBusConnection.new_for_address_finish(result)
         except GLib.Error as exc:
             self._show_error("Could not reach the VM display", exc.message, restart=True)
             return
         transport = Mks.DBusTransport.new(connection, "org.qemu")
-        Mks.Session.new_async(transport, None, self._on_session)
+        # Keep the transport alive until the async session setup completes.
+        self._transport = transport
+        Mks.Session.new_async(transport, None, self._on_session, gen)
 
-    def _on_session(self, _source: object, result, _data=None) -> None:
-        if self._disposed or Mks is None:
+    def _on_session(self, _source: object, result, gen: int) -> None:
+        if self._disposed or Mks is None or gen != self._connect_gen:
             return
         try:
             session = Mks.Session.new_finish(result)
@@ -315,12 +327,15 @@ class ConsoleView(Gtk.Box):
         self._setup_clipboard()
 
     def _clear_display(self) -> None:
+        # Invalidate any in-flight D-Bus/session setup from a previous connect.
+        self._connect_gen += 1
         while (child := self.console_box.get_first_child()) is not None:
             self.console_box.remove(child)
         if self._clipboard_redirector is not None:
             with contextlib.suppress(Exception):
                 self._clipboard_redirector.set_enabled(False)
             self._clipboard_redirector = None
+        self._transport = None
         self.session = None
         self.screen = None
         self.keyboard = None

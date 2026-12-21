@@ -45,6 +45,22 @@ def test_bridge_subscribe_and_unsubscribe(tmp_path) -> None:
     assert received == [ev1]
 
 
+def test_bridge_coalesces_stats(tmp_path) -> None:
+    from runciter.core.events import StatsTick
+
+    store = _make_store(tmp_path)
+    bridge = EngineBridge(store)
+    received: list[StatsTick] = []
+    bridge.subscribe(received.append)
+
+    bridge._on_event(StatsTick(vm_id="vm-1", cpu_percent=1.0, rss_mb=10.0))
+    bridge._on_event(StatsTick(vm_id="vm-1", cpu_percent=2.0, rss_mb=11.0))
+    bridge._on_event(StatsTick(vm_id="vm-2", cpu_percent=3.0, rss_mb=12.0))
+    assert received == []  # delivered by the idle flush, not inline
+    bridge._flush_stats()
+    assert {(e.vm_id, e.cpu_percent) for e in received} == {("vm-1", 2.0), ("vm-2", 3.0)}
+
+
 def test_console_modules_importable() -> None:
     from runciter.ui.console_view import GRAB_HINT, SEND_KEY_COMBOS, ConsoleView
     from runciter.ui.console_window import ConsoleWindow, open_console
