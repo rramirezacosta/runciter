@@ -9,6 +9,7 @@ import json
 import os
 import shutil
 import struct
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -197,16 +198,28 @@ def free_space_bytes(path: Path) -> int | None:
         return None
 
 
-def _move_disk_sync(src: Path, dst: Path) -> None:
+MoveProgressCallback = Callable[[int, int], None]
+
+_COPY_CHUNK_BYTES = 4 * 1024 * 1024
+
+
+def _move_disk_sync(
+    src: Path,
+    dst: Path,
+    on_progress: MoveProgressCallback | None = None,
+) -> None:
     if not src.exists():
         raise StorageError(f"source disk does not exist: {src}")
     if src.resolve() == dst.resolve():
         return
     if dst.exists():
         raise StorageError(f"destination already exists: {dst}")
+    total = src.stat().st_size
     dst.parent.mkdir(parents=True, exist_ok=True)
     try:
         os.replace(src, dst)
+        if on_progress is not None:
+            on_progress(total, total)
         return
     except OSError as exc:
         if exc.errno != errno.EXDEV:
@@ -214,8 +227,15 @@ def _move_disk_sync(src: Path, dst: Path) -> None:
 
     tmp = dst.with_name(f".{dst.name}.moving.tmp")
     try:
+        if on_progress is not None:
+            on_progress(0, total)
+        copied = 0
         with open(src, "rb") as src_f, open(tmp, "wb") as dst_f:
-            shutil.copyfileobj(src_f, dst_f, length=1024 * 1024)
+            while chunk := src_f.read(_COPY_CHUNK_BYTES):
+                dst_f.write(chunk)
+                copied += len(chunk)
+                if on_progress is not None:
+                    on_progress(copied, total)
             dst_f.flush()
             with contextlib.suppress(OSError):
                 os.fsync(dst_f.fileno())
@@ -232,8 +252,15 @@ def _move_disk_sync(src: Path, dst: Path) -> None:
             raise
         raise StorageError(f"could not copy disk across filesystems: {exc}") from exc
     src.unlink()
+    if on_progress is not None and copied != total:
+        on_progress(total, total)
 
 
-async def move_disk(src: Path, dst: Path) -> None:
+async def move_disk(
+    src: Path,
+    dst: Path,
+    *,
+    on_progress: MoveProgressCallback | None = None,
+) -> None:
     """Move a disk image from `src` to `dst`, supporting cross-filesystem copies."""
-    await asyncio.to_thread(_move_disk_sync, src, dst)
+    await asyncio.to_thread(_move_disk_sync, src, dst, on_progress)

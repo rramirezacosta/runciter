@@ -133,3 +133,65 @@ async def test_disk_info_uses_force_share(tmp_path: Path, monkeypatch: pytest.Mo
     info = await storage.disk_info(disk)
     assert info["format"] == "qcow2"
     assert seen == [("info", "-U", "--output=json", str(disk))]
+
+
+async def test_move_disk_reports_progress_same_fs(tmp_path: Path) -> None:
+    src = tmp_path / "src" / "disk0.qcow2"
+    src.parent.mkdir()
+    payload = b"QFI\xfbsame-fs-progress"
+    src.write_bytes(payload)
+    dst = tmp_path / "dst" / "disk0.qcow2"
+
+    updates: list[tuple[int, int]] = []
+    await storage.move_disk(src, dst, on_progress=lambda copied, total: updates.append((copied, total)))
+
+    assert not src.exists()
+    assert dst.read_bytes() == payload
+    assert updates == [(len(payload), len(payload))]
+
+
+async def test_move_disk_reports_chunked_progress_cross_fs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    src = tmp_path / "src" / "disk0.qcow2"
+    src.parent.mkdir()
+    payload = b"x" * 100
+    src.write_bytes(payload)
+    dst = tmp_path / "dst" / "disk0.qcow2"
+
+    real_replace = os.replace
+    calls = 0
+
+    def fake_replace(a: os.PathLike[str] | str, b: os.PathLike[str] | str) -> None:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise OSError(errno.EXDEV, "Invalid cross-device link")
+        real_replace(a, b)
+
+    monkeypatch.setattr(os, "replace", fake_replace)
+    monkeypatch.setattr(storage, "_COPY_CHUNK_BYTES", 30)
+
+    updates: list[tuple[int, int]] = []
+    await storage.move_disk(src, dst, on_progress=lambda copied, total: updates.append((copied, total)))
+
+    assert not src.exists()
+    assert dst.read_bytes() == payload
+    assert updates == [(0, 100), (30, 100), (60, 100), (90, 100), (100, 100)]
+
+
+def test_format_move_progress() -> None:
+    from runciter.ui.settings_pages import _format_move_progress
+
+    dest = Path("/mnt/games/vm1")
+    assert _format_move_progress(dest, 0, 0) == ("Moving to /mnt/games/vm1…", 0.0)
+
+    subtitle, frac = _format_move_progress(dest, 500 * 1024 * 1024, 1000 * 1024 * 1024)
+    assert "50%" in subtitle
+    assert "Moving to /mnt/games/vm1" in subtitle
+    assert frac == 0.5
+
+    subtitle_done, frac_done = _format_move_progress(dest, 1000, 1000)
+    assert "100%" in subtitle_done
+    assert "Finalizing" in subtitle_done
+    assert frac_done == 1.0

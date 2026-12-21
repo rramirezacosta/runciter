@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import contextlib
+import time
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -420,6 +422,30 @@ class SystemPage(SettingsPage):
         self.secure_row.set_sensitive(not self.dialog.running and uefi)
 
 
+@dataclass
+class _DiskMoveState:
+    dest_dir: Path
+    copied: int
+    total: int
+    row: Adw.ActionRow | None = None
+    progress_bar: Gtk.ProgressBar | None = None
+
+
+def _format_move_progress(dest_dir: Path, copied: int, total: int) -> tuple[str, float]:
+    """Return `(subtitle, fraction)` for an in-progress disk move."""
+    if total <= 0:
+        return f"Moving to {dest_dir}…", 0.0
+    if copied >= total:
+        return f"Moving to {dest_dir} · 100% · Finalizing…", 1.0
+    fraction = max(0.0, min(1.0, copied / total))
+    pct = min(99, int(copied * 100 / total))
+    subtitle = (
+        f"Moving to {dest_dir} · {pct}% "
+        f"({storage.format_bytes(copied)} / {storage.format_bytes(total)})"
+    )
+    return subtitle, fraction
+
+
 class DrivesPage(SettingsPage):
     title = "Drives"
     icon_name = "drive-harddisk-symbolic"
@@ -428,6 +454,7 @@ class DrivesPage(SettingsPage):
         self._disk_rows: list[Gtk.Widget] = []
         self._bus_rows: list[Gtk.Widget] = []
         self._media_rows: list[Gtk.Widget] = []
+        self._moving_disks: dict[str, _DiskMoveState] = {}
         self.disks_group = self.group("Disks")
         header_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
         attach_button = self.button("Attach…", None)
@@ -482,6 +509,28 @@ class DrivesPage(SettingsPage):
         self._locked = [w for w in self._locked if w.get_parent() is not None]
         for index, disk in enumerate(self.vm.disks):
             path = self.store.resolve_path(self.vm, disk.path)
+            move_state = self._moving_disks.get(disk.id)
+            if move_state is not None:
+                subtitle, fraction = _format_move_progress(
+                    move_state.dest_dir, move_state.copied, move_state.total
+                )
+                row = Adw.ActionRow(title=path.name, subtitle=subtitle)
+                row.set_tooltip_text(str(move_state.dest_dir / path.name))
+                progress_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+                progress_box.set_valign(Gtk.Align.CENTER)
+                spinner = Gtk.Spinner(spinning=True)
+                progress_bar = Gtk.ProgressBar()
+                progress_bar.set_valign(Gtk.Align.CENTER)
+                progress_bar.set_size_request(120, -1)
+                progress_bar.set_fraction(fraction)
+                progress_box.append(spinner)
+                progress_box.append(progress_bar)
+                row.add_suffix(progress_box)
+                move_state.row = row
+                move_state.progress_bar = progress_bar
+                self.disks_group.add(row)
+                self._disk_rows.append(row)
+                continue
             exists = path.is_file()
             try:
                 actual = path.stat().st_size if exists else 0
@@ -654,6 +703,9 @@ class DrivesPage(SettingsPage):
 
     def _move_disk(self, index: int, row: Adw.ActionRow | None = None) -> None:
         disk = self.vm.disks[index]
+        disk_id = disk.id
+        if disk_id in self._moving_disks:
+            return
         src = self.store.resolve_path(self.vm, disk.path)
         if not src.is_file():
             self.toast("Disk file is missing and cannot be moved")
@@ -682,22 +734,64 @@ class DrivesPage(SettingsPage):
                 self.toast("Disk is already in that location")
                 return
 
-            if row is not None:
-                row.set_sensitive(False)
-                row.set_subtitle(f"Moving to {dst.parent}…")
+            try:
+                total_bytes = src.stat().st_size
+            except OSError:
+                total_bytes = 0
+            self._moving_disks[disk_id] = _DiskMoveState(
+                dest_dir=dst.parent,
+                copied=0,
+                total=total_bytes,
+            )
+            self._rebuild_disks()
             self.toast(f"Moving {src.name}…")
 
+            last_report = 0.0
+            last_pct = -1
+
+            def on_progress(copied: int, total: int) -> None:
+                nonlocal last_report, last_pct
+                now = time.monotonic()
+                pct = int(copied * 100 / total) if total > 0 else 0
+                if copied not in (0, total) and pct == last_pct and (now - last_report) < 0.1:
+                    return
+                last_report = now
+                last_pct = pct
+
+                def apply() -> bool:
+                    current = self._moving_disks.get(disk_id)
+                    if current is None:
+                        return GLib.SOURCE_REMOVE
+                    current.copied = copied
+                    current.total = total
+                    subtitle, fraction = _format_move_progress(current.dest_dir, copied, total)
+                    if current.row is not None:
+                        current.row.set_subtitle(subtitle)
+                    if current.progress_bar is not None:
+                        current.progress_bar.set_fraction(fraction)
+                    return GLib.SOURCE_REMOVE
+
+                GLib.idle_add(apply)
+
             def done(_r: object) -> None:
-                self.vm.disks[index].path = self.store.relative_path(self.vm, dst)
-                self.dialog.save()
+                self._moving_disks.pop(disk_id, None)
+                target = next((d for d in self.vm.disks if d.id == disk_id), None)
+                if target is not None:
+                    target.path = self.store.relative_path(self.vm, dst)
+                    self.dialog.save()
                 self.toast(f"Moved {src.name} to {dst.parent}")
                 self._rebuild_disks()
 
             def failed(exc: BaseException) -> None:
+                self._moving_disks.pop(disk_id, None)
                 self.toast(f"Move failed: {exc}")
                 self._rebuild_disks()
 
-            self.bridge.submit(storage.move_disk(src, dst), on_done=done, on_error=failed)
+            self.bridge.submit(
+                storage.move_disk(src, dst, on_progress=on_progress),
+                on_done=done,
+                on_error=failed,
+            )
 
         dialog.select_folder(self.dialog.window, None, on_chosen)
 
