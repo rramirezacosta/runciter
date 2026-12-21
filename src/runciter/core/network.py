@@ -110,3 +110,39 @@ def resolve_runtime_hostfwds(
             rule.host_port = new_port
 
     return effective, remapped
+
+
+def ssh_host_port(
+    vm: VmConfig,
+    runtime_hostfwds: list[dict[str, object]] | None = None,
+) -> int | None:
+    """Return the active (or configured) host TCP port forwarding to guest port 22."""
+    if runtime_hostfwds:
+        for entry in runtime_hostfwds:
+            if not isinstance(entry, dict):
+                continue
+            proto = entry.get("proto", "tcp")
+            guest_port = entry.get("guest_port")
+            host_port = entry.get("host_port")
+            if proto == "tcp" and guest_port == 22 and isinstance(host_port, int):
+                return host_port
+    for nic in vm.nics:
+        if nic.mode != "user":
+            continue
+        for rule in nic.hostfwd:
+            if rule.proto == "tcp" and rule.guest_port == 22:
+                return rule.host_port
+    return None
+
+
+def ssh_command(
+    vm: VmConfig,
+    runtime_hostfwds: list[dict[str, object]] | None = None,
+) -> str | None:
+    """Return a ready-to-paste `ssh` command when guest port 22 is forwarded."""
+    port = ssh_host_port(vm, runtime_hostfwds)
+    if port is None:
+        return None
+    if port == 22:
+        return "ssh localhost"
+    return f"ssh -p {port} localhost"

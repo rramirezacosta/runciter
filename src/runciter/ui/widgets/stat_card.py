@@ -31,7 +31,13 @@ class StatCard(Gtk.Box):
         self._color = color
         self._history = [0.0] * HISTORY
 
-        self.append(label(caption.upper(), "stat-caption"))
+        self._header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        self._header.set_valign(Gtk.Align.CENTER)
+        caption_lbl = label(caption.upper(), "stat-caption")
+        caption_lbl.set_hexpand(True)
+        self._header.append(caption_lbl)
+        self._header_action: Gtk.Widget | None = None
+        self.append(self._header)
 
         body = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         body.set_valign(Gtk.Align.CENTER)
@@ -79,6 +85,14 @@ class StatCard(Gtk.Box):
     def push_fraction(self, fraction: float) -> None:
         if self.meter is not None:
             self.meter.set_fraction(fraction)
+
+    def set_header_action(self, widget: Gtk.Widget | None) -> None:
+        if self._header_action is not None:
+            self._header.remove(self._header_action)
+            self._header_action = None
+        if widget is not None:
+            self._header.append(widget)
+            self._header_action = widget
 
     def reset(self) -> None:
         self._history = [0.0] * HISTORY

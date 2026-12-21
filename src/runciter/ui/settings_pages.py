@@ -18,6 +18,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from runciter.core import host, os_detect, storage, virtio, virtiofs  # noqa: E402
 from runciter.core.models import (  # noqa: E402
+    COLOR_TAGS,
     DISK_BUSES,
     DiskConfig,
     HostFwd,
@@ -290,6 +291,56 @@ class GeneralPage(SettingsPage):
         badge_row.set_child(flow)
         badge_group.add(badge_row)
 
+        color_group = self.group("Color tag")
+        color_group.set_description(
+            f"Selected: {self.vm.color_tag.capitalize()}" if self.vm.color_tag else "Selected: None"
+        )
+        color_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        color_box.set_margin_top(8)
+        color_box.set_margin_bottom(8)
+        color_box.set_margin_start(10)
+        color_box.set_margin_end(10)
+        color_group_btn: Gtk.ToggleButton | None = None
+        for tag in COLOR_TAGS:
+            cbtn = Gtk.ToggleButton()
+            cbtn.add_css_class("color-tag-btn")
+            cbtn.set_tooltip_text(tag.capitalize() if tag else _("No color tag"))
+            swatch = Gtk.Box()
+            swatch.add_css_class("color-tag-swatch")
+            swatch.set_halign(Gtk.Align.CENTER)
+            swatch.set_valign(Gtk.Align.CENTER)
+            if tag:
+                swatch.add_css_class(f"tag-color-{tag}")
+            else:
+                swatch.add_css_class("color-tag-swatch-none")
+            cbtn.set_child(swatch)
+            if color_group_btn is not None:
+                cbtn.set_group(color_group_btn)
+            else:
+                color_group_btn = cbtn
+            if tag == self.vm.color_tag:
+                cbtn.set_active(True)
+
+            def on_color_toggled(
+                toggle: Gtk.ToggleButton,
+                t: str = tag,
+            ) -> None:
+                if not toggle.get_active():
+                    return
+                self.vm.color_tag = t
+                color_group.set_description(
+                    f"Selected: {t.capitalize()}" if t else "Selected: None"
+                )
+                self.dialog.save()
+
+            cbtn.connect("toggled", on_color_toggled)
+            color_box.append(cbtn)
+
+        color_row = Adw.PreferencesRow()
+        color_row.set_activatable(False)
+        color_row.set_child(color_box)
+        color_group.add(color_row)
+
         about = self.group("About")
         id_row = self.action("ID", self.vm.id)
         copy_id = self.button(None, "edit-copy-symbolic")
@@ -431,6 +482,13 @@ class _DiskMoveState:
     progress_bar: Gtk.ProgressBar | None = None
 
 
+@dataclass
+class _DiskCompactState:
+    pct: float
+    row: Adw.ActionRow | None = None
+    progress_bar: Gtk.ProgressBar | None = None
+
+
 def _format_move_progress(dest_dir: Path, copied: int, total: int) -> tuple[str, float]:
     """Return `(subtitle, fraction)` for an in-progress disk move."""
     if total <= 0:
@@ -446,6 +504,14 @@ def _format_move_progress(dest_dir: Path, copied: int, total: int) -> tuple[str,
     return subtitle, fraction
 
 
+def _format_compact_progress(pct: float) -> tuple[str, float]:
+    """Return `(subtitle, fraction)` for an in-progress disk compaction."""
+    clamped = max(0.0, min(100.0, pct))
+    if clamped >= 100.0:
+        return "Compacting · 100% · Finalizing…", 1.0
+    return f"Compacting · {int(clamped)}%", clamped / 100.0
+
+
 class DrivesPage(SettingsPage):
     title = "Drives"
     icon_name = "drive-harddisk-symbolic"
@@ -455,6 +521,7 @@ class DrivesPage(SettingsPage):
         self._bus_rows: list[Gtk.Widget] = []
         self._media_rows: list[Gtk.Widget] = []
         self._moving_disks: dict[str, _DiskMoveState] = {}
+        self._compacting_disks: dict[str, _DiskCompactState] = {}
         self.disks_group = self.group("Disks")
         header_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
         attach_button = self.button("Attach…", None)
@@ -531,6 +598,26 @@ class DrivesPage(SettingsPage):
                 self.disks_group.add(row)
                 self._disk_rows.append(row)
                 continue
+            compact_state = self._compacting_disks.get(disk.id)
+            if compact_state is not None:
+                subtitle, fraction = _format_compact_progress(compact_state.pct)
+                row = Adw.ActionRow(title=path.name, subtitle=subtitle)
+                row.set_tooltip_text(str(path))
+                progress_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+                progress_box.set_valign(Gtk.Align.CENTER)
+                spinner = Gtk.Spinner(spinning=True)
+                progress_bar = Gtk.ProgressBar()
+                progress_bar.set_valign(Gtk.Align.CENTER)
+                progress_bar.set_size_request(120, -1)
+                progress_bar.set_fraction(fraction)
+                progress_box.append(spinner)
+                progress_box.append(progress_bar)
+                row.add_suffix(progress_box)
+                compact_state.row = row
+                compact_state.progress_bar = progress_bar
+                self.disks_group.add(row)
+                self._disk_rows.append(row)
+                continue
             exists = path.is_file()
             try:
                 actual = path.stat().st_size if exists else 0
@@ -568,6 +655,14 @@ class DrivesPage(SettingsPage):
             row.add_suffix(grow)
             if exists:
                 self._locked += [move, grow]
+            if disk.format == "qcow2":
+                compact = self.button(None, "view-restore-symbolic")
+                compact.set_tooltip_text(_("Compact disk to reclaim unused space"))
+                compact.set_sensitive(exists)
+                compact.connect("clicked", lambda _b, i=index: self._compact_disk(i))
+                row.add_suffix(compact)
+                if exists:
+                    self._locked.append(compact)
             if len(self.vm.disks) > 1:
                 remove = self.button(None, "user-trash-symbolic")
                 remove.set_tooltip_text(_("Remove this disk"))
@@ -827,6 +922,102 @@ class DrivesPage(SettingsPage):
             self.toast(f"Could not grow the disk: {exc}")
 
         self.bridge.submit(storage.resize_disk(path, size_gb), on_done=done, on_error=failed)
+
+    def _compact_disk(self, index: int) -> None:
+        disk = self.vm.disks[index]
+        disk_id = disk.id
+        if disk_id in self._compacting_disks or disk_id in self._moving_disks:
+            return
+        path = self.store.resolve_path(self.vm, disk.path)
+        if not path.is_file():
+            self.toast("Disk file is missing and cannot be compacted")
+            return
+        try:
+            actual = path.stat().st_size
+        except OSError:
+            actual = 0
+        free = storage.free_space_bytes(path.parent)
+        if free is not None and actual > 0 and free < actual:
+            self.toast(
+                f"Not enough free space to compact {path.name} "
+                f"(need ~{storage.format_bytes(actual)})"
+            )
+            return
+
+        dialog = Adw.AlertDialog(
+            heading=f"Compact {path.name}?",
+            body=_(
+                "Rewrites the qcow2 image to reclaim unused space. "
+                "Requires temporary free space equal to the current file size "
+                "and is not supported while internal snapshots exist."
+            ),
+        )
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("compact", "Compact")
+        dialog.set_response_appearance("compact", Adw.ResponseAppearance.SUGGESTED)
+        dialog.set_default_response("compact")
+
+        def on_response(_dialog: Adw.AlertDialog, response: str) -> None:
+            if response == "compact":
+                self._start_compact_disk(disk_id, path)
+
+        dialog.connect("response", on_response)
+        dialog.present(self.dialog)
+
+    def _start_compact_disk(self, disk_id: str, path: Path) -> None:
+        self._compacting_disks[disk_id] = _DiskCompactState(pct=0.0)
+        self._rebuild_disks()
+        self.toast(f"Compacting {path.name}…")
+
+        last_report = 0.0
+        last_pct = -1
+
+        def on_progress(pct: float) -> None:
+            nonlocal last_report, last_pct
+            now = time.monotonic()
+            whole = int(pct)
+            if whole not in (0, 100) and whole == last_pct and (now - last_report) < 0.1:
+                return
+            last_report = now
+            last_pct = whole
+
+            def apply() -> bool:
+                current = self._compacting_disks.get(disk_id)
+                if current is None:
+                    return GLib.SOURCE_REMOVE
+                current.pct = pct
+                subtitle, fraction = _format_compact_progress(pct)
+                if current.row is not None:
+                    current.row.set_subtitle(subtitle)
+                if current.progress_bar is not None:
+                    current.progress_bar.set_fraction(fraction)
+                return GLib.SOURCE_REMOVE
+
+            GLib.idle_add(apply)
+
+        def done(result: tuple[int, int]) -> None:
+            self._compacting_disks.pop(disk_id, None)
+            before, after = result
+            saved = before - after
+            if saved > 0:
+                self.toast(f"Compacted {path.name} (saved {storage.format_bytes(saved)})")
+            else:
+                self.toast(f"{path.name} is already compact")
+            self._rebuild_disks()
+            self.dialog.window.detail.refresh_preview()
+            if self.dialog.window.detail.vm is not None:
+                self.dialog.window.detail._update_disk_card()
+
+        def failed(exc: BaseException) -> None:
+            self._compacting_disks.pop(disk_id, None)
+            self.toast(f"Compact failed: {exc}")
+            self._rebuild_disks()
+
+        self.bridge.submit(
+            storage.compact_disk(path, on_progress=on_progress),
+            on_done=done,
+            on_error=failed,
+        )
 
     def _remove_disk(self, index: int) -> None:
         disk = self.vm.disks[index]

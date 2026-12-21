@@ -13,6 +13,8 @@ from __future__ import annotations
 import contextlib
 import logging
 from collections.abc import Callable
+from datetime import datetime
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import gi
@@ -23,7 +25,7 @@ gi.require_version("Graphene", "1.0")
 
 from gi.repository import Adw, Gdk, Gio, GLib, Graphene, Gtk  # noqa: E402
 
-from runciter.core import storage, virtio  # noqa: E402
+from runciter.core import qemu_args, storage, virtio  # noqa: E402
 from runciter.core.events import StateChanged, VmState  # noqa: E402
 from runciter.core.models import VmConfig  # noqa: E402
 from runciter.i18n import _  # noqa: E402
@@ -109,6 +111,7 @@ class ConsoleView(Gtk.Box):
         on_clipboard_availability: Callable[[bool], None] | None = None,
         on_exit_fullscreen: Callable[[], None] | None = None,
         on_minimize: Callable[[], None] | None = None,
+        on_thumbnail_updated: Callable[[], None] | None = None,
     ) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         self.app = app
@@ -121,6 +124,7 @@ class ConsoleView(Gtk.Box):
         self._on_clipboard_availability = on_clipboard_availability
         self._on_exit_fullscreen = on_exit_fullscreen
         self._on_minimize = on_minimize
+        self._on_thumbnail_updated = on_thumbnail_updated
 
         self.session = None
         self.screen = None
@@ -553,32 +557,88 @@ class ConsoleView(Gtk.Box):
         self._fs_top_box.set_can_target(False)
         return GLib.SOURCE_REMOVE
 
-    # -- thumbnails -------------------------------------------------------
+    # -- thumbnails & screenshots -----------------------------------------
 
-    def capture_thumbnail(self) -> None:
+    def _render_display_texture(self) -> Gdk.Texture | None:
         if self.display_widget is None:
-            return
+            return None
         width = self.display_widget.get_width()
         height = self.display_widget.get_height()
         if width <= 0 or height <= 0:
-            return
+            return None
         with contextlib.suppress(Exception):
             native = self.get_native()
             if native is None:
-                return
+                return None
             renderer = native.get_renderer()
             if renderer is None:
-                return
+                return None
             paintable = Gtk.WidgetPaintable.new(self.display_widget)
             snapshot = Gtk.Snapshot.new()
             paintable.snapshot(snapshot, width, height)
             node = snapshot.to_node()
             if node is None:
-                return
-            texture = renderer.render_texture(node, Graphene.Rect().init(0, 0, width, height))
+                return None
+            return renderer.render_texture(node, Graphene.Rect().init(0, 0, width, height))
+        return None
+
+    def _save_thumbnail_texture(self, texture: Gdk.Texture) -> bool:
+        with contextlib.suppress(Exception):
             out_dir = self.store.paths.cache_dir / "thumbnails"
             out_dir.mkdir(parents=True, exist_ok=True)
             texture.save_to_png(str(out_dir / f"{self.vm.id}.png"))
+            if self._on_thumbnail_updated is not None:
+                self._on_thumbnail_updated()
+            return True
+        return False
+
+    def capture_thumbnail(self) -> bool:
+        texture = self._render_display_texture()
+        if texture is None:
+            return False
+        return self._save_thumbnail_texture(texture)
+
+    def _default_screenshots_dir(self) -> Path:
+        pictures = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES)
+        base = Path(pictures) if pictures else (Path.home() / "Pictures")
+        return base / "Runciter"
+
+    def take_screenshot(self, dest_dir: Path | None = None) -> Path | None:
+        """Capture the current guest frame to a PNG file, clipboard, and VM thumbnail."""
+        texture = self._render_display_texture()
+        if texture is None:
+            self.show_hint(_("No console frame available to capture"), duration_s=3)
+            return None
+
+        target_dir = dest_dir if dest_dir is not None else self._default_screenshots_dir()
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        slug = qemu_args.slugify(self.vm.name)
+        out_path = target_dir / f"{slug}-{stamp}.png"
+        suffix = 1
+        while out_path.exists():
+            out_path = target_dir / f"{slug}-{stamp}-{suffix}.png"
+            suffix += 1
+
+        try:
+            target_dir.mkdir(parents=True, exist_ok=True)
+            texture.save_to_png(str(out_path))
+        except Exception as exc:
+            self.show_hint(f"Could not save screenshot: {_first_line(exc)}", duration_s=4)
+            return None
+
+        self._save_thumbnail_texture(texture)
+        copied = False
+        with contextlib.suppress(Exception):
+            display = Gdk.Display.get_default()
+            if display is not None:
+                display.get_clipboard().set(texture)
+                copied = True
+
+        if copied:
+            self.show_hint(f"Screenshot saved to {out_path.name} (also copied)", duration_s=4)
+        else:
+            self.show_hint(f"Screenshot saved to {out_path.name}", duration_s=4)
+        return out_path
 
     # -- VM controls & events ---------------------------------------------
 

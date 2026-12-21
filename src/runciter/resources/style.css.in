@@ -985,9 +985,76 @@ button.console-fs-btn:focus-visible,
 button.console-fs-icon-btn:focus-visible,
 button.ram-chip:focus-visible,
 button.badge-picker-btn:focus-visible,
+button.color-tag-btn:focus-visible,
 .row-quick-action:focus-visible {
   outline: 2px solid $accent;
   outline-offset: 1px;
+}
+
+/* ---- Per-VM color tags & notes ---- */
+
+.color-tag-dot {
+  min-width: 8px;
+  min-height: 8px;
+  border-radius: 999px;
+}
+
+.color-tag-dot-lg {
+  min-width: 10px;
+  min-height: 10px;
+  border-radius: 999px;
+}
+
+.color-tag-swatch {
+  min-width: 20px;
+  min-height: 20px;
+  border-radius: 999px;
+}
+
+.color-tag-swatch-none {
+  background-color: $input_bg;
+  border: 1px solid $card_border;
+}
+
+togglebutton.color-tag-btn {
+  padding: 5px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  min-width: 30px;
+  min-height: 30px;
+}
+
+togglebutton.color-tag-btn:hover {
+  background-color: $row_hover;
+}
+
+togglebutton.color-tag-btn:checked {
+  border-color: $accent;
+  background-color: $accent_soft;
+}
+
+$color_tag_css
+
+.notes-body {
+  font-size: 13px;
+  color: $text;
+}
+
+.notes-editor {
+  background-color: $input_bg;
+  border: 1px solid $card_border;
+  border-radius: $radius_control;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: $text;
+}
+
+.notes-editor textview,
+.notes-editor textview text {
+  background: transparent;
+  color: $text;
 }
 
 /* ---- Motion ---- */

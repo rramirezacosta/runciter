@@ -65,6 +65,7 @@ class ConsoleWindow(Adw.ApplicationWindow):
             on_clipboard_availability=self._on_clipboard_availability,
             on_exit_fullscreen=lambda: self._set_fullscreen(False),
             on_minimize=self._minimize_window,
+            on_thumbnail_updated=self._on_thumbnail_updated,
         )
 
         self.controls = ConsoleControls(
@@ -91,6 +92,11 @@ class ConsoleWindow(Adw.ApplicationWindow):
 
     def _on_clipboard_availability(self, available: bool) -> None:
         self.controls.set_clipboard_sensitive(available)
+
+    def _on_thumbnail_updated(self) -> None:
+        main_window = getattr(self.app, "main_window", None)
+        if main_window is not None and main_window.selected_id == self.vm.id:
+            main_window.detail.refresh_preview()
 
     def _apply_fullscreen_chrome(self, entering: bool) -> None:
         self._toolbar.set_reveal_top_bars(not entering)

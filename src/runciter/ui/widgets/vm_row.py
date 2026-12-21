@@ -73,11 +73,20 @@ class VmRow(Gtk.ListBoxRow):
         text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         text.set_hexpand(True)
         text.set_valign(Gtk.Align.CENTER)
+        title_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        title_box.set_valign(Gtk.Align.CENTER)
+        self._color_tag_dot = Gtk.Box()
+        self._color_tag_dot.add_css_class("color-tag-dot")
+        self._color_tag_dot.set_valign(Gtk.Align.CENTER)
+        self._color_tag_dot.set_visible(False)
+        title_box.append(self._color_tag_dot)
         self.title_label = label(vm.name, "vm-name")
         self.title_label.set_ellipsize(Pango.EllipsizeMode.END)
+        self.title_label.set_hexpand(True)
+        title_box.append(self.title_label)
         self.sub_label = label("", "vm-sub")
         self.sub_label.set_ellipsize(Pango.EllipsizeMode.END)
-        text.append(self.title_label)
+        text.append(title_box)
         text.append(self.sub_label)
         box.append(text)
 
@@ -110,12 +119,25 @@ class VmRow(Gtk.ListBoxRow):
 
         if on_action is not None:
             self._install_interactions()
+        self._sync_color_tag()
         self.set_state(VmState.STOPPED)
+
+    def _sync_color_tag(self) -> None:
+        for cls in list(self._color_tag_dot.get_css_classes()):
+            if cls.startswith("tag-color-"):
+                self._color_tag_dot.remove_css_class(cls)
+        if self.vm.color_tag:
+            self._color_tag_dot.add_css_class(f"tag-color-{self.vm.color_tag}")
+            self._color_tag_dot.set_tooltip_text(self.vm.color_tag.capitalize())
+            self._color_tag_dot.set_visible(True)
+        else:
+            self._color_tag_dot.set_visible(False)
 
     def refresh_tile(self) -> None:
         while (child := self._tile_slot.get_first_child()) is not None:
             self._tile_slot.remove(child)
         self._tile_slot.append(guest_tile(self.vm.name, self.vm.os_hint, 36))
+        self._sync_color_tag()
 
     def _install_interactions(self) -> None:
         motion = Gtk.EventControllerMotion()

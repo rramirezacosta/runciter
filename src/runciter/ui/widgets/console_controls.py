@@ -70,6 +70,14 @@ class ConsoleControls(Gtk.Box):
         self.insert_action_group("console-media", media_group)
         self.append(media_btn)
 
+        self.screenshot_btn = icon_button(
+            "camera-photo-symbolic", tooltip="Take screenshot & refresh preview"
+        )
+        self.screenshot_btn.connect(
+            "clicked", lambda *_: self._with_view(lambda v: v.take_screenshot())
+        )
+        self.append(self.screenshot_btn)
+
         self.pause_btn = icon_button("media-playback-pause-symbolic", tooltip="Pause guest")
         self.pause_btn.connect("clicked", lambda *_: self._with_view(lambda v: v.toggle_pause()))
         self.append(self.pause_btn)

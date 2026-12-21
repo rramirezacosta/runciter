@@ -40,3 +40,23 @@ def test_configured_host_ports_and_pick_free_port() -> None:
     picked = network.pick_free_port("tcp", 23000, reserved=used)
     assert picked >= 23002
     assert ("tcp", picked) not in used
+
+
+def test_ssh_command_configured_and_runtime_override() -> None:
+    vm = presets.build_vm("SSH VM", preset_id="linux")
+    vm.nics[0].hostfwd[0].host_port = 2225
+    assert network.ssh_host_port(vm) == 2225
+    assert network.ssh_command(vm) == "ssh -p 2225 localhost"
+
+    runtime = [{"proto": "tcp", "host_port": 2299, "guest_port": 22}]
+    assert network.ssh_host_port(vm, runtime) == 2299
+    assert network.ssh_command(vm, runtime) == "ssh -p 2299 localhost"
+
+    vm.nics[0].hostfwd[0].host_port = 22
+    assert network.ssh_command(vm) == "ssh localhost"
+
+    vm.nics[0].hostfwd[0].guest_port = 8080
+    assert network.ssh_command(vm) is None
+
+    vm.nics[0].mode = "none"
+    assert network.ssh_command(vm) is None

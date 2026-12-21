@@ -139,6 +139,27 @@ TILE_GRADIENTS = {
     "generic": ("#9A9DBA", "#6E7194", "#4C4F6E"),
 }
 
+# Per-VM color tag palette: tag id -> (light hex, dark hex).
+COLOR_TAG_COLORS: dict[str, tuple[str, str]] = {
+    "indigo": ("#5B5BD6", "#8E8EFF"),
+    "blue": ("#2B76CF", "#6FB1FF"),
+    "teal": ("#14918F", "#3CC7C2"),
+    "green": ("#1E8E5A", "#3ECF8E"),
+    "amber": ("#C48212", "#E4AF47"),
+    "orange": ("#D95B26", "#FF8B58"),
+    "red": ("#C82E36", "#FF6B72"),
+    "purple": ("#8E4EC6", "#BC8CFF"),
+}
+
+
+def color_tag_css(dark: bool) -> str:
+    """The .tag-color-<id> rules, generated from COLOR_TAG_COLORS."""
+    idx = 1 if dark else 0
+    rules = []
+    for tag, pair in COLOR_TAG_COLORS.items():
+        rules.append(f"  .tag-color-{tag} {{\n    background-color: {pair[idx]};\n  }}")
+    return "\n".join(rules)
+
 
 def tile_css() -> str:
     """The .tile-<badge> rules, generated from TILE_GRADIENTS."""
@@ -158,7 +179,14 @@ def render_css(dark: bool) -> str:
         resources.files("runciter.resources").joinpath("style.css.in").read_text(encoding="utf-8")
     )
     palette = DARK if dark else LIGHT
-    return Template(template_text).substitute({**palette, **METRICS, "tile_css": tile_css()})
+    return Template(template_text).substitute(
+        {
+            **palette,
+            **METRICS,
+            "tile_css": tile_css(),
+            "color_tag_css": color_tag_css(dark),
+        }
+    )
 
 
 def current_palette() -> dict[str, str]:

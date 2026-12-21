@@ -7,6 +7,7 @@ import contextlib
 import errno
 import json
 import os
+import re
 import shutil
 import struct
 from collections.abc import Callable
@@ -264,3 +265,90 @@ async def move_disk(
 ) -> None:
     """Move a disk image from `src` to `dst`, supporting cross-filesystem copies."""
     await asyncio.to_thread(_move_disk_sync, src, dst, on_progress)
+
+
+CompactProgressCallback = Callable[[float], None]
+
+_PROGRESS_RE = re.compile(r"\((\d+(?:\.\d+)?)/100%\)")
+
+
+async def compact_disk(
+    path: Path,
+    *,
+    on_progress: CompactProgressCallback | None = None,
+) -> tuple[int, int]:
+    """Reclaim unused space in a qcow2 disk via `qemu-img convert`.
+
+    Returns `(before_bytes, after_bytes)`. Refuses to run when internal
+    snapshots exist because `qemu-img convert` does not preserve them.
+    """
+    if not path.is_file():
+        raise StorageError(f"disk does not exist: {path}")
+    if detect_disk_format(path) != "qcow2":
+        raise StorageError("only qcow2 disks can be compacted")
+    snapshots = await list_snapshots(path)
+    if snapshots:
+        raise StorageError("cannot compact a disk that has internal snapshots; delete them first")
+
+    before = path.stat().st_size
+    tmp = path.with_name(f".{path.name}.compacting.tmp")
+    if tmp.exists():
+        with contextlib.suppress(OSError):
+            tmp.unlink()
+
+    if on_progress is not None:
+        on_progress(0.0)
+
+    process = await asyncio.create_subprocess_exec(
+        _binary(),
+        "convert",
+        "-O",
+        "qcow2",
+        "-p",
+        str(path),
+        str(tmp),
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    try:
+        assert process.stdout is not None
+        assert process.stderr is not None
+        stderr_task = asyncio.create_task(process.stderr.read())
+        buf = b""
+        while True:
+            chunk = await process.stdout.read(256)
+            if not chunk:
+                break
+            buf += chunk
+            text = buf.decode("utf-8", "replace")
+            matches = list(_PROGRESS_RE.finditer(text))
+            if matches:
+                pct = max(0.0, min(100.0, float(matches[-1].group(1))))
+                if on_progress is not None:
+                    on_progress(pct)
+                buf = text[matches[-1].end() :].encode("utf-8", "replace")
+        stderr_bytes = await stderr_task
+        returncode = await process.wait()
+        if returncode != 0:
+            message = stderr_bytes.decode("utf-8", "replace").strip()
+            raise StorageError(f"qemu-img convert failed: {message}")
+        with contextlib.suppress(OSError):
+            shutil.copystat(path, tmp)
+        os.replace(tmp, path)
+    except BaseException as exc:
+        if process.returncode is None:
+            with contextlib.suppress(ProcessLookupError):
+                process.kill()
+            with contextlib.suppress(Exception):
+                await process.wait()
+        with contextlib.suppress(OSError):
+            if tmp.exists():
+                tmp.unlink()
+        if isinstance(exc, StorageError):
+            raise
+        raise StorageError(f"could not compact disk: {exc}") from exc
+
+    after = path.stat().st_size
+    if on_progress is not None:
+        on_progress(100.0)
+    return before, after

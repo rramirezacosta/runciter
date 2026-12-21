@@ -62,6 +62,23 @@ def test_duplicate_disk_ids_rejected() -> None:
     assert any("unique" in problem for problem in info.value.problems)
 
 
+def test_color_tag_roundtrip_and_validation() -> None:
+    vm = make_vm()
+    assert vm.color_tag == ""
+    assert "color_tag" not in vm.to_dict()
+
+    vm.color_tag = "teal"
+    vm.validate()
+    data = vm.to_dict()
+    assert data["color_tag"] == "teal"
+    assert VmConfig.from_dict(data).color_tag == "teal"
+
+    vm.color_tag = "neon-pink"
+    with pytest.raises(ValidationError) as info:
+        vm.validate()
+    assert any("color_tag" in problem for problem in info.value.problems)
+
+
 def test_no_disks_rejected() -> None:
     vm = make_vm()
     vm.disks = []

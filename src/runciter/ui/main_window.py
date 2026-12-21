@@ -517,9 +517,7 @@ class MainWindow(Adw.ApplicationWindow):
         clipboard_enabled = existing_view.clipboard_enabled if existing_view is not None else True
         self._dispose_console_view(vm_id)
         self.show_overview()
-        self._open_console_window(
-            vm, auto_resize=auto_resize, clipboard_enabled=clipboard_enabled
-        )
+        self._open_console_window(vm, auto_resize=auto_resize, clipboard_enabled=clipboard_enabled)
 
     def _open_console_window(
         self,
@@ -620,6 +618,9 @@ class MainWindow(Adw.ApplicationWindow):
                 ),
                 on_exit_fullscreen=lambda: self._set_console_fullscreen(False),
                 on_minimize=self._minimize_from_console,
+                on_thumbnail_updated=lambda vid=vm_id: (
+                    self.detail.refresh_preview() if self.selected_id == vid else None
+                ),
             )
             self._console_views[vm_id] = view
             self._console_stack.add_named(view, vm_id)

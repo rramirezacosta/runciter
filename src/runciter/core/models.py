@@ -24,6 +24,7 @@ DISK_FORMATS = ("qcow2", "raw")
 DISK_BUSES = ("virtio", "nvme", "sata")
 NIC_MODES = ("user", "none")
 MEDIA_TYPES = ("cdrom", "floppy")
+COLOR_TAGS = ("", "indigo", "blue", "teal", "green", "amber", "orange", "red", "purple")
 SHARE_TAG_MAX_BYTES = 36
 _SHARE_TAG_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 
@@ -416,6 +417,7 @@ class VmConfig:
     name: str
     schema_version: int = SCHEMA_VERSION
     os_hint: str = "generic"
+    color_tag: str = ""
     notes: str = ""
     created: str = field(default_factory=utc_now)
     modified: str = field(default_factory=utc_now)
@@ -456,6 +458,11 @@ class VmConfig:
             problems.append(f"id {self.id!r} is not a valid UUID")
         _require(bool(self.name.strip()), problems, "name must not be empty")
         _require(len(self.name) <= 120, problems, "name must be at most 120 characters")
+        _require(
+            self.color_tag in COLOR_TAGS,
+            problems,
+            f"color_tag must be one of {COLOR_TAGS}",
+        )
         self.system.validate(problems)
         self.cpu.validate(problems)
         self.memory.validate(problems)
@@ -505,6 +512,8 @@ class VmConfig:
             "nics": [nic.to_dict() for nic in self.nics],
             "extras": self.extras.to_dict(),
         }
+        if self.color_tag:
+            data["color_tag"] = self.color_tag
         if self.shares:
             data["shares"] = [share.to_dict() for share in self.shares]
         return data
@@ -516,6 +525,7 @@ class VmConfig:
             name=str(data.get("name", "")),
             schema_version=int(data.get("schema_version", SCHEMA_VERSION)),
             os_hint=str(data.get("os_hint", "generic")),
+            color_tag=str(data.get("color_tag", "")),
             notes=str(data.get("notes", "")),
             created=str(data.get("created", "")),
             modified=str(data.get("modified", "")),

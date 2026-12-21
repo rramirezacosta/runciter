@@ -10,7 +10,14 @@ gi.require_version("Gtk", "4.0")
 
 from gi.repository import Gtk  # noqa: E402
 
-from runciter.ui.theme import DARK, LIGHT, METRICS, TILE_GRADIENTS, render_css  # noqa: E402
+from runciter.ui.theme import (  # noqa: E402
+    COLOR_TAG_COLORS,
+    DARK,
+    LIGHT,
+    METRICS,
+    TILE_GRADIENTS,
+    render_css,
+)
 
 _UNRESOLVED_TOKEN = re.compile(r"\$[A-Za-z_][A-Za-z0-9_]*")
 _RAW_COLOR = re.compile(r"#[0-9A-Fa-f]{3,8}\b|rgba?\(")
@@ -53,6 +60,13 @@ def test_every_tile_gradient_is_rendered() -> None:
     css = render_css(False)
     for badge in TILE_GRADIENTS:
         assert f".tile-{badge} {{" in css
+
+
+def test_every_color_tag_is_rendered() -> None:
+    for dark in (False, True):
+        css = render_css(dark)
+        for tag in COLOR_TAG_COLORS:
+            assert f".tag-color-{tag} {{" in css
 
 
 def test_metrics_are_substituted() -> None:

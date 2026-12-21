@@ -143,7 +143,9 @@ async def test_move_disk_reports_progress_same_fs(tmp_path: Path) -> None:
     dst = tmp_path / "dst" / "disk0.qcow2"
 
     updates: list[tuple[int, int]] = []
-    await storage.move_disk(src, dst, on_progress=lambda copied, total: updates.append((copied, total)))
+    await storage.move_disk(
+        src, dst, on_progress=lambda copied, total: updates.append((copied, total))
+    )
 
     assert not src.exists()
     assert dst.read_bytes() == payload
@@ -173,7 +175,9 @@ async def test_move_disk_reports_chunked_progress_cross_fs(
     monkeypatch.setattr(storage, "_COPY_CHUNK_BYTES", 30)
 
     updates: list[tuple[int, int]] = []
-    await storage.move_disk(src, dst, on_progress=lambda copied, total: updates.append((copied, total)))
+    await storage.move_disk(
+        src, dst, on_progress=lambda copied, total: updates.append((copied, total))
+    )
 
     assert not src.exists()
     assert dst.read_bytes() == payload
@@ -192,6 +196,36 @@ def test_format_move_progress() -> None:
     assert frac == 0.5
 
     subtitle_done, frac_done = _format_move_progress(dest, 1000, 1000)
+    assert "100%" in subtitle_done
+    assert "Finalizing" in subtitle_done
+    assert frac_done == 1.0
+
+
+async def test_compact_disk_rejects_raw_and_snapshots(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    raw_disk = tmp_path / "disk.raw"
+    raw_disk.write_bytes(b"\x00" * 64)
+    with pytest.raises(storage.StorageError, match="only qcow2"):
+        await storage.compact_disk(raw_disk)
+
+    qcow = tmp_path / "disk.qcow2"
+    qcow.write_bytes(b"QFI\xfb" + b"\x00" * 60)
+
+    async def fake_snaps(_path: Path) -> list[storage.SnapshotInfo]:
+        return [storage.SnapshotInfo(id="1", tag="clean", vm_size=0, date="2026-12-21")]
+
+    monkeypatch.setattr(storage, "list_snapshots", fake_snaps)
+    with pytest.raises(storage.StorageError, match="internal snapshots"):
+        await storage.compact_disk(qcow)
+
+
+def test_format_compact_progress() -> None:
+    from runciter.ui.settings_pages import _format_compact_progress
+
+    assert _format_compact_progress(0.0) == ("Compacting · 0%", 0.0)
+    assert _format_compact_progress(42.8) == ("Compacting · 42%", 0.428)
+    subtitle_done, frac_done = _format_compact_progress(100.0)
     assert "100%" in subtitle_done
     assert "Finalizing" in subtitle_done
     assert frac_done == 1.0

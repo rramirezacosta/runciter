@@ -15,7 +15,7 @@ gi.require_version("Pango", "1.0")
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
-from runciter.core import os_detect, storage, unattend  # noqa: E402
+from runciter.core import network, os_detect, storage, unattend  # noqa: E402
 from runciter.core.events import StatsTick, VmState  # noqa: E402
 from runciter.core.models import VmConfig  # noqa: E402
 from runciter.i18n import _  # noqa: E402
@@ -95,10 +95,18 @@ class VmDetail(Gtk.Box):
         hero_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         hero_col.set_hexpand(True)
         hero_col.set_valign(Gtk.Align.CENTER)
+        title_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        title_row.set_valign(Gtk.Align.CENTER)
         self._hero_title = label("", "hero-title")
+        self._hero_color_dot = Gtk.Box()
+        self._hero_color_dot.add_css_class("color-tag-dot-lg")
+        self._hero_color_dot.set_valign(Gtk.Align.CENTER)
+        self._hero_color_dot.set_visible(False)
+        title_row.append(self._hero_title)
+        title_row.append(self._hero_color_dot)
         self._hero_badges = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=7)
         self._hero_os = label("", "hero-sub")
-        hero_col.append(self._hero_title)
+        hero_col.append(title_row)
         hero_col.append(self._hero_badges)
         hero_col.append(self._hero_os)
         self._hero.append(hero_col)
@@ -140,6 +148,10 @@ class VmDetail(Gtk.Box):
         self.mem_card = StatCard("Memory", palette["info"])
         self.disk_card = StatCard("Storage", palette["accent"], spark=False, meter=True)
         self.net_card = StatCard("Network", palette["teal"])
+        self._copy_ssh_btn = icon_button("edit-copy-symbolic", tooltip="Copy SSH command")
+        self._copy_ssh_btn.set_visible(False)
+        self._copy_ssh_btn.connect("clicked", lambda *_: self._copy_ssh_command())
+        self.net_card.set_header_action(self._copy_ssh_btn)
         stats_grid.attach(self.cpu_card, 0, 0, 1, 1)
         stats_grid.attach(self.mem_card, 1, 0, 1, 1)
         stats_grid.attach(self.disk_card, 0, 1, 1, 1)
@@ -165,6 +177,12 @@ class VmDetail(Gtk.Box):
         self._hardware_card.add_css_class("card")
         self.append(self._hardware_card)
 
+        # full-width notes card
+        self._notes_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self._notes_card.add_css_class("card")
+        self._notes_editing = False
+        self.append(self._notes_card)
+
         self.set_visible(False)
 
     # -- public API -------------------------------------------------------
@@ -185,6 +203,7 @@ class VmDetail(Gtk.Box):
             self._started_at.pop(vm.id, None)
         self._sync_uptime_timer()
         self._hero_title.set_text(vm.name)
+        self._sync_hero_color_tag(vm.color_tag)
         self._hero_os.set_text(self._os_line(vm))
         self._clear(self._hero_tile_slot)
         self._hero_tile_slot.append(guest_tile(vm.name, vm.os_hint, 64))
@@ -194,6 +213,8 @@ class VmDetail(Gtk.Box):
         self._unattend_banner.set_visible(unattend.has_unattend_iso(vm))
         self._rebuild_stats()
         self._rebuild_hardware()
+        self._notes_editing = False
+        self._rebuild_notes()
         self._rebuild_logs()
         self._rebuild_snapshots()
         self.set_visible(True)
@@ -454,6 +475,7 @@ class VmDetail(Gtk.Box):
                 active=False,
             )
             self.net_card.update(self._net_label(), "idle", active=False)
+        self._update_ssh_button()
         self._update_disk_card()
 
     def _update_disk_card(self) -> None:
@@ -509,6 +531,34 @@ class VmDetail(Gtk.Box):
     def _net_sub(self) -> str:
         return "slirp · 10.0.2.0/24"
 
+    def _current_ssh_command(self) -> str | None:
+        if self.vm is None:
+            return None
+        runtime_fwds: list[dict[str, object]] | None = None
+        if self.state in (VmState.RUNNING, VmState.PAUSED):
+            runtime_state = self.window.store.read_state(self.vm.id)
+            raw = runtime_state.get("hostfwd")
+            if isinstance(raw, list):
+                runtime_fwds = raw
+        return network.ssh_command(self.vm, runtime_fwds)
+
+    def _update_ssh_button(self) -> None:
+        cmd = self._current_ssh_command()
+        if cmd is None:
+            self._copy_ssh_btn.set_visible(False)
+            return
+        self._copy_ssh_btn.set_tooltip_text(f"Copy SSH command ({cmd})")
+        self._copy_ssh_btn.set_visible(True)
+
+    def _copy_ssh_command(self) -> None:
+        cmd = self._current_ssh_command()
+        if not cmd:
+            return
+        display = Gdk.Display.get_default()
+        if display is not None:
+            display.get_clipboard().set(cmd)
+            self.window._toast(f"Copied: {cmd}")
+
     def _rebuild_hardware(self) -> None:
         assert self.vm is not None
         self._clear(self._hardware_card)
@@ -549,6 +599,86 @@ class VmDetail(Gtk.Box):
             chip.append(value_label)
             grid.attach(chip, index % 3, index // 3, 1, 1)
         self._hardware_card.append(grid)
+
+    def _sync_hero_color_tag(self, color_tag: str) -> None:
+        for cls in list(self._hero_color_dot.get_css_classes()):
+            if cls.startswith("tag-color-"):
+                self._hero_color_dot.remove_css_class(cls)
+        if color_tag:
+            self._hero_color_dot.add_css_class(f"tag-color-{color_tag}")
+            self._hero_color_dot.set_tooltip_text(f"Tag: {color_tag.capitalize()}")
+            self._hero_color_dot.set_visible(True)
+        else:
+            self._hero_color_dot.set_visible(False)
+
+    def _rebuild_notes(self) -> None:
+        assert self.vm is not None
+        self._clear(self._notes_card)
+        head = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        head.append(label(_("Notes"), "card-title"))
+        spacer = Gtk.Box()
+        spacer.set_hexpand(True)
+        head.append(spacer)
+
+        if self._notes_editing:
+            cancel_btn = button(_("Cancel"), None, "small-button")
+            cancel_btn.connect("clicked", lambda *_: self._set_notes_editing(False))
+            save_btn = button(_("Save"), None, "small-button")
+            head.append(cancel_btn)
+            head.append(save_btn)
+            self._notes_card.append(head)
+
+            text_view = Gtk.TextView()
+            text_view.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
+            text_view.get_buffer().set_text(self.vm.notes)
+            scroller = Gtk.ScrolledWindow()
+            scroller.add_css_class("notes-editor")
+            scroller.set_min_content_height(72)
+            scroller.set_max_content_height(180)
+            scroller.set_propagate_natural_height(True)
+            scroller.set_child(text_view)
+            self._notes_card.append(scroller)
+
+            def on_save(*_args) -> None:
+                if self.vm is None:
+                    return
+                buf = text_view.get_buffer()
+                text = buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False).strip()
+                self.vm.notes = text
+                self.window.store.save(self.vm)
+                self._notes_editing = False
+                self._rebuild_notes()
+                self.window._toast(_("Notes saved"))
+
+            save_btn.connect("clicked", on_save)
+            text_view.grab_focus()
+        else:
+            edit_btn = icon_button(
+                "document-edit-symbolic",
+                tooltip=_("Edit notes") if self.vm.notes.strip() else _("Add notes"),
+            )
+            edit_btn.connect("clicked", lambda *_: self._set_notes_editing(True))
+            head.append(edit_btn)
+            self._notes_card.append(head)
+
+            notes_text = self.vm.notes.strip()
+            if notes_text:
+                body = label(notes_text, "notes-body")
+                body.set_wrap(True)
+                body.set_selectable(True)
+                self._notes_card.append(body)
+            else:
+                empty = label(
+                    _("No notes yet. Click edit to jot down credentials or setup details."),
+                    "row-meta",
+                )
+                empty.set_wrap(True)
+                self._notes_card.append(empty)
+
+    def _set_notes_editing(self, editing: bool) -> None:
+        self._notes_editing = editing
+        if self.vm is not None:
+            self._rebuild_notes()
 
     def _rebuild_logs(self) -> None:
         assert self.vm is not None
