@@ -1335,22 +1335,32 @@ class VmInstance:
         qmp: QmpClient | None = None
         status = "running"
         if qmp_path.exists():
-            candidate = QmpClient(qmp_path)
-            try:
-                await candidate.connect(timeout=3.0)
-                reply = await candidate.execute("query-status", timeout=5)
-                if isinstance(reply, dict):
-                    status = str(reply.get("status", "running"))
-                qmp = candidate
-            except QmpError as exc:
-                if pid_local:
-                    log.warning(
-                        "VM %s (pid %d) is running, but QMP re-attach failed: %s",
-                        self.vm.name,
-                        pid,
-                        exc,
-                    )
-                await candidate.disconnect()
+            last_error: QmpError | None = None
+            # A QMP chardev serves one client at a time. Right after the app
+            # exits, the old connection can still occupy that slot, so a fresh
+            # connect succeeds but the first command is reset. Retry briefly
+            # until QEMU has reaped the stale client.
+            for attempt in range(3):
+                candidate = QmpClient(qmp_path)
+                try:
+                    await candidate.connect(timeout=3.0)
+                    reply = await candidate.execute("query-status", timeout=5)
+                    if isinstance(reply, dict):
+                        status = str(reply.get("status", "running"))
+                    qmp = candidate
+                    break
+                except QmpError as exc:
+                    last_error = exc
+                    await candidate.disconnect()
+                    if attempt < 2:
+                        await asyncio.sleep(0.2 * (attempt + 1))
+            if qmp is None and last_error is not None and pid_local:
+                log.warning(
+                    "VM %s (pid %d) is running, but QMP re-attach failed: %s",
+                    self.vm.name,
+                    pid,
+                    last_error,
+                )
 
         if not pid_local and qmp is None:
             if _pidfile_is_locked(runtime_dir / "qemu.pid"):
