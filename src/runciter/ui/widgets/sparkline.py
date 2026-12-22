@@ -8,12 +8,21 @@ from collections.abc import Sequence
 import gi
 
 gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
 gi.require_foreign("cairo")
 
 import cairo  # noqa: E402
-from gi.repository import Gtk  # noqa: E402
+from gi.repository import Adw, Gtk  # noqa: E402
 
 RGBA = tuple[float, float, float, float]
+
+
+def _animations_enabled(widget: Gtk.Widget) -> bool:
+    """Only animate mapped widgets, and honor the desktop's animation setting."""
+    if not widget.get_mapped():
+        return False
+    settings = Gtk.Settings.get_default()
+    return settings is None or bool(settings.get_property("gtk-enable-animations"))
 
 
 def hex_rgba(value: str, alpha: float = 1.0) -> RGBA:
@@ -45,6 +54,9 @@ class Sparkline(Gtk.DrawingArea):
     ) -> None:
         super().__init__()
         self._points = list(points or [0.0] * 12)
+        self._target_points = list(self._points)
+        self._from_points = list(self._points)
+        self._animation: Adw.TimedAnimation | None = None
         self._rgba = hex_rgba(color)
         self._active = active
         self.set_content_width(width)
@@ -56,7 +68,34 @@ class Sparkline(Gtk.DrawingArea):
         self.set_draw_func(self._draw)
 
     def set_points(self, points: Sequence[float]) -> None:
-        self._points = list(points)
+        target = list(points)
+        if not _animations_enabled(self) or len(target) != len(self._points):
+            self._animation = None
+            self._points = target
+            self._target_points = list(target)
+            self.queue_draw()
+            return
+        # Tween from whatever is currently drawn to the new sample so rapid
+        # updates chain smoothly instead of fighting each other.
+        self._from_points = list(self._points)
+        self._target_points = target
+        if self._animation is not None:
+            self._animation.pause()
+        self._animation = Adw.TimedAnimation(
+            widget=self,
+            value_from=0.0,
+            value_to=1.0,
+            duration=180,
+            easing=Adw.Easing.EASE_OUT_CUBIC,
+            callback=self._on_animation,
+        )
+        self._animation.play()
+
+    def _on_animation(self, progress: float) -> None:
+        self._points = [
+            start + (end - start) * progress
+            for start, end in zip(self._from_points, self._target_points, strict=True)
+        ]
         self.queue_draw()
 
     def set_color(self, color: str) -> None:
@@ -128,6 +167,8 @@ class MeterBar(Gtk.DrawingArea):
     def __init__(self, fraction: float = 0.0, color: str = "#5B5BD6", height: int = 6) -> None:
         super().__init__()
         self._fraction = max(0.0, min(1.0, fraction))
+        self._displayed = self._fraction
+        self._animation: Adw.TimedAnimation | None = None
         self._rgba = hex_rgba(color)
         self.set_content_height(height)
         self.set_hexpand(True)
@@ -135,7 +176,27 @@ class MeterBar(Gtk.DrawingArea):
         self.set_draw_func(self._draw)
 
     def set_fraction(self, fraction: float) -> None:
-        self._fraction = max(0.0, min(1.0, fraction))
+        target = max(0.0, min(1.0, fraction))
+        self._fraction = target
+        if not _animations_enabled(self) or abs(target - self._displayed) < 1e-4:
+            self._animation = None
+            self._displayed = target
+            self.queue_draw()
+            return
+        if self._animation is not None:
+            self._animation.pause()
+        self._animation = Adw.TimedAnimation(
+            widget=self,
+            value_from=self._displayed,
+            value_to=target,
+            duration=220,
+            easing=Adw.Easing.EASE_OUT_CUBIC,
+            callback=self._on_animation,
+        )
+        self._animation.play()
+
+    def _on_animation(self, value: float) -> None:
+        self._displayed = float(value)
         self.queue_draw()
 
     def set_color(self, color: str) -> None:
@@ -147,7 +208,7 @@ class MeterBar(Gtk.DrawingArea):
         cr.set_source_rgba(self._rgba[0], self._rgba[1], self._rgba[2], 0.16)
         rrect(cr, 0, 0, w, h, r)
         cr.fill()
-        if self._fraction > 0:
+        if self._displayed > 0:
             cr.set_source_rgba(*self._rgba[:3], 1.0)
-            rrect(cr, 0, 0, max(h, w * self._fraction), h, r)
+            rrect(cr, 0, 0, max(h, w * self._displayed), h, r)
             cr.fill()
