@@ -582,7 +582,10 @@ class VmDetail(Gtk.Box):
         disk_fmt = disk_cfg.format
 
         def measure() -> tuple[int, int | None]:
-            size = disk.stat().st_size
+            try:
+                size = disk.stat().st_size
+            except OSError:
+                return -1, None
             virtual = storage.qcow2_virtual_size(disk) if disk_fmt == "qcow2" else size
             return size, virtual
 
@@ -590,6 +593,10 @@ class VmDetail(Gtk.Box):
             if self.vm is None or self.vm.id != vm_id or self._disk_stat_gen != gen:
                 return
             size, virtual = result
+            if size < 0:
+                self.disk_card.update("—", "disk missing (unmounted?)", active=False)
+                self.disk_card.push_fraction(0.0)
+                return
             if virtual and virtual > 0:
                 fraction = min(1.0, size / virtual)
                 self.disk_card.update(
@@ -885,12 +892,12 @@ class VmDetail(Gtk.Box):
 
     def _copy_logs(self) -> None:
         if not self._log_lines:
-            self.window._toast("No QEMU output to copy")
+            self.window._toast(_("No QEMU output to copy"))
             return
         display = Gdk.Display.get_default()
         if display is not None:
             display.get_clipboard().set("\n".join(self._log_lines))
-            self.window._toast("Copied QEMU output")
+            self.window._toast(_("Copied QEMU output"))
 
     def _rebuild_snapshots(self) -> None:
         assert self.vm is not None
@@ -1008,7 +1015,9 @@ class VmDetail(Gtk.Box):
             self.window.bridge.submit(
                 storage.restore_snapshot(disk, tag),
                 on_done=lambda _r: self._after_snapshot_op(vm.id, _("Restored “{}”").format(tag)),
-                on_error=lambda exc: self.window._toast(_("Restore failed: {}").format(exc)),
+                on_error=lambda exc: self.window._error_toast(
+                    _("Restore failed: {}").format(exc), exc
+                ),
             )
 
         dialog.connect("response", on_response)
@@ -1034,7 +1043,9 @@ class VmDetail(Gtk.Box):
             self.window.bridge.submit(
                 storage.delete_snapshot(disk, tag),
                 on_done=lambda _r: self._after_snapshot_op(vm.id, _("Deleted “{}”").format(tag)),
-                on_error=lambda exc: self.window._toast(_("Delete failed: {}").format(exc)),
+                on_error=lambda exc: self.window._error_toast(
+                    _("Delete failed: {}").format(exc), exc
+                ),
             )
 
         dialog.connect("response", on_response)

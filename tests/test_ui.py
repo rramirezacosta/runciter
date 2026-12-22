@@ -225,6 +225,63 @@ def test_vm_row_and_detail(broadway_display, isolated_env, monkeypatch) -> None:
     interact(broadway_display, isolated_env, monkeypatch, action)
 
 
+def test_sidebar_search_and_memory(broadway_display, isolated_env, monkeypatch) -> None:
+    def action(app):
+        first = make_vm(app)
+        second = make_vm(app)
+        second.notes = "needs gpu passthrough"
+        app.store.save(second)
+        app.window.reload_vms()
+        assert app.window.count_label.get_text() == "2"
+
+        # Notes are searched, and the counter shows matches over the total.
+        app.window.search_entry.set_text("gpu")
+        app.window._filter_rows()  # SearchEntry debounces search-changed
+        assert app.window.count_label.get_text() == "1/2"
+        assert app.window._row_visible(app.window.rows[second.id])
+        assert not app.window._row_visible(app.window.rows[first.id])
+
+        # Escape clears the query and restores the plain count.
+        app.window._on_search_stopped()
+        assert app.window.search_entry.get_text() == ""
+        assert app.window.count_label.get_text() == "2"
+
+        # Selection and sidebar visibility survive a restart via settings.toml.
+        app.window.select_vm(first.id)
+        assert app.settings["selected_vm"] == first.id
+        app.window.split.set_show_sidebar(False)
+        assert app.settings["sidebar_visible"] is False
+        app.window.split.set_show_sidebar(True)
+        assert app.settings["sidebar_visible"] is True
+
+    interact(broadway_display, isolated_env, monkeypatch, action)
+
+
+def test_error_toast_offers_copy_details(broadway_display, isolated_env, monkeypatch) -> None:
+    from gi.repository import Adw
+
+    def action(app):
+        captured = []
+        monkeypatch.setattr(
+            Adw.ToastOverlay, "add_toast", lambda _self, toast: captured.append(toast)
+        )
+        copied = []
+        app.window._copy_text = copied.append
+
+        try:
+            raise ValueError("disk is locked")
+        except ValueError as exc:
+            app.window._error_toast("Could not start VM", exc)
+
+        toast = captured[-1]
+        assert toast.get_title() == "Could not start VM"
+        assert toast.get_button_label() == "Copy details"
+        toast.emit("button-clicked")
+        assert "ValueError: disk is locked" in copied[0]
+
+    interact(broadway_display, isolated_env, monkeypatch, action)
+
+
 def test_wizard_architecture_switch(broadway_display, isolated_env, monkeypatch) -> None:
     def action(app):
         from runciter.core import host

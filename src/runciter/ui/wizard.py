@@ -790,11 +790,11 @@ class NewVmWizard(Adw.Dialog):
     def _validate_hardware(self) -> bool:
         """Check the hardware page before moving on; focus the offending row."""
         if not self.name_row.get_text().strip():
-            self.window._toast("Give the VM a name first")
+            self.window._toast(_("Give the VM a name first"))
             self.name_row.grab_focus()
             return False
         if self.use_existing_disk.get_active() and self.existing_disk is None:
-            self.window._toast("Choose an existing disk image first")
+            self.window._toast(_("Choose an existing disk image first"))
             self.existing_disk_row.grab_focus()
             return False
         return True
@@ -1057,7 +1057,7 @@ class NewVmWizard(Adw.Dialog):
     def _create(self) -> None:
         use_existing = self.use_existing_disk.get_active()
         if use_existing and (self.existing_disk is None or not self.existing_disk.is_file()):
-            self.window._toast("Choose an existing disk image first")
+            self.window._toast(_("Choose an existing disk image first"))
             return
 
         name = self.name_row.get_text().strip() or "New VM"

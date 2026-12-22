@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import traceback
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -86,20 +88,23 @@ class MainWindow(Adw.ApplicationWindow):
             app.theme.subscribe(self.detail.apply_palette)
             app.theme.subscribe(self.welcome.refresh_theme)
         self.bridge.subscribe(self._on_engine_event)
+        saved_id = str(app.settings.get("selected_vm", ""))
         self.reload_vms()
+        if saved_id and saved_id in self.rows:
+            self.select_vm(saved_id)
         self._reconcile()
 
     # -- UI construction -------------------------------------------------
 
     def _build_ui(self) -> None:
         self.split = Adw.OverlaySplitView()
-        self.split.set_show_sidebar(True)
+        self.split.set_show_sidebar(bool(self.app.settings.get("sidebar_visible", True)))
         self.split.set_sidebar_width_fraction(0.235)
         self.split.set_min_sidebar_width(260)
         self.split.set_max_sidebar_width(300)
         self.split.set_sidebar(self._build_sidebar())
         self.split.set_content(self._build_content())
-        self.split.connect("notify::show-sidebar", lambda *_: self._sync_empty_header_title())
+        self.split.connect("notify::show-sidebar", self._on_sidebar_toggled)
         self.set_content(self.split)
 
     def _build_brand(self) -> Gtk.Box:
@@ -143,6 +148,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.search_entry.set_margin_top(4)
         self.search_entry.set_margin_bottom(12)
         self.search_entry.connect("search-changed", lambda *_: self._filter_rows())
+        self.search_entry.connect("stop-search", self._on_search_stopped)
         side.append(self.search_entry)
 
         caption_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
@@ -326,8 +332,8 @@ class MainWindow(Adw.ApplicationWindow):
             return
         self.bridge.submit(
             self.bridge.manager.start(vm.id),
-            on_error=lambda exc: self._toast(
-                _("Could not start {}: {}").format(vm.name, _first_line(exc))
+            on_error=lambda exc: self._error_toast(
+                _("Could not start {}: {}").format(vm.name, _first_line(exc)), exc
             ),
         )
 
@@ -337,8 +343,8 @@ class MainWindow(Adw.ApplicationWindow):
             return
         self.bridge.submit(
             self.bridge.manager.stop(vm.id),
-            on_error=lambda exc: self._toast(
-                _("Could not stop {}: {}").format(vm.name, _first_line(exc))
+            on_error=lambda exc: self._error_toast(
+                _("Could not stop {}: {}").format(vm.name, _first_line(exc)), exc
             ),
         )
 
@@ -365,8 +371,8 @@ class MainWindow(Adw.ApplicationWindow):
                 return
             self.bridge.submit(
                 self.bridge.manager.stop(vm.id, force=True),
-                on_error=lambda exc: self._toast(
-                    _("Could not force stop {}: {}").format(vm.name, _first_line(exc))
+                on_error=lambda exc: self._error_toast(
+                    _("Could not force stop {}: {}").format(vm.name, _first_line(exc)), exc
                 ),
             )
 
@@ -379,8 +385,8 @@ class MainWindow(Adw.ApplicationWindow):
             return
         self.bridge.submit(
             self.bridge.manager.pause(vm.id),
-            on_error=lambda exc: self._toast(
-                _("Could not pause {}: {}").format(vm.name, _first_line(exc))
+            on_error=lambda exc: self._error_toast(
+                _("Could not pause {}: {}").format(vm.name, _first_line(exc)), exc
             ),
         )
 
@@ -390,8 +396,8 @@ class MainWindow(Adw.ApplicationWindow):
             return
         self.bridge.submit(
             self.bridge.manager.resume(vm.id),
-            on_error=lambda exc: self._toast(
-                _("Could not resume {}: {}").format(vm.name, _first_line(exc))
+            on_error=lambda exc: self._error_toast(
+                _("Could not resume {}: {}").format(vm.name, _first_line(exc)), exc
             ),
         )
 
@@ -434,8 +440,8 @@ class MainWindow(Adw.ApplicationWindow):
                 return
             self.bridge.submit(
                 self.bridge.manager.hibernate(vm.id),
-                on_error=lambda exc: self._toast(
-                    _("Could not hibernate {}: {}").format(vm.name, _first_line(exc))
+                on_error=lambda exc: self._error_toast(
+                    _("Could not hibernate {}: {}").format(vm.name, _first_line(exc)), exc
                 ),
             )
 
@@ -448,8 +454,8 @@ class MainWindow(Adw.ApplicationWindow):
             return
         self.bridge.submit(
             self.bridge.manager.restore(vm.id),
-            on_error=lambda exc: self._toast(
-                _("Could not resume {}: {}").format(vm.name, _first_line(exc))
+            on_error=lambda exc: self._error_toast(
+                _("Could not resume {}: {}").format(vm.name, _first_line(exc)), exc
             ),
         )
 
@@ -471,8 +477,8 @@ class MainWindow(Adw.ApplicationWindow):
                 return
             self.bridge.submit(
                 self.bridge.manager.discard_hibernate(vm.id),
-                on_error=lambda exc: self._toast(
-                    _("Could not discard the saved state: {}").format(_first_line(exc))
+                on_error=lambda exc: self._error_toast(
+                    _("Could not discard the saved state: {}").format(_first_line(exc)), exc
                 ),
             )
 
@@ -511,6 +517,13 @@ class MainWindow(Adw.ApplicationWindow):
     def _sync_empty_header_title(self) -> None:
         if self._mode == "empty":
             self._title_revealer.set_reveal_child(not self.split.get_show_sidebar())
+
+    def _on_sidebar_toggled(self, *_args) -> None:
+        self._sync_empty_header_title()
+        # Fullscreen temporarily hides the sidebar; don't persist that.
+        if not self.is_fullscreen():
+            self.app.settings["sidebar_visible"] = self.split.get_show_sidebar()
+            self.app.store.save_settings(self.app.settings)
 
     def _sync_console_controls(self, view: ConsoleView) -> None:
         self._console_controls.sync(view)
@@ -704,7 +717,7 @@ class MainWindow(Adw.ApplicationWindow):
             self._toast(_("Resume the VM from disk to open its console"))
             return
         if state not in (VmState.RUNNING, VmState.PAUSED) and vm_id not in self._console_views:
-            self._toast("Run the VM to open its console")
+            self._toast(_("Run the VM to open its console"))
             return
         runtime_state = self.store.read_state(vm_id)
         display_mode = runtime_state.get("display")
@@ -775,7 +788,7 @@ class MainWindow(Adw.ApplicationWindow):
         if vm is None:
             return
         if self.states.get(vm.id) in _RUNNING_STATES:
-            self._toast("Stop the VM before deleting it")
+            self._toast(_("Stop the VM before deleting it"))
             return
         external = self.store.external_disk_paths(vm)
         body = "The VM configuration, internal disks and snapshots will be permanently deleted."
@@ -822,7 +835,7 @@ class MainWindow(Adw.ApplicationWindow):
         if vm is None:
             return
         if self.states.get(vm.id) in _RUNNING_STATES:
-            self._toast("Shut down the VM to create a snapshot")
+            self._toast(_("Shut down the VM to create a snapshot"))
             return
         if self.states.get(vm.id) == VmState.HIBERNATED:
             self._toast(_("Restore or discard the saved state before creating a snapshot"))
@@ -847,14 +860,16 @@ class MainWindow(Adw.ApplicationWindow):
             self.bridge.submit(
                 storage.create_snapshot(disk, name),
                 on_done=lambda _r: self._after_snapshot(vm),
-                on_error=lambda exc: self._toast(_("Snapshot failed: {}").format(_first_line(exc))),
+                on_error=lambda exc: self._error_toast(
+                    _("Snapshot failed: {}").format(_first_line(exc)), exc
+                ),
             )
 
         dialog.connect("response", on_response)
         dialog.present(self)
 
     def _after_snapshot(self, vm: VmConfig) -> None:
-        self._toast("Snapshot created")
+        self._toast(_("Snapshot created"))
         if self.selected_id == vm.id:
             self.detail.load(vm, self.states.get(vm.id, VmState.STOPPED))
 
@@ -883,8 +898,8 @@ class MainWindow(Adw.ApplicationWindow):
         self.bridge.submit(
             manager.reconcile(),
             on_done=self._on_reconciled,
-            on_error=lambda exc: self._toast(
-                _("Could not restore running VMs: {}").format(_first_line(exc))
+            on_error=lambda exc: self._error_toast(
+                _("Could not restore running VMs: {}").format(_first_line(exc)), exc
             ),
         )
 
@@ -1021,6 +1036,15 @@ class MainWindow(Adw.ApplicationWindow):
             self.listbox.set_filter_func(self._row_visible if needle else None)
         self.listbox.invalidate_filter()
         self.listbox.invalidate_headers()
+        if needle:
+            visible = sum(1 for row in self.rows.values() if self._row_visible(row))
+            self.count_label.set_text(f"{visible}/{len(self.rows)}")
+        else:
+            self.count_label.set_text(str(len(self.rows)))
+
+    def _on_search_stopped(self, *_args) -> None:
+        self.search_entry.set_text("")
+        self.listbox.grab_focus()
 
     def _row_visible(self, row: VmRow) -> bool:
         needle = self._filter_needle or ""
@@ -1028,7 +1052,12 @@ class MainWindow(Adw.ApplicationWindow):
             return True
         vm = row.vm
         badge_label = os_detect.resolve_badge(vm.os_hint, vm.name).label.lower()
-        return needle in vm.name.lower() or needle in vm.os_hint.lower() or needle in badge_label
+        return (
+            needle in vm.name.lower()
+            or needle in vm.os_hint.lower()
+            or needle in badge_label
+            or needle in vm.notes.lower()
+        )
 
     def _on_row_action(self, vm_id: str, action: str) -> None:
         self.select_vm(vm_id)
@@ -1051,6 +1080,8 @@ class MainWindow(Adw.ApplicationWindow):
         prev_id = self.selected_id
         vm = self.store.load(row.vm.id)
         self.selected_id = vm.id
+        self.app.settings["selected_vm"] = vm.id
+        self.app.store.save_settings(self.app.settings)
         state = self.states.get(vm.id, VmState.STOPPED)
         self.detail.load(vm, state)
         self._detail_scroll.get_vadjustment().set_value(0)
@@ -1081,7 +1112,7 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _selected_vm(self) -> VmConfig | None:
         if self.selected_id is None:
-            self._toast("Select a VM first")
+            self._toast(_("Select a VM first"))
             return None
         try:
             return self.store.load(self.selected_id)
@@ -1134,10 +1165,29 @@ class MainWindow(Adw.ApplicationWindow):
         for vm_id in list(self._popout_consoles):
             self._close_popout_console(vm_id)
 
-    def _toast(self, message: str) -> None:
+    def _toast(
+        self,
+        message: str,
+        action_label: str | None = None,
+        action: Callable[[], None] | None = None,
+    ) -> None:
         toast = Adw.Toast(title=message)
         toast.set_timeout(4)
+        if action_label is not None and action is not None:
+            toast.set_button_label(action_label)
+            toast.set_timeout(8)
+            toast.connect("button-clicked", lambda *_: action())
         self.toast_overlay.add_toast(toast)
+
+    def _error_toast(self, message: str, exc: BaseException) -> None:
+        """Error toast whose action copies the full exception for a bug report."""
+        details = "".join(traceback.format_exception(exc))
+        self._toast(message, _("Copy details"), lambda: self._copy_text(details))
+
+    def _copy_text(self, text: str) -> None:
+        display = Gdk.Display.get_default()
+        if display is not None:
+            display.get_clipboard().set(text)
 
     def select_vm(self, vm_id: str) -> None:
         row = self.rows.get(vm_id)

@@ -66,6 +66,12 @@ change. The HC text tokens are tested at AAA (≥ 7:1 on every surface).
 
 ## States and layout
 
+- Sidebar selection and visibility are remembered across launches
+  (`settings.toml`), and search matches VM notes with a `matches/total`
+  counter; Escape clears the query.
+- Failed operations toast with a **Copy details** action carrying the full
+  exception, and a missing disk image is reported as an expected state
+  instead of logging a traceback.
 - New Cairo empty-state illustration (`ui/widgets/illustration.py`).
 - Hero badges are capped at five plus a `+N` overflow pill (tooltip lists the
   rest) instead of stretching or clipping.
@@ -80,7 +86,7 @@ change. The HC text tokens are tested at AAA (≥ 7:1 on every surface).
 - `src/runciter/i18n.py` binds the bundled `locale/` directory in `do_startup`.
 - All static UI strings **and f-strings** are wrapped: f-strings became
   `_("… {} …").format(…)`, and true plurals use `ngettext`. `po/runciter.pot`
-  has 360 messages. `make pot` regenerates the template and `make translations`
+  has 396 messages. `make pot` regenerates the template and `make translations`
   compiles `po/*.po` into `src/runciter/locale/` (gitignored; the Flatpak build
   runs `msgfmt` itself).
 - `po/es.po` is the first catalog (Spanish, fully translated).
@@ -120,5 +126,7 @@ and a keyboard-only walkthrough.
 ## Follow-ups (0.1.x)
 
 - More translation catalogs; translate OS color-tag names.
+- Wrap and translate the remaining literals (tooltips, dialog response
+  labels, some settings-page titles).
 - Orca screen-reader review (needs a live session).
 - Deeper per-screen visual review of the settings pages.
