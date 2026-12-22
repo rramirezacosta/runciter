@@ -781,6 +781,42 @@ class DrivesPage(SettingsPage):
 
         self.bridge.submit(run_trim(), on_done=done, on_error=failed)
 
+    def _export_disk(self, index: int) -> None:
+        if index >= len(self.vm.disks):
+            return
+        source = self.store.resolve_path(self.vm, self.vm.disks[index].path)
+        dialog = Gtk.FileDialog(title=_("Export disk image"))
+        dialog.set_initial_name(f"{source.stem}-export.qcow2")
+        filters = Gio.ListStore.new(Gtk.FileFilter)
+        image_filter = Gtk.FileFilter()
+        image_filter.set_name("Disk images (*.qcow2, *.raw, *.vmdk, *.vdi, *.vhd)")
+        for pattern in ("*.qcow2", "*.raw", "*.vmdk", "*.vdi", "*.vhd"):
+            image_filter.add_pattern(pattern)
+        filters.append(image_filter)
+        dialog.set_filters(filters)
+        dialog.set_default_filter(image_filter)
+        dialog.save(
+            self.get_root(), None, lambda d, result: self._on_export_chosen(d, result, source)
+        )
+
+    def _on_export_chosen(self, dialog: Gtk.FileDialog, result, source: Path) -> None:
+        try:
+            chosen = dialog.save_finish(result)
+        except GLib.Error:
+            return
+        raw_path = chosen.get_path()
+        if raw_path is None:
+            return
+        dest = Path(raw_path)
+        suffix = dest.suffix.lower().lstrip(".")
+        fmt = suffix if suffix in storage.EXPORT_FORMATS else "qcow2"
+        self.toast(_("Exporting %s…") % dest.name)
+        self.bridge.submit(
+            storage.export_disk(source, dest, fmt),
+            on_done=lambda _r: self.toast(_("Exported to %s") % dest),
+            on_error=lambda exc: self.toast(_("Export failed: %s") % exc),
+        )
+
     def _rebuild_disks(self) -> None:
         _clear_rows(self.disks_group, self._disk_rows)
         self._locked = [w for w in self._locked if w.get_parent() is not None]
@@ -845,6 +881,12 @@ class DrivesPage(SettingsPage):
             grow.connect("clicked", lambda _b, i=index: self._grow_disk(i))
             row.add_suffix(grow)
             measured.append(grow)
+            export = self.button(None, "document-save-symbolic")
+            export.set_tooltip_text(_("Export this disk to another file"))
+            export.set_sensitive(False)
+            export.connect("clicked", lambda _b, i=index: self._export_disk(i))
+            row.add_suffix(export)
+            measured.append(export)
             if disk.format == "qcow2":
                 compact = self.button(None, "view-restore-symbolic")
                 compact.set_tooltip_text(_("Compact disk to reclaim unused space"))

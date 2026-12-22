@@ -10,12 +10,16 @@ import os
 import re
 import shutil
 import struct
+import tarfile
+import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
 from runciter.core import host
+
+EXPORT_FORMATS = ("qcow2", "raw", "vmdk", "vdi", "vhd")
 
 
 class StorageError(RuntimeError):
@@ -29,7 +33,7 @@ def _binary() -> str:
     return binary
 
 
-async def _run(*args: str, timeout: float = 120.0) -> str:
+async def _run(*args: str, timeout: float | None = 120.0) -> str:
     process = await asyncio.create_subprocess_exec(
         _binary(),
         *args,
@@ -355,3 +359,73 @@ async def compact_disk(
     if on_progress is not None:
         on_progress(100.0)
     return before, after
+
+
+async def export_disk(source: Path, dest: Path, fmt: str = "qcow2") -> None:
+    """Convert `source` into a new disk image at `dest`.
+
+    Writes to a partial file first, so a failed conversion never leaves a
+    half-written image at the destination.
+    """
+    if fmt not in EXPORT_FORMATS:
+        raise StorageError(f"unsupported export format: {fmt}")
+    if not source.is_file():
+        raise StorageError(f"disk does not exist: {source}")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    partial = dest.with_name(f".{dest.name}.partial")
+    if partial.exists():
+        with contextlib.suppress(OSError):
+            partial.unlink()
+    extra = ("-o", "extended_l2=on") if fmt == "qcow2" else ()
+    try:
+        await _run("convert", "-O", fmt, *extra, str(source), str(partial), timeout=None)
+        os.replace(partial, dest)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            if partial.exists():
+                partial.unlink()
+        raise
+
+
+def extract_ova(path: Path, dest_dir: Path) -> Path:
+    """Extract the largest disk image from an OVA archive into `dest_dir`.
+
+    Members are written by basename only, so archive paths cannot escape
+    `dest_dir`.
+    """
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    candidates: list[Path] = []
+    try:
+        with tarfile.open(path) as archive:
+            for index, member in enumerate(archive.getmembers()):
+                if not member.isfile():
+                    continue
+                name = Path(member.name).name
+                suffix = Path(name).suffix.lower()
+                if suffix not in (".vmdk", ".qcow2", ".raw", ".img", ".vhd", ".vdi"):
+                    continue
+                source = archive.extractfile(member)
+                if source is None:
+                    continue
+                target = dest_dir / f"{index}-{name}"
+                with source, open(target, "wb") as out:
+                    shutil.copyfileobj(source, out)
+                candidates.append(target)
+    except tarfile.TarError as exc:
+        raise StorageError(f"not a valid OVA archive: {exc}") from exc
+    if not candidates:
+        raise StorageError("no disk image found inside the OVA archive")
+    return max(candidates, key=lambda candidate: candidate.stat().st_size)
+
+
+async def import_disk(source: Path, dest: Path) -> None:
+    """Import an existing image (qcow2/raw/vmdk/vdi/vhd/ova) as qcow2 at `dest`."""
+    source = Path(source).expanduser()
+    if not source.is_file():
+        raise StorageError(f"disk image not found: {source}")
+    if source.suffix.lower() == ".ova":
+        with tempfile.TemporaryDirectory(prefix="runciter-ova-") as tmp:
+            extracted = await asyncio.to_thread(extract_ova, source, Path(tmp))
+            await export_disk(extracted, dest, "qcow2")
+        return
+    await export_disk(source, dest, "qcow2")

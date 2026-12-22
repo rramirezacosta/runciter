@@ -655,9 +655,17 @@ class NewVmWizard(Adw.Dialog):
                 self.disk_location_row.set_subtitle(label_path)
             self._disk_reset_btn.set_visible(self.disk_dir is not None)
         elif self.existing_disk is not None:
-            fmt = storage.detect_disk_format(self.existing_disk)
-            self.existing_disk_row.set_title(self.existing_disk.name)
-            self.existing_disk_row.set_subtitle(f"{fmt} · {self.existing_disk.parent}")
+            parent = self.existing_disk.parent
+            if self._needs_import_conversion():
+                kind = self.existing_disk.suffix.lstrip(".").upper() or "Image"
+                self.existing_disk_row.set_title(self.existing_disk.name)
+                self.existing_disk_row.set_subtitle(
+                    f"{kind} · will be imported as qcow2 · {parent}"
+                )
+            else:
+                fmt = storage.detect_disk_format(self.existing_disk)
+                self.existing_disk_row.set_title(self.existing_disk.name)
+                self.existing_disk_row.set_subtitle(f"{fmt} · {parent}")
 
     def _set_disk_dir(self, path: Path | None) -> None:
         self.disk_dir = path
@@ -680,8 +688,17 @@ class NewVmWizard(Adw.Dialog):
         dialog = Gtk.FileDialog(title=_("Choose an existing disk image"))
         filters = Gio.ListStore.new(Gtk.FileFilter)
         disk_filter = Gtk.FileFilter()
-        disk_filter.set_name("Disk images (*.qcow2, *.raw, *.img)")
-        for pattern in ("*.qcow2", "*.raw", "*.img"):
+        disk_filter.set_name("Disk images (*.qcow2, *.raw, *.img, *.vmdk, *.vdi, *.vhd, *.ova)")
+        for pattern in (
+            "*.qcow2",
+            "*.raw",
+            "*.img",
+            "*.vmdk",
+            "*.vdi",
+            "*.vhd",
+            "*.vhdx",
+            "*.ova",
+        ):
             disk_filter.add_pattern(pattern)
         filters.append(disk_filter)
         dialog.set_filters(filters)
@@ -698,8 +715,18 @@ class NewVmWizard(Adw.Dialog):
             self.existing_disk = Path(path)
             self._sync_disk_rows()
 
+    def _needs_import_conversion(self) -> bool:
+        """True when the chosen image must be converted instead of attached as-is."""
+        if self.existing_disk is None:
+            return False
+        return self.existing_disk.suffix.lower() not in (".qcow2", ".raw", ".img")
+
     def _target_disk_path(self, vm_id: str) -> Path:
-        if self.use_existing_disk.get_active() and self.existing_disk is not None:
+        if (
+            self.use_existing_disk.get_active()
+            and self.existing_disk is not None
+            and not self._needs_import_conversion()
+        ):
             return self.existing_disk
         if self.disk_dir is not None:
             return self.disk_dir / vm_id / "disk0.qcow2"
@@ -885,7 +912,10 @@ class NewVmWizard(Adw.Dialog):
         )
         disk_path = self._target_disk_path(vm.id)
         if self.use_existing_disk.get_active() and self.existing_disk is not None:
-            vm.disks[0].format = storage.detect_disk_format(self.existing_disk)
+            if self._needs_import_conversion():
+                vm.disks[0].format = "qcow2"
+            else:
+                vm.disks[0].format = storage.detect_disk_format(self.existing_disk)
         media_paths: list[Path] = [Path(self.iso_path)] if iso and self.iso_path else []
         if self._wants_virtio_drivers():
             virtio_path = virtio.find_virtio_iso(paths) or virtio.cached_iso_path(paths)
@@ -1045,8 +1075,13 @@ class NewVmWizard(Adw.Dialog):
             rule = vm.nics[0].hostfwd[0]
             rule.host_port = network.pick_free_port(rule.proto, rule.host_port, reserved=used_ports)
         disk = self._target_disk_path(vm.id)
+        convert = use_existing and self._needs_import_conversion()
+        import_source = self.existing_disk
         vm.disks[0].path = self.window.store.relative_path(vm, disk)
-        if use_existing:
+        if convert:
+            vm.disks[0].format = "qcow2"
+            vm.disks[0].managed = True
+        elif use_existing:
             vm.disks[0].format = storage.detect_disk_format(disk)
             vm.disks[0].managed = False
 
@@ -1097,9 +1132,12 @@ class NewVmWizard(Adw.Dialog):
             self.next_button.set_sensitive(True)
             self.next_button.set_child(None)
             self.next_button.set_label("Create")
+            if convert:
+                with contextlib.suppress(Exception):
+                    self.window.store.delete(vm.id, remove_files=True)
             self.window._toast(f"Could not create the VM: {exc}")
 
-        if use_existing and not needs_virtio_download and unattend_cfg is None:
+        if use_existing and not convert and not needs_virtio_download and unattend_cfg is None:
             try:
                 self.window.store.create(vm)
             except Exception as exc:  # noqa: BLE001
@@ -1141,5 +1179,9 @@ class NewVmWizard(Adw.Dialog):
                 )
             if not use_existing:
                 await storage.create_disk(disk, disk_gb)
+            elif convert:
+                GLib.idle_add(busy_label.set_label, _("Importing disk image…"))
+                assert import_source is not None
+                await storage.import_disk(import_source, disk)
 
         self.window.bridge.submit(prepare(), on_done=done, on_error=failed)

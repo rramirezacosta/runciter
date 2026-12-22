@@ -229,3 +229,64 @@ def test_format_compact_progress() -> None:
     assert "100%" in subtitle_done
     assert "Finalizing" in subtitle_done
     assert frac_done == 1.0
+
+
+@pytest.mark.skipif(shutil.which("qemu-img") is None, reason="qemu-img not installed")
+async def test_export_and_import_disk(tmp_path: Path) -> None:
+    source = tmp_path / "source.qcow2"
+    await storage.create_disk(source, 1)
+
+    exported = tmp_path / "exported.vmdk"
+    await storage.export_disk(source, exported, "vmdk")
+    assert exported.is_file() and exported.stat().st_size > 0
+    assert not (tmp_path / ".exported.vmdk.partial").exists()
+
+    imported = tmp_path / "imported.qcow2"
+    await storage.import_disk(exported, imported)
+    assert storage.detect_disk_format(imported) == "qcow2"
+    info = await storage.disk_info(imported)
+    assert info["format"] == "qcow2"
+
+    with pytest.raises(storage.StorageError, match="unsupported export format"):
+        await storage.export_disk(source, tmp_path / "x.img", "nope")
+    with pytest.raises(storage.StorageError, match="does not exist"):
+        await storage.export_disk(tmp_path / "missing.qcow2", tmp_path / "x.qcow2")
+
+
+def test_extract_ova_uses_basename(tmp_path: Path) -> None:
+    import io
+    import tarfile
+
+    archive_path = tmp_path / "evil.ova"
+    with tarfile.open(archive_path, "w") as archive:
+        data = b"diskdata"
+        info = tarfile.TarInfo("../escape.vmdk")
+        info.size = len(data)
+        archive.addfile(info, io.BytesIO(data))
+        ovf = b"<ovf/>"
+        ovf_info = tarfile.TarInfo("appliance.ovf")
+        ovf_info.size = len(ovf)
+        archive.addfile(ovf_info, io.BytesIO(ovf))
+
+    result = storage.extract_ova(archive_path, tmp_path / "out")
+    assert result.parent == tmp_path / "out"
+    assert result.read_bytes() == b"diskdata"
+    assert not (tmp_path / "escape.vmdk").exists()
+
+
+@pytest.mark.skipif(shutil.which("qemu-img") is None, reason="qemu-img not installed")
+async def test_import_ova(tmp_path: Path) -> None:
+    import tarfile
+
+    raw = tmp_path / "disk.raw"
+    raw.write_bytes(b"\x00" * (1024 * 1024))
+    ovf = tmp_path / "appliance.ovf"
+    ovf.write_text("<ovf/>")
+    ova = tmp_path / "appliance.ova"
+    with tarfile.open(ova, "w") as archive:
+        archive.add(raw, arcname="appliance-disk1.vmdk")
+        archive.add(ovf, arcname="appliance.ovf")
+
+    dest = tmp_path / "imported.qcow2"
+    await storage.import_disk(ova, dest)
+    assert storage.detect_disk_format(dest) == "qcow2"
