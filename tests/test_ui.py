@@ -225,6 +225,26 @@ def test_vm_row_and_detail(broadway_display, isolated_env, monkeypatch) -> None:
     interact(broadway_display, isolated_env, monkeypatch, action)
 
 
+def test_wizard_architecture_switch(broadway_display, isolated_env, monkeypatch) -> None:
+    def action(app):
+        from runciter.core import host
+        from runciter.core.models import ARCHES
+        from runciter.ui.wizard import NewVmWizard
+
+        wizard = NewVmWizard(app.window)
+        native = host.host_arch()
+        cross = "aarch64" if native == "x86_64" else "x86_64"
+        wizard.arch_row.set_selected(ARCHES.index(cross))
+        assert wizard._selected_arch() == cross
+        preview = wizard._preview_argv()
+        assert f"qemu-system-{cross.replace('_', '-')}" in preview
+        # Cross-arch guests are never launched with KVM.
+        assert "accel=tcg" in preview
+        wizard.close()
+
+    interact(broadway_display, isolated_env, monkeypatch, action)
+
+
 def test_wizard_pages(broadway_display, isolated_env, monkeypatch) -> None:
     def action(app):
         from runciter.ui.wizard import NewVmWizard

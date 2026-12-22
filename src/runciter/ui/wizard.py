@@ -16,7 +16,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from runciter.core import host, network, os_detect, presets, storage, unattend, virtio, virtiofs  # noqa: E402
-from runciter.core.models import SharedDirConfig  # noqa: E402
+from runciter.core.models import ARCHES, SharedDirConfig  # noqa: E402
 from runciter.i18n import _  # noqa: E402
 from runciter.ui.widgets import guest_tile, icon, label, text_pill  # noqa: E402
 
@@ -382,6 +382,15 @@ class NewVmWizard(Adw.Dialog):
         self.name_row.connect("changed", lambda *_: self._sync_badge_preview())
         group.add(self.name_row)
         self._sync_badge_preview()
+
+        self.arch_row = Adw.ComboRow()
+        self.arch_row.set_title(_("Architecture"))
+        self.arch_row.set_model(Gtk.StringList.new(list(ARCHES)))
+        native = host.host_arch()
+        self.arch_row.set_selected(ARCHES.index(native) if native in ARCHES else 0)
+        self.arch_row.connect("notify::selected", lambda *_: self._sync_arch_row())
+        group.add(self.arch_row)
+        self._sync_arch_row()
 
         self.cpus_row = Adw.SpinRow.new_with_range(1, max(host_cpus, 16), 1)
         self.cpus_row.set_title(_("vCPUs"))
@@ -831,6 +840,25 @@ class NewVmWizard(Adw.Dialog):
             self.summary_note.set_text("")
         self.argv_label.set_text(self._preview_argv())
 
+    def _selected_arch(self) -> str:
+        index = self.arch_row.get_selected()
+        return ARCHES[index] if 0 <= index < len(ARCHES) else host.host_arch()
+
+    def _sync_arch_row(self) -> None:
+        arch = self._selected_arch()
+        binary = host.find_qemu_binary(arch)
+        if binary is None:
+            name = host.QEMU_BINARIES.get(arch, arch)
+            self.arch_row.set_subtitle(
+                _("%s is not installed; install it to run this guest") % name
+            )
+        elif arch != host.host_arch():
+            self.arch_row.set_subtitle(
+                _("Cross-architecture guest: runs in TCG software mode (slower)")
+            )
+        else:
+            self.arch_row.set_subtitle(_("Native: hardware acceleration (KVM) when available"))
+
     def _preview_argv(self) -> str:
         """The exact QEMU argv the VM would launch with (same builder as the engine)."""
         from runciter.core import qemu_args
@@ -838,7 +866,7 @@ class NewVmWizard(Adw.Dialog):
 
         name = self.name_row.get_text().strip() or "New VM"
         iso = None if self.install_later.get_active() else self.iso_path
-        arch = host.host_arch()
+        arch = self._selected_arch()
         vm = presets.build_vm(
             name,
             preset_id=self.preset_id,
@@ -886,7 +914,7 @@ class NewVmWizard(Adw.Dialog):
         audio_backend = host.preferred_audio_backend(qemu_bin) if vm.audio.enabled else "none"
         options = qemu_args.LaunchOptions(
             qemu_binary=qemu_bin or f"qemu-system-{arch.replace('_', '-')}",
-            accel=qemu_args.accel_for(),
+            accel=qemu_args.accel_for(guest_arch=arch),
             display="dbus",
             gl=qemu_args.effective_gl(vm, host.gl_available()),
             audio_backend=audio_backend,
@@ -986,7 +1014,7 @@ class NewVmWizard(Adw.Dialog):
 
         name = self.name_row.get_text().strip() or "New VM"
         iso = None if self.install_later.get_active() else self.iso_path
-        arch = host.host_arch()
+        arch = self._selected_arch()
         try:
             vm = presets.build_vm(
                 name,

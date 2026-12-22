@@ -26,6 +26,11 @@ def host_arch() -> str:
     return ARCH_ALIASES.get(platform.machine().lower(), "x86_64")
 
 
+def is_native_arch(arch: str) -> bool:
+    """True when `arch` matches this host (so KVM can accelerate it)."""
+    return arch == host_arch()
+
+
 def host_cpu_count() -> int:
     """Number of logical CPUs on this host."""
     return max(1, os.cpu_count() or 1)

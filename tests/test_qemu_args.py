@@ -356,6 +356,20 @@ def test_usb_passthrough_args(tmp_path: Path) -> None:
     assert "usb-host,vendorid=0x046d,productid=0xc52b,hostbus=1,hostaddr=5" in text
 
 
+def test_accel_for_cross_arch(monkeypatch) -> None:
+    from runciter.core import host
+
+    monkeypatch.setattr(host, "host_arch", lambda: "x86_64")
+    monkeypatch.setattr(host, "kvm_available", lambda: True)
+    assert accel_for(guest_arch="x86_64") == "kvm"
+    # Cross-architecture guests can only run under TCG.
+    assert accel_for(guest_arch="aarch64") == "tcg"
+    # Explicit requests still win.
+    assert accel_for("kvm", guest_arch="aarch64") == "kvm"
+    monkeypatch.setattr(host, "kvm_available", lambda: False)
+    assert accel_for(guest_arch="x86_64") == "tcg"
+
+
 def test_guest_agent_channel(tmp_path: Path) -> None:
     vm = make_vm()
     text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions()))

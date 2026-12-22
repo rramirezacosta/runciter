@@ -72,10 +72,16 @@ def effective_gl(vm: VmConfig, gl_supported: bool) -> bool:
     return gl_supported
 
 
-def accel_for(requested: str | None = None) -> str:
-    """KVM when usable, TCG otherwise (callers surface the fallback to the user)."""
+def accel_for(requested: str | None = None, guest_arch: str | None = None) -> str:
+    """KVM for native guests when usable, TCG otherwise.
+
+    Cross-architecture guests (aarch64 on x86_64 or vice versa) can only run
+    under TCG, so KVM is never requested for them unless explicitly forced.
+    """
     if requested in ("kvm", "tcg"):
         return requested
+    if guest_arch is not None and not host.is_native_arch(guest_arch):
+        return "tcg"
     return "kvm" if host.kvm_available() else "tcg"
 
 

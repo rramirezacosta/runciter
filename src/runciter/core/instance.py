@@ -290,7 +290,7 @@ class VmInstance:
             gl = qemu_args.effective_gl(vm, host.gl_available())
         elif gl:
             gl = host.gl_available()
-        accel = qemu_args.accel_for(accel)
+        accel = qemu_args.accel_for(accel, vm.system.arch)
         enabled_shares = [share for share in vm.shares if share.enabled]
 
         # Launch independent pre-start helpers (D-Bus display, swtpm, virtiofsd)
