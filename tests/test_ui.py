@@ -282,10 +282,15 @@ def test_settings_dialog(broadway_display, isolated_env, monkeypatch) -> None:
         assert net_page.nic.mode == "bridge"
         assert net_page.bridge_row.get_visible()
         assert not net_page.ports_group.get_visible()
+
+        # Pump the loop until the async measurement lands (the placeholder is
+        # translated, so don't match on its text).
         ctx = GLib.MainContext.default()
-        deadline = time.monotonic() + 5
-        while drives._disk_rows[0].get_subtitle() == "Measuring…" and time.monotonic() < deadline:
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
             ctx.iteration(False)
+            if "Disk missing" in drives._disk_rows[0].get_subtitle():
+                break
         assert "Disk missing" in drives._disk_rows[0].get_subtitle()
         dialog.close()
 
