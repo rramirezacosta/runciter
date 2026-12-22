@@ -26,7 +26,7 @@ from runciter.core.events import (  # noqa: E402
     StatsTick,
     VmState,
 )
-from runciter.core.models import VmConfig  # noqa: E402
+from runciter.core.models import VmConfig, utc_now  # noqa: E402
 from runciter.i18n import _, ngettext  # noqa: E402
 from runciter.ui.console_view import ConsoleView  # noqa: E402
 from runciter.ui.detail_pane import VmDetail  # noqa: E402
@@ -69,6 +69,9 @@ class MainWindow(Adw.ApplicationWindow):
         self._skip_sidebar_remember = False
         self._any_running = False
         self._filter_needle: str | None = None
+        self._sort_mode = str(app.settings.get("sidebar_sort", "running"))
+        if self._sort_mode not in ("running", "name", "recent"):
+            self._sort_mode = "running"
         self.selected_id: str | None = None
         self._crash_dialogs: dict[str, Adw.AlertDialog] = {}
         self.detail = VmDetail(self)
@@ -179,6 +182,21 @@ class MainWindow(Adw.ApplicationWindow):
         caption_row.append(spacer)
         self.count_label = label("0", "sidebar-count")
         caption_row.append(self.count_label)
+        sort_button = Gtk.MenuButton()
+        sort_button.set_icon_name("view-sort-descending-symbolic")
+        sort_button.add_css_class("sidebar-sort")
+        sort_button.set_tooltip_text(_("Sort virtual machines"))
+        sort_menu = Gio.Menu()
+        for sort_label, value in (
+            (_("Running first"), "running"),
+            (_("Name"), "name"),
+            (_("Recently used"), "recent"),
+        ):
+            item = Gio.MenuItem.new(sort_label, None)
+            item.set_action_and_target_value("win.sort", GLib.Variant("s", value))
+            sort_menu.append_item(item)
+        sort_button.set_menu_model(sort_menu)
+        caption_row.append(sort_button)
         side.append(caption_row)
 
         self.listbox = Gtk.ListBox()
@@ -321,6 +339,11 @@ class MainWindow(Adw.ApplicationWindow):
         edit_page = Gio.SimpleAction.new("edit-page", GLib.VariantType.new("s"))
         edit_page.connect("activate", self._act_edit_page)
         group.add_action(edit_page)
+        self._sort_action = Gio.SimpleAction.new_stateful(
+            "sort", GLib.VariantType.new("s"), GLib.Variant("s", self._sort_mode)
+        )
+        self._sort_action.connect("activate", self._on_sort_mode)
+        group.add_action(self._sort_action)
         self.insert_action_group("win", group)
 
     def open_new_vm_wizard(
@@ -1106,6 +1129,7 @@ class MainWindow(Adw.ApplicationWindow):
                 row.set_state(self.states.get(vm.id, VmState.STOPPED))
             else:
                 row.vm = vm
+            row.set_tooltip_text(self._last_used_tooltip(vm))
         self.count_label.set_text(str(len(vms)))
         self._invalidate_rows()
         self._filter_rows()
@@ -1123,12 +1147,47 @@ class MainWindow(Adw.ApplicationWindow):
             self.edit_button.set_sensitive(False)
 
     def _sort_rows(self, row_a: VmRow, row_b: VmRow) -> int:
+        if self._sort_mode == "name":
+            ka, kb = row_a.vm.name.lower(), row_b.vm.name.lower()
+            return (ka > kb) - (ka < kb)
+        if self._sort_mode == "recent":
+            ka, kb = self._last_used_value(row_a.vm), self._last_used_value(row_b.vm)
+            # Newest first: the list only sorts ascending.
+            return (kb > ka) - (kb < ka)
+
         def key(row: VmRow) -> tuple[int, str]:
             running = self.states.get(row.vm.id) in _RUNNING_STATES
             return (0 if running else 1, row.vm.name.lower())
 
         ka, kb = key(row_a), key(row_b)
         return (ka > kb) - (ka < kb)
+
+    def _on_sort_mode(self, action: Gio.SimpleAction, param: GLib.Variant | None) -> None:
+        if param is None:
+            return
+        mode = param.get_string()
+        if mode not in ("running", "name", "recent"):
+            return
+        self._sort_mode = mode
+        action.set_state(param)
+        self.app.settings["sidebar_sort"] = mode
+        self.app.store.save_settings(self.app.settings)
+        self._invalidate_rows()
+
+    def _last_used_value(self, vm: VmConfig) -> str:
+        used = self.app.settings.get("last_used")
+        if isinstance(used, dict):
+            value = used.get(vm.id)
+            if isinstance(value, str) and value:
+                return value
+        return vm.modified
+
+    def _last_used_tooltip(self, vm: VmConfig) -> str:
+        used = self.app.settings.get("last_used")
+        tracked = used.get(vm.id) if isinstance(used, dict) else None
+        if isinstance(tracked, str) and tracked:
+            return _("Last used {}").format(tracked[:10])
+        return _("Modified {}").format(vm.modified[:10])
 
     def _update_row_header(self, row: VmRow, before: VmRow | None) -> None:
         if not self._any_running:
@@ -1209,7 +1268,15 @@ class MainWindow(Adw.ApplicationWindow):
             return
         self.selected_id = vm.id
         self.app.settings["selected_vm"] = vm.id
+        used = self.app.settings.get("last_used")
+        used = dict(used) if isinstance(used, dict) else {}
+        used[vm.id] = utc_now()
+        # Drop entries for VMs that no longer exist.
+        self.app.settings["last_used"] = {
+            vm_id: stamp for vm_id, stamp in used.items() if vm_id in self.rows
+        }
         self.app.store.save_settings(self.app.settings)
+        row.set_tooltip_text(self._last_used_tooltip(vm))
         state = self.states.get(vm.id, VmState.STOPPED)
         self.detail.load(vm, state)
         self._detail_scroll.get_vadjustment().set_value(0)

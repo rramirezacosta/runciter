@@ -67,6 +67,21 @@ headerbar.content-header {
   color: $faint;
 }
 
+menubutton.sidebar-sort > button {
+  min-width: 22px;
+  min-height: 22px;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: $faint;
+}
+
+menubutton.sidebar-sort > button:hover {
+  color: $text;
+  background-color: $row_hover;
+}
+
 searchentry.sidebar-search {
   background-color: $input_bg;
   background-image: none;

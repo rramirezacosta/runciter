@@ -826,6 +826,42 @@ def test_empty_state_illustration_mirrors_in_rtl(
     interact(broadway_display, isolated_env, monkeypatch, action)
 
 
+def test_sidebar_sort_modes(broadway_display, isolated_env, monkeypatch) -> None:
+    def action(app):
+        from gi.repository import GLib
+
+        from runciter.core import presets
+
+        alpha = presets.build_vm("Alpha", preset_id="linux")
+        beta = presets.build_vm("Beta", preset_id="linux")
+        app.store.create(alpha)
+        app.store.create(beta)
+        app.window.reload_vms()
+        rows = app.window.rows
+        window = app.window
+
+        app.settings["last_used"] = {
+            alpha.id: "2000-01-01T00:00:00Z",
+            beta.id: "2999-01-01T00:00:00Z",
+        }
+        window.activate_action("win.sort", GLib.Variant("s", "recent"))
+        assert app.settings["sidebar_sort"] == "recent"
+        assert window._sort_action.get_state().get_string() == "recent"
+        # Newest first: Beta sorts before Alpha.
+        assert window._sort_rows(rows[beta.id], rows[alpha.id]) < 0
+
+        window.activate_action("win.sort", GLib.Variant("s", "name"))
+        assert window._sort_rows(rows[alpha.id], rows[beta.id]) < 0
+
+        # Sorting persists, and selecting a VM records when it was last used.
+        assert app.store.load_settings()["sidebar_sort"] == "name"
+        window.select_vm(alpha.id)
+        assert alpha.id in app.store.load_settings()["last_used"]
+        assert rows[alpha.id].get_tooltip_text() is not None
+
+    interact(broadway_display, isolated_env, monkeypatch, action)
+
+
 def test_delete_vm_offers_undo(broadway_display, isolated_env, monkeypatch) -> None:
     from gi.repository import Adw
 
