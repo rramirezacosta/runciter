@@ -61,6 +61,9 @@ class RunciterApp(Adw.Application):
         self.window: MainWindow | None = None
         self.console_vm: VmConfig | None = None
         self.tray: StatusNotifierItem | None = None
+        # Snapshot of running VM ids maintained from engine events, so the
+        # tray menu never reads VmManager state from the GTK thread.
+        self._running_ids: set[str] = set()
         self._install_actions()
 
     # -- lifecycle -------------------------------------------------------
@@ -172,8 +175,7 @@ class RunciterApp(Adw.Application):
         if self.tray is None:
             return
         items: list[MenuItem] = [MenuItem(_("Show Runciter"), self.present_main_window)]
-        manager = self.bridge.manager
-        running = manager.running_ids() if manager is not None else []
+        running = sorted(self._running_ids)
         if running:
             items.append(MenuItem("", is_separator=True))
             for vm_id in running:
@@ -210,6 +212,10 @@ class RunciterApp(Adw.Application):
 
     def _on_engine_event(self, event: object) -> None:
         if isinstance(event, StateChanged):
+            if event.state in (VmState.STARTING, VmState.RUNNING, VmState.PAUSED):
+                self._running_ids.add(event.vm_id)
+            else:
+                self._running_ids.discard(event.vm_id)
             self._update_tray_menu()
             if event.state == VmState.ERROR:
                 vm_name = self._vm_name(event.vm_id)
