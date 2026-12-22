@@ -241,12 +241,26 @@ def test_wizard_pages(broadway_display, isolated_env, monkeypatch) -> None:
 
 def test_settings_dialog(broadway_display, isolated_env, monkeypatch) -> None:
     def action(app):
+        import time
+
+        from gi.repository import GLib
+
         from runciter.ui.settings_window import SettingsDialog
 
         vm = make_vm(app)
         dialog = SettingsDialog(app.window, vm)
         dialog.present(app.window)
         assert len(dialog._pages) == 8
+
+        # Disk sizes are measured off the GTK thread and filled in later.
+        drives = next(page for page in dialog._pages if page.title == "Drives")
+        ctx = GLib.MainContext.default()
+        deadline = time.monotonic() + 5
+        while (
+            drives._disk_rows[0].get_subtitle() == "Measuring…" and time.monotonic() < deadline
+        ):
+            ctx.iteration(False)
+        assert "Disk missing" in drives._disk_rows[0].get_subtitle()
         dialog.close()
 
     interact(broadway_display, isolated_env, monkeypatch, action)

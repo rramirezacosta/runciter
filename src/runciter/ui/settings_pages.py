@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import time
 from collections.abc import Callable
@@ -539,6 +540,7 @@ class DrivesPage(SettingsPage):
         self._media_rows: list[Gtk.Widget] = []
         self._moving_disks: dict[str, _DiskMoveState] = {}
         self._compacting_disks: dict[str, _DiskCompactState] = {}
+        self._disk_measure_gen = 0
         self.disks_group = self.group("Disks")
         header_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
         attach_button = self.button("Attach…", None)
@@ -617,6 +619,8 @@ class DrivesPage(SettingsPage):
     def _rebuild_disks(self) -> None:
         _clear_rows(self.disks_group, self._disk_rows)
         self._locked = [w for w in self._locked if w.get_parent() is not None]
+        self._disk_measure_gen += 1
+        gen = self._disk_measure_gen
         for index, disk in enumerate(self.vm.disks):
             path = self.store.resolve_path(self.vm, disk.path)
             move_state = self._moving_disks.get(disk.id)
@@ -661,17 +665,67 @@ class DrivesPage(SettingsPage):
                 self.disks_group.add(row)
                 self._disk_rows.append(row)
                 continue
+            row = Adw.ActionRow(title=path.name, subtitle=_("Measuring…"))
+            row.set_tooltip_text(str(path))
+            measured: list[Gtk.Button] = []
+            move = self.button(None, "folder-symbolic")
+            move.set_tooltip_text(_("Move disk to another folder"))
+            move.set_sensitive(False)
+            move.connect("clicked", lambda _b, i=index, r=row: self._move_disk(i, r))
+            row.add_suffix(move)
+            measured.append(move)
+            grow = self.button(None, "view-fullscreen-symbolic")
+            grow.set_tooltip_text(_("Grow this disk"))
+            grow.set_sensitive(False)
+            grow.connect("clicked", lambda _b, i=index: self._grow_disk(i))
+            row.add_suffix(grow)
+            measured.append(grow)
+            if disk.format == "qcow2":
+                compact = self.button(None, "view-restore-symbolic")
+                compact.set_tooltip_text(_("Compact disk to reclaim unused space"))
+                compact.set_sensitive(False)
+                compact.connect("clicked", lambda _b, i=index: self._compact_disk(i))
+                row.add_suffix(compact)
+                measured.append(compact)
+            if len(self.vm.disks) > 1:
+                remove = self.button(None, "user-trash-symbolic")
+                remove.set_tooltip_text(_("Remove this disk"))
+                remove.connect("clicked", lambda _b, i=index: self._remove_disk(i))
+                row.add_suffix(remove)
+                self._locked.append(remove)
+            self.disks_group.add(row)
+            self._disk_rows.append(row)
+            self._measure_disk(gen, path, disk, row, measured)
+        self._rebuild_bus_rows()
+        self.update_lock()
+
+    def _measure_disk(
+        self,
+        gen: int,
+        path: Path,
+        disk: DiskConfig,
+        row: Adw.ActionRow,
+        buttons: list[Gtk.Button],
+    ) -> None:
+        """Fill in a disk row's size and action sensitivity off the GTK thread."""
+
+        def measure() -> tuple[bool, int, int | None]:
             exists = path.is_file()
             try:
                 actual = path.stat().st_size if exists else 0
             except OSError:
-                actual = 0
-                exists = False
+                return False, 0, None
             virtual = (
                 storage.qcow2_virtual_size(path)
                 if exists and disk.format == "qcow2"
                 else (actual if exists else None)
             )
+            return exists, actual, virtual
+
+        def done(result: tuple[bool, int, int | None]) -> None:
+            if gen != self._disk_measure_gen:
+                return
+            exists, actual, virtual = result
             external = not self.store.is_internal_path(self.vm, path)
             if not exists:
                 subtitle = f"Disk missing (drive unmounted?) · {path}"
@@ -684,38 +738,19 @@ class DrivesPage(SettingsPage):
                 )
             else:
                 subtitle = f"{storage.format_bytes(actual)} on disk"
-            row = Adw.ActionRow(title=path.name, subtitle=subtitle)
-            row.set_tooltip_text(str(path))
-            move = self.button(None, "folder-symbolic")
-            move.set_tooltip_text(_("Move disk to another folder"))
-            move.set_sensitive(exists)
-            move.connect("clicked", lambda _b, i=index, r=row: self._move_disk(i, r))
-            row.add_suffix(move)
-            grow = self.button(None, "view-fullscreen-symbolic")
-            grow.set_tooltip_text(_("Grow this disk"))
-            grow.set_sensitive(exists)
-            grow.connect("clicked", lambda _b, i=index: self._grow_disk(i))
-            row.add_suffix(grow)
+            row.set_subtitle(subtitle)
+            for btn in buttons:
+                btn.set_sensitive(exists)
             if exists:
-                self._locked += [move, grow]
-            if disk.format == "qcow2":
-                compact = self.button(None, "view-restore-symbolic")
-                compact.set_tooltip_text(_("Compact disk to reclaim unused space"))
-                compact.set_sensitive(exists)
-                compact.connect("clicked", lambda _b, i=index: self._compact_disk(i))
-                row.add_suffix(compact)
-                if exists:
-                    self._locked.append(compact)
-            if len(self.vm.disks) > 1:
-                remove = self.button(None, "user-trash-symbolic")
-                remove.set_tooltip_text(_("Remove this disk"))
-                remove.connect("clicked", lambda _b, i=index: self._remove_disk(i))
-                row.add_suffix(remove)
-                self._locked.append(remove)
-            self.disks_group.add(row)
-            self._disk_rows.append(row)
-        self._rebuild_bus_rows()
-        self.update_lock()
+                self._locked.extend(buttons)
+                self.update_lock()
+
+        def failed(_exc: BaseException) -> None:
+            if gen != self._disk_measure_gen:
+                return
+            row.set_subtitle(f"Disk missing (drive unmounted?) · {path}")
+
+        self.bridge.submit(asyncio.to_thread(measure), on_done=done, on_error=failed)
 
     def _next_disk_slot(self) -> int:
         used = {d.id for d in self.vm.disks}
