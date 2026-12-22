@@ -1,6 +1,7 @@
 """Engine integration tests against a real QEMU (TCG, no KVM needed)."""
 
 import asyncio
+import gc
 import os
 import shutil
 import socket
@@ -120,7 +121,7 @@ async def test_crash_is_an_error(store: Store) -> None:
 async def test_reattach_after_app_exit(store: Store) -> None:
     vm = await prepare(store)
 
-    async def start_and_abandon() -> int:
+    async def start_and_abandon() -> asyncio.subprocess.Process:
         manager = VmManager(store)
         instance = manager.instance(vm.id)
         await instance.start(display="none", accel="tcg")
@@ -129,10 +130,11 @@ async def test_reattach_after_app_exit(store: Store) -> None:
         # running (a real crash closes the socket with the process).
         if instance.qmp is not None:
             await instance.qmp.disconnect()
-        return instance.runtime.pid
+        assert instance.process is not None
+        return instance.process
 
-    pid = run_in_thread(start_and_abandon())
-    assert pid
+    process = run_in_thread(start_and_abandon())
+    assert process.pid
 
     manager = VmManager(store)
     instance = manager.instance(vm.id)
@@ -147,17 +149,18 @@ async def test_reattach_without_state_json(store: Store) -> None:
     """Re-attach falls back to qemu.pid + qmp.sock if state.json was cleared."""
     vm = await prepare(store)
 
-    async def start_and_abandon() -> int:
+    async def start_and_abandon() -> asyncio.subprocess.Process:
         manager = VmManager(store)
         instance = manager.instance(vm.id)
         await instance.start(display="none", accel="tcg")
         assert instance.runtime is not None
         if instance.qmp is not None:
             await instance.qmp.disconnect()
-        return instance.runtime.pid
+        assert instance.process is not None
+        return instance.process
 
-    pid = run_in_thread(start_and_abandon())
-    assert pid
+    process = run_in_thread(start_and_abandon())
+    assert process.pid
     store.clear_state(vm.id)
 
     manager = VmManager(store)
@@ -174,17 +177,18 @@ async def test_reattach_when_qmp_unavailable(store: Store) -> None:
     """A live QEMU process is still recognized as RUNNING if QMP cannot connect."""
     vm = await prepare(store)
 
-    async def start_and_abandon() -> int:
+    async def start_and_abandon() -> asyncio.subprocess.Process:
         manager = VmManager(store)
         instance = manager.instance(vm.id)
         await instance.start(display="none", accel="tcg")
         assert instance.runtime is not None
         if instance.qmp is not None:
             await instance.qmp.disconnect()
-        return instance.runtime.pid
+        assert instance.process is not None
+        return instance.process
 
-    pid = run_in_thread(start_and_abandon())
-    assert pid
+    process = run_in_thread(start_and_abandon())
+    assert process.pid
     (store.runtime_dir(vm.id) / "qmp.sock").unlink()
 
     manager = VmManager(store)
@@ -201,17 +205,20 @@ async def test_reattach_across_pid_namespace(store: Store) -> None:
     """When PID isn't visible (e.g. Flatpak PID namespace), re-attach via QMP."""
     vm = await prepare(store)
 
-    async def start_and_abandon() -> int:
+    async def start_and_abandon() -> asyncio.subprocess.Process:
         manager = VmManager(store)
         instance = manager.instance(vm.id)
         await instance.start(display="none", accel="tcg")
         assert instance.runtime is not None
         if instance.qmp is not None:
             await instance.qmp.disconnect()
-        return instance.runtime.pid
+        assert instance.process is not None
+        return instance.process
 
-    pid = run_in_thread(start_and_abandon())
-    assert pid
+    process = run_in_thread(start_and_abandon())
+    assert process.pid
+    # Keep the subprocess transport alive when the abandoned event loop is collected.
+    gc.collect()
     # Overwrite saved PIDs with a non-existent PID to simulate a different PID namespace.
     saved = store.read_state(vm.id)
     saved["pid"] = 99999999
@@ -374,17 +381,18 @@ async def test_start_reattaches_when_pidfile_locked(store: Store) -> None:
     """start() re-attaches instead of spawning a duplicate QEMU when qemu.pid is locked."""
     vm = await prepare(store)
 
-    async def start_and_abandon() -> int:
+    async def start_and_abandon() -> asyncio.subprocess.Process:
         manager = VmManager(store)
         instance = manager.instance(vm.id)
         await instance.start(display="none", accel="tcg")
         assert instance.runtime is not None
         if instance.qmp is not None:
             await instance.qmp.disconnect()
-        return instance.runtime.pid
+        assert instance.process is not None
+        return instance.process
 
-    pid = run_in_thread(start_and_abandon())
-    assert pid
+    process = run_in_thread(start_and_abandon())
+    assert process.pid
 
     manager = VmManager(store)
     instance = manager.instance(vm.id)
@@ -407,16 +415,18 @@ async def test_start_locked_pidfile_unreachable_preserves_state(store: Store) ->
 
     vm = await prepare(store)
 
-    async def start_and_abandon() -> int:
+    async def start_and_abandon() -> asyncio.subprocess.Process:
         manager = VmManager(store)
         instance = manager.instance(vm.id)
         await instance.start(display="none", accel="tcg")
         assert instance.runtime is not None
         if instance.qmp is not None:
             await instance.qmp.disconnect()
-        return instance.runtime.pid
+        assert instance.process is not None
+        return instance.process
 
-    pid = run_in_thread(start_and_abandon())
+    process = run_in_thread(start_and_abandon())
+    pid = process.pid
     assert pid
     try:
         runtime_dir = store.runtime_dir(vm.id)
