@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import logging
 import shlex
@@ -1216,9 +1217,6 @@ class NewVmWizard(Adw.Dialog):
             self.next_button.set_sensitive(True)
             self.next_button.set_child(None)
             self.next_button.set_label("Create")
-            if convert:
-                with contextlib.suppress(Exception):
-                    self.window.store.delete(vm.id, remove_files=True)
             self.window._toast(_("Could not create the VM: {}").format(exc))
 
         if use_existing and not convert and not needs_virtio_download and unattend_cfg is None:
@@ -1256,22 +1254,33 @@ class NewVmWizard(Adw.Dialog):
                 virtio.attach_virtio_iso(vm, iso_path)
                 GLib.idle_add(busy_label.set_label, _("Creating…"))
             self.window.store.create(vm)
-            if unattend_cfg is not None:
-                unattend.build_unattend_iso(
-                    unattend.unattend_iso_path(self.window.store.vm_dir(vm.id)),
-                    unattend_cfg,
-                )
-            if not use_existing:
-                if encrypt:
-                    key_path = storage.disk_key_path(
-                        self.window.store.vm_dir(vm.id), vm.disks[0].id
+            try:
+                if unattend_cfg is not None:
+                    unattend.build_unattend_iso(
+                        unattend.unattend_iso_path(self.window.store.vm_dir(vm.id)),
+                        unattend_cfg,
                     )
-                    await storage.create_encrypted_disk(disk, disk_gb, key_path)
-                else:
-                    await storage.create_disk(disk, disk_gb)
-            elif convert:
-                GLib.idle_add(busy_label.set_label, _("Importing disk image…"))
-                assert import_source is not None
-                await storage.import_disk(import_source, disk)
+                if not use_existing:
+                    if encrypt:
+                        key_path = storage.disk_key_path(
+                            self.window.store.vm_dir(vm.id), vm.disks[0].id
+                        )
+                        await storage.create_encrypted_disk(disk, disk_gb, key_path)
+                    else:
+                        await storage.create_disk(disk, disk_gb)
+                elif convert:
+                    GLib.idle_add(busy_label.set_label, _("Importing disk image…"))
+                    assert import_source is not None
+                    await storage.import_disk(import_source, disk)
+            except BaseException:
+                # Roll back the half-created VM; a freshly written disk is ours
+                # to delete, an imported/existing one is handled the same way.
+                await asyncio.to_thread(
+                    self.window.store.delete,
+                    vm.id,
+                    remove_files=True,
+                    remove_external_disks=not use_existing or convert,
+                )
+                raise
 
         self.window.bridge.submit(prepare(), on_done=done, on_error=failed)

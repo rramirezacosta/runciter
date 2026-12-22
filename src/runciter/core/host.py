@@ -537,6 +537,14 @@ def find_firmware(
     return None
 
 
+def prewarm_probes() -> bool:
+    """Warm the QEMU probe caches off the UI thread; returns D-Bus display support."""
+    binary = find_qemu_binary(host_arch())
+    qemu_displays(binary)
+    qemu_audio_backends(binary)
+    return "dbus" in qemu_displays(binary)
+
+
 def host_summary() -> dict[str, object]:
     """Small dict of facts the UI shows during onboarding."""
     arch = host_arch()

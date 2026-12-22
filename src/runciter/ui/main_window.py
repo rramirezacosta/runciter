@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import traceback
 from collections.abc import Callable
 from pathlib import Path
@@ -71,6 +72,8 @@ class MainWindow(Adw.ApplicationWindow):
         self.selected_id: str | None = None
         self._crash_dialogs: dict[str, Adw.AlertDialog] = {}
         self.detail = VmDetail(self)
+        self._dbus_display: bool | None = None
+        self._prewarm_host_probes()
 
         self.set_title(_("Runciter"))
         self.set_default_size(1180, 760)
@@ -98,6 +101,18 @@ class MainWindow(Adw.ApplicationWindow):
         self._reconcile()
 
     # -- UI construction -------------------------------------------------
+
+    def _prewarm_host_probes(self) -> None:
+        """Run the QEMU display/audio probes off the GTK thread once at startup.
+
+        Several UI paths consult them synchronously; warming the caches here
+        keeps the first wizard/console open from blocking on a subprocess.
+        """
+
+        def cache_display(available: bool) -> None:
+            self._dbus_display = available
+
+        self.bridge.submit(asyncio.to_thread(host.prewarm_probes), on_done=cache_display)
 
     def _build_ui(self) -> None:
         self.split = Adw.OverlaySplitView()
@@ -751,7 +766,7 @@ class MainWindow(Adw.ApplicationWindow):
         runtime_state = self.store.read_state(vm_id)
         display_mode = runtime_state.get("display")
         if display_mode in ("gtk", "sdl"):
-            if not host.dbus_display_available():
+            if self._dbus_display is False:
                 reason = "embedded console needs qemu-ui-dbus"
             elif not host.libmks_available():
                 reason = "embedded console needs libmks >= 1.0 (or use the Flatpak)"
@@ -851,12 +866,28 @@ class MainWindow(Adw.ApplicationWindow):
             self._dispose_console_view(vm.id)
             self._close_popout_console(vm.id)
             remove_ext = delete_ext_check.get_active() if delete_ext_check is not None else False
-            self.store.delete(vm.id, remove_external_disks=remove_ext)
-            self.bridge.manager.forget(vm.id)  # type: ignore[union-attr]
-            if self.selected_id == vm.id:
-                self.selected_id = None
-            self.reload_vms()
-            self._toast(_("Deleted {}").format(vm.name))
+
+            async def delete_vm() -> None:
+                # Removing multi-GB disk images must stay off the GTK thread,
+                # and the engine registry is owned by the engine loop.
+                await asyncio.to_thread(self.store.delete, vm.id, remove_external_disks=remove_ext)
+                manager = self.bridge.manager
+                if manager is not None:
+                    manager.forget(vm.id)
+
+            def deleted(_result: object) -> None:
+                if self.selected_id == vm.id:
+                    self.selected_id = None
+                self.reload_vms()
+                self._toast(_("Deleted {}").format(vm.name))
+
+            self.bridge.submit(
+                delete_vm(),
+                on_done=deleted,
+                on_error=lambda exc: self._error_toast(
+                    _("Could not delete {}: {}").format(vm.name, _first_line(exc)), exc
+                ),
+            )
 
         dialog.connect("response", on_response)
         dialog.present(self)
@@ -935,9 +966,8 @@ class MainWindow(Adw.ApplicationWindow):
         )
 
     def _on_reconciled(self, attached: list[str]) -> None:
-        for vm_id in attached:
-            instance = self.bridge.manager.instance(vm_id)  # type: ignore[union-attr]
-            self._apply_state(vm_id, instance.state, instance.state_detail)
+        # attach() publishes StateChanged events, and the bridge delivers them
+        # to _apply_state: nothing is read from the engine thread here.
         if attached:
             self._toast(
                 ngettext(
@@ -1109,7 +1139,10 @@ class MainWindow(Adw.ApplicationWindow):
         if prev_view is not None:
             prev_view.capture_thumbnail()
         prev_id = self.selected_id
-        vm = self.store.load(row.vm.id)
+        try:
+            vm = self.store.load(row.vm.id)
+        except (OSError, ValueError):
+            return
         self.selected_id = vm.id
         self.app.settings["selected_vm"] = vm.id
         self.app.store.save_settings(self.app.settings)
@@ -1162,8 +1195,7 @@ class MainWindow(Adw.ApplicationWindow):
         if getattr(self.app, "tray", None) is not None:
             self.set_visible(False)
             return True
-        manager = self.bridge.manager
-        running = manager.running_ids() if manager is not None else []
+        running = [vm_id for vm_id, state in self.states.items() if state in _RUNNING_STATES]
         if not running:
             self._dispose_all_consoles()
             return False
@@ -1326,19 +1358,27 @@ class MainWindow(Adw.ApplicationWindow):
         """Ask the guest agent for the real OS once per running session."""
         if vm_id in self._os_detect_pending:
             return
-        manager = self.bridge.manager
-        if manager is None:
+        try:
+            vm = self.store.load(vm_id)
+        except (OSError, ValueError):
             return
-        instance = manager.instance(vm_id)
-        current = os_detect.resolve_badge(instance.vm.os_hint, instance.vm.name)
+        current = os_detect.resolve_badge(vm.os_hint, vm.name)
         if current.id not in ("generic", "linux"):
             return
+        if self.bridge.manager is None:
+            return
         self._os_detect_pending.add(vm_id)
+
+        async def detect() -> str | None:
+            manager = self.bridge.manager
+            if manager is None:
+                return None
+            return await manager.instance(vm_id).detect_guest_os()
 
         def finish(_result: object) -> None:
             self._os_detect_pending.discard(vm_id)
 
-        self.bridge.submit(instance.detect_guest_os(), on_done=finish, on_error=finish)
+        self.bridge.submit(detect(), on_done=finish, on_error=finish)
 
 
 def _first_line(exc: BaseException) -> str:

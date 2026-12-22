@@ -325,9 +325,10 @@ def render_autounattend_xml(cfg: UnattendConfig) -> str:
 
     user_data = _sub(setup, "UserData")
     _sub(user_data, "AcceptEula", "true")
-    pk = _sub(user_data, "ProductKey")
-    _sub(pk, "Key", cfg.product_key.strip())
-    _sub(pk, "WillShowUI", "OnError")
+    if cfg.product_key.strip():
+        pk = _sub(user_data, "ProductKey")
+        _sub(pk, "Key", cfg.product_key.strip())
+        _sub(pk, "WillShowUI", "OnError")
 
     if cfg.bypass_checks:
         run_sync = _sub(setup, "RunSynchronous")

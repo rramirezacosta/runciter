@@ -58,6 +58,17 @@ def test_render_uefi_x86_64_xml_structure() -> None:
     assert "runciter-firstlogon.ps1" in first_logon_cmds[1]
 
 
+def test_product_key_element_is_omitted_when_empty() -> None:
+    xml_text = unattend.render_autounattend_xml(unattend.UnattendConfig(username="alice"))
+    root = ET.fromstring(xml_text)
+    assert root.findall(".//u:ProductKey", NS) == []
+
+    with_key = unattend.render_autounattend_xml(
+        unattend.UnattendConfig(username="alice", product_key="AAAAA-BBBBB-CCCCC-DDDDD-EEEEE")
+    )
+    assert "<ProductKey>" in with_key
+
+
 def test_render_bios_arm64_no_virtio_no_bypass() -> None:
     cfg = unattend.UnattendConfig(
         username="bob",
