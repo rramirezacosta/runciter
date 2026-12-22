@@ -7,6 +7,7 @@ registers `org.qemu` on it and the console view connects to the same address.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import os
 from dataclasses import dataclass
 
@@ -34,11 +35,20 @@ class PrivateBus:
             )
         except FileNotFoundError as exc:
             raise DisplayBusError(f"{binary} not found") from exc
-        assert process.stdout is not None
-        line = await asyncio.wait_for(process.stdout.readline(), timeout=10)
+        try:
+            if process.stdout is None:
+                raise DisplayBusError("dbus-daemon stdout is not available")
+            line = await asyncio.wait_for(process.stdout.readline(), timeout=10)
+        except BaseException:
+            # Never leave the daemon behind when startup fails (timeout, cancel).
+            with contextlib.suppress(ProcessLookupError):
+                process.kill()
+            await process.wait()
+            raise
         address = line.decode("utf-8", "replace").strip()
         if not address:
-            process.kill()
+            with contextlib.suppress(ProcessLookupError):
+                process.kill()
             await process.wait()
             raise DisplayBusError("dbus-daemon did not print an address")
         return cls(process=process, address=address)
