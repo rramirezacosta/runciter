@@ -181,6 +181,15 @@ def test_vm_row_and_detail(broadway_display, isolated_env, monkeypatch) -> None:
         assert not row._tile_slot.compute_expand(Gtk.Orientation.HORIZONTAL)
         assert not row._tile_slot.compute_expand(Gtk.Orientation.VERTICAL)
 
+        # Color tags render as an edge tab that never shifts the row contents.
+        row.vm.color_tag = "teal"
+        row._sync_color_tag()
+        assert row._color_tag_bar.get_visible()
+        assert row._color_tag_bar.has_css_class("tag-color-teal")
+        row.vm.color_tag = ""
+        row._sync_color_tag()
+        assert not row._color_tag_bar.get_visible()
+
         # Error state uses error dot, error subtitle style, and full-detail tooltip.
         row.set_state(VmState.ERROR, "QEMU exited during startup: missing firmware")
         assert row.dot.has_css_class("dot-error")

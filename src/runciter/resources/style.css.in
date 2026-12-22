@@ -1068,10 +1068,10 @@ button.color-tag-btn:focus-visible,
 
 /* ---- Per-VM color tags & notes ---- */
 
-.color-tag-dot {
-  min-width: 8px;
-  min-height: 8px;
+.color-tag-bar {
+  min-width: 3px;
   border-radius: 999px;
+  margin: 10px 0 10px 5px;
 }
 
 .color-tag-dot-lg {

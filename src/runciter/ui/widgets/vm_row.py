@@ -82,11 +82,6 @@ class VmRow(Gtk.ListBoxRow):
         text.set_valign(Gtk.Align.CENTER)
         title_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         title_box.set_valign(Gtk.Align.CENTER)
-        self._color_tag_dot = Gtk.Box()
-        self._color_tag_dot.add_css_class("color-tag-dot")
-        self._color_tag_dot.set_valign(Gtk.Align.CENTER)
-        self._color_tag_dot.set_visible(False)
-        title_box.append(self._color_tag_dot)
         self.title_label = label(vm.name, "vm-name")
         self.title_label.set_ellipsize(Pango.EllipsizeMode.END)
         self.title_label.set_hexpand(True)
@@ -122,7 +117,18 @@ class VmRow(Gtk.ListBoxRow):
         self.dot.set_vexpand(True)
         trailing.append(self.dot)
         box.append(trailing)
-        self.set_child(box)
+
+        # A color-tag edge tab drawn over the row: scannable at a glance and,
+        # unlike an in-box child, it never shifts the row contents.
+        self._color_tag_bar = Gtk.Box()
+        self._color_tag_bar.add_css_class("color-tag-bar")
+        self._color_tag_bar.set_halign(Gtk.Align.START)
+        self._color_tag_bar.set_valign(Gtk.Align.FILL)
+        self._color_tag_bar.set_visible(False)
+        overlay = Gtk.Overlay()
+        overlay.set_child(box)
+        overlay.add_overlay(self._color_tag_bar)
+        self.set_child(overlay)
 
         if on_action is not None:
             self._install_interactions()
@@ -130,15 +136,18 @@ class VmRow(Gtk.ListBoxRow):
         self.set_state(VmState.STOPPED)
 
     def _sync_color_tag(self) -> None:
-        for cls in list(self._color_tag_dot.get_css_classes()):
+        for cls in list(self._color_tag_bar.get_css_classes()):
             if cls.startswith("tag-color-"):
-                self._color_tag_dot.remove_css_class(cls)
+                self._color_tag_bar.remove_css_class(cls)
         if self.vm.color_tag:
-            self._color_tag_dot.add_css_class(f"tag-color-{self.vm.color_tag}")
-            self._color_tag_dot.set_tooltip_text(self.vm.color_tag.capitalize())
-            self._color_tag_dot.set_visible(True)
+            self._color_tag_bar.add_css_class(f"tag-color-{self.vm.color_tag}")
+            self._color_tag_bar.set_tooltip_text(
+                _("Tag: {}").format(self.vm.color_tag.capitalize())
+            )
+            self._color_tag_bar.set_visible(True)
         else:
-            self._color_tag_dot.set_visible(False)
+            self._color_tag_bar.set_tooltip_text(None)
+            self._color_tag_bar.set_visible(False)
 
     def refresh_tile(self) -> None:
         while (child := self._tile_slot.get_first_child()) is not None:
