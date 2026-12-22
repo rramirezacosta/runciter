@@ -1015,6 +1015,7 @@ class VmInstance:
             hib.clear(vm_dir)
         partial = hib.prepare_state_file(vm_dir)
         was_paused = self.state == VmState.PAUSED
+        committed = False
         self._suppress_runstate_events = True
         try:
             self._set_state(VmState.STOPPING, "hibernating…")
@@ -1055,6 +1056,7 @@ class VmInstance:
             )
             hib.write_manifest(vm_dir, manifest)
             os.replace(partial, hib.state_path(vm_dir))
+            committed = True
             self._set_state(VmState.HIBERNATED, f"saved {size // (1024 * 1024)} MB")
             return manifest
         except BaseException:
@@ -1066,7 +1068,8 @@ class VmInstance:
                 if alive and not was_paused:
                     with contextlib.suppress(QmpError):
                         await current.execute("cont", timeout=5)
-            hib.clear(vm_dir)
+            if not committed:
+                hib.clear(vm_dir)
             if alive:
                 state = VmState.PAUSED if was_paused else VmState.RUNNING
                 self._set_state(state, "hibernation aborted")

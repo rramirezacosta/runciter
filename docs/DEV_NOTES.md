@@ -97,3 +97,24 @@ live in `phase0/FINDINGS.md`.
   empty; keep the default delay and select with `--vm` in a prior tick.
 - The console window is verified by starting a VM through the UI engine and
   checking that libmks attaches (guest size, keyboard/mouse devices).
+
+## Hibernate to disk (2026-12-22)
+
+- State is QEMU's migration stream: `migrate {"uri": "file:…"}` writes
+  `<vm>/hibernate/state.bin.partial` (renamed to `state.bin` on success), and
+  restore starts QEMU with `-incoming defer` and issues `migrate-incoming`.
+  QEMU 11.1.3 supports the `file:` transport; `exec:cat` is the fallback for
+  older builds and is direction-dependent (`>` to save, `<` to load).
+- `<vm>/hibernate/manifest.json` records a fingerprint of the hardware-relevant
+  `vm.toml` fields, the QEMU version, accel/GL/display, whether the guest was
+  paused, and dev/inode/size/mtime stamps for disks, NVRAM, firmware, attached
+  media and LUKS key files. Restore refuses when disks/NVRAM/media changed
+  (always) or when the config/QEMU version changed (unless `--force`).
+- `VmState.HIBERNATED` is durable: `start` is refused until the user restores
+  or discards, snapshots and settings edits are locked, and the CLI
+  `hibernate save|restore|discard|status` drives the same engine.
+- GL/virgl VMs cannot hibernate: QEMU rejects the migration with "virgl is not
+  yet migratable" (S4 in `phase0/FINDINGS.md`). The UI refuses with an
+  explanation; virtiofs shares, USB passthrough and vTPM are blocked too.
+- The state file is guest RAM and can contain secrets: the directory is 0700,
+  the file 0600, and the UI warns before saving.

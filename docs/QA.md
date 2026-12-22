@@ -74,3 +74,20 @@ from the Flatpak.
 - [ ] No console warnings from GL/dmabuf on Intel, AMD and NVIDIA hosts.
 - [ ] AppStream metadata validates (`appstreamcli validate`), icon renders in
       the app grid, desktop file launches the app.
+
+## Hibernate
+
+- [ ] Hibernate a running VM (GL off): QEMU stops and the row/detail show
+      Hibernated within a second.
+- [ ] Resume restores the guest exactly (open windows and apps still there)
+      and returns to Running (or stays Paused if it was paused).
+- [ ] Starting a hibernated VM is refused with a hint; Discard then boots it
+      normally.
+- [ ] Restore is refused after changing hardware settings (unless forced) and
+      after a disk/NVRAM change.
+- [ ] Hibernate is refused with a clear message for GL-on, virtiofs shares,
+      USB passthrough and vTPM.
+- [ ] Disk full or a QEMU crash during save leaves no half-written state and
+      the VM stays usable.
+- [ ] `hibernate/` is 0700 and `state.bin` is 0600; deleting the VM removes it.
+- [ ] Hibernate/resume work from the Flatpak build.

@@ -39,6 +39,7 @@ Linux has rock-solid virtualization in KVM and QEMU, yet desktop VM managers oft
 - **One-Click OS Presets** — Curated templates for **Linux**, **FreeBSD**, **Windows 11** *(experimental)*, and **Generic ISO**, plus drag-and-drop ISO and disk image import.
 - **Windows 11 Ready (Experimental)** — UEFI with Secure Boot, software vTPM 2.0 (`swtpm`), NVMe + `e1000e` defaults, one-click `virtio-win.iso` driver caching, and opt-in unattended install (`autounattend.xml`).
 - **Snapshots & Storage** — Create, restore, and delete `qcow2` internal snapshots, attach existing disks, or move disk images across filesystems.
+- **Hibernate to Disk** — Save a VM's memory and device state to disk, exit QEMU, and resume exactly where it left off (requires GL off; the saved state is protected like a disk image).
 - **Tuned for Speed** — Auto-selects `io_uring` disk I/O when the kernel allows it (override with `RUNCITER_DISK_AIO`), plus optional huge pages / memory preallocation and per-disk cache modes for guests that need more.
 - **Guest Agent & USB** — QEMU guest-agent channel for the guest IP, disk trim and clean shutdown, plus USB passthrough with hotplug while the VM runs.
 - **Flexible Guests & Images** — Cross-architecture guests via TCG (`aarch64` on `x86_64` and vice versa), importing `qcow2`/`raw`/`vmdk`/`vdi`/`vhd`/`ova` images, and exporting disks to any of those formats.
@@ -168,6 +169,11 @@ runciter stop "Fedora Workstation"
 runciter snapshot create "Fedora Workstation" clean-install
 runciter snapshot list "Fedora Workstation"
 runciter snapshot restore "Fedora Workstation" clean-install
+
+# Hibernate a running VM and resume it later
+runciter hibernate save "Fedora Workstation"
+runciter hibernate status "Fedora Workstation"
+runciter hibernate restore "Fedora Workstation"
 
 # Manage shared directories & Windows VirtIO drivers
 runciter share list "Fedora Workstation"

@@ -320,7 +320,7 @@ class MainWindow(Adw.ApplicationWindow):
         if vm is None or self.bridge.manager is None:
             return
         if self.states.get(vm.id) == VmState.HIBERNATED:
-            self._toast("Resume the VM from disk, or discard its saved state")
+            self._toast(_("Resume the VM from disk, or discard its saved state"))
             return
         self.bridge.submit(
             self.bridge.manager.start(vm.id),
@@ -410,10 +410,10 @@ class MainWindow(Adw.ApplicationWindow):
         if vm is None or self.bridge.manager is None:
             return
         if self.states.get(vm.id) not in (VmState.RUNNING, VmState.PAUSED):
-            self._toast("Hibernate needs a running VM")
+            self._toast(_("Hibernate needs a running VM"))
             return
         if self.store.read_state(vm.id).get("gl"):
-            self._toast("Hibernate needs 3D acceleration off; restart the VM with GL off")
+            self._toast(_("Hibernate needs 3D acceleration off; restart the VM with GL off"))
             return
         dialog = Adw.AlertDialog(
             heading=_("Hibernate “{}”?").format(vm.name),
@@ -699,7 +699,7 @@ class MainWindow(Adw.ApplicationWindow):
             return
         state = self.states.get(vm_id, VmState.STOPPED)
         if state == VmState.HIBERNATED:
-            self._toast("Resume the VM from disk to open its console")
+            self._toast(_("Resume the VM from disk to open its console"))
             return
         if state not in (VmState.RUNNING, VmState.PAUSED) and vm_id not in self._console_views:
             self._toast("Run the VM to open its console")
@@ -823,7 +823,7 @@ class MainWindow(Adw.ApplicationWindow):
             self._toast("Shut down the VM to create a snapshot")
             return
         if self.states.get(vm.id) == VmState.HIBERNATED:
-            self._toast("Restore or discard the saved state before creating a snapshot")
+            self._toast(_("Restore or discard the saved state before creating a snapshot"))
             return
         if not vm.disks:
             return

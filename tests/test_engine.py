@@ -625,6 +625,29 @@ async def test_start_refused_while_hibernated(store: Store) -> None:
             await instance.start(display="none", accel="tcg")
         await instance.discard_hibernate()
         assert instance.state == VmState.STOPPED
+        # After discarding, the VM boots normally again.
+        await instance.start(display="none", accel="tcg")
+        assert instance.state == VmState.RUNNING
+    finally:
+        await instance.stop(force=True)
+
+
+@pytest.mark.asyncio
+async def test_restore_refuses_qemu_version_mismatch(store: Store) -> None:
+    vm, instance = await start_small(store)
+    try:
+        await instance.hibernate()
+        vm_dir = store.vm_dir(vm.id)
+        manifest = hibernate.load_manifest(vm_dir)
+        assert manifest is not None
+        manifest.qemu_version = "0.0.1"
+        hibernate.write_manifest(vm_dir, manifest)
+
+        with pytest.raises(VmError, match="QEMU"):
+            await instance.restore()
+        assert instance.state == VmState.HIBERNATED
+        assert hibernate.load_manifest(vm_dir) is not None
+        await instance.discard_hibernate()
     finally:
         await instance.stop(force=True)
 

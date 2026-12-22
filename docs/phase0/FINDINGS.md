@@ -110,3 +110,43 @@ Status: **done** (`build-aux/flatpak/`).
   (needs VTE), edk2 firmware, swtpm, Python runtime deps, and the aarch64
   build.
 
+## S4 - hibernate-to-disk (migration to file)
+
+Status: **done** (`tools/spikes/s4_hibernate/`), questions answered.
+
+Environment: host QEMU 11.1.3 (Fedora), KVM, AMD RX 7600 / Cezanne iGPU.
+Method: boot a 256 MB q35 VM (no guest OS), pause it, `pmemsave` a 1 MiB RAM
+window, migrate to a file, quit, restart with `-incoming defer`, load the state
+with `migrate-incoming`, dump the same window again and compare byte-for-byte.
+The spike uses the app's own `qemu_args.build_argv` and `QmpClient`.
+
+### Verified
+
+- **`file:` transport works both ways** on QEMU 11.1.3:
+  `migrate {"uri": "file:/path/state"}` saves, `-incoming defer` +
+  `migrate-incoming {"uri": "file:/path/state"}` restores; RAM window identical.
+- **`exec:` fallback works** for older QEMU, but the command is direction
+  dependent: `exec:cat > state` to save and `exec:cat < state` to load (using
+  `cat >` for both silently overwrites the state file on restore).
+- **D-Bus display does not interfere** with migration in the 2D case
+  (`virtio-vga` + private `dbus-daemon` bus): save/restore round-trips.
+- **pflash NVRAM survives**: with UEFI, the `nvram.fd` SHA-256 is identical
+  after hibernate and after restore; the state file is ~3 MB (UEFI) vs ~1.1 MB
+  (BIOS) for an idle VM because QEMU skips zero pages.
+- **A qcow2 disk is untouched** by save/restore while the VM is paused
+  (size/mtime identical before and after), so the "disks must not change while
+  hibernated" check is the right safety model.
+
+### Problem found (important for the plan)
+
+- **VMs with GL/virgl cannot migrate.** `virtio-vga-gl,blob=on` +
+  `-display dbus,gl=on` starts fine, but `migrate` fails immediately with
+  `virgl is not yet migratable`. With `-display none` the GL device cannot even
+  initialize ("The display backend does not have OpenGL support enabled").
+  Consequence: hibernate must require `gl=off` for that VM session. The UI
+  should disable hibernate with an explanation when GL is on (optionally offer
+  "restart in 2D to enable hibernate") rather than attempt and fail.
+- Minor HMP detail: `pmemsave` needs the file argument quoted
+  (`pmemsave 0x100000 0x100000 "/path"`); unquoted paths are parsed as an
+  expression and fail.
+
