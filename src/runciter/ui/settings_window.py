@@ -33,7 +33,13 @@ from runciter.ui.settings_pages import (  # noqa: E402
 if TYPE_CHECKING:
     from runciter.ui.main_window import MainWindow
 
-_RUNNING_STATES = (VmState.RUNNING, VmState.PAUSED, VmState.STARTING, VmState.STOPPING)
+_LOCKED_STATES = (
+    VmState.RUNNING,
+    VmState.PAUSED,
+    VmState.STARTING,
+    VmState.STOPPING,
+    VmState.HIBERNATED,
+)
 
 log = logging.getLogger(__name__)
 
@@ -49,7 +55,8 @@ class SettingsDialog(Adw.PreferencesDialog):
         self.store = window.store
         self.bridge = window.bridge
         self.vm = vm
-        self.running = window.states.get(vm.id) in _RUNNING_STATES
+        self.running = window.states.get(vm.id) in _LOCKED_STATES
+        self.hibernated = window.states.get(vm.id) == VmState.HIBERNATED
         self.set_title(_("Settings · {}").format(vm.name))
 
         self._pages: list = []
@@ -100,7 +107,9 @@ class SettingsDialog(Adw.PreferencesDialog):
     def _on_engine_event(self, event: object) -> None:
         if not isinstance(event, StateChanged) or event.vm_id != self.vm.id:
             return
-        running = event.state in _RUNNING_STATES
-        if running != self.running:
+        running = event.state in _LOCKED_STATES
+        hibernated = event.state == VmState.HIBERNATED
+        if running != self.running or hibernated != self.hibernated:
             self.running = running
+            self.hibernated = hibernated
             self.update_lock()

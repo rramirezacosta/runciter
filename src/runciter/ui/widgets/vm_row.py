@@ -21,6 +21,7 @@ _STATE_TEXT = {
     VmState.PAUSED: "Paused",
     VmState.STARTING: "Starting…",
     VmState.STOPPING: "Stopping…",
+    VmState.HIBERNATED: "Hibernated",
     VmState.ERROR: "Error",
     VmState.STOPPED: "Stopped",
 }
@@ -30,6 +31,7 @@ _DOT_STATE = {
     VmState.PAUSED: "paused",
     VmState.STARTING: "paused",
     VmState.STOPPING: "paused",
+    VmState.HIBERNATED: "paused",
     VmState.ERROR: "error",
     VmState.STOPPED: "stopped",
 }
@@ -156,7 +158,17 @@ class VmRow(Gtk.ListBoxRow):
         self.add_controller(keys)
 
         group = Gio.SimpleActionGroup()
-        for name in ("start", "stop", "force-stop", "console", "edit", "show-files", "delete"):
+        for name in (
+            "start",
+            "stop",
+            "force-stop",
+            "console",
+            "edit",
+            "show-files",
+            "delete",
+            "restore-hibernate",
+            "discard-hibernate",
+        ):
             act = Gio.SimpleAction.new(name, None)
             act.connect("activate", lambda _a, _p, n=name: self._emit(n))
             group.add_action(act)
@@ -187,6 +199,10 @@ class VmRow(Gtk.ListBoxRow):
             icon_name = "utilities-terminal-symbolic"
             tooltip = _("Open Console")
             a11y_label = "Open Console"
+        elif self.state == VmState.HIBERNATED:
+            icon_name = "media-playback-start-symbolic"
+            tooltip = _("Resume from Disk")
+            a11y_label = "Resume from Disk"
         else:
             icon_name = "media-playback-start-symbolic"
             tooltip = _("Run VM")
@@ -206,6 +222,8 @@ class VmRow(Gtk.ListBoxRow):
     def _on_quick_clicked(self, *_args) -> None:
         if self.state in (VmState.RUNNING, VmState.PAUSED):
             self._emit("console")
+        elif self.state == VmState.HIBERNATED:
+            self._emit("restore-hibernate")
         else:
             self._emit("start")
 
@@ -227,12 +245,16 @@ class VmRow(Gtk.ListBoxRow):
     def _show_context_menu(self, x: float, y: float) -> None:
         menu = Gio.Menu()
         running = self.state in (VmState.RUNNING, VmState.PAUSED)
+        hibernated = self.state == VmState.HIBERNATED
         busy = self.state in (VmState.STARTING, VmState.STOPPING)
         primary = Gio.Menu()
         if running:
             primary.append("Open Console", "row.console")
             primary.append("Stop", "row.stop")
             primary.append("Force Stop", "row.force-stop")
+        elif hibernated:
+            primary.append("Resume from Disk", "row.restore-hibernate")
+            primary.append("Discard Saved State…", "row.discard-hibernate")
         elif busy:
             primary.append("Force Stop", "row.force-stop")
         else:
@@ -271,7 +293,9 @@ class VmRow(Gtk.ListBoxRow):
         else:
             self.sub_label.remove_css_class("vm-sub-error")
         parts = [_STATE_TEXT[state]]
-        if state in (VmState.RUNNING, VmState.PAUSED, VmState.STOPPED, VmState.STARTING):
+        if state == VmState.HIBERNATED:
+            parts.append(_("saved · {}").format(format_memory(self.vm.memory.mb)))
+        elif state in (VmState.RUNNING, VmState.PAUSED, VmState.STOPPED, VmState.STARTING):
             parts.append(f"{self.vm.cpu.count} vCPU · {format_memory(self.vm.memory.mb)}")
         if is_error and detail.strip():
             parts.append(detail.strip().splitlines()[0])

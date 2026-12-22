@@ -40,6 +40,7 @@ _STATE_TITLE = {
     VmState.PAUSED: "Paused",
     VmState.STARTING: "Starting",
     VmState.STOPPING: "Stopping",
+    VmState.HIBERNATED: "Hibernated",
     VmState.ERROR: "Error",
     VmState.STOPPED: "Stopped",
 }
@@ -49,6 +50,7 @@ _PILL_STATE = {
     VmState.PAUSED: "paused",
     VmState.STARTING: "paused",
     VmState.STOPPING: "paused",
+    VmState.HIBERNATED: "paused",
     VmState.ERROR: "stopped",
     VmState.STOPPED: "stopped",
 }
@@ -213,7 +215,7 @@ class VmDetail(Gtk.Box):
         self._guest_ip_gen += 1
         if state == VmState.RUNNING and vm.id not in self._started_at:
             self._started_at[vm.id] = time.monotonic()
-        elif state in (VmState.STOPPED, VmState.ERROR):
+        elif state in (VmState.STOPPED, VmState.ERROR, VmState.HIBERNATED):
             self._started_at.pop(vm.id, None)
         self._sync_uptime_timer()
         self._hero_title.set_text(vm.name)
@@ -251,7 +253,7 @@ class VmDetail(Gtk.Box):
             self._guest_ip_gen += 1
         if state == VmState.RUNNING and self.vm.id not in self._started_at:
             self._started_at[self.vm.id] = time.monotonic()
-        elif state in (VmState.STOPPED, VmState.ERROR):
+        elif state in (VmState.STOPPED, VmState.ERROR, VmState.HIBERNATED):
             self._started_at.pop(self.vm.id, None)
         self._sync_uptime_timer()
         self._rebuild_badges()
@@ -260,7 +262,7 @@ class VmDetail(Gtk.Box):
         self._rebuild_snapshots()
         if state == VmState.RUNNING:
             self._fetch_guest_ip()
-        if state == VmState.STOPPED:
+        if state in (VmState.STOPPED, VmState.HIBERNATED):
             self._rebuild_logs()
             self._rebuild_preview()
 
@@ -439,6 +441,15 @@ class VmDetail(Gtk.Box):
             )
             self._actions.append(
                 self._action(
+                    "Hibernate",
+                    "drive-harddisk-symbolic",
+                    "action-button",
+                    "hibernate",
+                    tooltip="Save the VM's memory to disk and stop it",
+                )
+            )
+            self._actions.append(
+                self._action(
                     "Stop",
                     "media-playback-stop-symbolic",
                     "action-button",
@@ -457,9 +468,38 @@ class VmDetail(Gtk.Box):
                 )
             )
             self._actions.append(
+                self._action(
+                    "Hibernate",
+                    "drive-harddisk-symbolic",
+                    "action-button",
+                    "hibernate",
+                    tooltip="Save the VM's memory to disk and stop it",
+                )
+            )
+            self._actions.append(
                 self._action("Stop", "media-playback-stop-symbolic", "action-button", "stop")
             )
             self._actions.append(self._overflow_menu(running=True))
+        elif state == VmState.HIBERNATED:
+            self._actions.append(
+                self._action(
+                    "Resume from Disk",
+                    "media-playback-start-symbolic",
+                    "primary-button",
+                    "restore-hibernate",
+                    tooltip="Load the saved memory state and continue",
+                )
+            )
+            self._actions.append(
+                self._action(
+                    "Discard Saved State",
+                    "user-trash-symbolic",
+                    "action-button",
+                    "discard-hibernate",
+                    tooltip="Delete the saved state; the VM boots normally afterwards",
+                )
+            )
+            self._actions.append(self._overflow_menu(running=False))
         elif state in (VmState.STARTING, VmState.STOPPING):
             btn = Gtk.Button()
             btn.add_css_class("action-button")
@@ -506,6 +546,14 @@ class VmDetail(Gtk.Box):
             self.cpu_card.update("0%", "paused", active=True)
             self.mem_card.update("…", "held in RAM", active=True)
             self.net_card.update(self._net_label(), "paused", active=False)
+        elif self.state == VmState.HIBERNATED:
+            self.cpu_card.update("—", "hibernated", active=False)
+            self.mem_card.update(
+                storage.format_bytes(self.vm.memory.mb * 1024 * 1024),
+                "saved to disk",
+                active=False,
+            )
+            self.net_card.update(self._net_label(), "idle", active=False)
         else:
             self.cpu_card.update("—", "not running", active=False)
             self.mem_card.update(
@@ -861,7 +909,11 @@ class VmDetail(Gtk.Box):
             hint = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=7)
             hint.add_css_class("hint-row")
             hint.append(icon("dialog-information-symbolic", 13))
-            hint_label = label(_("Shut down the VM to create or restore snapshots."))
+            hint_label = label(
+                _("Restore or discard the saved state to manage snapshots.")
+                if self.state == VmState.HIBERNATED
+                else _("Shut down the VM to create or restore snapshots.")
+            )
             hint_label.set_hexpand(True)
             hint.append(hint_label)
             self._snapshots_card.append(hint)

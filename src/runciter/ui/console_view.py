@@ -906,6 +906,15 @@ class ConsoleView(Gtk.Box):
                 "You can start it again or return to the overview.",
                 restart=True,
             )
+        elif event.state == VmState.HIBERNATED:
+            self.capture_thumbnail()
+            self._vm_state_label = "Hibernated"
+            self._notify_state()
+            self._show_error(
+                "The VM was hibernated",
+                "Resume it from the overview to continue.",
+                restart=False,
+            )
         elif event.state == VmState.ERROR:
             self._vm_state_label = "Error"
             self._notify_state()

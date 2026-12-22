@@ -278,6 +278,9 @@ class MainWindow(Adw.ApplicationWindow):
             "force-stop",
             "pause",
             "resume",
+            "hibernate",
+            "restore-hibernate",
+            "discard-hibernate",
             "toggle-run",
             "console",
             "edit",
@@ -315,6 +318,9 @@ class MainWindow(Adw.ApplicationWindow):
     def _act_start(self, *_args) -> None:
         vm = self._selected_vm()
         if vm is None or self.bridge.manager is None:
+            return
+        if self.states.get(vm.id) == VmState.HIBERNATED:
+            self._toast("Resume the VM from disk, or discard its saved state")
             return
         self.bridge.submit(
             self.bridge.manager.start(vm.id),
@@ -391,10 +397,85 @@ class MainWindow(Adw.ApplicationWindow):
         vm = self._selected_vm()
         if vm is None:
             return
-        if self.states.get(vm.id) in (VmState.RUNNING, VmState.PAUSED):
+        state = self.states.get(vm.id)
+        if state in (VmState.RUNNING, VmState.PAUSED):
             self._act_stop()
+        elif state == VmState.HIBERNATED:
+            self._act_restore_hibernate()
         else:
             self._act_start()
+
+    def _act_hibernate(self, *_args) -> None:
+        vm = self._selected_vm()
+        if vm is None or self.bridge.manager is None:
+            return
+        if self.states.get(vm.id) not in (VmState.RUNNING, VmState.PAUSED):
+            self._toast("Hibernate needs a running VM")
+            return
+        if self.store.read_state(vm.id).get("gl"):
+            self._toast("Hibernate needs 3D acceleration off; restart the VM with GL off")
+            return
+        dialog = Adw.AlertDialog(
+            heading=_("Hibernate “{}”?").format(vm.name),
+            body=_(
+                "The VM will be paused, its memory written to disk, and QEMU will exit. "
+                "The saved state contains guest memory, so protect it like a disk image."
+            ),
+        )
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("hibernate", "Hibernate")
+        dialog.set_response_appearance("hibernate", Adw.ResponseAppearance.SUGGESTED)
+        dialog.set_default_response("cancel")
+
+        def on_response(_dialog: Adw.AlertDialog, response: str) -> None:
+            if response != "hibernate" or self.bridge.manager is None:
+                return
+            self.bridge.submit(
+                self.bridge.manager.hibernate(vm.id),
+                on_error=lambda exc: self._toast(
+                    _("Could not hibernate {}: {}").format(vm.name, _first_line(exc))
+                ),
+            )
+
+        dialog.connect("response", on_response)
+        dialog.present(self)
+
+    def _act_restore_hibernate(self, *_args) -> None:
+        vm = self._selected_vm()
+        if vm is None or self.bridge.manager is None:
+            return
+        self.bridge.submit(
+            self.bridge.manager.restore(vm.id),
+            on_error=lambda exc: self._toast(
+                _("Could not resume {}: {}").format(vm.name, _first_line(exc))
+            ),
+        )
+
+    def _act_discard_hibernate(self, *_args) -> None:
+        vm = self._selected_vm()
+        if vm is None or self.bridge.manager is None:
+            return
+        dialog = Adw.AlertDialog(
+            heading=_("Discard the saved state of “{}”?").format(vm.name),
+            body=_("The VM will boot normally afterwards. This cannot be undone."),
+        )
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("discard", "Discard")
+        dialog.set_response_appearance("discard", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_default_response("cancel")
+
+        def on_response(_dialog: Adw.AlertDialog, response: str) -> None:
+            if response != "discard" or self.bridge.manager is None:
+                return
+            self.bridge.submit(
+                self.bridge.manager.discard_hibernate(vm.id),
+                on_error=lambda exc: self._toast(
+                    _("Could not discard the saved state: {}").format(_first_line(exc))
+                ),
+            )
+
+        dialog.connect("response", on_response)
+        dialog.present(self)
 
     def _act_console(self, *_args) -> None:
         vm = self._selected_vm()
@@ -532,7 +613,11 @@ class MainWindow(Adw.ApplicationWindow):
         last_tick = self._last_stats.get(self.selected_id)
         if last_tick is not None:
             self.detail.update_stats(last_tick)
-        if self.states.get(self.selected_id) in (VmState.STOPPED, VmState.ERROR):
+        if self.states.get(self.selected_id) in (
+            VmState.STOPPED,
+            VmState.ERROR,
+            VmState.HIBERNATED,
+        ):
             self._dispose_console_view(self.selected_id)
 
     def _popout_console(self) -> None:
@@ -613,6 +698,9 @@ class MainWindow(Adw.ApplicationWindow):
             popout.present()
             return
         state = self.states.get(vm_id, VmState.STOPPED)
+        if state == VmState.HIBERNATED:
+            self._toast("Resume the VM from disk to open its console")
+            return
         if state not in (VmState.RUNNING, VmState.PAUSED) and vm_id not in self._console_views:
             self._toast("Run the VM to open its console")
             return
@@ -689,6 +777,8 @@ class MainWindow(Adw.ApplicationWindow):
             return
         external = self.store.external_disk_paths(vm)
         body = "The VM configuration, internal disks and snapshots will be permanently deleted."
+        if self.store.vm_dir(vm.id).joinpath("hibernate").is_dir():
+            body += " Its saved hibernation state will also be deleted."
         if external:
             paths_text = "\n".join(f"• {p}" for p, _managed in external)
             body += "\n\n" + _("External disk images:\n{}").format(paths_text)
@@ -731,6 +821,9 @@ class MainWindow(Adw.ApplicationWindow):
             return
         if self.states.get(vm.id) in _RUNNING_STATES:
             self._toast("Shut down the VM to create a snapshot")
+            return
+        if self.states.get(vm.id) == VmState.HIBERNATED:
+            self._toast("Restore or discard the saved state before creating a snapshot")
             return
         if not vm.disks:
             return
@@ -824,14 +917,14 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _apply_state(self, vm_id: str, state: VmState, detail: str = "") -> None:
         self.states[vm_id] = state
-        if state in (VmState.STOPPED, VmState.ERROR):
+        if state in (VmState.STOPPED, VmState.ERROR, VmState.HIBERNATED):
             self._last_stats.pop(vm_id, None)
         row = self.rows.get(vm_id)
         if row is not None:
             row.set_state(state, detail)
-        if state == VmState.STOPPED:
+        if state in (VmState.STOPPED, VmState.HIBERNATED):
             self._close_popout_console(vm_id)
-        if state in (VmState.STOPPED, VmState.ERROR) and (
+        if state in (VmState.STOPPED, VmState.ERROR, VmState.HIBERNATED) and (
             self._mode != "console" or self.selected_id != vm_id
         ):
             self._dispose_console_view(vm_id)
@@ -961,7 +1054,12 @@ class MainWindow(Adw.ApplicationWindow):
         if (
             prev_id is not None
             and prev_id != vm.id
-            and self.states.get(prev_id) in (VmState.STOPPED, VmState.ERROR)
+            and self.states.get(prev_id)
+            in (
+                VmState.STOPPED,
+                VmState.ERROR,
+                VmState.HIBERNATED,
+            )
         ):
             self._dispose_console_view(prev_id)
 

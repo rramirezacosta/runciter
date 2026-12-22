@@ -71,7 +71,11 @@ class SettingsPage(Adw.PreferencesPage):
         if self.dialog.running:
             hint_group = Adw.PreferencesGroup()
             hint = Adw.ActionRow(
-                title=_("Shut down the VM to edit these settings"),
+                title=(
+                    _("Restore or discard the saved state to edit these settings")
+                    if self.dialog.hibernated
+                    else _("Shut down the VM to edit these settings")
+                ),
                 subtitle=_("Changes are saved instantly; some apply on the next start"),
             )
             hint.add_prefix(Gtk.Image.new_from_icon_name("dialog-warning-symbolic"))
