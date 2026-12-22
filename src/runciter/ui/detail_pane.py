@@ -85,6 +85,8 @@ class VmDetail(Gtk.Box):
         self._agent_online: bool | None = None
         self._guest_ip_gen = 0
         self._started_at: dict[str, float] = {}
+        self._last_cpu: str | None = None
+        self._last_mem: str | None = None
         self._uptime_source = 0
         self._disk_stat_gen = 0
         self._runtime_hostfwd_cache: tuple[str, VmState, list[dict[str, object]] | None] | None = (
@@ -225,6 +227,8 @@ class VmDetail(Gtk.Box):
         self.state = state
         self.state_detail = detail
         self._runtime_hostfwd_cache = None
+        self._last_cpu = None
+        self._last_mem = None
         self._guest_ip = None
         self._agent_online = None
         self._guest_ip_gen += 1
@@ -301,18 +305,15 @@ class VmDetail(Gtk.Box):
         if self.vm is None or self.state not in (VmState.RUNNING, VmState.PAUSED):
             return
         self.cpu_card.push(max(0.0, min(100.0, tick.cpu_percent)))
-        self.cpu_card.update(
-            f"{tick.cpu_percent:.0f}%", f"{self.vm.cpu.count} vCPU · live", active=True
-        )
+        self._last_cpu = f"{tick.cpu_percent:.0f}%"
+        self.cpu_card.update(self._last_cpu, f"{self.vm.cpu.count} vCPU · live", active=True)
         self.mem_card.push(tick.rss_mb)
         pct = round(tick.rss_mb / self.vm.memory.mb * 100) if self.vm.memory.mb else 0
-        self.mem_card.update(
+        self._last_mem = (
             f"{storage.format_bytes(tick.rss_mb * 1024 * 1024)} / "
-            f"{storage.format_bytes(self.vm.memory.mb * 1024 * 1024)}",
-            f"{pct}% used",
-            active=True,
+            f"{storage.format_bytes(self.vm.memory.mb * 1024 * 1024)}"
         )
-        self.mem_card.push_fraction(min(1.0, pct / 100))
+        self.mem_card.update(self._last_mem, f"{pct}% used", active=True)
 
     def append_log(self, line: str) -> None:
         """Append a live QEMU log line to the output card."""
@@ -627,29 +628,21 @@ class VmDetail(Gtk.Box):
         if self.state not in (VmState.RUNNING, VmState.PAUSED):
             self._update_idle_card()
         if self.state == VmState.RUNNING:
-            self.cpu_card.update("…", f"{self.vm.cpu.count} vCPU · KVM", active=True)
-            self.mem_card.update("…", "measuring", active=True)
+            self.cpu_card.update("…", f"{self.vm.cpu.count} vCPU", active=True)
+            self.mem_card.update("…", _("measuring"), active=True)
             self.net_card.update(self._net_label(), self._net_sub(), active=True)
         elif self.state == VmState.PAUSED:
-            self.cpu_card.update("0%", "paused", active=True)
-            self.mem_card.update("…", "held in RAM", active=True)
-            self.net_card.update(self._net_label(), "paused", active=False)
-        elif self.state == VmState.HIBERNATED:
-            self.cpu_card.update("—", "hibernated", active=False)
+            # Freeze the last measurements instead of blanking them: a paused
+            # VM produces no new samples, but the last ones are still true.
+            self.cpu_card.update(self._last_cpu or "0%", _("paused"), active=False)
             self.mem_card.update(
-                storage.format_bytes(self.vm.memory.mb * 1024 * 1024),
-                "saved to disk",
+                self._last_mem or storage.format_bytes(self.vm.memory.mb * 1024 * 1024),
+                _("paused"),
                 active=False,
             )
-            self.net_card.update(self._net_label(), "idle", active=False)
-        else:
-            self.cpu_card.update("—", "not running", active=False)
-            self.mem_card.update(
-                f"0 B / {storage.format_bytes(self.vm.memory.mb * 1024 * 1024)}",
-                "not running",
-                active=False,
-            )
-            self.net_card.update(self._net_label(), "idle", active=False)
+            self.net_card.update(self._net_label(), _("paused"), active=False)
+        # Offline states are rendered by the summary card; the live cards are
+        # not in the layout, so they are left untouched.
         self._update_ssh_button()
         self._update_disk_card()
 
