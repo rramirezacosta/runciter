@@ -15,6 +15,7 @@ from runciter.core.events import VmState  # noqa: E402
 from runciter.core.models import VmConfig  # noqa: E402
 from runciter.i18n import _  # noqa: E402
 from runciter.ui.widgets.common import guest_tile, icon, label, status_dot  # noqa: E402
+from runciter.ui.widgets.vm_menu import build_vm_menu  # noqa: E402
 
 
 def _state_text(state: VmState) -> str:
@@ -244,34 +245,7 @@ class VmRow(Gtk.ListBoxRow):
         self._show_context_menu(x, y)
 
     def _show_context_menu(self, x: float, y: float) -> None:
-        menu = Gio.Menu()
-        running = self.state in (VmState.RUNNING, VmState.PAUSED)
-        hibernated = self.state == VmState.HIBERNATED
-        busy = self.state in (VmState.STARTING, VmState.STOPPING)
-        primary = Gio.Menu()
-        if running:
-            primary.append(_("Open Console"), "row.console")
-            primary.append(_("Stop"), "row.stop")
-            primary.append(_("Force Stop"), "row.force-stop")
-        elif hibernated:
-            primary.append(_("Resume from Disk"), "row.restore-hibernate")
-            primary.append(_("Discard Saved State…"), "row.discard-hibernate")
-        elif busy:
-            primary.append(_("Force Stop"), "row.force-stop")
-        else:
-            primary.append(_("Run"), "row.start")
-        menu.append_section(None, primary)
-
-        manage = Gio.Menu()
-        manage.append(_("Edit Settings…"), "row.edit")
-        manage.append(_("Show in Files"), "row.show-files")
-        menu.append_section(None, manage)
-
-        if not running and not busy:
-            danger = Gio.Menu()
-            danger.append(_("Delete VM…"), "row.delete")
-            menu.append_section(None, danger)
-
+        menu = build_vm_menu(self.state, "row")
         if self._popover is not None:
             self._popover.unparent()
         popover = Gtk.PopoverMenu.new_from_model(menu)

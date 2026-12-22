@@ -14,7 +14,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 gi.require_version("Pango", "1.0")
 
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
+from gi.repository import Adw, Gdk, GLib, Gtk, Pango  # noqa: E402
 
 from runciter.core import network, os_detect, storage, unattend  # noqa: E402
 from runciter.core.events import StatsTick, VmState  # noqa: E402
@@ -31,6 +31,7 @@ from runciter.ui.widgets import (  # noqa: E402
     state_pill,
     text_pill,
 )
+from runciter.ui.widgets.vm_menu import build_vm_menu  # noqa: E402
 
 if TYPE_CHECKING:
     from runciter.ui.main_window import MainWindow
@@ -424,20 +425,8 @@ class VmDetail(Gtk.Box):
         btn.connect("clicked", lambda *_: self.window.activate_action(f"win.{action}", None))
         return btn
 
-    def _overflow_menu(self, *, running: bool, busy: bool = False) -> Gtk.MenuButton:
-        menu = Gio.Menu()
-        if running or busy:
-            power = Gio.Menu()
-            power.append("Force Stop", "win.force-stop")
-            menu.append_section(None, power)
-        manage = Gio.Menu()
-        manage.append("Edit Settings…", "win.edit")
-        manage.append("Show in Files", "win.show-files")
-        menu.append_section(None, manage)
-        if not running and not busy:
-            danger = Gio.Menu()
-            danger.append("Delete VM…", "win.delete")
-            menu.append_section(None, danger)
+    def _overflow_menu(self) -> Gtk.MenuButton:
+        menu = build_vm_menu(self.state, "win", include_primary=False)
         btn = Gtk.MenuButton()
         btn.set_icon_name("view-more-symbolic")
         btn.add_css_class("action-menu")
@@ -477,7 +466,7 @@ class VmDetail(Gtk.Box):
                     tooltip="Shut down the guest (graceful)",
                 )
             )
-            self._actions.append(self._overflow_menu(running=True))
+            self._actions.append(self._overflow_menu())
         elif state == VmState.PAUSED:
             self._actions.append(
                 self._action("Resume", "media-playback-start-symbolic", "primary-button", "resume")
@@ -499,7 +488,7 @@ class VmDetail(Gtk.Box):
             self._actions.append(
                 self._action("Stop", "media-playback-stop-symbolic", "action-button", "stop")
             )
-            self._actions.append(self._overflow_menu(running=True))
+            self._actions.append(self._overflow_menu())
         elif state == VmState.HIBERNATED:
             self._actions.append(
                 self._action(
@@ -519,7 +508,7 @@ class VmDetail(Gtk.Box):
                     tooltip="Delete the saved state; the VM boots normally afterwards",
                 )
             )
-            self._actions.append(self._overflow_menu(running=False))
+            self._actions.append(self._overflow_menu())
         elif state in (VmState.STARTING, VmState.STOPPING):
             btn = Gtk.Button()
             btn.add_css_class("action-button")
@@ -547,7 +536,7 @@ class VmDetail(Gtk.Box):
             self._actions.append(
                 self._action("Show in Files", "folder-symbolic", "action-button", "show-files")
             )
-            self._actions.append(self._overflow_menu(running=False))
+            self._actions.append(self._overflow_menu())
 
     def _rebuild_stats(self) -> None:
         for card in (self.cpu_card, self.mem_card, self.net_card):
