@@ -13,6 +13,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from runciter.core import hibernate as hib
 from runciter.core import (
     host,
     network,
@@ -167,6 +168,10 @@ class VmInstance:
         self._sampler: ProcessSampler | None = None
         self._stop_requested = False
         self._cleanup_lock = asyncio.Lock()
+        self._lifecycle_lock = asyncio.Lock()
+        self._suppress_runstate_events = False
+        self.accel = "kvm"
+        self._firmware_code: Path | None = None
         self._swtpm_process: asyncio.subprocess.Process | None = None
         self._virtiofsd_processes: list[asyncio.subprocess.Process] = []
 
@@ -195,6 +200,20 @@ class VmInstance:
         serial: str = "socket",
         extra_args: tuple[str, ...] = (),
     ) -> None:
+        async with self._lifecycle_lock:
+            await self._start_public(
+                display=display, accel=accel, gl=gl, serial=serial, extra_args=extra_args
+            )
+
+    async def _start_public(
+        self,
+        *,
+        display: str,
+        accel: str | None,
+        gl: bool | None,
+        serial: str,
+        extra_args: tuple[str, ...],
+    ) -> None:
         if self.is_running or self.state == VmState.STOPPING:
             raise VmError(f"VM is {self.state.value}; cannot start")
         pid_path = self.store.runtime_dir(self.vm.id) / "qemu.pid"
@@ -206,6 +225,12 @@ class VmInstance:
                 f"VM {self.vm.name!r} is already running in another session "
                 f"(PID file {pid_path} is locked by an active QEMU process). "
                 "Stop the existing QEMU process before starting it again."
+            )
+        manifest = hib.load_manifest(self.store.vm_dir(self.vm.id))
+        if manifest is not None:
+            raise VmError(
+                f"VM {self.vm.name!r} has a saved hibernation state ({manifest.created}). "
+                "Restore it (runciter hibernate restore) or discard it first."
             )
         self._stop_requested = False
         self._set_state(VmState.STARTING)
@@ -226,6 +251,8 @@ class VmInstance:
         gl: bool | None,
         serial: str,
         extra_args: tuple[str, ...],
+        incoming: hib.HibernateManifest | None = None,
+        force: bool = False,
     ) -> None:
         if self.store.config_path(self.vm.id).is_file():
             self.vm = self.store.load(self.vm.id)
@@ -236,6 +263,7 @@ class VmInstance:
         log_path = vm_dir / "logs" / "qemu.log"
         log_path.parent.mkdir(parents=True, exist_ok=True)
         _rotate_log(log_path)
+        restoring = incoming is not None
 
         # Firmware (UEFI)
         firmware = None
@@ -246,10 +274,11 @@ class VmInstance:
                 raise VmError(
                     "edk2 UEFI firmware not found; install edk2-ovmf (or set RUNCITER_FIRMWARE_DIR)"
                 )
-            if firmware.vars_template is not None and not nvram_path.exists():
+            if not restoring and firmware.vars_template is not None and not nvram_path.exists():
                 shutil.copyfile(firmware.vars_template, nvram_path)
             if (
-                vm.system.secure_boot
+                not restoring
+                and vm.system.secure_boot
                 and nvram_path.exists()
                 and not secureboot.has_enrolled_keys(nvram_path)
             ):
@@ -293,13 +322,18 @@ class VmInstance:
                 elif "dbus" not in supported:
                     raise VmError(missing_reason)
 
-        if display == "none":
-            gl = False
-        elif gl is None:
-            gl = qemu_args.effective_gl(vm, host.gl_available())
-        elif gl:
-            gl = host.gl_available()
-        accel = qemu_args.accel_for(accel, vm.system.arch)
+        if incoming is not None:
+            # Restore must reproduce the device model that was saved.
+            gl = incoming.gl
+            accel = incoming.accel
+        else:
+            if display == "none":
+                gl = False
+            elif gl is None:
+                gl = qemu_args.effective_gl(vm, host.gl_available())
+            elif gl:
+                gl = host.gl_available()
+            accel = qemu_args.accel_for(accel, vm.system.arch)
         enabled_shares = [share for share in vm.shares if share.enabled]
 
         # Launch independent pre-start helpers (D-Bus display, swtpm, virtiofsd)
@@ -388,6 +422,7 @@ class VmInstance:
             disk_aio=host.preferred_disk_aio(),
             firmware=firmware,
             serial=serial,
+            incoming="defer" if restoring else None,
             extra_args=extra_args,
         )
         effective_vm, remapped = network.resolve_runtime_hostfwds(vm)
@@ -431,6 +466,8 @@ class VmInstance:
         self.process = process
         self.qmp = qmp
         self.gl = gl
+        self.accel = accel
+        self._firmware_code = firmware.code if firmware is not None else None
         self.display_mode = display
         self.runtime = RuntimeInfo(
             pid=process.pid,
@@ -459,15 +496,103 @@ class VmInstance:
                 "bus_address": self.bus_address,
                 "display": display,
                 "gl": gl,
+                "accel": accel,
+                "firmware_code": str(firmware.code) if firmware is not None else "",
                 "qmp_path": str(runtime_dir / "qmp.sock"),
                 "hostfwd": active_hostfwd,
             },
         )
+        if incoming is not None:
+            version = await self._qemu_version(qmp)
+            if incoming.qemu_version and version != incoming.qemu_version and not force:
+                raise VmError(
+                    f"saved state was written by QEMU {incoming.qemu_version}, "
+                    f"this QEMU is {version}; use --force to restore anyway"
+                )
+            await self._load_incoming(qmp, hib.state_path(vm_dir), incoming)
+            if incoming.was_paused:
+                self._set_state(VmState.PAUSED, "restored from disk")
+            else:
+                await qmp.execute("cont", timeout=10)
+                self._set_state(VmState.RUNNING, "restored from disk")
+            return
         self._set_state(VmState.RUNNING, f"{accel.upper()} · {'GL' if gl else 'CPU scanout'}")
         if unattend.has_unattend_iso(vm):
             self._boot_key_task = asyncio.create_task(
                 self._auto_press_cd_boot_key(), name=f"vm-boot-key-{vm.id}"
             )
+
+    @staticmethod
+    async def _qemu_version(qmp: QmpClient) -> str:
+        reply = await qmp.execute("query-version", timeout=10)
+        version = reply.get("qemu")
+        if not isinstance(version, dict):
+            return ""
+        return ".".join(str(version.get(part, 0)) for part in ("major", "minor", "micro"))
+
+    async def _wait_migration(self, *, label: str) -> dict[str, object]:
+        """Poll QEMU's outgoing migration until it completes or fails."""
+        loop = asyncio.get_running_loop()
+        timeout = max(120.0, self.vm.memory.mb * 1024 * 1024 / (20 * 1024 * 1024))
+        deadline = loop.time() + timeout
+        while loop.time() < deadline:
+            qmp = self.qmp
+            if qmp is None or not qmp.connected:
+                raise VmError("QMP connection lost while hibernating")
+            mig = await qmp.execute("query-migrate", timeout=10)
+            status = str(mig.get("status") or "")
+            if status == "completed":
+                return mig
+            if status in ("failed", "cancelled"):
+                raise VmError(f"hibernation failed: {mig.get('error-desc') or status}")
+            ram = mig.get("ram")
+            if isinstance(ram, dict):
+                total = int(ram.get("total") or 0)
+                transferred = int(ram.get("transferred") or 0)
+                if total > 0:
+                    pct = min(100, transferred * 100 // total)
+                    self._set_state(VmState.STOPPING, f"{label}… {pct}%")
+            process = self.process
+            if process is not None and process.returncode is not None:
+                raise VmError("QEMU exited during hibernation")
+            await asyncio.sleep(0.2)
+        raise VmError("hibernation timed out")
+
+    async def _load_incoming(
+        self, qmp: QmpClient, path: Path, manifest: hib.HibernateManifest
+    ) -> None:
+        """Load a saved migration stream into the freshly started QEMU."""
+        uri = hib.migration_uri(path, incoming=True)
+        try:
+            await qmp.execute("migrate-incoming", {"uri": uri}, timeout=30)
+        except QmpError as exc:
+            if "not found" not in str(exc).lower() and "unknown" not in str(exc).lower():
+                raise
+            await qmp.execute("migrate_incoming", {"uri": uri}, timeout=30)
+        loop = asyncio.get_running_loop()
+        timeout = max(120.0, manifest.state_size / (20 * 1024 * 1024))
+        deadline = loop.time() + timeout
+        while loop.time() < deadline:
+            mig = await qmp.execute("query-migrate", timeout=10)
+            status = str(mig.get("status") or "")
+            if status == "failed":
+                raise VmError(f"restore failed: {mig.get('error-desc') or 'migration failed'}")
+            if status == "completed":
+                run = await qmp.execute("query-status", timeout=10)
+                if str(run.get("status") or "") != "inmigrate":
+                    return
+            ram = mig.get("ram")
+            if isinstance(ram, dict):
+                total = int(ram.get("total") or 0)
+                transferred = int(ram.get("transferred") or 0)
+                if total > 0:
+                    pct = min(100, transferred * 100 // total)
+                    self._set_state(VmState.STARTING, f"restoring… {pct}%")
+            process = self.process
+            if process is not None and process.returncode is not None:
+                raise VmError("QEMU exited during restore")
+            await asyncio.sleep(0.2)
+        raise VmError("restore timed out")
 
     async def _auto_press_cd_boot_key(self) -> None:
         """Send gentle spacebar nudges so UEFI Windows ISOs pass 'Press any key to boot'."""
@@ -719,6 +844,12 @@ class VmInstance:
                     await task
 
     async def stop(self, *, force: bool = False) -> None:
+        if self.state == VmState.HIBERNATED:
+            return
+        async with self._lifecycle_lock:
+            await self._stop_public(force=force)
+
+    async def _stop_public(self, *, force: bool) -> None:
         if (
             self.state == VmState.STOPPED
             and self.process is None
@@ -808,6 +939,14 @@ class VmInstance:
         except TimeoutError:
             return process.returncode is not None
 
+    async def _await_monitor(self, timeout: float) -> None:
+        """Wait for the monitor task to finish (it finalizes the instance)."""
+        task = self._monitor_task
+        if task is None or task is asyncio.current_task():
+            return
+        with contextlib.suppress(TimeoutError, asyncio.CancelledError):
+            await asyncio.wait_for(asyncio.shield(task), timeout)
+
     async def _wait_pid_exit(self, pid: int, timeout: float) -> bool:
         deadline = time.monotonic() + timeout
         delay = POLL_INITIAL
@@ -843,6 +982,147 @@ class VmInstance:
 
     async def reset(self) -> None:
         await self._require_qmp().execute("system_reset", timeout=10)
+
+    # -- hibernate to disk -------------------------------------------------
+
+    def hibernate_status(self) -> hib.HibernateManifest | None:
+        """Saved state for this VM, if any (cleans up interrupted saves)."""
+        return hib.load_manifest(self.store.vm_dir(self.vm.id))
+
+    async def hibernate(self, *, force: bool = False) -> hib.HibernateManifest:
+        """Save RAM + device state to disk and stop QEMU."""
+        async with self._lifecycle_lock:
+            return await self._hibernate_locked(force=force)
+
+    async def _hibernate_locked(self, *, force: bool) -> hib.HibernateManifest:
+        if self.state not in (VmState.RUNNING, VmState.PAUSED):
+            raise VmError(f"VM is {self.state.value}; hibernate needs a running or paused VM")
+        qmp = self._require_qmp()
+        vm = self.vm
+        vm_dir = self.store.vm_dir(vm.id)
+        existing = hib.load_manifest(vm_dir)
+        if existing is not None and not force:
+            raise VmError(
+                "a saved hibernation state already exists; restore it or discard it first"
+            )
+        blockers = hib.migration_blockers(vm, gl=self.gl)
+        if blockers:
+            raise VmError("cannot hibernate: " + "; ".join(blockers))
+        space_problem = hib.free_space_problem(vm_dir, vm.memory.mb)
+        if space_problem:
+            raise VmError(space_problem)
+        if force:
+            hib.clear(vm_dir)
+        partial = hib.prepare_state_file(vm_dir)
+        was_paused = self.state == VmState.PAUSED
+        self._suppress_runstate_events = True
+        try:
+            self._set_state(VmState.STOPPING, "hibernating…")
+            await qmp.execute("stop", timeout=10)
+            version = await self._qemu_version(qmp)
+            await qmp.execute("migrate-set-parameters", {"max-bandwidth": 0}, timeout=10)
+            await qmp.execute(
+                "migrate",
+                {"uri": hib.migration_uri(partial, incoming=False)},
+                timeout=30,
+            )
+            await self._wait_migration(label="hibernating")
+            self._stop_requested = True
+            await qmp.execute("quit", timeout=10)
+            await self._await_monitor(30)
+            size = partial.stat().st_size
+            manifest = hib.HibernateManifest.create(
+                vm,
+                qemu_version=version,
+                accel=self.accel,
+                gl=self.gl,
+                display=self.display_mode,
+                was_paused=was_paused,
+                state_size=size,
+                firmware_code=self._firmware_code,
+                nvram_path=(
+                    vm_dir / "nvram.fd"
+                    if vm.system.firmware == "uefi" and (vm_dir / "nvram.fd").exists()
+                    else None
+                ),
+                disk_paths=[self.store.resolve_path(vm, disk.path) for disk in vm.disks],
+                media_paths=[
+                    self.store.resolve_path(vm, item.path) for item in vm.media if item.attached
+                ],
+                key_paths=[
+                    storage.disk_key_path(vm_dir, disk.id) for disk in vm.disks if disk.encrypted
+                ],
+            )
+            hib.write_manifest(vm_dir, manifest)
+            os.replace(partial, hib.state_path(vm_dir))
+            self._set_state(VmState.HIBERNATED, f"saved {size // (1024 * 1024)} MB")
+            return manifest
+        except BaseException:
+            current = self.qmp
+            alive = self.process is not None and self.process.returncode is None
+            if current is not None and current.connected:
+                with contextlib.suppress(QmpError):
+                    await current.execute("migrate_cancel", timeout=5)
+                if alive and not was_paused:
+                    with contextlib.suppress(QmpError):
+                        await current.execute("cont", timeout=5)
+            hib.clear(vm_dir)
+            if alive:
+                state = VmState.PAUSED if was_paused else VmState.RUNNING
+                self._set_state(state, "hibernation aborted")
+            elif self.state not in (VmState.HIBERNATED, VmState.ERROR):
+                self._set_state(VmState.STOPPED)
+            raise
+        finally:
+            self._suppress_runstate_events = False
+
+    async def restore(self, *, force: bool = False) -> None:
+        """Boot QEMU with the saved state loaded."""
+        async with self._lifecycle_lock:
+            await self._restore_locked(force=force)
+
+    async def _restore_locked(self, *, force: bool) -> None:
+        if self.is_running or self.qmp is not None or self._external_pid is not None:
+            raise VmError(f"VM is {self.state.value}; cannot restore")
+        if self.store.config_path(self.vm.id).is_file():
+            self.vm = self.store.load(self.vm.id)
+        vm_dir = self.store.vm_dir(self.vm.id)
+        manifest = hib.load_manifest(vm_dir)
+        if manifest is None:
+            raise VmError("no saved hibernation state")
+        problems = hib.check_restorable(self.vm, vm_dir, manifest, force=force)
+        if problems:
+            raise VmError("cannot restore hibernated VM: " + "; ".join(problems))
+        self._stop_requested = False
+        self._suppress_runstate_events = True
+        self._set_state(VmState.STARTING, "restoring…")
+        try:
+            await self._start_locked(
+                display=manifest.display,
+                accel=manifest.accel,
+                gl=manifest.gl,
+                serial="socket",
+                extra_args=(),
+                incoming=manifest,
+                force=force,
+            )
+        except BaseException as exc:
+            with contextlib.suppress(Exception):
+                await self._stop_locked(force=True)
+            await self._finalize()
+            self._set_state(VmState.HIBERNATED, f"restore failed: {exc}")
+            raise
+        finally:
+            self._suppress_runstate_events = False
+        hib.clear(vm_dir)
+
+    async def discard_hibernate(self) -> None:
+        async with self._lifecycle_lock:
+            if self.is_running or self.qmp is not None or self._external_pid is not None:
+                raise VmError("VM is running; stop it before discarding the saved state")
+            hib.clear(self.store.vm_dir(self.vm.id))
+            if self.state == VmState.HIBERNATED:
+                self._set_state(VmState.STOPPED, "hibernation state discarded")
 
     async def insert_cdrom(
         self, iso_path: Path, *, device_id: str = virtio.VIRTIO_DEVICE_ID
@@ -1001,10 +1281,10 @@ class VmInstance:
             reason = data.get("reason", "unknown")
             self.events.publish(LogLine(self.vm.id, f"guest shutdown ({reason})"))
         elif name == "STOP":
-            if self.state == VmState.RUNNING:
+            if not self._suppress_runstate_events and self.state == VmState.RUNNING:
                 self._set_state(VmState.PAUSED)
         elif name == "RESUME":
-            if self.state == VmState.PAUSED:
+            if not self._suppress_runstate_events and self.state == VmState.PAUSED:
                 self._set_state(VmState.RUNNING)
         elif name == "GUEST_PANICKED":
             self.events.publish(ErrorEvent(self.vm.id, "guest kernel panicked"))
@@ -1028,6 +1308,7 @@ class VmInstance:
         """Best-effort re-attach to a QEMU left running by a previous session."""
         runtime_dir = self.store.runtime_dir(self.vm.id)
         saved = self.store.read_state(self.vm.id)
+        manifest = hib.load_manifest(self.store.vm_dir(self.vm.id))
         try:
             pid = int(saved.get("pid") or 0)
         except (TypeError, ValueError):
@@ -1076,7 +1357,13 @@ class VmInstance:
                 )
                 return False
             self.store.clear_state(self.vm.id)
+            if manifest is not None:
+                self._set_state(VmState.HIBERNATED, f"saved {manifest.created}")
             return False
+
+        if manifest is not None:
+            log.warning("VM %s is running; discarding stale hibernation state", self.vm.name)
+            hib.clear(self.store.vm_dir(self.vm.id))
 
         self.qmp = qmp
         self._external_pid = pid if pid_local else None
@@ -1087,6 +1374,9 @@ class VmInstance:
         )
         self.display_mode = str(saved.get("display", "dbus"))
         self.gl = bool(saved.get("gl", False))
+        self.accel = str(saved.get("accel") or qemu_args.accel_for(None, self.vm.system.arch))
+        firmware_code = str(saved.get("firmware_code") or "").strip()
+        self._firmware_code = Path(firmware_code) if firmware_code else None
         self.runtime = RuntimeInfo(
             pid=pid if pid_local else 0,
             started_at=float(saved.get("started_at") or time.time()),
@@ -1105,6 +1395,8 @@ class VmInstance:
                     "bus_address": self.bus_address,
                     "display": self.display_mode,
                     "gl": self.gl,
+                    "accel": self.accel,
+                    "firmware_code": str(self._firmware_code) if self._firmware_code else "",
                     "qmp_path": str(qmp_path),
                 },
             )

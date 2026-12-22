@@ -1,6 +1,7 @@
 """Engine integration tests against a real QEMU (TCG, no KVM needed)."""
 
 import asyncio
+import os
 import shutil
 import socket
 import threading
@@ -10,8 +11,9 @@ from typing import Any
 
 import pytest
 
-from runciter.core import presets, storage
+from runciter.core import hibernate, presets, storage
 from runciter.core.events import VmState
+from runciter.core.instance import VmError
 from runciter.core.manager import VmManager
 from runciter.core.store import Store
 
@@ -487,9 +489,7 @@ async def test_usb_hotplug_commands(store: Store) -> None:
     qmp = FakeQmp()
     instance.qmp = qmp  # type: ignore[assignment]
 
-    device = UsbDeviceConfig(
-        id="usb0", vendor_id="046d", product_id="c52b", bus="1", address="5"
-    )
+    device = UsbDeviceConfig(id="usb0", vendor_id="046d", product_id="c52b", bus="1", address="5")
     await instance.usb_attach(device)
     await instance.usb_detach(device)
 
@@ -555,3 +555,115 @@ async def test_shutdown_prefers_guest_agent_then_acpi(store: Store) -> None:
     instance.qmp = acpi_qmp  # type: ignore[assignment]
     await instance._request_shutdown(acpi_qmp)  # type: ignore[arg-type]
     assert acpi_qmp.calls == ["guest-shutdown", "system_powerdown"]
+
+
+# -- hibernate to disk -------------------------------------------------------
+
+RAM_ADDR = 0x100000
+RAM_SIZE = 0x100000
+
+
+async def ram_window(instance: Any, path: Path) -> bytes:
+    """Dump a RAM window while the VM is paused (deterministic contents)."""
+    assert instance.qmp is not None
+    path.unlink(missing_ok=True)
+    await instance.qmp.execute(
+        "human-monitor-command",
+        {"command-line": f'pmemsave 0x{RAM_ADDR:x} 0x{RAM_SIZE:x} "{path}"'},
+        timeout=60,
+    )
+    for _ in range(200):
+        if path.exists() and path.stat().st_size == RAM_SIZE:
+            return path.read_bytes()
+        await asyncio.sleep(0.05)
+    raise AssertionError("pmemsave produced no data")
+
+
+async def start_small(store: Store) -> tuple[Any, Any]:
+    vm = await prepare(store)
+    vm.memory.mb = 256
+    store.save(vm)
+    manager = VmManager(store)
+    instance = manager.instance(vm.id)
+    await instance.start(display="none", accel="tcg")
+    return vm, instance
+
+
+@pytest.mark.asyncio
+async def test_hibernate_roundtrip(store: Store, tmp_path: Path) -> None:
+    vm, instance = await start_small(store)
+    before_path = tmp_path / "before.bin"
+    after_path = tmp_path / "after.bin"
+    try:
+        await instance.pause()
+        assert await wait_for(lambda: instance.state == VmState.PAUSED)
+        before = await ram_window(instance, before_path)
+
+        manifest = await instance.hibernate()
+        assert instance.state == VmState.HIBERNATED
+        assert instance.process is None
+        assert manifest.state_size > 0
+        assert hibernate.load_manifest(store.vm_dir(vm.id)) is not None
+        assert not (store.runtime_dir(vm.id) / "state.json").exists()
+
+        await instance.restore()
+        assert instance.state == VmState.PAUSED  # it was paused when saved
+        after = await ram_window(instance, after_path)
+        assert after == before
+        assert hibernate.load_manifest(store.vm_dir(vm.id)) is None
+    finally:
+        await instance.stop(force=True)
+    assert instance.state == VmState.STOPPED
+
+
+@pytest.mark.asyncio
+async def test_start_refused_while_hibernated(store: Store) -> None:
+    _vm, instance = await start_small(store)
+    try:
+        await instance.hibernate()
+        with pytest.raises(VmError, match="hibernation state"):
+            await instance.start(display="none", accel="tcg")
+        await instance.discard_hibernate()
+        assert instance.state == VmState.STOPPED
+    finally:
+        await instance.stop(force=True)
+
+
+@pytest.mark.asyncio
+async def test_restore_refuses_changed_disk(store: Store) -> None:
+    vm, instance = await start_small(store)
+    try:
+        await instance.hibernate()
+        disk = store.resolve_path(vm, vm.disks[0].path)
+        os.utime(disk, ns=(1, 1))
+        with pytest.raises(VmError, match="disk changed"):
+            await instance.restore()
+        assert hibernate.load_manifest(store.vm_dir(vm.id)) is not None
+        await instance.discard_hibernate()
+    finally:
+        await instance.stop(force=True)
+
+
+@pytest.mark.asyncio
+async def test_hibernate_blocked_with_gl(store: Store) -> None:
+    _vm, instance = await start_small(store)
+    instance.gl = True
+    try:
+        with pytest.raises(VmError, match="virgl"):
+            await instance.hibernate()
+        assert instance.state == VmState.RUNNING
+    finally:
+        await instance.stop(force=True)
+
+
+@pytest.mark.asyncio
+async def test_hibernated_vm_is_visible_after_restart(store: Store) -> None:
+    vm, instance = await start_small(store)
+    await instance.hibernate()
+
+    manager = VmManager(store)
+    fresh = manager.instance(vm.id)
+    assert await fresh.attach() is False
+    assert fresh.state == VmState.HIBERNATED
+    await fresh.discard_hibernate()
+    assert fresh.state == VmState.STOPPED

@@ -18,6 +18,7 @@ class VmState(StrEnum):
     RUNNING = "running"
     PAUSED = "paused"
     STOPPING = "stopping"
+    HIBERNATED = "hibernated"
     ERROR = "error"
 
 

@@ -55,6 +55,7 @@ class LaunchOptions:
     disk_cache: str = "writeback"  # "writeback" | "none" | "writethrough"
     firmware: host.Firmware | None = None
     serial: str = "socket"  # "socket" | "stdio"
+    incoming: str | None = None  # e.g. "defer" to restore a migration stream
     extra_args: tuple[str, ...] = field(default_factory=tuple)
 
 
@@ -330,6 +331,9 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
         "-D",
         str(paths.log_path),
     ]
+
+    if options.incoming:
+        argv += ["-incoming", options.incoming]
 
     argv += list(options.extra_args)
     return argv

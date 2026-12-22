@@ -8,6 +8,7 @@ from pathlib import Path
 
 from runciter.core import virtio
 from runciter.core.events import EventBus
+from runciter.core.hibernate import HibernateManifest
 from runciter.core.instance import VmInstance
 from runciter.core.models import VmConfig
 from runciter.core.store import Store
@@ -100,6 +101,15 @@ class VmManager:
 
     async def reset(self, vm_id: str) -> None:
         await self.instance(vm_id).reset()
+
+    async def hibernate(self, vm_id: str, *, force: bool = False) -> HibernateManifest:
+        return await self.instance(vm_id).hibernate(force=force)
+
+    async def restore(self, vm_id: str, *, force: bool = False) -> None:
+        await self.instance(vm_id).restore(force=force)
+
+    async def discard_hibernate(self, vm_id: str) -> None:
+        await self.instance(vm_id).discard_hibernate()
 
     async def insert_cdrom(
         self, vm_id: str, iso_path: Path, *, device_id: str = virtio.VIRTIO_DEVICE_ID

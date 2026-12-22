@@ -414,3 +414,11 @@ def test_guest_agent_channel(tmp_path: Path) -> None:
     assert "virtio-serial-pci" in text
     assert f"socket,id=qga0,path={qga},server=on,wait=off" in text
     assert "virtserialport,chardev=qga0,name=org.qemu.guest_agent.0" in text
+
+
+def test_incoming_defer_adds_argument(tmp_path: Path) -> None:
+    vm = make_vm()
+    argv = build_argv(vm, make_paths(tmp_path), LaunchOptions(incoming="defer"))
+    assert argv[-2:] == ["-incoming", "defer"]
+
+    assert "-incoming" not in build_argv(vm, make_paths(tmp_path), LaunchOptions())

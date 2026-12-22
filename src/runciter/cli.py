@@ -14,7 +14,17 @@ import sys
 from pathlib import Path
 
 from runciter import __version__
-from runciter.core import host, network, os_detect, presets, storage, unattend, virtio, virtiofs
+from runciter.core import (
+    hibernate,
+    host,
+    network,
+    os_detect,
+    presets,
+    storage,
+    unattend,
+    virtio,
+    virtiofs,
+)
 from runciter.core.events import StateChanged, VmState
 from runciter.core.manager import VmManager
 from runciter.core.models import AUDIO_MODELS, SharedDirConfig, ValidationError, VmConfig
@@ -139,6 +149,26 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("name")
     p_snap.set_defaults(func=_cmd_snapshot)
 
+    p_hib = sub.add_parser(
+        "hibernate", help="save a VM's memory state to disk and restore it later"
+    )
+    hib_sub = p_hib.add_subparsers(dest="hibernate_command", required=True, metavar="ACTION")
+    for action, action_help in (
+        ("save", "freeze the VM and write its state to disk"),
+        ("restore", "boot the VM from its saved state"),
+        ("discard", "delete the saved state"),
+        ("status", "show the saved state"),
+    ):
+        p = hib_sub.add_parser(action, help=action_help)
+        p.add_argument("vm")
+        if action in ("save", "restore"):
+            p.add_argument(
+                "--force",
+                action="store_true",
+                help="override configuration/QEMU version compatibility checks",
+            )
+    p_hib.set_defaults(func=_cmd_hibernate)
+
     p_drv = sub.add_parser("drivers", help="manage Windows VirtIO guest drivers ISO")
     drv_sub = p_drv.add_subparsers(dest="drivers_command", required=True, metavar="ACTION")
     drv_sub.add_parser("status", help="show whether virtio-win.iso is cached")
@@ -214,6 +244,10 @@ def _primary_disk(store: Store, vm: VmConfig) -> Path:
 
 
 def _state_summary(store: Store, vm_id: str) -> str:
+    manifest = hibernate.load_manifest(store.vm_dir(vm_id))
+    if manifest is not None:
+        size = storage.format_bytes(manifest.state_size)
+        return f"hibernated ({size}, {manifest.created})"
     state = store.read_state(vm_id)
     pid = state.get("pid")
     if pid:
@@ -369,6 +403,14 @@ def _cmd_status(args: argparse.Namespace) -> int:
     if args.vm:
         vm = _resolve_vm(store, args.vm)
         print(f"{vm.name} ({vm.id[:8]}): {_state_summary(store, vm.id)}")
+        manifest = hibernate.load_manifest(store.vm_dir(vm.id))
+        if manifest is not None:
+            print(
+                f"  hibernate: {manifest.created} · "
+                f"{storage.format_bytes(manifest.state_size)} · "
+                f"QEMU {manifest.qemu_version or 'unknown'}"
+            )
+            return 0
         state = store.read_state(vm.id)
         for key in ("pid", "display", "gl", "bus_address"):
             if key in state and state[key] not in (None, ""):
@@ -471,6 +513,8 @@ def _cmd_stop(args: argparse.Namespace) -> int:
 def _cmd_console(args: argparse.Namespace) -> int:
     store = _store()
     vm = _resolve_vm(store, args.vm)
+    if hibernate.load_manifest(store.vm_dir(vm.id)) is not None:
+        raise SystemExit("error: VM is hibernated; restore it first")
     try:
         from runciter.ui.console_window import open_console
     except ImportError as exc:
@@ -481,8 +525,11 @@ def _cmd_console(args: argparse.Namespace) -> int:
 def _cmd_snapshot(args: argparse.Namespace) -> int:
     store = _store()
     vm = _resolve_vm(store, args.vm)
-    if _state_summary(store, vm.id).startswith("running"):
+    summary = _state_summary(store, vm.id)
+    if summary.startswith("running"):
         raise SystemExit("error: snapshots require the VM to be stopped")
+    if summary.startswith("hibernated"):
+        raise SystemExit("error: restore or discard the saved hibernation state first")
     disk = _primary_disk(store, vm)
     action = args.snapshot_command
     if action == "list":
@@ -500,6 +547,48 @@ def _cmd_snapshot(args: argparse.Namespace) -> int:
     elif action == "delete":
         asyncio.run(storage.delete_snapshot(disk, args.name))
         print(f"deleted snapshot {args.name!r} of {vm.name}")
+    return 0
+
+
+def _cmd_hibernate(args: argparse.Namespace) -> int:
+    store = _store()
+    vm = _resolve_vm(store, args.vm)
+    action = args.hibernate_command
+    if action == "status":
+        manifest = hibernate.load_manifest(store.vm_dir(vm.id))
+        if manifest is None:
+            print(f"{vm.name} has no saved hibernation state")
+            return 0
+        print(f"saved state of {vm.name}:")
+        print(f"  created: {manifest.created}")
+        print(f"  size:    {storage.format_bytes(manifest.state_size)}")
+        print(
+            f"  qemu:    {manifest.qemu_version or 'unknown'} · "
+            f"accel={manifest.accel} · gl={manifest.gl}"
+        )
+        if manifest.was_paused:
+            print("  guest was paused when saved")
+        return 0
+    return asyncio.run(_cmd_hibernate_async(args, store, vm))
+
+
+async def _cmd_hibernate_async(args: argparse.Namespace, store: Store, vm: VmConfig) -> int:
+    manager = VmManager(store)
+    instance = manager.instance(vm.id)
+    action = args.hibernate_command
+    if action == "save":
+        if not instance.is_running and not await instance.attach():
+            if instance.state == VmState.HIBERNATED:
+                raise SystemExit("error: VM is already hibernated; restore or discard it first")
+            raise SystemExit("error: VM is not running")
+        manifest = await instance.hibernate(force=args.force)
+        print(f"hibernated {vm.name}: {storage.format_bytes(manifest.state_size)} saved to disk")
+    elif action == "restore":
+        await manager.restore(vm.id, force=args.force)
+        print(f"restored {vm.name}")
+    else:  # discard
+        await manager.discard_hibernate(vm.id)
+        print(f"discarded the saved state of {vm.name}")
     return 0
 
 

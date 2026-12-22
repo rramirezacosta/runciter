@@ -195,3 +195,14 @@ def test_cli_share_commands(isolated_env, tmp_path, capsys) -> None:
     vm = store.list_vms()[0]
     assert [s.tag for s in vm.shares] == ["docs"]
     assert vm.shares[0].enabled is True
+
+
+def test_hibernate_status(isolated_env: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["create", "Hib", "--preset", "generic", "--disk-size", "1"]) == 0
+    capsys.readouterr()
+
+    assert main(["hibernate", "status", "Hib"]) == 0
+    assert "no saved hibernation state" in capsys.readouterr().out
+
+    assert main(["status", "Hib"]) == 0
+    assert "stopped" in capsys.readouterr().out
