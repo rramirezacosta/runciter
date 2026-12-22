@@ -4,6 +4,8 @@ from pathlib import Path
 from runciter.core.os_detect import (
     OS_BADGES,
     detect_os_hint,
+    guest_os_badge,
+    guest_os_version,
     resolve_badge,
     supports_live_resize,
 )
@@ -35,6 +37,52 @@ def test_resolve_badge_prefers_explicit_hint_and_falls_back_to_name() -> None:
     assert resolve_badge("omarchy", "Whatever").id == "omarchy"
     assert resolve_badge("linux", "My Server").id == "linux"
     assert resolve_badge("generic", "Scratch").id == "generic"
+
+
+def test_name_matching_uses_word_boundaries() -> None:
+    # These used to match on substrings: "Archiver" -> Arch, "Almanac" -> RHEL,
+    # "Leapfrog" -> openSUSE, "Kaliope" -> Kali, "Windowsill" -> Windows.
+    for name in ("Archiver", "Almanac", "Leapfrog Dev", "Kaliope", "Windowsill"):
+        assert resolve_badge("generic", name).id == "generic", name
+
+
+def test_phrase_keywords_still_match_normalized_volume_labels() -> None:
+    # "cccoma_x64fre" spans two tokens once the volume label is normalized.
+    assert detect_os_hint(volume_label="CCCOMA_X64FRE_EN-US_DV9") == "windows"
+
+
+def test_guest_osinfo_maps_to_badge_and_version() -> None:
+    fedora = {
+        "id": "fedora",
+        "name": "Fedora Linux",
+        "pretty-name": "Fedora Linux 42 (Workstation Edition)",
+        "version-id": "42",
+    }
+    fedora_badge = guest_os_badge(fedora)
+    assert fedora_badge is not None
+    assert fedora_badge.id == "fedora"
+    assert guest_os_version(fedora) == "42"
+
+    opensuse = {"id": "opensuse-tumbleweed", "name": "openSUSE Tumbleweed"}
+    opensuse_badge = guest_os_badge(opensuse)
+    assert opensuse_badge is not None
+    assert opensuse_badge.id == "opensuse"
+
+    windows = {
+        "id": "microsoft-windows",
+        "name": "Microsoft Windows",
+        "pretty-name": "Microsoft Windows 11 Pro",
+        "version-id": "23H2",
+    }
+    windows_badge = guest_os_badge(windows)
+    assert windows_badge is not None
+    assert windows_badge.id == "windows"
+    assert guest_os_version(windows) == "23H2"
+
+    # Unknown distros keep their current badge instead of guessing.
+    assert guest_os_badge({"id": "pop", "name": "Pop!_OS"}) is None
+    assert guest_os_version({"version": "1.2"}) == "1.2"
+    assert guest_os_version({}) == ""
 
 
 def test_live_resize_capability() -> None:

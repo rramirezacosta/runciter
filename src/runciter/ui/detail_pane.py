@@ -348,7 +348,8 @@ class VmDetail(Gtk.Box):
     @staticmethod
     def _os_line(vm: VmConfig) -> str:
         badge = os_detect.resolve_badge(vm.os_hint, vm.name)
-        parts = [badge.label, vm.system.machine]
+        name = f"{badge.label} {vm.os_version}".strip()
+        parts = [name, vm.system.machine]
         if vm.media:
             parts.append(Path(vm.media[0].path).name)
         return " · ".join(parts)

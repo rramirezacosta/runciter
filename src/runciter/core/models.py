@@ -510,6 +510,7 @@ class VmConfig:
     name: str
     schema_version: int = SCHEMA_VERSION
     os_hint: str = "generic"
+    os_version: str = ""
     color_tag: str = ""
     notes: str = ""
     created: str = field(default_factory=utc_now)
@@ -612,6 +613,8 @@ class VmConfig:
         }
         if self.color_tag:
             data["color_tag"] = self.color_tag
+        if self.os_version:
+            data["os_version"] = self.os_version
         if self.usb_devices:
             data["usb_devices"] = [device.to_dict() for device in self.usb_devices]
         if self.shares:
@@ -625,6 +628,7 @@ class VmConfig:
             name=str(data.get("name", "")),
             schema_version=int(data.get("schema_version", SCHEMA_VERSION)),
             os_hint=str(data.get("os_hint", "generic")),
+            os_version=str(data.get("os_version", "")),
             color_tag=str(data.get("color_tag", "")),
             notes=str(data.get("notes", "")),
             created=str(data.get("created", "")),

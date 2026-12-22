@@ -519,9 +519,48 @@ async def test_guest_agent_channel_and_helpers(store: Store) -> None:
         # No agent in the bare test guest: helpers degrade gracefully.
         assert await instance.guest_ping() is False
         assert await instance.guest_ip() is None
+        assert await instance.guest_osinfo() is None
         assert await instance.trim_disks() is False
     finally:
         await instance.stop(force=True)
+
+
+@pytest.mark.asyncio
+async def test_guest_os_detection_refines_generic_hint(store: Store) -> None:
+    from runciter.core.events import EventBus, OsDetected
+    from runciter.core.instance import VmInstance
+
+    class FakeQmp:
+        connected = True
+
+        async def execute(self, command, arguments=None, *, timeout=30.0):
+            if command == "guest-get-osinfo":
+                return {
+                    "value": {
+                        "id": "fedora",
+                        "pretty-name": "Fedora Linux 42 (Workstation Edition)",
+                        "version-id": "42",
+                    }
+                }
+            return {}
+
+    events = EventBus()
+    seen: list[object] = []
+    events.subscribe(seen.append)
+
+    vm = presets.build_vm("Mystery Guest", preset_id="generic")
+    instance = VmInstance(vm, store, events)
+    instance.qmp = FakeQmp()  # type: ignore[assignment]
+    instance.state = VmState.RUNNING
+
+    assert await instance.detect_guest_os(attempts=1, delay=0) == "fedora"
+    assert seen == [OsDetected(vm.id, "fedora", "42")]
+
+    # A specific hint (ISO detection or a manual pick) is never overridden.
+    vm.os_hint = "ubuntu"
+    instance.qmp = FakeQmp()  # type: ignore[assignment]
+    assert await instance.detect_guest_os(attempts=1, delay=0) is None
+    assert len(seen) == 1
 
 
 @pytest.mark.asyncio

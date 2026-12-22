@@ -45,6 +45,14 @@ class LogLine(Event):
 
 
 @dataclass(frozen=True, slots=True)
+class OsDetected(Event):
+    """The guest agent identified a more specific OS for this VM."""
+
+    os_hint: str
+    version: str = ""
+
+
+@dataclass(frozen=True, slots=True)
 class ErrorEvent(Event):
     message: str
 

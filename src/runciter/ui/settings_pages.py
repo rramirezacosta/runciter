@@ -287,6 +287,7 @@ class GeneralPage(SettingsPage):
                 if not toggle.get_active():
                     return
                 self.vm.os_hint = b.id
+                self.vm.os_version = ""
                 badge_group.set_description(_("Selected: {}").format(b.label))
                 self.dialog.save()
 

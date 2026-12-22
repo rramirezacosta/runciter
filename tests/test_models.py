@@ -63,6 +63,17 @@ def test_duplicate_disk_ids_rejected() -> None:
     assert any("unique" in problem for problem in info.value.problems)
 
 
+def test_os_version_roundtrip() -> None:
+    vm = make_vm()
+    assert vm.os_version == ""
+    assert "os_version" not in vm.to_dict()
+
+    vm.os_version = "42"
+    data = vm.to_dict()
+    assert data["os_version"] == "42"
+    assert VmConfig.from_dict(data).os_version == "42"
+
+
 def test_color_tag_roundtrip_and_validation() -> None:
     vm = make_vm()
     assert vm.color_tag == ""

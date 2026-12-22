@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import functools
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -52,13 +53,29 @@ _SPECIFIC_BADGES: tuple[OsBadge, ...] = tuple(
 _TOKEN_SPLIT = re.compile(r"[^a-z0-9]+")
 
 
+def _tokens(text: str) -> list[str]:
+    return [token for token in _TOKEN_SPLIT.split(text.lower()) if token]
+
+
 def _matches_text(text: str, keywords: tuple[str, ...]) -> bool:
-    lowered = text.lower()
-    tokens = set(_TOKEN_SPLIT.split(lowered))
+    """Match keywords on word boundaries.
+
+    Single-word keywords must equal a whole token, so "arch" matches
+    "Arch Dev Box" but not "Archiver". Multi-word keywords are compared as a
+    phrase over normalized separators, so "cccoma_x64fre" still matches the
+    Windows volume label "CCCOMA_X64FRE_EN-US_DV9".
+    """
+    tokens = _tokens(text)
+    token_set = set(tokens)
+    joined = f" {' '.join(tokens)} "
     for kw in keywords:
-        if kw in tokens:
-            return True
-        if len(kw) >= 4 and kw in lowered:
+        kw_tokens = _tokens(kw)
+        if not kw_tokens:
+            continue
+        if len(kw_tokens) == 1:
+            if kw_tokens[0] in token_set:
+                return True
+        elif f" {' '.join(kw_tokens)} " in joined:
             return True
     return False
 
@@ -105,6 +122,25 @@ def resolve_badge(os_hint: str, name: str = "") -> OsBadge:
     if matched is not None:
         return BADGES_BY_ID[matched]
     return BADGES_BY_ID.get(hint, BADGES_BY_ID["generic"])
+
+
+def guest_os_badge(osinfo: Mapping[str, str]) -> OsBadge | None:
+    """Most specific badge for the OS identity reported by the guest agent.
+
+    `guest-get-osinfo` returns os-release data on Linux (id, name,
+    pretty-name), and similar identity strings on other guests. The id is
+    checked first because it is the most authoritative field.
+    """
+    for key in ("id", "pretty-name", "name"):
+        matched = _match_specific(osinfo.get(key, ""))
+        if matched is not None:
+            return BADGES_BY_ID[matched]
+    return None
+
+
+def guest_os_version(osinfo: Mapping[str, str]) -> str:
+    """Short version string (e.g. '42' or '24.04') from guest osinfo."""
+    return (osinfo.get("version-id") or osinfo.get("version") or "").strip()
 
 
 # Guests whose display drivers only read the host resolution at boot, so the

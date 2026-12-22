@@ -17,6 +17,7 @@ from runciter.core import hibernate as hib
 from runciter.core import (
     host,
     network,
+    os_detect,
     qemu_args,
     secureboot,
     storage,
@@ -29,6 +30,7 @@ from runciter.core.events import (
     ErrorEvent,
     EventBus,
     LogLine,
+    OsDetected,
     StateChanged,
     StatsTick,
     VmState,
@@ -1224,6 +1226,46 @@ class VmInstance:
             return None
         interfaces = [item for item in raw if isinstance(item, dict)]
         return network.guest_ipv4(interfaces)
+
+    async def guest_osinfo(self) -> dict[str, str] | None:
+        """OS identity reported by the guest agent (guest-get-osinfo)."""
+        reply = await self._guest_command("guest-get-osinfo")
+        if reply is None:
+            return None
+        raw = reply.get("value")
+        if not isinstance(raw, dict):
+            return None
+        return {
+            str(key): str(value)
+            for key, value in raw.items()
+            if isinstance(value, (str, int, float))
+        }
+
+    async def detect_guest_os(self, *, attempts: int = 24, delay: float = 5.0) -> str | None:
+        """Refine a generic/linux badge from what the guest agent reports.
+
+        A specific stored os_hint (from the ISO or a manual pick) is never
+        overridden. Publishes OsDetected so the UI can persist and refresh.
+        """
+        current = os_detect.resolve_badge(self.vm.os_hint, self.vm.name)
+        if current.id not in ("generic", "linux"):
+            return None
+        for attempt in range(attempts):
+            if attempt:
+                await asyncio.sleep(delay)
+            if not self.is_running:
+                return None
+            if not await self.guest_ping():
+                continue
+            info = await self.guest_osinfo()
+            if info is None:
+                continue
+            badge = os_detect.guest_os_badge(info)
+            if badge is None or badge.id == current.id:
+                continue
+            self.events.publish(OsDetected(self.vm.id, badge.id, os_detect.guest_os_version(info)))
+            return badge.id
+        return None
 
     async def trim_disks(self) -> bool:
         """Ask the guest agent to discard unused blocks (fstrim)."""

@@ -18,6 +18,7 @@ from runciter.core.events import (  # noqa: E402
     ErrorEvent,
     Event,
     LogLine,
+    OsDetected,
     StateChanged,
     StatsTick,
     VmState,
@@ -56,6 +57,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.rows: dict[str, VmRow] = {}
         self.states: dict[str, VmState] = {}
         self._last_stats: dict[str, StatsTick] = {}
+        self._os_detect_pending: set[str] = set()
         self._console_views: dict[str, ConsoleView] = {}
         self._popout_consoles: dict[str, ConsoleWindow] = {}
         self._mode = "empty"
@@ -912,6 +914,8 @@ class MainWindow(Adw.ApplicationWindow):
                 self.detail.update_stats(event)
         elif isinstance(event, ErrorEvent):
             self._toast(_first_line(event.message))
+        elif isinstance(event, OsDetected):
+            self._apply_os_detected(event.vm_id, event.os_hint, event.version)
         elif isinstance(event, LogLine) and event.vm_id == self.selected_id:
             self.detail.append_log(event.line)
 
@@ -930,6 +934,8 @@ class MainWindow(Adw.ApplicationWindow):
             self._dispose_console_view(vm_id)
         if vm_id == self.selected_id:
             self.detail.update_state(state, detail)
+        if state == VmState.RUNNING:
+            self._schedule_os_detect(vm_id)
         self._invalidate_rows()
 
     def _invalidate_rows(self) -> None:
@@ -1154,6 +1160,40 @@ class MainWindow(Adw.ApplicationWindow):
             self.window_title.set_title(vm.name)
             self.detail.load(vm, self.states.get(vm_id, VmState.STOPPED))
         self._invalidate_rows()
+
+    def _apply_os_detected(self, vm_id: str, os_hint: str, version: str) -> None:
+        """Persist an OS badge detected by the guest agent and refresh the UI."""
+        try:
+            vm = self.store.load(vm_id)
+        except (OSError, ValueError):
+            return
+        if vm.os_hint == os_hint and vm.os_version == version:
+            return
+        vm.os_hint = os_hint
+        vm.os_version = version
+        try:
+            self.store.save(vm)
+        except (OSError, ValueError):
+            return
+        self.refresh_vm(vm_id)
+
+    def _schedule_os_detect(self, vm_id: str) -> None:
+        """Ask the guest agent for the real OS once per running session."""
+        if vm_id in self._os_detect_pending:
+            return
+        manager = self.bridge.manager
+        if manager is None:
+            return
+        instance = manager.instance(vm_id)
+        current = os_detect.resolve_badge(instance.vm.os_hint, instance.vm.name)
+        if current.id not in ("generic", "linux"):
+            return
+        self._os_detect_pending.add(vm_id)
+
+        def finish(_result: object) -> None:
+            self._os_detect_pending.discard(vm_id)
+
+        self.bridge.submit(instance.detect_guest_os(), on_done=finish, on_error=finish)
 
 
 def _first_line(exc: BaseException) -> str:
