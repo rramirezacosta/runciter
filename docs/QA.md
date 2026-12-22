@@ -29,8 +29,9 @@ automatically where their host requirements are met:
 - [ ] The disk is created under the VM directory and the VM appears selected.
 - [ ] Run starts the VM and the console window opens on the first frame.
 - [ ] Install a distro end to end with mouse + keyboard inside the console.
-- [ ] Windows 11 preset is labelled experimental and boots the installer with
-      Secure Boot + vTPM (when the Windows module is present).
+- [x] Windows 11 preset is labelled experimental and boots the installer with
+      Secure Boot + vTPM (when the Windows module is present); the install was
+      completed end to end.
 
 ## Console
 

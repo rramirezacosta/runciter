@@ -7,8 +7,9 @@ A clean, modern virtual machine manager for Linux, built on
 > app ID: `io.github.rramirezacosta.runciter` · 0.1 target: Flatpak on
 > `org.gnome.Platform` 51 (x86_64 + aarch64). Decisions recorded in §12.
 >
-> **Status (2026-12-22):** the implementation is complete through Phase 6.
-> This document is the original plan and is kept for its decisions and
+> **Status (2026-12-22):** the implementation is complete through Phase 6,
+> and a Windows 11 install has been verified end to end. This document is the
+> original plan and is kept for its decisions and
 > rationale; the README, `docs/DEV_NOTES.md` and `docs/UI_POLISH.md` describe
 > the current state, and `docs/QA.md` is the release checklist.
 
@@ -774,6 +775,7 @@ The Flatpak now also contains libmks (with VTE), and UEFI firmware is provided
 by QEMU's own edk2 build inside the sandbox; the console stack was smoke-tested
 end to end there. vTPM support (swtpm) is wired through the engine and packaged, and Secure Boot
 key enrollment (Microsoft PK/KEK/db written into the OVMF variable store) is
-implemented and verified. Remaining for an actual 0.1 release: the aarch64
-build, a Windows 11 install verification, and publishing the OSTree repo /
+implemented and verified. A Windows 11 install was verified end to end
+(Secure Boot + vTPM + NVMe). Remaining for an actual 0.1 release: the aarch64
+build, and publishing the OSTree repo /
 Flathub PR.
