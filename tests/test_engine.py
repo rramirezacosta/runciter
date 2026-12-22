@@ -56,17 +56,30 @@ async def prepare(store: Store):
     return vm
 
 
-def run_in_thread(coro: Coroutine[Any, Any, Any]) -> Any:
-    """Run a coroutine on its own event loop in a thread (simulates app exit)."""
-    result: dict[str, Any] = {}
-
-    def runner() -> None:
-        result["value"] = asyncio.run(coro)
-
-    thread = threading.Thread(target=runner)
+@pytest.fixture
+def run_in_thread():
+    """Keep the original event loop alive while reattaching to its QEMU process."""
+    loop = asyncio.new_event_loop()
+    thread = threading.Thread(target=loop.run_forever)
     thread.start()
-    thread.join(timeout=60)
-    return result.get("value")
+    try:
+
+        def run(coro: Coroutine[Any, Any, Any]) -> Any:
+            return asyncio.run_coroutine_threadsafe(coro, loop).result(timeout=60)
+
+        yield run
+    finally:
+
+        async def cancel_tasks() -> None:
+            tasks = asyncio.all_tasks() - {asyncio.current_task()}
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+
+        asyncio.run_coroutine_threadsafe(cancel_tasks(), loop).result(timeout=60)
+        loop.call_soon_threadsafe(loop.stop)
+        thread.join(timeout=60)
+        loop.close()
 
 
 def hold_pidfile_lock(pid_path: Path) -> subprocess.Popen[bytes]:
@@ -144,7 +157,7 @@ async def test_crash_is_an_error(store: Store) -> None:
 
 
 @pytest.mark.asyncio
-async def test_reattach_after_app_exit(store: Store) -> None:
+async def test_reattach_after_app_exit(store: Store, run_in_thread) -> None:
     vm = await prepare(store)
 
     async def start_and_abandon() -> int:
@@ -170,7 +183,7 @@ async def test_reattach_after_app_exit(store: Store) -> None:
 
 
 @pytest.mark.asyncio
-async def test_reattach_without_state_json(store: Store) -> None:
+async def test_reattach_without_state_json(store: Store, run_in_thread) -> None:
     """Re-attach falls back to qemu.pid + qmp.sock if state.json was cleared."""
     vm = await prepare(store)
 
@@ -197,7 +210,7 @@ async def test_reattach_without_state_json(store: Store) -> None:
 
 
 @pytest.mark.asyncio
-async def test_reattach_when_qmp_unavailable(store: Store) -> None:
+async def test_reattach_when_qmp_unavailable(store: Store, run_in_thread) -> None:
     """A live QEMU process is still recognized as RUNNING if QMP cannot connect."""
     vm = await prepare(store)
 
@@ -283,7 +296,7 @@ async def test_finalize_keeps_handles_while_qemu_alive(store: Store) -> None:
 
 
 @pytest.mark.asyncio
-async def test_reattach_across_pid_namespace(store: Store) -> None:
+async def test_reattach_across_pid_namespace(store: Store, run_in_thread) -> None:
     """When PID isn't visible (e.g. Flatpak PID namespace), re-attach via QMP."""
     vm = await prepare(store)
 
@@ -456,7 +469,7 @@ async def test_virtiofsd_fallback_and_cleanup(
 
 
 @pytest.mark.asyncio
-async def test_start_reattaches_when_pidfile_locked(store: Store) -> None:
+async def test_start_reattaches_when_pidfile_locked(store: Store, run_in_thread) -> None:
     """start() re-attaches instead of spawning a duplicate QEMU when qemu.pid is locked."""
     vm = await prepare(store)
 
@@ -485,7 +498,9 @@ async def test_start_reattaches_when_pidfile_locked(store: Store) -> None:
 
 
 @pytest.mark.asyncio
-async def test_start_locked_pidfile_unreachable_preserves_state(store: Store) -> None:
+async def test_start_locked_pidfile_unreachable_preserves_state(
+    store: Store, run_in_thread
+) -> None:
     """When qemu.pid is locked in another namespace and QMP is gone, fail cleanly and keep state."""
     import os
 

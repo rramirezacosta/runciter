@@ -1,9 +1,46 @@
 """Shared fixtures for the test suite."""
 
+import shutil
+import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 import pytest
+
+_broadway_process: subprocess.Popen | None = None
+_broadway_env = pytest.MonkeyPatch()
+
+
+def pytest_sessionstart(session: pytest.Session) -> None:
+    global _broadway_process
+    if shutil.which("gtk4-broadwayd") is None:
+        return
+    _broadway_process = subprocess.Popen(
+        ["gtk4-broadwayd", ":5"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+    )
+    time.sleep(0.5)
+    assert _broadway_process.poll() is None, "gtk4-broadwayd failed to start"
+    _broadway_env.setenv("GDK_BACKEND", "broadway")
+    _broadway_env.setenv("BROADWAY_DISPLAY", ":5")
+    import gi
+
+    gi.require_version("Gtk", "4.0")
+    from gi.repository import Gtk
+
+    assert Gtk.init_check(), "GTK could not connect to Broadway"
+
+
+def pytest_unconfigure(config: pytest.Config) -> None:
+    if _broadway_process is not None:
+        _broadway_process.terminate()
+        _broadway_process.wait(timeout=5)
+    _broadway_env.undo()
+
+
+@pytest.fixture(scope="session")
+def broadway_display() -> str:
+    return ":5"
 
 
 @pytest.fixture(autouse=True)
