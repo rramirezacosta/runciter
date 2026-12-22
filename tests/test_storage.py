@@ -12,16 +12,16 @@ from runciter.core import storage
 def test_format_bytes() -> None:
     assert storage.format_bytes(0) == "0 B"
     assert storage.format_bytes(512) == "512 B"
-    assert storage.format_bytes(1024) == "1 KB"
-    assert storage.format_bytes(196_608) == "192 KB"
-    assert storage.format_bytes(1536) == "1.5 KB"
-    assert storage.format_bytes(1024**2) == "1 MB"
-    assert storage.format_bytes(512 * 1024**2) == "512 MB"
-    assert storage.format_bytes(int(1.5 * 1024**3)) == "1.5 GB"
-    assert storage.format_bytes(32 * 1024**3) == "32 GB"
-    assert storage.format_bytes(1024**4) == "1 TB"
-    assert storage.format_bytes(int(2.5 * 1024**4)) == "2.5 TB"
-    assert storage.format_bytes(1023.96 * 1024**2) == "1 GB"
+    assert storage.format_bytes(1024) == "1 KiB"
+    assert storage.format_bytes(196_608) == "192 KiB"
+    assert storage.format_bytes(1536) == "1.5 KiB"
+    assert storage.format_bytes(1024**2) == "1 MiB"
+    assert storage.format_bytes(512 * 1024**2) == "512 MiB"
+    assert storage.format_bytes(int(1.5 * 1024**3)) == "1.5 GiB"
+    assert storage.format_bytes(32 * 1024**3) == "32 GiB"
+    assert storage.format_bytes(1024**4) == "1 TiB"
+    assert storage.format_bytes(int(2.5 * 1024**4)) == "2.5 TiB"
+    assert storage.format_bytes(1023.96 * 1024**2) == "1 GiB"
 
 
 def test_qcow2_virtual_size_header_offset(tmp_path: Path) -> None:

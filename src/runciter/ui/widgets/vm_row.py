@@ -44,9 +44,9 @@ _DOT_STATE = {
 
 def format_memory(mb: int) -> str:
     if mb < 1024:
-        return f"{mb} MB"
-    gb = mb / 1024
-    return f"{gb:g} GB"
+        return f"{mb} MiB"
+    gib = mb / 1024
+    return f"{gib:g} GiB"
 
 
 class VmRow(Gtk.ListBoxRow):

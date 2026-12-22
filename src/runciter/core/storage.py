@@ -180,11 +180,11 @@ def iso_magic(path: Path) -> bool:
         return False
 
 
-_SIZE_UNITS = ("B", "KB", "MB", "GB", "TB", "PB")
+_SIZE_UNITS = ("B", "KiB", "MiB", "GiB", "TiB", "PiB")
 
 
 def format_bytes(size: int | float) -> str:
-    """Format a byte count using human-readable binary units (B, KB, MB, GB, TB, PB)."""
+    """Format a byte count using human-readable binary units (B, KiB, MiB, …)."""
     if size < 0:
         return f"-{format_bytes(-size)}"
     value = float(size)

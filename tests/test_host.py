@@ -187,9 +187,9 @@ def test_preferred_disk_aio(monkeypatch) -> None:
 def test_format_memory() -> None:
     from runciter.ui.widgets.vm_row import format_memory
 
-    assert format_memory(512) == "512 MB"
-    assert format_memory(1536) == "1.5 GB"
-    assert format_memory(4096) == "4 GB"
+    assert format_memory(512) == "512 MiB"
+    assert format_memory(1536) == "1.5 GiB"
+    assert format_memory(4096) == "4 GiB"
 
 
 def test_parse_display_help() -> None:
