@@ -110,17 +110,19 @@ def _pidfile_is_locked(path: Path) -> bool:
 
 
 def _is_vm_qemu_pid(pid: int, vm_id: str) -> bool:
-    """Verify `pid` belongs to this VM's QEMU process (guards against PID reuse)."""
+    """Verify `pid` belongs to this VM's QEMU process (guards against PID reuse).
+
+    Runciter always passes this VM's runtime paths, which contain its id, on the
+    QEMU command line, so the id is positive evidence. An unreadable or foreign
+    command line is never treated as a match: losing track of a VM is better
+    than signalling an unrelated process.
+    """
     try:
         raw = Path(f"/proc/{pid}/cmdline").read_bytes()
     except OSError:
-        return True
-    args = [part.decode("utf-8", "replace") for part in raw.split(b"\x00") if part]
-    if not args:
         return False
-    if any(vm_id in arg for arg in args):
-        return True
-    return Path(args[0]).name.startswith("qemu")
+    args = [part.decode("utf-8", "replace") for part in raw.split(b"\x00") if part]
+    return any(vm_id in arg for arg in args)
 
 
 def _read_proc_env(pid: int, key: str) -> str | None:
@@ -220,7 +222,7 @@ class VmInstance:
             raise VmError(f"VM is {self.state.value}; cannot start")
         pid_path = self.store.runtime_dir(self.vm.id) / "qemu.pid"
         if _pidfile_is_locked(pid_path):
-            if await self.attach():
+            if await self._attach_locked():
                 log.info("VM %s is already running; re-attached", self.vm.name)
                 return
             raise VmError(
@@ -383,11 +385,19 @@ class VmInstance:
                 key_path = storage.disk_key_path(vm_dir, disk.id)
                 if not key_path.is_file():
                     raise VmError(f"encryption key missing for disk {disk.id}: {key_path}")
-        if any(nic.mode == "bridge" for nic in vm.nics) and host.find_qemu_bridge_helper() is None:
-            raise VmError(
-                "bridge networking needs QEMU's qemu-bridge-helper "
-                "(install the qemu-bridge-helper package)"
-            )
+        for nic in vm.nics:
+            if nic.mode != "bridge" or not nic.bridge:
+                continue
+            if host.find_qemu_bridge_helper() is None:
+                raise VmError(
+                    "bridge networking needs QEMU's qemu-bridge-helper "
+                    "(install the qemu-bridge-helper package)"
+                )
+            if not host.bridge_allowed(nic.bridge):
+                raise VmError(
+                    f"bridge {nic.bridge!r} is not allowed by qemu-bridge-helper "
+                    f"(add 'allow {nic.bridge}' to /etc/qemu/bridge.conf)"
+                )
         media_paths = tuple(
             self.store.resolve_path(vm, item.path) if item.attached else Path() for item in vm.media
         )
@@ -868,8 +878,10 @@ class VmInstance:
             if self._monitor_task is not None:
                 with contextlib.suppress(asyncio.CancelledError, asyncio.TimeoutError):
                     await asyncio.wait_for(asyncio.shield(self._monitor_task), timeout=10)
-            await self._finalize()
-            self._set_state(VmState.STOPPED)
+            if await self._finalize():
+                self._set_state(VmState.STOPPED)
+            else:
+                self._set_state(VmState.ERROR, "QEMU is still running")
 
     async def _stop_locked(self, *, force: bool) -> None:
         qmp = self.qmp
@@ -899,13 +911,15 @@ class VmInstance:
                 if exited:
                     return
             if self._external_pid is not None:
-                with contextlib.suppress(ProcessLookupError):
-                    os.kill(self._external_pid, 15)
-                if await self._wait_pid_exit(self._external_pid, 2):
-                    return
-                with contextlib.suppress(ProcessLookupError):
-                    os.kill(self._external_pid, 9)
-                await self._wait_pid_exit(self._external_pid, 2)
+                pid = self._owned_external_pid()
+                if pid is not None:
+                    with contextlib.suppress(ProcessLookupError):
+                        os.kill(pid, 15)
+                    if await self._wait_pid_exit(pid, 2):
+                        return
+                    with contextlib.suppress(ProcessLookupError):
+                        os.kill(pid, 9)
+                    await self._wait_pid_exit(pid, 2)
             return
 
         if process is None or process.returncode is not None:
@@ -959,6 +973,13 @@ class VmInstance:
             await asyncio.sleep(delay)
             delay = _next_poll_delay(delay)
         return not _pid_alive(pid)
+
+    def _owned_external_pid(self) -> int | None:
+        """The adopted PID, if it still belongs to this VM's QEMU (PID reuse guard)."""
+        pid = self._external_pid
+        if pid is not None and _pid_alive(pid) and _is_vm_qemu_pid(pid, self.vm.id):
+            return pid
+        return None
 
     async def _wait_qmp_exit(self, qmp: QmpClient, timeout: float) -> bool:
         pid_path = self.store.runtime_dir(self.vm.id) / "qemu.pid"
@@ -1033,7 +1054,12 @@ class VmInstance:
             await self._wait_migration(label="hibernating")
             self._stop_requested = True
             await qmp.execute("quit", timeout=10)
-            await self._await_monitor(30)
+            # Only commit the saved state once QEMU has really exited: a state
+            # file still being written must never get a manifest.
+            process = self.process
+            if process is not None and not await self._wait_exit(process, 30):
+                raise VmError("QEMU did not exit after hibernation")
+            await self._await_monitor(5)
             size = partial.stat().st_size
             manifest = hib.HibernateManifest.create(
                 vm,
@@ -1115,8 +1141,10 @@ class VmInstance:
         except BaseException as exc:
             with contextlib.suppress(Exception):
                 await self._stop_locked(force=True)
-            await self._finalize()
-            self._set_state(VmState.HIBERNATED, f"restore failed: {exc}")
+            if await self._finalize():
+                self._set_state(VmState.HIBERNATED, f"restore failed: {exc}")
+            else:
+                self._set_state(VmState.ERROR, f"restore failed and QEMU is still running: {exc}")
             raise
         finally:
             self._suppress_runstate_events = False
@@ -1362,6 +1390,10 @@ class VmInstance:
 
     async def attach(self) -> bool:
         """Best-effort re-attach to a QEMU left running by a previous session."""
+        async with self._lifecycle_lock:
+            return await self._attach_locked()
+
+    async def _attach_locked(self) -> bool:
         runtime_dir = self.store.runtime_dir(self.vm.id)
         saved = self.store.read_state(self.vm.id)
         manifest = hib.load_manifest(self.store.vm_dir(self.vm.id))
@@ -1481,7 +1513,14 @@ class VmInstance:
 
     # -- cleanup -----------------------------------------------------------
 
-    async def _finalize(self) -> None:
+    async def _finalize(self) -> bool:
+        """Release per-run helpers; returns True once QEMU is gone.
+
+        While QEMU is still alive (it ignored our signals, or it runs in another
+        session) the process/QMP handles are kept so a later stop() can still
+        reach it, and the monitor task is left to finish the cleanup when the
+        process finally exits.
+        """
         async with self._cleanup_lock:
             pid = self.process.pid if self.process is not None else self._external_pid
             pid_path = self.store.runtime_dir(self.vm.id) / "qemu.pid"
@@ -1514,28 +1553,32 @@ class VmInstance:
             if self._sampler is not None:
                 await self._sampler.stop()
                 self._sampler = None
-            if self.qmp is not None:
-                await self.qmp.disconnect()
-                self.qmp = None
-            if not still_alive and self.bus is not None:
-                await self.bus.stop()
-                self.bus = None
+            if not still_alive:
+                if self.qmp is not None:
+                    await self.qmp.disconnect()
+                    self.qmp = None
+                if self.bus is not None:
+                    await self.bus.stop()
+                    self.bus = None
             current = asyncio.current_task()
             if self._boot_key_task is not None and self._boot_key_task is not current:
                 self._boot_key_task.cancel()
                 with contextlib.suppress(asyncio.CancelledError, Exception):
                     await self._boot_key_task
                 self._boot_key_task = None
-            if self._monitor_task is not None and self._monitor_task is not current:
-                self._monitor_task.cancel()
-                with contextlib.suppress(asyncio.CancelledError, Exception):
-                    await self._monitor_task
-            if self._monitor_task is current:
+            monitor = self._monitor_task
+            if monitor is current:
                 self._monitor_task = None
-            self.process = None
-            self._external_pid = None
+            elif monitor is not None and (not still_alive or monitor.done()):
+                monitor.cancel()
+                with contextlib.suppress(asyncio.CancelledError, Exception):
+                    await monitor
+                self._monitor_task = None
             if not still_alive:
+                self.process = None
+                self._external_pid = None
                 self.store.clear_state(self.vm.id)
+            return not still_alive
 
     def runtime_info(self) -> dict[str, object]:
         """Small serializable dict for UI display."""

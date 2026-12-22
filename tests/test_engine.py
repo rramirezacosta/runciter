@@ -196,6 +196,39 @@ async def test_reattach_when_qmp_unavailable(store: Store) -> None:
     assert instance.state == VmState.STOPPED
 
 
+def test_is_vm_qemu_pid_requires_positive_evidence() -> None:
+    from runciter.core.instance import _is_vm_qemu_pid
+
+    # Our own process is not this VM's QEMU...
+    assert not _is_vm_qemu_pid(os.getpid(), "00000000-0000-0000-0000-000000000000")
+    # ...and an unreadable /proc entry is never treated as a match either.
+    assert not _is_vm_qemu_pid(99999999, "00000000-0000-0000-0000-000000000000")
+
+
+@pytest.mark.asyncio
+async def test_external_pid_reuse_is_not_signalled(store: Store) -> None:
+    vm = make_vm(store)
+    instance = VmManager(store).instance(vm.id)
+    # A live PID that is not this VM's QEMU must never be adopted as ours.
+    instance._external_pid = os.getpid()
+    assert instance._owned_external_pid() is None
+
+
+@pytest.mark.asyncio
+async def test_finalize_keeps_handles_while_qemu_alive(store: Store) -> None:
+    vm = make_vm(store)
+    instance = VmManager(store).instance(vm.id)
+
+    class AliveProcess:
+        pid = os.getpid()
+        returncode = None
+
+    instance.process = AliveProcess()  # type: ignore[assignment]
+    assert await instance._finalize() is False
+    # The handle survives so a later stop() can still reach the process.
+    assert instance.process is not None
+
+
 @pytest.mark.asyncio
 async def test_reattach_across_pid_namespace(store: Store) -> None:
     """When PID isn't visible (e.g. Flatpak PID namespace), re-attach via QMP."""
