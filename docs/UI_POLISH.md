@@ -63,6 +63,9 @@ change. The HC text tokens are tested at AAA (≥ 7:1 on every surface).
 
 - Status dots pulse while running/paused (`rc-pulse`), all durations come from
   `METRICS`, and `prefers-reduced-motion: reduce` disables them.
+- The fullscreen console HUD reveals from the top edge, stays for a few
+  seconds, then fades out. The reveal is re-armed by pointer movement and its
+  transition duration drops to zero when GTK animations are disabled.
 
 ## States and layout
 
@@ -72,6 +75,14 @@ change. The HC text tokens are tested at AAA (≥ 7:1 on every surface).
 - Failed operations toast with a **Copy details** action carrying the full
   exception, and a missing disk image is reported as an expected state
   instead of logging a traceback.
+- The console HUD can save a guest screenshot to `~/Pictures/Runciter`, and a
+  “Clipboard shared” badge is shown while clipboard redirection is active.
+  Each VM remembers whether its console was last used fullscreen.
+- Settings pages validate entries inline (warning icon, tooltip, error class)
+  and offer per-field reset on the values with a known default; the wizard has
+  Low/Medium/High hardware profiles sized from the host, with “Custom” shown
+  once a value is edited by hand. The memory row can balloon a running guest
+  live when the VM has the balloon device.
 - New Cairo empty-state illustration (`ui/widgets/illustration.py`).
 - Hero badges are capped at five plus a `+N` overflow pill (tooltip lists the
   rest) instead of stretching or clipping.
@@ -116,6 +127,10 @@ and a keyboard-only walkthrough.
 
 ## Deliberate decisions
 
+- Host↔guest clipboard uses libmks' `ClipboardRedirector`, not the QEMU guest
+  agent: upstream qemu-ga exposes no clipboard RPC (only `guest-exec`, which is
+  disabled by default and is not a clipboard protocol). The console badge
+  reflects the redirector state.
 - The main window minimum stays **760×540** (the sidebar collapses via
   `AdwOverlaySplitView`) instead of the 920×600 in `PLAN.md`; the smaller
   minimum works on 1366×768 laptops.

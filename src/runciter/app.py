@@ -122,6 +122,24 @@ class RunciterApp(Adw.Application):
         self.bridge.shutdown(stop_vms=True)
         Adw.Application.do_shutdown(self)
 
+    # -- per-VM console memory ---------------------------------------------
+
+    def console_fullscreen_ids(self) -> set[str]:
+        raw = self.settings.get("console_fullscreen", [])
+        if not isinstance(raw, list):
+            return set()
+        return {str(item) for item in raw}
+
+    def remember_console_fullscreen(self, vm_id: str, entering: bool) -> None:
+        """Remember whether a VM's console was last used fullscreen."""
+        ids = self.console_fullscreen_ids()
+        if entering:
+            ids.add(vm_id)
+        else:
+            ids.discard(vm_id)
+        self.settings["console_fullscreen"] = sorted(ids)
+        self.store.save_settings(self.settings)
+
     # -- tray & notifications ---------------------------------------------
 
     def _register_app_icon(self) -> None:

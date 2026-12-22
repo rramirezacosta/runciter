@@ -396,13 +396,27 @@ class NewVmWizard(Adw.Dialog):
         self.cpus_row.set_title(_("vCPUs"))
         self.cpus_row.set_subtitle(_("Host has {} logical CPUs").format(host_cpus))
         self.cpus_row.set_value(min(2, host_cpus))
+        self.cpus_row.connect("notify::value", lambda *_: self._sync_profile_row())
         group.add(self.cpus_row)
 
         self.memory_row = Adw.SpinRow.new_with_range(512, max_ram_mb, 512)
         self.memory_row.set_title(_("Memory (MB)"))
         self.memory_row.set_subtitle(_("Host has {:g} GB RAM").format(host_ram_gb))
         self.memory_row.set_value(min(4096, max_ram_mb))
+        self.memory_row.connect("notify::value", lambda *_: self._sync_profile_row())
         group.add(self.memory_row)
+
+        self._syncing_profile = False
+        self._hw_tiers = self._hardware_tiers(host_cpus, host_ram_mb, max_ram_mb)
+        self.profile_row = Adw.ComboRow()
+        self.profile_row.set_title(_("Hardware profile"))
+        self.profile_row.set_subtitle(_("Quick presets sized for this host"))
+        self.profile_row.set_model(
+            Gtk.StringList.new([name for name, _cpus, _ram in self._hw_tiers] + [_("Custom")])
+        )
+        self.profile_row.connect("notify::selected", self._on_profile_selected)
+        group.add(self.profile_row)
+        self._sync_profile_row()
 
         chips_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         chips_box.set_valign(Gtk.Align.CENTER)
@@ -550,9 +564,56 @@ class NewVmWizard(Adw.Dialog):
         self.cpus_row.set_value(preset.cpus)
         self.memory_row.set_value(preset.memory_mb)
         self.disk_row.set_value(preset.disk_gb)
+        self._sync_profile_row()
         self._sync_badge_preview()
         self._sync_virtio_row()
         self._sync_unattend_row()
+
+    # -- hardware profiles ---------------------------------------------------
+
+    @staticmethod
+    def _hardware_tiers(
+        host_cpus: int, host_ram_mb: int, max_ram_mb: int
+    ) -> list[tuple[str, int, int]]:
+        """Low/Medium/High CPU-RAM presets sized from the host."""
+
+        def clamp_mb(value: float) -> int:
+            rounded = max(512, int(value) // 512 * 512)
+            return min(max_ram_mb, rounded)
+
+        medium_cpus = max(2, min(8, host_cpus // 2))
+        high_cpus = max(4, min(16, host_cpus - 1))
+        return [
+            (_("Low"), 1, clamp_mb(1024)),
+            (_("Medium"), medium_cpus, clamp_mb(host_ram_mb / 4)),
+            (_("High"), high_cpus, clamp_mb(host_ram_mb / 2)),
+        ]
+
+    def _sync_profile_row(self) -> None:
+        if not hasattr(self, "profile_row") or self._syncing_profile:
+            return
+        cpus = int(self.cpus_row.get_value())
+        ram = int(self.memory_row.get_value())
+        selected = len(self._hw_tiers)  # Custom
+        for index, (_name, tier_cpus, tier_ram) in enumerate(self._hw_tiers):
+            if cpus == tier_cpus and ram == tier_ram:
+                selected = index
+                break
+        self._syncing_profile = True
+        self.profile_row.set_selected(selected)
+        self._syncing_profile = False
+
+    def _on_profile_selected(self, row: Adw.ComboRow, _pspec: object) -> None:
+        if self._syncing_profile:
+            return
+        index = row.get_selected()
+        if index >= len(self._hw_tiers):
+            return
+        _name, cpus, ram = self._hw_tiers[index]
+        self._syncing_profile = True
+        self.cpus_row.set_value(cpus)
+        self.memory_row.set_value(ram)
+        self._syncing_profile = False
 
     def _on_preset_toggled(self, card: _PresetCard, preset_id: str) -> None:
         if not card.get_active():

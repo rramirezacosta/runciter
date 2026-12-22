@@ -76,6 +76,15 @@ def _first_line(exc: BaseException) -> str:
     return text.splitlines()[0]
 
 
+def _animations_enabled() -> bool:
+    """Whether the desktop asks for UI animations (reduced-motion aware)."""
+    settings = Gtk.Settings.get_default()
+    if settings is None:
+        return True
+    value = settings.get_property("gtk-enable-animations")
+    return True if value is None else bool(value)
+
+
 def _save_texture_png(texture: Gdk.Texture, path: Path) -> None:
     """Encode `texture` as PNG on disk; runs on a worker thread."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -152,6 +161,7 @@ class ConsoleView(Gtk.Box):
         self._hint_source = 0
         self._fs_show_source = 0
         self._fs_hide_source = 0
+        self._fs_auto_source = 0
         self._fs_last_y: float | None = None
         self._is_fullscreen = False
         self._vm_state_label = "Console"
@@ -185,11 +195,13 @@ class ConsoleView(Gtk.Box):
         self.hint_revealer.set_can_target(False)
         self.hint_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_UP)
         self.hint_revealer.set_child(self.hint_label)
+        self._clipboard_badge = self._build_clipboard_badge()
         self.hint_overlay = Gtk.Overlay()
         self.hint_overlay.set_child(self.console_box)
         self._pause_revealer = self._build_pause_overlay()
         self.hint_overlay.add_overlay(self._pause_revealer)
         self.hint_overlay.add_overlay(self.hint_revealer)
+        self.hint_overlay.add_overlay(self._clipboard_badge)
         self._fs_top_box = self._build_fullscreen_hud()
         self.hint_overlay.add_overlay(self._fs_top_box)
         fs_motion = Gtk.EventControllerMotion()
@@ -260,8 +272,13 @@ class ConsoleView(Gtk.Box):
             self.display_widget.set_auto_resize(enabled)
 
     def set_clipboard_enabled(self, enabled: bool) -> None:
+        changed = enabled != self._clipboard_enabled
         self._clipboard_enabled = enabled
         self._apply_clipboard()
+        if changed and self._clipboard_available:
+            self.show_hint(
+                _("Clipboard shared with guest") if enabled else _("Clipboard sharing off")
+            )
 
     def focus_display(self) -> None:
         if self.display_widget is not None:
@@ -439,6 +456,25 @@ class ConsoleView(Gtk.Box):
 
     # -- clipboard --------------------------------------------------------
 
+    def _build_clipboard_badge(self) -> Gtk.Box:
+        """Small status pill shown while host↔guest clipboard sharing is on.
+
+        The QEMU guest agent has no clipboard RPC, so sharing goes through
+        libmks' ClipboardRedirector (the guest needs a clipboard agent such as
+        spice-vdagent); this badge makes the active state visible.
+        """
+        badge = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        badge.add_css_class("console-clipboard-badge")
+        badge.set_halign(Gtk.Align.END)
+        badge.set_valign(Gtk.Align.START)
+        badge.set_margin_top(12)
+        badge.set_margin_end(12)
+        badge.set_can_target(False)
+        badge.append(Gtk.Image.new_from_icon_name("edit-paste-symbolic"))
+        badge.append(Gtk.Label(label=_("Clipboard shared")))
+        badge.set_visible(False)
+        return badge
+
     def _setup_clipboard(self) -> None:
         available = Mks is not None and hasattr(Mks, "ClipboardRedirector")
         self._clipboard_available = available
@@ -448,6 +484,7 @@ class ConsoleView(Gtk.Box):
 
     def _apply_clipboard(self) -> None:
         if Mks is None or not hasattr(Mks, "ClipboardRedirector") or self.session is None:
+            self._clipboard_badge.set_visible(False)
             return
         enabled = self._clipboard_enabled
         if self._clipboard_redirector is None and enabled:
@@ -460,9 +497,13 @@ class ConsoleView(Gtk.Box):
                 self._clipboard_available = False
                 if self._on_clipboard_availability is not None:
                     self._on_clipboard_availability(False)
+                self._clipboard_badge.set_visible(False)
                 return
         if self._clipboard_redirector is not None:
             self._clipboard_redirector.set_enabled(enabled)
+        self._clipboard_badge.set_visible(
+            enabled and self._clipboard_available and self._clipboard_redirector is not None
+        )
 
     # -- input & hints ----------------------------------------------------
 
@@ -498,6 +539,7 @@ class ConsoleView(Gtk.Box):
     _FS_CANCEL_Y = 24.0
     _FS_REVEAL_DELAY_MS = 80
     _FS_HIDE_DELAY_MS = 500
+    _FS_AUTO_HIDE_MS = 3500
 
     def _build_fullscreen_hud(self) -> Gtk.Box:
         top = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
@@ -530,6 +572,17 @@ class ConsoleView(Gtk.Box):
         self._fs_exit_btn = exit_btn
         hud.append(exit_btn)
 
+        shot_btn = Gtk.Button()
+        shot_btn.add_css_class("console-fs-icon-btn")
+        shot_icon = Gtk.Image.new_from_icon_name("camera-photo-symbolic")
+        shot_icon.set_pixel_size(15)
+        shot_btn.set_child(shot_icon)
+        shot_btn.set_tooltip_text(_("Save guest screenshot"))
+        shot_btn.update_property([Gtk.AccessibleProperty.LABEL], ["Save guest screenshot"])
+        shot_btn.connect("clicked", lambda *_: self.take_screenshot())
+        self._fs_screenshot_btn = shot_btn
+        hud.append(shot_btn)
+
         if self._on_minimize is not None:
             min_btn = Gtk.Button()
             min_btn.add_css_class("console-fs-icon-btn")
@@ -543,8 +596,8 @@ class ConsoleView(Gtk.Box):
             hud.append(min_btn)
 
         self._fs_revealer = Gtk.Revealer()
-        self._fs_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN)
-        self._fs_revealer.set_transition_duration(160)
+        self._fs_revealer.set_transition_type(Gtk.RevealerTransitionType.CROSSFADE)
+        self._fs_revealer.set_transition_duration(160 if _animations_enabled() else 0)
         self._fs_revealer.set_reveal_child(False)
         self._fs_revealer.set_can_target(False)
         self._fs_revealer.set_child(hud)
@@ -556,18 +609,19 @@ class ConsoleView(Gtk.Box):
         self._is_fullscreen = active
         self._fs_last_y = None
         self._cancel_fs_timers()
+        # Re-read the setting so a runtime reduced-motion change is honored.
+        self._fs_revealer.set_transition_duration(160 if _animations_enabled() else 0)
         self._fs_top_box.set_visible(active)
         self._fs_top_box.set_can_target(False)
         self._fs_revealer.set_reveal_child(False)
         self._fs_revealer.set_can_target(False)
 
     def _cancel_fs_timers(self) -> None:
-        if self._fs_show_source:
-            GLib.source_remove(self._fs_show_source)
-            self._fs_show_source = 0
-        if self._fs_hide_source:
-            GLib.source_remove(self._fs_hide_source)
-            self._fs_hide_source = 0
+        for attr in ("_fs_show_source", "_fs_hide_source", "_fs_auto_source"):
+            source = getattr(self, attr)
+            if source:
+                GLib.source_remove(source)
+                setattr(self, attr, 0)
 
     def _on_fs_overlay_motion(
         self, _controller: Gtk.EventControllerMotion, _x: float, y: float
@@ -591,6 +645,7 @@ class ConsoleView(Gtk.Box):
                 if self._fs_hide_source:
                     GLib.source_remove(self._fs_hide_source)
                     self._fs_hide_source = 0
+                self._restart_fs_auto_hide()
             elif not self._fs_hide_source:
                 self._fs_hide_source = GLib.timeout_add(self._FS_HIDE_DELAY_MS, self._hide_fs_hud)
         elif self._fs_show_source and y > self._FS_CANCEL_Y:
@@ -610,16 +665,30 @@ class ConsoleView(Gtk.Box):
         if self._fs_revealer.get_reveal_child() and not self._fs_hide_source:
             self._fs_hide_source = GLib.timeout_add(self._FS_HIDE_DELAY_MS, self._hide_fs_hud)
 
+    def _restart_fs_auto_hide(self) -> None:
+        """Hide the HUD a few seconds after it was last used."""
+        if self._fs_auto_source:
+            GLib.source_remove(self._fs_auto_source)
+        self._fs_auto_source = GLib.timeout_add(self._FS_AUTO_HIDE_MS, self._auto_hide_fs_hud)
+
+    def _auto_hide_fs_hud(self) -> bool:
+        self._fs_auto_source = 0
+        return self._hide_fs_hud()
+
     def _reveal_fs_hud(self) -> bool:
         self._fs_show_source = 0
         if self._is_fullscreen:
             self._fs_top_box.set_can_target(True)
             self._fs_revealer.set_can_target(True)
             self._fs_revealer.set_reveal_child(True)
+            self._restart_fs_auto_hide()
         return GLib.SOURCE_REMOVE
 
     def _hide_fs_hud(self) -> bool:
         self._fs_hide_source = 0
+        if self._fs_auto_source:
+            GLib.source_remove(self._fs_auto_source)
+            self._fs_auto_source = 0
         self._fs_revealer.set_reveal_child(False)
         self._fs_revealer.set_can_target(False)
         self._fs_top_box.set_can_target(False)

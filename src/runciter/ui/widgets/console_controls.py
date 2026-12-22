@@ -125,6 +125,7 @@ class ConsoleControls(Gtk.Box):
             self._sync_fit_tooltip(view.auto_resize_available)
             self.clipboard_btn.set_active(view.clipboard_enabled)
             self.clipboard_btn.set_sensitive(view.clipboard_available)
+            self._sync_clipboard_tooltip(view.clipboard_enabled and view.clipboard_available)
         finally:
             self._syncing = False
         self.set_paused(view.is_paused)
@@ -136,6 +137,15 @@ class ConsoleControls(Gtk.Box):
             text = _("This guest can't follow window resizes")
         self.fit_btn.set_tooltip_text(text)
         self.fit_btn.update_property([Gtk.AccessibleProperty.LABEL], [text])
+
+    def _sync_clipboard_tooltip(self, shared: bool) -> None:
+        text = (
+            _("Clipboard shared with guest (click to stop)")
+            if shared
+            else _("Share clipboard with guest")
+        )
+        self.clipboard_btn.set_tooltip_text(text)
+        self.clipboard_btn.update_property([Gtk.AccessibleProperty.LABEL], [text])
 
     def set_paused(self, paused: bool) -> None:
         self.pause_btn.set_child(
@@ -174,6 +184,7 @@ class ConsoleControls(Gtk.Box):
     def _on_clipboard_toggled(self, btn: Gtk.ToggleButton) -> None:
         if not self._syncing:
             self._with_view(lambda v: v.set_clipboard_enabled(btn.get_active()))
+            self._sync_clipboard_tooltip(btn.get_active())
 
     def _on_fit_toggled(self, btn: Gtk.ToggleButton) -> None:
         if self._syncing:

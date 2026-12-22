@@ -257,6 +257,19 @@ def test_sidebar_search_and_memory(broadway_display, isolated_env, monkeypatch) 
     interact(broadway_display, isolated_env, monkeypatch, action)
 
 
+def test_console_fullscreen_memory(broadway_display, isolated_env, monkeypatch) -> None:
+    def action(app):
+        assert app.console_fullscreen_ids() == set()
+        app.remember_console_fullscreen("vm-1", True)
+        app.remember_console_fullscreen("vm-2", True)
+        assert app.console_fullscreen_ids() == {"vm-1", "vm-2"}
+        app.remember_console_fullscreen("vm-1", False)
+        assert app.console_fullscreen_ids() == {"vm-2"}
+        assert app.store.load_settings()["console_fullscreen"] == ["vm-2"]
+
+    interact(broadway_display, isolated_env, monkeypatch, action)
+
+
 def test_error_toast_offers_copy_details(broadway_display, isolated_env, monkeypatch) -> None:
     from gi.repository import Adw
 
@@ -316,6 +329,31 @@ def test_wizard_pages(broadway_display, isolated_env, monkeypatch) -> None:
     interact(broadway_display, isolated_env, monkeypatch, action)
 
 
+def test_wizard_hardware_profiles(broadway_display, isolated_env, monkeypatch) -> None:
+    def action(app):
+        from runciter.ui.wizard import NewVmWizard
+
+        wizard = NewVmWizard(app.window)
+        tiers = wizard._hw_tiers
+        assert len(tiers) == 3
+        assert all(ram > 0 for _name, _cpus, ram in tiers)
+
+        wizard.profile_row.set_selected(0)
+        assert int(wizard.cpus_row.get_value()) == tiers[0][1]
+        assert int(wizard.memory_row.get_value()) == tiers[0][2]
+
+        # A manual tweak no longer matches a tier: the row shows Custom.
+        wizard.cpus_row.set_value(tiers[0][1] + 1)
+        assert wizard.profile_row.get_selected() == len(tiers)
+
+        wizard.profile_row.set_selected(1)
+        assert int(wizard.cpus_row.get_value()) == tiers[1][1]
+        assert int(wizard.memory_row.get_value()) == tiers[1][2]
+        wizard.close()
+
+    interact(broadway_display, isolated_env, monkeypatch, action)
+
+
 def test_settings_dialog(broadway_display, isolated_env, monkeypatch) -> None:
     def action(app):
         import time
@@ -340,6 +378,16 @@ def test_settings_dialog(broadway_display, isolated_env, monkeypatch) -> None:
         assert net_page.bridge_row.get_visible()
         assert not net_page.ports_group.get_visible()
 
+        # Inline validation on the bridge entry: empty is flagged, a real
+        # interface clears the error and saves.
+        net_page.bridge_row.set_text("virbr0")
+        assert not net_page.bridge_row.has_css_class("error")
+        net_page.bridge_row.set_text("")
+        assert net_page.bridge_row.has_css_class("error")
+        net_page.bridge_row.set_text("virbr0")
+        assert not net_page.bridge_row.has_css_class("error")
+        assert net_page.nic.bridge == "virbr0"
+
         # Pump the loop until the async measurement lands (the placeholder is
         # translated, so don't match on its text).
         ctx = GLib.MainContext.default()
@@ -349,6 +397,16 @@ def test_settings_dialog(broadway_display, isolated_env, monkeypatch) -> None:
             if "Disk missing" in drives._disk_rows[0].get_subtitle():
                 break
         assert "Disk missing" in drives._disk_rows[0].get_subtitle()
+
+        # Inline validation: an empty name is flagged and not saved; a valid
+        # name clears the error and persists.
+        general = next(page for page in dialog._pages if page.title == "General")
+        general.name_row.set_text("")
+        assert general.name_row.has_css_class("error")
+        assert general.name_row.get_tooltip_text() is not None
+        general.name_row.set_text("Renamed VM")
+        assert not general.name_row.has_css_class("error")
+        assert app.store.load(vm.id).name == "Renamed VM", general.error_row.get_title()
         dialog.close()
 
     interact(broadway_display, isolated_env, monkeypatch, action)

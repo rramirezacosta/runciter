@@ -39,6 +39,11 @@ if TYPE_CHECKING:
 GB = 1024**3
 
 
+def _first_line(exc: BaseException) -> str:
+    text = str(exc).strip() or type(exc).__name__
+    return text.splitlines()[0]
+
+
 def _clear_rows(group: Adw.PreferencesGroup, rows: list[Gtk.Widget]) -> None:
     for row in rows:
         with contextlib.suppress(Exception):
@@ -123,22 +128,46 @@ class SettingsPage(Adw.PreferencesPage):
             self._locked.append(row)
         return row
 
+    def _reset_suffix(self, apply: Callable[[], None]) -> Gtk.Button:
+        reset = self.button(None, "edit-undo-symbolic")
+        reset.set_tooltip_text(_("Reset to default"))
+        reset.update_property([Gtk.AccessibleProperty.LABEL], [_("Reset to default")])
+        reset.connect("clicked", lambda *_: apply())
+        return reset
+
     def entry(
         self,
         group: Adw.PreferencesGroup,
         title: str,
         value: str,
         setter: Callable[[str], None],
+        *,
+        default: str | None = None,
+        validator: Callable[[], str | None] | None = None,
     ) -> Adw.EntryRow:
         row = Adw.EntryRow(title=title)
         row.set_text(value)
+        error_icon: Gtk.Image | None = None
+        if validator is not None:
+            error_icon = Gtk.Image.new_from_icon_name("dialog-warning-symbolic")
+            error_icon.set_visible(False)
+            row.add_suffix(error_icon)
+        if default is not None:
+            row.add_suffix(self._reset_suffix(lambda: row.set_text(default)))
 
         def on_changed(entry: Adw.EntryRow) -> None:
             setter(entry.get_text())
-            try:
-                self.vm.validate()
-            except ValidationError:
-                return  # keep typing; don't spam errors for intermediate values
+            problem = validator() if validator is not None else None
+            if problem:
+                row.add_css_class("error")
+                if error_icon is not None:
+                    error_icon.set_visible(True)
+                row.set_tooltip_text(problem)
+                return
+            row.remove_css_class("error")
+            if error_icon is not None:
+                error_icon.set_visible(False)
+            row.set_tooltip_text(None)
             self.dialog.save()
 
         row.connect("changed", on_changed)
@@ -180,15 +209,22 @@ class SettingsPage(Adw.PreferencesPage):
         *,
         subtitle: str | None = None,
         lock: bool = True,
+        default: float | None = None,
+        live: Callable[[float], None] | None = None,
     ) -> Adw.SpinRow:
         row = Adw.SpinRow.new_with_range(lower, upper, step)
         row.set_title(title)
         if subtitle:
             row.set_subtitle(subtitle)
         row.set_value(value)
+        if default is not None:
+            row.add_suffix(self._reset_suffix(lambda: row.set_value(default)))
 
         # Initial value must be set before connecting (see combo()).
         def on_changed(spin: Adw.SpinRow, _pspec: object) -> None:
+            if live is not None and self.dialog.running:
+                live(spin.get_value())
+                return
             setter(spin.get_value())
             self.dialog.save()
 
@@ -208,6 +244,7 @@ class SettingsPage(Adw.PreferencesPage):
         *,
         subtitle: str | None = None,
         lock: bool = True,
+        default: int | None = None,
     ) -> Adw.ComboRow:
         row = Adw.ComboRow()
         row.set_title(title)
@@ -215,6 +252,8 @@ class SettingsPage(Adw.PreferencesPage):
             row.set_subtitle(subtitle)
         row.set_model(Gtk.StringList.new(options))
         row.set_selected(selected)
+        if default is not None:
+            row.add_suffix(self._reset_suffix(lambda: row.set_selected(default)))
 
         def on_changed(combo: Adw.ComboRow, _pspec: object) -> None:
             setter(combo.get_selected())
@@ -251,8 +290,20 @@ class GeneralPage(SettingsPage):
 
     def build(self) -> None:
         identity = self.group("Identity")
-        self.entry(identity, "Name", self.vm.name, lambda value: setattr(self.vm, "name", value))
-        self.entry(identity, "Notes", self.vm.notes, lambda value: setattr(self.vm, "notes", value))
+        self.name_row = self.entry(
+            identity,
+            "Name",
+            self.vm.name,
+            lambda value: setattr(self.vm, "name", value),
+            validator=lambda: None if self.vm.name.strip() else _("Name must not be empty"),
+        )
+        self.notes_row = self.entry(
+            identity,
+            "Notes",
+            self.vm.notes,
+            lambda value: setattr(self.vm, "notes", value),
+            default="",
+        )
 
         badge_group = self.group("OS badge")
         current_badge = os_detect.resolve_badge(self.vm.os_hint, self.vm.name)
@@ -428,8 +479,10 @@ class SystemPage(SettingsPage):
             1,
             self.vm.cpu.count,
             lambda value: setattr(self.vm.cpu, "count", int(value)),
+            default=2,
         )
-        self.spin(
+        can_balloon = self.dialog.running and self.vm.extras.balloon
+        self.memory_row = self.spin(
             compute,
             "Memory (MB)",
             256,
@@ -437,6 +490,12 @@ class SystemPage(SettingsPage):
             256,
             self.vm.memory.mb,
             lambda value: setattr(self.vm.memory, "mb", int(value)),
+            subtitle=(
+                _("Applies to the running guest via the memory balloon") if can_balloon else None
+            ),
+            lock=not can_balloon,
+            default=4096,
+            live=self._apply_live_memory if can_balloon else None,
         )
         self.switch(
             compute,
@@ -461,6 +520,7 @@ class SystemPage(SettingsPage):
             0 if self.vm.cpu.model == "host" else 1,
             lambda index: setattr(self.vm.cpu, "model", "host" if index == 0 else "max"),
             subtitle="host passes through the CPU features (KVM)",
+            default=0,
         )
 
         power = self.group("Power")
@@ -473,6 +533,7 @@ class SystemPage(SettingsPage):
             self.vm.power.shutdown_timeout_s,
             lambda value: setattr(self.vm.power, "shutdown_timeout_s", int(value)),
             subtitle="Seconds to wait for a graceful guest shutdown",
+            default=10,
         )
 
         extras = self.group("Extras")
@@ -501,6 +562,20 @@ class SystemPage(SettingsPage):
         self._rebuild_usb()
 
     # -- USB passthrough ------------------------------------------------
+
+    def _apply_live_memory(self, value: float) -> None:
+        """Balloon the running guest to `value` MB without touching its config."""
+        manager = self.bridge.manager
+        if manager is None:
+            return
+        mb = int(value)
+        self.bridge.submit(
+            manager.instance(self.vm.id).set_balloon(mb),
+            on_done=lambda _r: self.toast(_("Guest memory target: {} MB").format(mb)),
+            on_error=lambda exc: self.toast(
+                _("Could not change guest memory: {}").format(_first_line(exc))
+            ),
+        )
 
     def _rebuild_usb(self) -> None:
         self._locked = [w for w in self._locked if w.get_parent() is not None]
@@ -710,7 +785,7 @@ class DrivesPage(SettingsPage):
 
         advanced = self.group("Advanced")
         self._bus_expander = Adw.ExpanderRow(
-            title="Disk bus & details",
+            title="Disk bus and details",
             subtitle="Use NVMe or SATA for Windows guests without VirtIO drivers",
         )
         advanced.add(self._bus_expander)
@@ -1750,12 +1825,22 @@ class NetworkPage(SettingsPage):
                 ["User (NAT)", "Bridge", "None"],
                 mode_index,
                 self._set_mode,
+                default=0,
             )
-            self.bridge_row = Adw.EntryRow(title=_("Bridge interface (e.g. virbr0)"))
-            self.bridge_row.set_text(nic.bridge)
-            self.bridge_row.connect("changed", self._on_bridge_changed)
-            adapter.add(self.bridge_row)
-            self._locked.append(self.bridge_row)
+            self.bridge_row = self.entry(
+                adapter,
+                _("Bridge interface (e.g. virbr0)"),
+                nic.bridge,
+                lambda value: setattr(nic, "bridge", value.strip()),
+                default="",
+                validator=(
+                    lambda: (
+                        _("Bridge mode needs a bridge interface")
+                        if nic.mode == "bridge" and not nic.bridge.strip()
+                        else None
+                    )
+                ),
+            )
             mac_row = Adw.ActionRow(title=_("MAC address"), subtitle=nic.mac)
             copy_mac = self.button(None, "edit-copy-symbolic")
             copy_mac.set_tooltip_text(_("Copy MAC address"))
@@ -1810,16 +1895,6 @@ class NetworkPage(SettingsPage):
             self.bridge_row.set_visible(self.nic.mode == "bridge")
         if hasattr(self, "ports_group"):
             self.ports_group.set_visible(self.nic.mode == "user")
-
-    def _on_bridge_changed(self, entry: Adw.EntryRow) -> None:
-        if self.nic is None:
-            return
-        self.nic.bridge = entry.get_text().strip()
-        try:
-            self.vm.validate()
-        except ValidationError:
-            return  # keep typing; don't spam errors for intermediate values
-        self.dialog.save()
 
     def _copy_mac(self) -> None:
         if self.nic is None:
@@ -1937,6 +2012,7 @@ class DisplayPage(SettingsPage):
             {"auto": 0, "on": 1, "off": 2}[self.vm.display.gl],
             lambda index: setattr(self.vm.display, "gl", ("auto", "on", "off")[index]),
             subtitle="Uses the GPU when a DRM render node is available",
+            default=0,
         )
         self._width_row = self.spin(
             graphics,
@@ -1947,6 +2023,7 @@ class DisplayPage(SettingsPage):
             self.vm.display.width,
             lambda value: setattr(self.vm.display, "width", int(value)),
             subtitle="Initial guest resolution hint",
+            default=1920,
         )
         self._height_row = self.spin(
             graphics,
@@ -1956,6 +2033,7 @@ class DisplayPage(SettingsPage):
             1,
             self.vm.display.height,
             lambda value: setattr(self.vm.display, "height", int(value)),
+            default=1080,
         )
         presets_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         presets_box.set_valign(Gtk.Align.CENTER)
@@ -1984,6 +2062,7 @@ class DisplayPage(SettingsPage):
             {"hda": 0, "virtio": 1}.get(self.vm.audio.model, 0),
             self._on_audio_model,
             subtitle=_("Intel HDA works out of the box on Linux, Windows and FreeBSD"),
+            default=0,
         )
         self._audio_mic_row = self.switch(
             audio,

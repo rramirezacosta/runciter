@@ -508,6 +508,30 @@ async def test_usb_hotplug_commands(store: Store) -> None:
 
 
 @pytest.mark.asyncio
+async def test_balloon_command(store: Store) -> None:
+    from runciter.core.events import EventBus
+    from runciter.core.instance import VmInstance
+
+    class FakeQmp:
+        connected = True
+
+        def __init__(self) -> None:
+            self.calls: list[tuple[str, object]] = []
+
+        async def execute(self, command, arguments=None, *, timeout=30.0):
+            self.calls.append((command, arguments))
+            return {}
+
+    vm = presets.build_vm("Balloon", preset_id="generic")
+    instance = VmInstance(vm, store, EventBus())
+    qmp = FakeQmp()
+    instance.qmp = qmp  # type: ignore[assignment]
+
+    await instance.set_balloon(2048)
+    assert qmp.calls == [("balloon", {"value": 2048 * 1024 * 1024})]
+
+
+@pytest.mark.asyncio
 async def test_guest_agent_channel_and_helpers(store: Store) -> None:
     vm = await prepare(store)
     manager = VmManager(store)

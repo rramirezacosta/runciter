@@ -121,6 +121,17 @@ def test_console_view_lifecycle_and_events(tmp_path) -> None:
     assert not view.hint_label.get_can_target()
     assert view.hint_revealer.get_halign() == Gtk.Align.CENTER
     assert view.hint_revealer.get_valign() == Gtk.Align.END
+    assert not view._clipboard_badge.get_visible()
+
+    # The fullscreen HUD reveals on demand and auto-hides again; it also
+    # carries a screenshot button.
+    view.set_fullscreen(True)
+    view._reveal_fs_hud()
+    assert view._fs_auto_source
+    assert view._fs_screenshot_btn.get_visible()
+    view._hide_fs_hud()
+    assert not view._fs_auto_source
+    view.set_fullscreen(False)
 
     # Ctrl+Alt+G releases the VM grab (libmks handles it) and then hands
     # keyboard focus to the toolbar so keyboard navigation keeps working.

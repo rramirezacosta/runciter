@@ -851,6 +851,16 @@ button.preset-card:checked .preset-specs {
   font-weight: 600;
 }
 
+.console-clipboard-badge {
+  background-color: $console_hint_bg;
+  color: $console_hint_fg;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.786em;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
 .console-fs-hud {
   background-color: $console_hint_bg;
   color: $console_hint_fg;
@@ -986,6 +996,14 @@ spinbutton:focus-visible {
 list.vm-list > row.vm-row:focus-visible {
   outline: 2px solid $accent;
   outline-offset: -2px;
+}
+
+/* Inline validation: Adw.EntryRow gains .error while a value is invalid. */
+entry.error,
+entry.error > text,
+row.error entry,
+row.error entry > text {
+  color: $danger;
 }
 
 button.action-button:focus-visible,

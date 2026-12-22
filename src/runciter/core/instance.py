@@ -1164,6 +1164,15 @@ class VmInstance:
 
     # -- USB hotplug -------------------------------------------------------
 
+    async def set_balloon(self, mb: int) -> None:
+        """Ask the guest's balloon driver to target `mb` megabytes."""
+        qmp = self._require_qmp()
+        try:
+            await qmp.execute("balloon", {"value": mb * 1024 * 1024}, timeout=10)
+        except QmpError as exc:
+            raise VmError(f"could not set memory balloon: {exc}") from exc
+        self.events.publish(LogLine(self.vm.id, f"memory balloon target {mb} MB"))
+
     async def usb_attach(self, device: UsbDeviceConfig) -> None:
         """Hot-plug a host USB device into the running VM."""
         qmp = self._require_qmp()

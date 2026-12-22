@@ -64,6 +64,8 @@ class MainWindow(Adw.ApplicationWindow):
         self._popout_consoles: dict[str, ConsoleWindow] = {}
         self._mode = "empty"
         self._fullscreen_prev_sidebar = True
+        self._skip_fullscreen_remember = False
+        self._skip_sidebar_remember = False
         self._any_running = False
         self._filter_needle: str | None = None
         self.selected_id: str | None = None
@@ -498,7 +500,11 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _set_mode(self, mode: str) -> None:
         if mode != "console" and self.is_fullscreen():
-            self._set_console_fullscreen(False)
+            # Leaving the console is not the user exiting fullscreen: keep
+            # the per-VM memory so reopening the console restores it.
+            self._skip_fullscreen_remember = True
+            self._set_console_fullscreen(False, remember=False)
+            self._skip_fullscreen_remember = False
         self._mode = mode
         self.content_stack.set_visible_child_name(mode)
         self._header_end_stack.set_visible_child_name(
@@ -521,9 +527,10 @@ class MainWindow(Adw.ApplicationWindow):
     def _on_sidebar_toggled(self, *_args) -> None:
         self._sync_empty_header_title()
         # Fullscreen temporarily hides the sidebar; don't persist that.
-        if not self.is_fullscreen():
-            self.app.settings["sidebar_visible"] = self.split.get_show_sidebar()
-            self.app.store.save_settings(self.app.settings)
+        if self._skip_sidebar_remember or self.is_fullscreen():
+            return
+        self.app.settings["sidebar_visible"] = self.split.get_show_sidebar()
+        self.app.store.save_settings(self.app.settings)
 
     def _sync_console_controls(self, view: ConsoleView) -> None:
         self._console_controls.sync(view)
@@ -549,12 +556,26 @@ class MainWindow(Adw.ApplicationWindow):
         is_fs = self.is_fullscreen()
         if self._mode == "console" or not is_fs:
             self._apply_fullscreen_chrome(is_fs)
+        # The compositor can exit fullscreen on its own; remember that too.
+        # Leaving console mode passes remember=False, and by then _mode is
+        # no longer "console" when this handler runs.
+        if (
+            self._mode == "console"
+            and self.selected_id is not None
+            and not self._skip_fullscreen_remember
+        ):
+            self.app.remember_console_fullscreen(self.selected_id, is_fs)
 
-    def _set_console_fullscreen(self, entering: bool) -> None:
+    def _set_console_fullscreen(self, entering: bool, *, remember: bool = True) -> None:
+        vm_id = self.selected_id
         if entering:
             self._fullscreen_prev_sidebar = self.split.get_show_sidebar()
-            self._apply_fullscreen_chrome(True)
+            # Enter fullscreen first: _on_sidebar_toggled must see it, or the
+            # temporary sidebar hiding would be persisted as a user choice.
             self.fullscreen()
+            self._skip_sidebar_remember = True
+            self._apply_fullscreen_chrome(True)
+            self._skip_sidebar_remember = False
             view = self._active_console_view()
             if view is not None:
                 view.show_hint(
@@ -564,7 +585,14 @@ class MainWindow(Adw.ApplicationWindow):
         else:
             self.set_focus(None)
             self.unfullscreen()
+            self._skip_sidebar_remember = True
             self._apply_fullscreen_chrome(False)
+            self._skip_sidebar_remember = False
+        if remember and vm_id is not None:
+            self.app.remember_console_fullscreen(vm_id, entering)
+
+    def _console_fullscreen_ids(self) -> set[str]:
+        return self.app.console_fullscreen_ids()
 
     def _minimize_from_console(self) -> None:
         self.set_focus(None)
@@ -766,6 +794,8 @@ class MainWindow(Adw.ApplicationWindow):
         self._set_mode("console")
         self._sync_console_controls(view)
         view.focus_display()
+        if vm_id in self._console_fullscreen_ids() and not self.is_fullscreen():
+            self._set_console_fullscreen(True, remember=False)
 
     def _on_console_view_state(self, vm_id: str, state_label: str, paused: bool) -> None:
         if self._mode == "console" and self.selected_id == vm_id:

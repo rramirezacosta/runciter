@@ -86,6 +86,16 @@ class ConsoleWindow(Adw.ApplicationWindow):
         key.connect("key-pressed", self._on_key_pressed)
         self.add_controller(key)
         self.connect("notify::fullscreened", self._on_fullscreened_changed)
+        self._restore_pending = True
+        self.connect("map", self._on_first_map)
+
+    def _on_first_map(self, *_args) -> None:
+        """Restore the per-VM fullscreen mode the first time the window maps."""
+        if not self._restore_pending:
+            return
+        self._restore_pending = False
+        if self.vm.id in self.app.console_fullscreen_ids() and not self.is_fullscreen():
+            self._set_fullscreen(True, remember=False)
 
     def _on_state_changed(self, state_label: str, paused: bool) -> None:
         self.title_widget.set_subtitle(state_label)
@@ -105,9 +115,12 @@ class ConsoleWindow(Adw.ApplicationWindow):
         self.view.set_fullscreen(entering)
 
     def _on_fullscreened_changed(self, *_args) -> None:
-        self._apply_fullscreen_chrome(self.is_fullscreen())
+        is_fs = self.is_fullscreen()
+        self._apply_fullscreen_chrome(is_fs)
+        if not self._restore_pending and is_fs != (self.vm.id in self.app.console_fullscreen_ids()):
+            self.app.remember_console_fullscreen(self.vm.id, is_fs)
 
-    def _set_fullscreen(self, entering: bool) -> None:
+    def _set_fullscreen(self, entering: bool, *, remember: bool = True) -> None:
         if entering:
             self._apply_fullscreen_chrome(True)
             self.fullscreen()
@@ -119,6 +132,8 @@ class ConsoleWindow(Adw.ApplicationWindow):
             self.set_focus(None)
             self.unfullscreen()
             self._apply_fullscreen_chrome(False)
+        if remember:
+            self.app.remember_console_fullscreen(self.vm.id, entering)
 
     def _minimize_window(self) -> None:
         self.set_focus(None)

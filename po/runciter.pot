@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: runciter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 10:17-0700\n"
+"POT-Creation-Date: 2026-12-22 10:33-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,116 +18,132 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: src/runciter/app.py:156
+#: src/runciter/app.py:174
 msgid "Show Runciter"
 msgstr ""
 
-#: src/runciter/app.py:167
+#: src/runciter/app.py:185
 msgid "Stop All VMs"
 msgstr ""
 
-#: src/runciter/app.py:169 src/runciter/ui/main_window.py:127
+#: src/runciter/app.py:187 src/runciter/ui/main_window.py:129
 msgid "Quit"
 msgstr ""
 
-#: src/runciter/app.py:201
+#: src/runciter/app.py:219
 #, python-brace-format
 msgid "{} stopped"
 msgstr ""
 
-#: src/runciter/app.py:205
+#: src/runciter/app.py:223
 #, python-brace-format
 msgid "{} error"
 msgstr ""
 
-#: src/runciter/app.py:245
+#: src/runciter/app.py:263
 msgid "Run and manage virtual machines with QEMU and GTK4."
 msgstr ""
 
-#: src/runciter/app.py:267
+#: src/runciter/app.py:285
 msgid "Release keyboard and pointer grab"
 msgstr ""
 
-#: src/runciter/app.py:268
+#: src/runciter/app.py:286
 msgid "Move focus between console and toolbar"
 msgstr ""
 
-#: src/runciter/app.py:269 src/runciter/app.py:270
+#: src/runciter/app.py:287 src/runciter/app.py:288
 msgid "Toggle fullscreen console"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:92
+#: src/runciter/ui/console_view.py:101
 msgid "Send key combination"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:220
+#: src/runciter/ui/console_view.py:232
 #, python-brace-format
 msgid "libmks could not be loaded ({}). Install libmks or use the Flatpak."
 msgstr ""
 
-#: src/runciter/ui/console_view.py:524
+#: src/runciter/ui/console_view.py:280
+msgid "Clipboard shared with guest"
+msgstr ""
+
+#: src/runciter/ui/console_view.py:280
+msgid "Clipboard sharing off"
+msgstr ""
+
+#: src/runciter/ui/console_view.py:474
+msgid "Clipboard shared"
+msgstr ""
+
+#: src/runciter/ui/console_view.py:566
 msgid "Exit Fullscreen"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:526
+#: src/runciter/ui/console_view.py:568
 msgid "Exit fullscreen (F11 or Ctrl+Alt+F)"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:539
+#: src/runciter/ui/console_view.py:580
+msgid "Save guest screenshot"
+msgstr ""
+
+#: src/runciter/ui/console_view.py:592
 msgid "Minimize to host desktop"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:731
+#: src/runciter/ui/console_view.py:800
 msgid "No console frame available to capture"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:748
+#: src/runciter/ui/console_view.py:817
 #, python-brace-format
 msgid "Could not save screenshot: {}"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:763
+#: src/runciter/ui/console_view.py:832
 #, python-brace-format
 msgid "Screenshot saved to {} (also copied)"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:767
+#: src/runciter/ui/console_view.py:836
 #, python-brace-format
 msgid "Screenshot saved to {}"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:784
+#: src/runciter/ui/console_view.py:853
 msgid "Paused"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:855 src/runciter/ui/wizard.py:1185
+#: src/runciter/ui/console_view.py:924 src/runciter/ui/wizard.py:1246
 #, python-format
 msgid "Downloading VirtIO drivers… %d%%"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:857 src/runciter/ui/wizard.py:1187
+#: src/runciter/ui/console_view.py:926 src/runciter/ui/wizard.py:1248
 #, python-format
 msgid "Downloading VirtIO drivers… %s"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:861 src/runciter/ui/wizard.py:1177
+#: src/runciter/ui/console_view.py:930 src/runciter/ui/wizard.py:1238
 msgid "Downloading VirtIO drivers…"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:870
+#: src/runciter/ui/console_view.py:939
 msgid "VirtIO drivers CD inserted — run virtio-win-guest-tools.exe in Windows"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:874
+#: src/runciter/ui/console_view.py:943
 #, python-format
 msgid "Could not insert VirtIO drivers: %s"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:886
+#: src/runciter/ui/console_view.py:955
 msgid "VirtIO drivers CD ejected"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:888
+#: src/runciter/ui/console_view.py:957
 #, python-format
 msgid "Could not eject VirtIO drivers CD: %s"
 msgstr ""
@@ -141,7 +157,7 @@ msgstr ""
 msgid "Console"
 msgstr ""
 
-#: src/runciter/ui/console_window.py:115 src/runciter/ui/main_window.py:561
+#: src/runciter/ui/console_window.py:128 src/runciter/ui/main_window.py:582
 msgid "Fullscreen — move pointer to top edge or press F11 / Ctrl+Alt+F to exit"
 msgstr ""
 
@@ -150,7 +166,7 @@ msgid ""
 "Unattended install media is attached. Remove it once Windows setup finishes."
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:148 src/runciter/ui/settings_pages.py:1623
+#: src/runciter/ui/detail_pane.py:148 src/runciter/ui/settings_pages.py:1698
 msgid "Remove"
 msgstr ""
 
@@ -201,11 +217,11 @@ msgstr ""
 msgid "Hardware"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:743 src/runciter/ui/wizard.py:868
+#: src/runciter/ui/detail_pane.py:743 src/runciter/ui/wizard.py:929
 msgid "folder"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:743 src/runciter/ui/wizard.py:868
+#: src/runciter/ui/detail_pane.py:743 src/runciter/ui/wizard.py:929
 msgid "folders"
 msgstr ""
 
@@ -218,7 +234,7 @@ msgstr ""
 msgid "Notes"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:780 src/runciter/ui/settings_pages.py:559
+#: src/runciter/ui/detail_pane.py:780 src/runciter/ui/settings_pages.py:634
 msgid "Cancel"
 msgstr ""
 
@@ -312,7 +328,7 @@ msgstr ""
 msgid "Restored “{}”"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:1019 src/runciter/ui/settings_pages.py:2135
+#: src/runciter/ui/detail_pane.py:1019 src/runciter/ui/settings_pages.py:2214
 #, python-brace-format
 msgid "Restore failed: {}"
 msgstr ""
@@ -331,7 +347,7 @@ msgstr ""
 msgid "Deleted “{}”"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:1047 src/runciter/ui/settings_pages.py:2166
+#: src/runciter/ui/detail_pane.py:1047 src/runciter/ui/settings_pages.py:2245
 #, python-brace-format
 msgid "Delete failed: {}"
 msgstr ""
@@ -340,254 +356,254 @@ msgstr ""
 msgid "Removed unattended install media"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:72 src/runciter/ui/main_window.py:113
-#: src/runciter/ui/main_window.py:996
+#: src/runciter/ui/main_window.py:74 src/runciter/ui/main_window.py:115
+#: src/runciter/ui/main_window.py:1026
 msgid "Runciter"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:121
+#: src/runciter/ui/main_window.py:123
 msgid "Main menu"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:123 src/runciter/ui/main_window.py:190
+#: src/runciter/ui/main_window.py:125 src/runciter/ui/main_window.py:192
 #: src/runciter/ui/wizard.py:378
 msgid "New VM"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:124 src/runciter/ui/preferences_dialog.py:40
+#: src/runciter/ui/main_window.py:126 src/runciter/ui/preferences_dialog.py:40
 msgid "Preferences"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:125
+#: src/runciter/ui/main_window.py:127
 msgid "Keyboard Shortcuts"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:126
+#: src/runciter/ui/main_window.py:128
 msgid "About Runciter"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:145
+#: src/runciter/ui/main_window.py:147
 msgid "Search VMs"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:158
+#: src/runciter/ui/main_window.py:160
 msgid "VIRTUAL MACHINES"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:174
+#: src/runciter/ui/main_window.py:176
 msgid "No matching VMs"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:230
+#: src/runciter/ui/main_window.py:232
 msgid "Edit"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:331
+#: src/runciter/ui/main_window.py:333
 msgid "Resume the VM from disk, or discard its saved state"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:336 src/runciter/ui/wizard.py:1150
+#: src/runciter/ui/main_window.py:338 src/runciter/ui/wizard.py:1211
 #, python-brace-format
 msgid "Could not start {}: {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:347
+#: src/runciter/ui/main_window.py:349
 #, python-brace-format
 msgid "Could not stop {}: {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:356
+#: src/runciter/ui/main_window.py:358
 #, python-brace-format
 msgid "Force stop “{}”?"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:359
+#: src/runciter/ui/main_window.py:361
 msgid ""
 "This terminates QEMU immediately, like pulling the power cord. Unsaved data "
 "in the guest may be lost."
 msgstr ""
 
-#: src/runciter/ui/main_window.py:375
+#: src/runciter/ui/main_window.py:377
 #, python-brace-format
 msgid "Could not force stop {}: {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:389
+#: src/runciter/ui/main_window.py:391
 #, python-brace-format
 msgid "Could not pause {}: {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:400 src/runciter/ui/main_window.py:458
+#: src/runciter/ui/main_window.py:402 src/runciter/ui/main_window.py:460
 #, python-brace-format
 msgid "Could not resume {}: {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:421
+#: src/runciter/ui/main_window.py:423
 msgid "Hibernate needs a running VM"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:424
+#: src/runciter/ui/main_window.py:426
 msgid "Hibernate needs 3D acceleration off; restart the VM with GL off"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:427
+#: src/runciter/ui/main_window.py:429
 #, python-brace-format
 msgid "Hibernate “{}”?"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:429
+#: src/runciter/ui/main_window.py:431
 msgid ""
 "The VM will be paused, its memory written to disk, and QEMU will exit. The "
 "saved state contains guest memory, so protect it like a disk image."
 msgstr ""
 
-#: src/runciter/ui/main_window.py:444
+#: src/runciter/ui/main_window.py:446
 #, python-brace-format
 msgid "Could not hibernate {}: {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:467
+#: src/runciter/ui/main_window.py:469
 #, python-brace-format
 msgid "Discard the saved state of “{}”?"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:468
+#: src/runciter/ui/main_window.py:470
 msgid "The VM will boot normally afterwards. This cannot be undone."
 msgstr ""
 
-#: src/runciter/ui/main_window.py:481
+#: src/runciter/ui/main_window.py:483
 #, python-brace-format
 msgid "Could not discard the saved state: {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:625 src/runciter/ui/main_window.py:1110
+#: src/runciter/ui/main_window.py:653 src/runciter/ui/main_window.py:1140
 msgid "Overview"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:717
+#: src/runciter/ui/main_window.py:745
 msgid "Resume the VM from disk to open its console"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:720
+#: src/runciter/ui/main_window.py:748
 msgid "Run the VM to open its console"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:732
+#: src/runciter/ui/main_window.py:760
 #, python-brace-format
 msgid "Using QEMU's native {} window ({})"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:791
+#: src/runciter/ui/main_window.py:821
 msgid "Stop the VM before deleting it"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:799
+#: src/runciter/ui/main_window.py:829
 #, python-brace-format
 msgid ""
 "External disk images:\n"
 "{}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:800
+#: src/runciter/ui/main_window.py:830
 #, python-brace-format
 msgid "Delete “{}”?"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:805
+#: src/runciter/ui/main_window.py:835
 #, python-brace-format
 msgid "Also delete the external disk image"
 msgid_plural "Also delete {} external disk images"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/runciter/ui/main_window.py:828
+#: src/runciter/ui/main_window.py:858
 #, python-brace-format
 msgid "Deleted {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:838
+#: src/runciter/ui/main_window.py:868
 msgid "Shut down the VM to create a snapshot"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:841
+#: src/runciter/ui/main_window.py:871
 msgid "Restore or discard the saved state before creating a snapshot"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:845
+#: src/runciter/ui/main_window.py:875
 msgid "New snapshot"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:845
+#: src/runciter/ui/main_window.py:875
 msgid "Name for this snapshot:"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:847
+#: src/runciter/ui/main_window.py:877
 msgid "e.g. Before upgrade"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:864 src/runciter/ui/settings_pages.py:2120
+#: src/runciter/ui/main_window.py:894 src/runciter/ui/settings_pages.py:2199
 #, python-brace-format
 msgid "Snapshot failed: {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:872
+#: src/runciter/ui/main_window.py:902
 msgid "Snapshot created"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:887
+#: src/runciter/ui/main_window.py:917
 #, python-brace-format
 msgid "VM folder: {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:902
+#: src/runciter/ui/main_window.py:932
 #, python-brace-format
 msgid "Could not restore running VMs: {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:913
+#: src/runciter/ui/main_window.py:943
 #, python-brace-format
 msgid "Re-attached to {} running VM"
 msgid_plural "Re-attached to {} running VMs"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/runciter/ui/main_window.py:997
+#: src/runciter/ui/main_window.py:1027
 msgid "No virtual machines"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:1018
+#: src/runciter/ui/main_window.py:1048
 msgid "RUNNING"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:1018 src/runciter/ui/main_window.py:1021
+#: src/runciter/ui/main_window.py:1048 src/runciter/ui/main_window.py:1051
 msgid "STOPPED"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:1028
+#: src/runciter/ui/main_window.py:1058
 #, python-brace-format
 msgid "No VMs match “{}”"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:1030
+#: src/runciter/ui/main_window.py:1060
 msgid "No VMs yet"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:1115
+#: src/runciter/ui/main_window.py:1145
 msgid "Select a VM first"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:1140
+#: src/runciter/ui/main_window.py:1170
 msgid "Stop running VMs?"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:1142
+#: src/runciter/ui/main_window.py:1172
 #, python-brace-format
 msgid "{} VM is running. Quitting shuts it down gracefully."
 msgid_plural "{} VMs are running. Quitting shuts them down gracefully."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/runciter/ui/main_window.py:1185
+#: src/runciter/ui/main_window.py:1215
 msgid "Copy details"
 msgstr ""
 
@@ -626,7 +642,7 @@ msgstr ""
 msgid "Color scheme"
 msgstr ""
 
-#: src/runciter/ui/preferences_dialog.py:54 src/runciter/ui/wizard.py:427
+#: src/runciter/ui/preferences_dialog.py:54 src/runciter/ui/wizard.py:441
 msgid "Storage"
 msgstr ""
 
@@ -642,602 +658,629 @@ msgstr ""
 msgid "Choose default disk image folder"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:76
+#: src/runciter/ui/settings_pages.py:81
 msgid "Restore or discard the saved state to edit these settings"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:78
+#: src/runciter/ui/settings_pages.py:83
 msgid "Shut down the VM to edit these settings"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:80
+#: src/runciter/ui/settings_pages.py:85
 msgid "Changes are saved instantly; some apply on the next start"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:259 src/runciter/ui/settings_pages.py:301
-#: src/runciter/ui/settings_pages.py:314 src/runciter/ui/settings_pages.py:352
+#: src/runciter/ui/settings_pages.py:133 src/runciter/ui/settings_pages.py:134
+msgid "Reset to default"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:298
+msgid "Name must not be empty"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:310 src/runciter/ui/settings_pages.py:352
+#: src/runciter/ui/settings_pages.py:365 src/runciter/ui/settings_pages.py:403
 #, python-brace-format
 msgid "Selected: {}"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:316 src/runciter/ui/settings_pages.py:352
+#: src/runciter/ui/settings_pages.py:367 src/runciter/ui/settings_pages.py:403
 msgid "Selected: None"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:327
+#: src/runciter/ui/settings_pages.py:378
 msgid "No color tag"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:367
+#: src/runciter/ui/settings_pages.py:418
 msgid "Copy VM ID"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:514
+#: src/runciter/ui/settings_pages.py:494
+msgid "Applies to the running guest via the memory balloon"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:574
+#, python-brace-format
+msgid "Guest memory target: {} MB"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:576
+#, python-brace-format
+msgid "Could not change guest memory: {}"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:589
 msgid "Remove this USB device"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:520
+#: src/runciter/ui/settings_pages.py:595
 msgid "Add USB device…"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:521
+#: src/runciter/ui/settings_pages.py:596
 msgid "Pass a host USB device through (needs /dev/bus/usb access)"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:545
+#: src/runciter/ui/settings_pages.py:620
 msgid "No new USB devices found"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:548
+#: src/runciter/ui/settings_pages.py:623
 msgid "Add USB device"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:549
+#: src/runciter/ui/settings_pages.py:624
 msgid "Choose a host USB device to pass through to this VM:"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:560
+#: src/runciter/ui/settings_pages.py:635
 msgid "Add"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:616
+#: src/runciter/ui/settings_pages.py:691
 msgid "USB device attached"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:616
+#: src/runciter/ui/settings_pages.py:691
 msgid "USB device detached"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:621
+#: src/runciter/ui/settings_pages.py:696
 #, python-format
 msgid "USB operation failed: %s"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:691
+#: src/runciter/ui/settings_pages.py:766
 msgid "Attach an existing qcow2 or raw disk image"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:694
+#: src/runciter/ui/settings_pages.py:769
 msgid "Create a new disk"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:702
+#: src/runciter/ui/settings_pages.py:777
 msgid "Trim disks"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:703
+#: src/runciter/ui/settings_pages.py:778
 msgid "Ask the guest agent to discard unused blocks (fstrim)"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:705
+#: src/runciter/ui/settings_pages.py:780
 msgid "Trim"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:739
+#: src/runciter/ui/settings_pages.py:814
 #, python-brace-format
 msgid "{} bus"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:740
+#: src/runciter/ui/settings_pages.py:815
 #, python-brace-format
 msgid "boot index {} · {} · {}"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:757
+#: src/runciter/ui/settings_pages.py:832
 #, python-brace-format
 msgid "{} cache"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:794
+#: src/runciter/ui/settings_pages.py:869
 msgid "Disks trimmed"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:794
+#: src/runciter/ui/settings_pages.py:869
 msgid "Guest agent unavailable; nothing trimmed"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:799
+#: src/runciter/ui/settings_pages.py:874
 #, python-format
 msgid "Trim failed: %s"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:807
+#: src/runciter/ui/settings_pages.py:882
 msgid "Encrypted disks cannot be exported yet"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:810
+#: src/runciter/ui/settings_pages.py:885
 msgid "Export disk image"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:835
+#: src/runciter/ui/settings_pages.py:910
 #, python-format
 msgid "Exporting %s…"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:838
+#: src/runciter/ui/settings_pages.py:913
 #, python-format
 msgid "Exported to %s"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:839
+#: src/runciter/ui/settings_pages.py:914
 #, python-format
 msgid "Export failed: %s"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:891
+#: src/runciter/ui/settings_pages.py:966
 msgid "Measuring…"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:895
+#: src/runciter/ui/settings_pages.py:970
 msgid "Move disk to another folder"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:901
+#: src/runciter/ui/settings_pages.py:976
 msgid "Grow this disk"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:907
+#: src/runciter/ui/settings_pages.py:982
 msgid "Export this disk to another file"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:914
+#: src/runciter/ui/settings_pages.py:989
 msgid "Compact disk to reclaim unused space"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:921
+#: src/runciter/ui/settings_pages.py:996
 msgid "Remove this disk"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:982
+#: src/runciter/ui/settings_pages.py:1057
 #, python-brace-format
 msgid "Disk missing (drive unmounted?) · {}"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:995
+#: src/runciter/ui/settings_pages.py:1070
 msgid "Add disk"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:995
+#: src/runciter/ui/settings_pages.py:1070
 msgid "Create a new qcow2 disk image:"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:998 src/runciter/ui/settings_pages.py:1231
+#: src/runciter/ui/settings_pages.py:1073
+#: src/runciter/ui/settings_pages.py:1306
 msgid "Size (GB)"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1002 src/runciter/ui/wizard.py:451
+#: src/runciter/ui/settings_pages.py:1077 src/runciter/ui/wizard.py:465
 msgid "Encrypt disk (LUKS)"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1003 src/runciter/ui/wizard.py:452
+#: src/runciter/ui/settings_pages.py:1078 src/runciter/ui/wizard.py:466
 msgid "The key is stored in the VM folder with 0600 permissions"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1007
+#: src/runciter/ui/settings_pages.py:1082
 msgid "Location"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1018
+#: src/runciter/ui/settings_pages.py:1093
 msgid "Choose disk folder"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1077 src/runciter/ui/wizard.py:1141
+#: src/runciter/ui/settings_pages.py:1152 src/runciter/ui/wizard.py:1202
 #, python-brace-format
 msgid "Created {}"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1081
+#: src/runciter/ui/settings_pages.py:1156
 #, python-brace-format
 msgid "Could not create the disk: {}"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1094
+#: src/runciter/ui/settings_pages.py:1169
 msgid "Attach an existing disk image"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1128
+#: src/runciter/ui/settings_pages.py:1203
 #, python-brace-format
 msgid "Attached {} ({})"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1140
+#: src/runciter/ui/settings_pages.py:1215
 #, python-brace-format
 msgid "Move {} to folder"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1149
+#: src/runciter/ui/settings_pages.py:1224
 #, python-brace-format
 msgid "Could not choose folder: {}"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1174
+#: src/runciter/ui/settings_pages.py:1249
 #, python-brace-format
 msgid "Moving {}…"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1209
+#: src/runciter/ui/settings_pages.py:1284
 #, python-brace-format
 msgid "Moved {} to {}"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1214
+#: src/runciter/ui/settings_pages.py:1289
 #, python-brace-format
 msgid "Move failed: {}"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1229
+#: src/runciter/ui/settings_pages.py:1304
 msgid "Grow disk"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1229
+#: src/runciter/ui/settings_pages.py:1304
 msgid "New virtual size (GB):"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1250
+#: src/runciter/ui/settings_pages.py:1325
 #, python-brace-format
 msgid "{} is now {} GB"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1254
+#: src/runciter/ui/settings_pages.py:1329
 #, python-brace-format
 msgid "Could not grow the disk: {}"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1264
+#: src/runciter/ui/settings_pages.py:1339
 msgid "Encrypted disks cannot be compacted yet"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1277
+#: src/runciter/ui/settings_pages.py:1352
 #, python-brace-format
 msgid "Not enough free space to compact {} (need ~{})"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1284
+#: src/runciter/ui/settings_pages.py:1359
 #, python-brace-format
 msgid "Compact {}?"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1286
+#: src/runciter/ui/settings_pages.py:1361
 msgid ""
 "Rewrites the qcow2 image to reclaim unused space. Requires temporary free "
 "space equal to the current file size and is not supported while internal "
 "snapshots exist."
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1306
+#: src/runciter/ui/settings_pages.py:1381
 #, python-brace-format
 msgid "Compacting {}…"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1340
+#: src/runciter/ui/settings_pages.py:1415
 #, python-brace-format
 msgid "Compacted {} (saved {})"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1343
+#: src/runciter/ui/settings_pages.py:1418
 #, python-brace-format
 msgid "{} is already compact"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1351
+#: src/runciter/ui/settings_pages.py:1426
 #, python-brace-format
 msgid "Compact failed: {}"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1368
+#: src/runciter/ui/settings_pages.py:1443
 #, python-brace-format
 msgid "Remove {}?"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1371
+#: src/runciter/ui/settings_pages.py:1446
 msgid "Also delete disk image file from disk"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1425
+#: src/runciter/ui/settings_pages.py:1500
 msgid "No installer attached"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1426
+#: src/runciter/ui/settings_pages.py:1501
 msgid "Attach an ISO to boot from it"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1437
-#: src/runciter/ui/settings_pages.py:1445 src/runciter/ui/wizard.py:856
+#: src/runciter/ui/settings_pages.py:1512
+#: src/runciter/ui/settings_pages.py:1520 src/runciter/ui/wizard.py:917
 msgid "VirtIO drivers ISO"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1447
+#: src/runciter/ui/settings_pages.py:1522
 msgid "Cached virtio-win.iso ready for Windows guests"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1450
+#: src/runciter/ui/settings_pages.py:1525
 msgid "Download virtio-win.iso from Fedora for Windows guests"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1468
+#: src/runciter/ui/settings_pages.py:1543
 msgid "Downloading…"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1473
+#: src/runciter/ui/settings_pages.py:1548
 #, python-format
 msgid "Downloading… %d%%"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1475
+#: src/runciter/ui/settings_pages.py:1550
 #, python-format
 msgid "Downloading… %s"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1484
+#: src/runciter/ui/settings_pages.py:1559
 #, python-brace-format
 msgid "Could not download VirtIO drivers: {}"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1499 src/runciter/ui/wizard.py:743
+#: src/runciter/ui/settings_pages.py:1574 src/runciter/ui/wizard.py:804
 msgid "Choose an installer ISO"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1545 src/runciter/ui/wizard.py:1013
+#: src/runciter/ui/settings_pages.py:1620 src/runciter/ui/wizard.py:1074
 msgid "virtiofsd is not installed"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1547
+#: src/runciter/ui/settings_pages.py:1622
 msgid ""
 "Install virtiofsd (or set RUNCITER_VIRTIOFSD) to share folders with guests."
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1553 src/runciter/ui/wizard.py:471
-#: src/runciter/ui/wizard.py:508
+#: src/runciter/ui/settings_pages.py:1628 src/runciter/ui/wizard.py:485
+#: src/runciter/ui/wizard.py:522
 msgid "Shared folders"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1555
+#: src/runciter/ui/settings_pages.py:1630
 msgid "Expose host directories to the guest using virtiofs (no root required)."
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1557 src/runciter/ui/wizard.py:474
+#: src/runciter/ui/settings_pages.py:1632 src/runciter/ui/wizard.py:488
 msgid "Add Folder…"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1564
+#: src/runciter/ui/settings_pages.py:1639
 msgid "Mounting in guest"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1580 src/runciter/ui/wizard.py:1022
+#: src/runciter/ui/settings_pages.py:1655 src/runciter/ui/wizard.py:1083
 msgid "No shared folders"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1581
+#: src/runciter/ui/settings_pages.py:1656
 msgid "Click Add Folder… to share a host directory with this VM."
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1592
-#: src/runciter/ui/settings_pages.py:1614 src/runciter/ui/wizard.py:1034
+#: src/runciter/ui/settings_pages.py:1667
+#: src/runciter/ui/settings_pages.py:1689 src/runciter/ui/wizard.py:1095
 msgid "Read-only"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1592
+#: src/runciter/ui/settings_pages.py:1667
 msgid "Read & write"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1594
+#: src/runciter/ui/settings_pages.py:1669
 msgid "folder missing"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1601
+#: src/runciter/ui/settings_pages.py:1676
 msgid "Enable or disable this shared folder"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1606
+#: src/runciter/ui/settings_pages.py:1681
 msgid "Mount tag"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1615
+#: src/runciter/ui/settings_pages.py:1690
 msgid "Prevent the guest from modifying files in this folder"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1622 src/runciter/ui/wizard.py:1048
+#: src/runciter/ui/settings_pages.py:1697 src/runciter/ui/wizard.py:1109
 msgid "Remove shared folder"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1639
+#: src/runciter/ui/settings_pages.py:1714
 #, python-brace-format
 msgid "Linux · {}"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1646
+#: src/runciter/ui/settings_pages.py:1721
 msgid "Copy mount command"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1655
+#: src/runciter/ui/settings_pages.py:1730
 msgid "Windows guests"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1657
+#: src/runciter/ui/settings_pages.py:1732
 msgid ""
 "Install WinFsp and the VirtIO-FS driver from virtio-win.iso (Drives tab), "
 "then start the VirtIO-FS Service."
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1672
+#: src/runciter/ui/settings_pages.py:1747
 msgid "Copied mount command"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1719 src/runciter/ui/wizard.py:993
+#: src/runciter/ui/settings_pages.py:1794 src/runciter/ui/wizard.py:1054
 msgid "Choose a folder to share"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1754
+#: src/runciter/ui/settings_pages.py:1832
 msgid "Bridge interface (e.g. virbr0)"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1759
+#: src/runciter/ui/settings_pages.py:1838
+msgid "Bridge mode needs a bridge interface"
+msgstr ""
+
+#: src/runciter/ui/settings_pages.py:1844
 msgid "MAC address"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1761
+#: src/runciter/ui/settings_pages.py:1846
 msgid "Copy MAC address"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1764
+#: src/runciter/ui/settings_pages.py:1849
 msgid "Generate a new MAC address"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1787
+#: src/runciter/ui/settings_pages.py:1872
 msgid "Add a port forward"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1851
+#: src/runciter/ui/settings_pages.py:1926
 #, python-brace-format
 msgid "127.0.0.1:{} forwards to guest port {}"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1856
+#: src/runciter/ui/settings_pages.py:1931
 msgid "Remove this forward"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1867
+#: src/runciter/ui/settings_pages.py:1942
 msgid "Add port forward"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1870
+#: src/runciter/ui/settings_pages.py:1945
 msgid "Protocol"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1873
+#: src/runciter/ui/settings_pages.py:1948
 msgid "Host port"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1876
+#: src/runciter/ui/settings_pages.py:1951
 msgid "Guest port"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1967
+#: src/runciter/ui/settings_pages.py:2045
 msgid "Resolution presets"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1975
+#: src/runciter/ui/settings_pages.py:2053
 msgid "Enable audio"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1976
+#: src/runciter/ui/settings_pages.py:2054
 msgid "Route guest sound output to the host audio server"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1982
+#: src/runciter/ui/settings_pages.py:2060
 msgid "Audio device"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1983
+#: src/runciter/ui/settings_pages.py:2061
 msgid "Intel HDA (recommended)"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1983
+#: src/runciter/ui/settings_pages.py:2061
 msgid "VirtIO Sound"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1986
+#: src/runciter/ui/settings_pages.py:2064
 msgid "Intel HDA works out of the box on Linux, Windows and FreeBSD"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1990
+#: src/runciter/ui/settings_pages.py:2069
 msgid "Microphone input"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1991
+#: src/runciter/ui/settings_pages.py:2070
 msgid "Allow guest access to the host microphone (Intel HDA duplex)"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:2004
+#: src/runciter/ui/settings_pages.py:2083
 msgid "PipeWire"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:2005
+#: src/runciter/ui/settings_pages.py:2084
 msgid "PulseAudio"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:2006
+#: src/runciter/ui/settings_pages.py:2085
 msgid "Unavailable (no host audio backend)"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:2009
+#: src/runciter/ui/settings_pages.py:2088
 msgid "Host audio backend"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:2043
+#: src/runciter/ui/settings_pages.py:2122
 msgid "Snapshot name"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:2052
+#: src/runciter/ui/settings_pages.py:2131
 msgid "Refresh"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:2086
+#: src/runciter/ui/settings_pages.py:2165
 msgid "Restore this snapshot"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:2089
+#: src/runciter/ui/settings_pages.py:2168
 msgid "Delete this snapshot"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:2114
+#: src/runciter/ui/settings_pages.py:2193
 msgid "Created snapshot {!r}"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:2130
+#: src/runciter/ui/settings_pages.py:2209
 msgid "Restored snapshot {!r}"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:2143
+#: src/runciter/ui/settings_pages.py:2222
 msgid "Delete snapshot {!r}?"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:2162
+#: src/runciter/ui/settings_pages.py:2241
 msgid "Deleted snapshot {!r}"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:2178
+#: src/runciter/ui/settings_pages.py:2257
 msgid "qemu.log"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:2182
+#: src/runciter/ui/settings_pages.py:2261
 msgid "Copy the log to the clipboard"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:2185
+#: src/runciter/ui/settings_pages.py:2264
 msgid "Open the log folder"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:2211
+#: src/runciter/ui/settings_pages.py:2290
 #, python-brace-format
 msgid "QEMU log · {}"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:2232
+#: src/runciter/ui/settings_pages.py:2311
 msgid "Refresh log"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:2235
+#: src/runciter/ui/settings_pages.py:2314
 msgid "Copy log"
 msgstr ""
 
@@ -1373,33 +1416,38 @@ msgid "VM images (*.iso, *.img, *.qcow2, *.raw)"
 msgstr ""
 
 #: src/runciter/ui/widgets/console_controls.py:48
+#: src/runciter/ui/widgets/console_controls.py:145
 msgid "Share clipboard with guest"
 msgstr ""
 
 #: src/runciter/ui/widgets/console_controls.py:58
-#: src/runciter/ui/widgets/console_controls.py:134
+#: src/runciter/ui/widgets/console_controls.py:135
 msgid "Resize guest resolution to window"
 msgstr ""
 
-#: src/runciter/ui/widgets/console_controls.py:136
+#: src/runciter/ui/widgets/console_controls.py:137
 msgid "This guest can't follow window resizes"
 msgstr ""
 
-#: src/runciter/ui/widgets/console_controls.py:192
+#: src/runciter/ui/widgets/console_controls.py:143
+msgid "Clipboard shared with guest (click to stop)"
+msgstr ""
+
+#: src/runciter/ui/widgets/console_controls.py:203
 msgid ""
 "This guest can't follow window resizes while running. Set the console "
 "resolution in the VM settings and restart it."
 msgstr ""
 
-#: src/runciter/ui/widgets/console_controls.py:207
+#: src/runciter/ui/widgets/console_controls.py:218
 msgid "Guest media & VirtIO drivers"
 msgstr ""
 
-#: src/runciter/ui/widgets/console_controls.py:210
+#: src/runciter/ui/widgets/console_controls.py:221
 msgid "Insert VirtIO Drivers CD"
 msgstr ""
 
-#: src/runciter/ui/widgets/console_controls.py:211
+#: src/runciter/ui/widgets/console_controls.py:222
 msgid "Eject VirtIO Drivers CD"
 msgstr ""
 
@@ -1432,7 +1480,7 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:146 src/runciter/ui/wizard.py:815
+#: src/runciter/ui/wizard.py:146 src/runciter/ui/wizard.py:876
 msgid "Next"
 msgstr ""
 
@@ -1444,11 +1492,11 @@ msgstr ""
 msgid "Pick a template; you can fine-tune hardware on the next page."
 msgstr ""
 
-#: src/runciter/ui/wizard.py:276 src/runciter/ui/wizard.py:503
+#: src/runciter/ui/wizard.py:276 src/runciter/ui/wizard.py:517
 msgid "Installer"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:279 src/runciter/ui/wizard.py:854
+#: src/runciter/ui/wizard.py:279 src/runciter/ui/wizard.py:915
 msgid "No ISO selected"
 msgstr ""
 
@@ -1456,8 +1504,8 @@ msgstr ""
 msgid "Choose or drop an ISO/IMG file here, or install later."
 msgstr ""
 
-#: src/runciter/ui/wizard.py:296 src/runciter/ui/wizard.py:442
-#: src/runciter/ui/wizard.py:460
+#: src/runciter/ui/wizard.py:296 src/runciter/ui/wizard.py:456
+#: src/runciter/ui/wizard.py:474
 msgid "Choose…"
 msgstr ""
 
@@ -1473,7 +1521,7 @@ msgstr ""
 msgid "Attach VirtIO drivers ISO"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:315 src/runciter/ui/wizard.py:505
+#: src/runciter/ui/wizard.py:315 src/runciter/ui/wizard.py:519
 msgid "Unattended install"
 msgstr ""
 
@@ -1509,7 +1557,7 @@ msgstr ""
 msgid "You can change all of this later in the VM settings."
 msgstr ""
 
-#: src/runciter/ui/wizard.py:377 src/runciter/ui/wizard.py:495
+#: src/runciter/ui/wizard.py:377 src/runciter/ui/wizard.py:509
 msgid "Name"
 msgstr ""
 
@@ -1526,192 +1574,216 @@ msgstr ""
 msgid "Host has {} logical CPUs"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:402
+#: src/runciter/ui/wizard.py:403
 msgid "Memory (MB)"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:403
+#: src/runciter/ui/wizard.py:404
 #, python-brace-format
 msgid "Host has {:g} GB RAM"
 msgstr ""
 
 #: src/runciter/ui/wizard.py:412
+msgid "Hardware profile"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:413
+msgid "Quick presets sized for this host"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:415
+msgid "Custom"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:426
 #, python-brace-format
 msgid "{} GB"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:417
+#: src/runciter/ui/wizard.py:431
 msgid "Quick memory presets"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:422
+#: src/runciter/ui/wizard.py:436
 msgid "Disk size (GB)"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:429
+#: src/runciter/ui/wizard.py:443
 msgid "Use existing disk image"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:430
+#: src/runciter/ui/wizard.py:444
 msgid "Attach an existing qcow2 or raw image instead of creating one"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:437
+#: src/runciter/ui/wizard.py:451
 msgid "Disk location"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:438
+#: src/runciter/ui/wizard.py:452
 msgid "Default"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:457 src/runciter/ui/wizard.py:844
+#: src/runciter/ui/wizard.py:471 src/runciter/ui/wizard.py:905
 msgid "No disk image selected"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:458
+#: src/runciter/ui/wizard.py:472
 msgid "Choose an existing .qcow2, .raw, or .img file"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:472
+#: src/runciter/ui/wizard.py:486
 msgid "Optional host folders exposed to the guest via virtiofs."
 msgstr ""
 
-#: src/runciter/ui/wizard.py:490
+#: src/runciter/ui/wizard.py:504
 msgid "Summary"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:491
+#: src/runciter/ui/wizard.py:505
 msgid "Review and create the VM."
 msgstr ""
 
-#: src/runciter/ui/wizard.py:497
+#: src/runciter/ui/wizard.py:511
 msgid "Template"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:499
+#: src/runciter/ui/wizard.py:513
 msgid "CPU / memory"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:501
+#: src/runciter/ui/wizard.py:515
 msgid "Disk"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:525
+#: src/runciter/ui/wizard.py:539
 msgid "Start the VM after creating it"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:607
+#: src/runciter/ui/wizard.py:587
+msgid "Low"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:588
+msgid "Medium"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:589
+msgid "High"
+msgstr ""
+
+#: src/runciter/ui/wizard.py:668
 msgid ""
 "Attaches cached virtio-win.iso for Windows display, network, and guest tools."
 msgstr ""
 
-#: src/runciter/ui/wizard.py:611
+#: src/runciter/ui/wizard.py:672
 msgid "Downloads virtio-win.iso from Fedora and attaches it as a second CD."
 msgstr ""
 
-#: src/runciter/ui/wizard.py:637
+#: src/runciter/ui/wizard.py:698
 msgid "Install later: the VM boots from its disk."
 msgstr ""
 
-#: src/runciter/ui/wizard.py:657
+#: src/runciter/ui/wizard.py:718
 msgid " · low free space"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:659
+#: src/runciter/ui/wizard.py:720
 #, python-brace-format
 msgid "{} · {} free{}"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:670
+#: src/runciter/ui/wizard.py:731
 #, python-brace-format
 msgid "{} · will be imported as qcow2 · {}"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:682
+#: src/runciter/ui/wizard.py:743
 msgid "Choose disk image folder"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:695
+#: src/runciter/ui/wizard.py:756
 msgid "Choose an existing disk image"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:793
+#: src/runciter/ui/wizard.py:854
 msgid "Give the VM a name first"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:797 src/runciter/ui/wizard.py:1060
+#: src/runciter/ui/wizard.py:858 src/runciter/ui/wizard.py:1121
 msgid "Choose an existing disk image first"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:815
+#: src/runciter/ui/wizard.py:876
 msgid "Create"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:816
+#: src/runciter/ui/wizard.py:877
 #, python-brace-format
 msgid "Step {} of {}"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:833
+#: src/runciter/ui/wizard.py:894
 #, python-brace-format
 msgid "{} vCPU · {} MB RAM"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:841
+#: src/runciter/ui/wizard.py:902
 #, python-brace-format
 msgid "Existing ({}) · {}"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:849
+#: src/runciter/ui/wizard.py:910
 #, python-brace-format
 msgid "{} GB qcow2{} · {}"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:852
+#: src/runciter/ui/wizard.py:913
 msgid "Install later (no ISO)"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:876
+#: src/runciter/ui/wizard.py:937
 msgid ""
 "Windows 11 support is experimental: Secure Boot and a virtual TPM are "
 "configured, but the install flow is not fully verified yet."
 msgstr ""
 
-#: src/runciter/ui/wizard.py:894
+#: src/runciter/ui/wizard.py:955
 #, python-format
 msgid "%s is not installed; install it to run this guest"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:898
+#: src/runciter/ui/wizard.py:959
 msgid "Cross-architecture guest: runs in TCG software mode (slower)"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:901
+#: src/runciter/ui/wizard.py:962
 msgid "Native: hardware acceleration (KVM) when available"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:1014
+#: src/runciter/ui/wizard.py:1075
 msgid "Install virtiofsd to use shared folders when starting this VM."
 msgstr ""
 
-#: src/runciter/ui/wizard.py:1023
+#: src/runciter/ui/wizard.py:1084
 msgid "You can also add or change shared folders later in VM settings."
 msgstr ""
 
-#: src/runciter/ui/wizard.py:1077 src/runciter/ui/wizard.py:1161
+#: src/runciter/ui/wizard.py:1138 src/runciter/ui/wizard.py:1222
 #, python-brace-format
 msgid "Could not create the VM: {}"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:1168
+#: src/runciter/ui/wizard.py:1229
 #, python-brace-format
 msgid "Could not save the VM: {}"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:1177 src/runciter/ui/wizard.py:1196
+#: src/runciter/ui/wizard.py:1238 src/runciter/ui/wizard.py:1257
 msgid "Creating…"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:1212
+#: src/runciter/ui/wizard.py:1273
 msgid "Importing disk image…"
 msgstr ""
