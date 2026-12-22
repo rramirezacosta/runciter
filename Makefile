@@ -9,15 +9,8 @@ PYTEST := $(if $(wildcard $(VENV)/bin/pytest),$(VENV)/bin/pytest,pytest)
 RUFF := $(if $(wildcard $(VENV)/bin/ruff),$(VENV)/bin/ruff,ruff)
 MYPY := $(if $(wildcard $(VENV)/bin/mypy),$(VENV)/bin/mypy,mypy)
 
-# AppImage (Fedora container build)
-CONTAINER_ENGINE ?= $(shell command -v podman || command -v docker)
-FEDORA_VERSION ?= latest
-APPIMAGE_IMAGE ?= runciter-appimage-fedora:$(FEDORA_VERSION)
-DIST_DIR ?= dist
-APPIMAGE_BUILD_DIR ?= build/appimage
-APPIMAGE_OUT := $(DIST_DIR)/Runciter-$(VERSION)-$(ARCH).AppImage
-
 # Flatpak
+DIST_DIR ?= dist
 FLATPAK_MANIFEST := build-aux/flatpak/$(APP_ID).json
 FLATPAK_BUILD_DIR ?= build/flatpak/build
 FLATPAK_REPO_DIR ?= build/flatpak/repo
@@ -28,7 +21,6 @@ FLATPAK_BUNDLE := $(DIST_DIR)/runciter-$(VERSION)-$(ARCH).flatpak
 
 .PHONY: help test coverage lint format-check typecheck check pot translations \
         flatpak flatpak-install flatpak-run flatpak-bundle flatpak-clean \
-        appimage-image appimage appimage-verify appimage-clean \
         clean
 
 help: ## Show available targets
@@ -73,30 +65,6 @@ flatpak-bundle: flatpak ## Export single-file .flatpak bundle to dist/
 flatpak-clean: ## Remove Flatpak build outputs
 	rm -rf $(FLATPAK_BUILD_DIR) $(FLATPAK_REPO_DIR) $(FLATPAK_BUNDLE)
 
-appimage-image: ## Build Fedora container image for AppImage packaging
-	@test -n "$(CONTAINER_ENGINE)" || (echo "Error: podman or docker is required" >&2; exit 1)
-	$(CONTAINER_ENGINE) build \
-		--build-arg FEDORA_VERSION=$(FEDORA_VERSION) \
-		-t $(APPIMAGE_IMAGE) \
-		-f build-aux/appimage/Containerfile \
-		build-aux/appimage
-
-appimage: appimage-image ## Build Fedora AppImage into dist/
-	@test -n "$(CONTAINER_ENGINE)" || (echo "Error: podman or docker is required" >&2; exit 1)
-	mkdir -p $(APPIMAGE_BUILD_DIR) $(DIST_DIR)
-	$(CONTAINER_ENGINE) run --rm \
-		-v "$(CURDIR):/src:Z" \
-		-e ARCH=$(ARCH) \
-		-e VERSION=$(VERSION) \
-		$(APPIMAGE_IMAGE) \
-		/src/build-aux/appimage/build.sh
-
-appimage-verify: ## Audit and smoke-test the built AppImage
-	./build-aux/appimage/verify.sh "$(APPIMAGE_OUT)"
-
-appimage-clean: ## Remove AppImage build outputs
-	rm -rf $(APPIMAGE_BUILD_DIR) $(DIST_DIR)/Runciter-*.AppImage
-
 pot: ## Regenerate the gettext template from the sources
 	mkdir -p po
 	xgettext --language=Python --keyword=_ --keyword=ngettext:1,2 \
@@ -112,5 +80,5 @@ translations: ## Compile po/*.po catalogs into the bundled locale directory
 		echo "compiled $$lang"; \
 	done
 
-clean: appimage-clean flatpak-clean ## Remove build and packaging artifacts
+clean: flatpak-clean ## Remove build and packaging artifacts
 	rm -rf build dist

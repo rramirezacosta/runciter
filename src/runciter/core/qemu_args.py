@@ -1,7 +1,7 @@
 """Pure `VmConfig -> QEMU argv` translation.
 
 No process management here: golden-testable, and every path is explicit so the
-same code works from the Flatpak, an AppImage (0.2) or a development tree.
+same code works from the Flatpak or a development tree.
 """
 
 from __future__ import annotations

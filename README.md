@@ -116,20 +116,6 @@ make flatpak-bundle
 
 See [`build-aux/flatpak/README.md`](build-aux/flatpak/README.md) for manifest details.
 
-### AppImage
-
-Build a portable AppImage using Podman or Docker (based on Fedora):
-
-```sh
-make appimage
-make appimage-verify
-./dist/Runciter-*-x86_64.AppImage
-```
-
-> **Tip:** If FUSE 2 (`libfuse.so.2`) is not installed on your host, launch with `APPIMAGE_EXTRACT_AND_RUN=1 ./dist/Runciter-*.AppImage`.
-
-See [`build-aux/appimage/README.md`](build-aux/appimage/README.md) for container options and verification details.
-
 ### From Source
 
 Requires **Python 3.12+**, **GTK 4.16+**, **libadwaita 1.6+**, **PyGObject**, and **QEMU** (`qemu-system-x86_64` / `qemu-img`).

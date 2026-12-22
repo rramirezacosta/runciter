@@ -48,7 +48,7 @@ Make local VMs on Linux feel effortless and visually clear:
 | Console | QEMU D-Bus display via **libmks** (GObject, PyGObject) | Zero-copy dma-buf into `GdkTexture` with damage tracking; input, cursor, clipboard included. |
 | Console fallback | CPU `Scanout`/`Update` from the same D-Bus display (→ `GdkTexture` region updates) | Works for BIOS/UEFI screens, installers and non-GL guests. If libmks proves unworkable, implement the D-Bus display client directly with `Gio` + `Gdk.DmabufTextureBuilder`. |
 | VM control | QMP over Unix socket (`python-qemu-qmp` / `qemu.qmp`) | Official QEMU protocol, typed events, pause/stop/stats/snapshots. |
-| Packaging | Flatpak for 0.1 (bundling QEMU, edk2 firmware, libmks, swtpm); AppImage as portable secondary target in 0.2 | Flatpak gives sandboxing, portals, runtime/delta updates and Flathub distribution. AppImage gives a single-file, no-sandbox, install-free download later; both share one pinned set of source builds, and 0.1 keeps its staging install relocatable so AppImage lands without rework. |
+| Packaging | Flatpak (bundling QEMU, edk2 firmware, libmks, swtpm) | Flatpak gives sandboxing, portals, runtime/delta updates and Flathub distribution. The staging install stays relocatable so packaging paths remain portable. |
 | Config | TOML per VM (`vm.toml`) + JSON runtime state | Human-readable, diffable, no database dependency. |
 
 **Explicitly not VNC**: VNC is a CPU protocol end-to-end. QEMU's D-Bus display
@@ -441,15 +441,12 @@ Scoped as ~600–900 LOC; only pursued if libmks fails S2.
 
 ## 7. Packaging & distribution
 
-**0.1 ships as Flatpak only.** AppImage is the portable secondary target for
-**0.2**. Both share one set of pinned builds (QEMU, edk2 firmware, libmks,
-swtpm), and the 0.1 Flatpak build installs those into a relocatable staging
-tree so the AppImage build can reuse them unchanged.
+Runciter ships as **Flatpak only**. The build installs the pinned QEMU, edk2
+firmware, libmks and swtpm builds into a relocatable staging tree, keeping the
+packaging portable.
 
-- **Flatpak — 0.1.** Sandboxed, portal-integrated, runtime-managed, delta
-  updates, Flathub distribution.
-- **AppImage — 0.2 (portable secondary).** Single-file download, no sandbox,
-  no installation, works on distros without Flatpak.
+- **Flatpak.** Sandboxed, portal-integrated, runtime-managed, delta updates,
+  Flathub distribution.
 
 ### 7.1 Flatpak (0.1)
 
@@ -478,74 +475,19 @@ Sandbox permissions (finish args):
   Session-bus access as needed for tray/notifications. Audio
   (`--socket=pipewire`) deferred.
 
-### 7.2 AppImage (0.2, portable secondary)
-
-> Deferred to 0.2 by decision. The 0.1 Flatpak build must not bake in paths
-> that would block this; see the relocatable staging-tree note in §7.3.
-> Delivery: plain `.AppImage` release downloads (no AppImageUpdate/zsync in
-> 0.2). Build base: Debian 12 container (or Ubuntu 22.04).
-
-A self-contained AppDir: Python runtime + app + PyGObject + GTK4/libadwaita +
-libmks + QEMU + qemu-img + edk2 firmware (OVMF / AAVMF) + swtpm + typelibs,
-schemas, firmware, icons, fonts. Runs as a normal user with no sandbox, so
-`/dev/kvm`, `/dev/dri/*`, arbitrary disk and ISO paths, and the host session
-D-Bus work directly — KVM access follows the host's normal `/dev/kvm` permissions (usually
-`kvm` group / udev ACL), with an in-app hint if unavailable.
-
-Key constraints and how we handle them:
-
-- **glibc baseline.** Build the entire AppDir in an old, still-supported base
-  (Debian 12 bookworm, glibc 2.36; or Ubuntu 22.04). QEMU, libmks and the
-  Python app must all be compiled in that environment — no Fedora-built
-  binaries. Use `appimage-builder` (apt-based) or a Debian container with a
-  build script + `appimagetool`; both are reproducible in CI.
-- **Bundle GTK, not drivers.** Bundle GTK4, libadwaita, GLib, Pango, Cairo,
-  GdkPixbuf, typelibs, GI repository, GSettings schemas, Python + stdlib +
-  site-packages, fontconfig config + bundled Inter. **Exclude** `libGL*`,
-  `libEGL*`, `libgbm`, `libdrm`, Mesa/Vulkan drivers and (unless needed)
-  `libstdc++`/`libgcc_s`, so the host GPU stack is used for GTK's GL renderer
-  and QEMU's dma-buf/EGL path.
-- **Environment.** `AppRun` sets `LD_LIBRARY_PATH` (AppDir libs with host
-  fallback), `GI_TYPELIB_PATH`, `XDG_DATA_DIRS`, `GSETTINGS_SCHEMA_DIR`,
-  `PYTHONHOME`/`PYTHONPATH`, `PATH` (bundled `qemu-system-<arch>`, `qemu-img`,
-  `dbus-daemon`). The engine explicitly passes `-L $APPDIR/usr/share/qemu` and
-  firmware paths; never rely on compile-time prefixes.
-- **Private D-Bus for the QEMU display.** Bundle `dbus-daemon` and start a
-  per-VM private session bus from the bundled binary — same mechanism as the
-  Flatpak build, different path.
-- **Desktop integration.** Ship `.desktop`, icons, AppStream metainfo and MIME
-  XML in the AppDir; optional `AppImageLauncher`/`appimaged` support for menu
-  integration. No portal dependency: `GtkFileDialog` falls back to the
-  in-process chooser; notifications and tray use the host session bus directly.
-- **FUSE caveat.** Type-2 AppImages need FUSE 2 at runtime, which many modern
-  distros no longer install by default. Document `APPIMAGE_EXTRACT_AND_RUN=1`
-  as the fallback (and use it in desktop-integration hints); also publish the
-  raw AppDir tarball as a last resort.
-- **Updates (decided: plain release downloads).** Each release publishes the
-  `.AppImage` as a release asset; no `AppImageUpdate`/zsync metadata in 0.2.
-  Size (~100–200 MB) is larger than Flatpak's shared runtime, acceptable for a
-  VM manager.
-- **CI (from 0.2):** build in the Debian 12 container, produce the `.AppImage`,
-  run the smoke test (app starts, creates a TCG VM, bundled QEMU runs, stops
-  cleanly) on Fedora + Debian/Ubuntu runners.
-
 ### 7.3 Shared build inputs & release engineering
 
 - One pinned version set (QEMU, libmks, edk2 firmware, swtpm, runtime) consumed
-  by both `build-aux/flatpak/` and (from 0.2) `build-aux/appimage/`; a version
-  bump touches both. Flatpak module builds must install into a relocatable
+  by `build-aux/flatpak/`. Flatpak module builds must install into a relocatable
   staging tree — no absolute `/app` paths baked into firmware lookup; the
   engine passes `-L` and firmware paths explicitly.
 - `flatpak-builder` manifest in `build-aux/flatpak/`, pinned module commits,
   shared-modules for QEMU build deps; builds for x86_64 and aarch64.
-- AppImage build script/container, `AppRun`, exclusion list and desktop files
-  in `build-aux/appimage/` (created in 0.2).
 - CI (GitHub Actions or GitLab CI): lint/type/test on Python; build the Flatpak
   for x86_64 and aarch64; smoke-test app startup under `xvfb`; publish
   `.flatpak` bundles to a self-hosted OSTree repo for nightlies; Flathub
   submission when ready (screenshots via AppStream metainfo, `.desktop`,
-  icons, release notes). From 0.2, the same workflow builds the AppImage and
-  attaches it to the release.
+  icons, release notes).
 - Versioning: `0.x.y` SemVer; config `schema_version` independent of app
   version.
 
@@ -572,8 +514,6 @@ Key constraints and how we handle them:
 - **Package smoke**
   - Flatpak builds (x86_64 and aarch64) start under `xvfb`, launch a TCG VM
     using the bundled QEMU/QMP, and stop cleanly.
-  - From 0.2: the AppImage gets the same smoke test plus `ldd`/AppDir
-    inspection for leaked GPU/driver libs and missing typelibs.
 - **UI**
   - Design-token/CSS regression via screenshots in the visual spike and on
     release candidates (manual or scripted under a compositor).
@@ -599,9 +539,7 @@ Total to 0.1: **~9–12 weeks**.
 | **5. Settings, drives, network, snapshots** | 1–2 wk | Settings window with categories, instant apply, stopped-only editing; disk add/grow/remove; ISO attach; hostfwd table; GL/firmware/Secure Boot/vTPM options; stopped-state snapshots create/restore/delete (disabled while running). | Every field in `vm.toml` editable in-app or deliberately marked advanced/CLI; snapshot round-trip works on a stopped VM. |
 | **6. Polish, packaging & 0.1** | 1–2 wk | Design pass (motion, spacing, dark/light, empty/error states), first-run KVM onboarding, log viewer, tray (StatusNotifierItem) + notifications, Flatpak refinements for x86_64 + aarch64, AppStream, icons, CI, release notes, QA checklist. | Flatpak 0.1 published (self-hosted repo + Flathub PR) for x86_64 and aarch64; fresh install → create → install → use → stop with no console errors. |
 
-**0.2 (next, ~1–2 weeks):** AppImage target (Debian 12 base container, `AppRun`,
-exclude list, FUSE fallback docs, plain release downloads), starting with the
-0.2 backlog items below.
+**0.2 (next):** starting with the 0.2 backlog items below.
 
 ### 0.1 "definition of done"
 
@@ -631,17 +569,16 @@ exclude list, FUSE fallback docs, plain release downloads), starting with the
 
 Status markers reflect what already shipped by 2026-12-22.
 
-1. **AppImage target** ✅ (portable secondary; plain release downloads).
-2. **Guest-agent integration** ✅ (IP address, graceful shutdown, disk trim; hint/ISO download).
-3. **Cross-architecture guests via TCG** ✅ (aarch64 guest on x86_64 and vice versa).
-4. **Bridge networking** ✅ (via QEMU's bridge helper; no Polkit helper needed).
-5. **Audio (PipeWire)** ✅ and **shared folders (virtiofs)** ✅.
-6. **USB passthrough/hotplug** ✅ (`--device=usb` permissions); usbredir ◻.
-7. ◻ External/live snapshots via QMP block jobs; snapshot tree UI.
-8. **Import existing images; export/compact disks** ✅.
-9. ◻ Daemon split (`vmnd` + UI client) with D-Bus API and autostart VMs.
-10. ◻ Relative-pointer / game mode, external viewer option for headless runs.
-11. **Disk encryption (LUKS)** ✅; ◻ VM templates and AppImageUpdate/zsync.
+1. **Guest-agent integration** ✅ (IP address, graceful shutdown, disk trim; hint/ISO download).
+2. **Cross-architecture guests via TCG** ✅ (aarch64 guest on x86_64 and vice versa).
+3. **Bridge networking** ✅ (via QEMU's bridge helper; no Polkit helper needed).
+4. **Audio (PipeWire)** ✅ and **shared folders (virtiofs)** ✅.
+5. **USB passthrough/hotplug** ✅ (`--device=usb` permissions); usbredir ◻.
+6. ◻ External/live snapshots via QMP block jobs; snapshot tree UI.
+7. **Import existing images; export/compact disks** ✅.
+8. ◻ Daemon split (`vmnd` + UI client) with D-Bus API and autostart VMs.
+9. ◻ Relative-pointer / game mode, external viewer option for headless runs.
+10. **Disk encryption (LUKS)** ✅; ◻ VM templates.
 
 ---
 
@@ -659,10 +596,6 @@ Status markers reflect what already shipped by 2026-12-22.
 | aarch64 host gaps (libmks, virgl, swtpm build) | Broken or untested aarch64 build | Medium | CI builds both arches; smoke tests on x86_64 and aarch64 runners; aarch64 release blocked only if the smoke test fails, otherwise known issues documented. |
 | Scope creep (audio/USB/sharing/daemon) | Slips 0.1 | High | Explicit non-goals (§1); backlog ordered; no new hard deps without plan update. |
 | Single maintainer bandwidth | Burnout | Medium | Phases deliver usable increments; if Phase 6 slips, defer notifications/log viewer/animations to 0.1.x before cutting tray or TPM; keep the core loop stable. |
-| (0.2) AppImage glibc baseline / build-env drift | AppImage only runs on too-new distros or breaks on older ones | Medium | Build the whole AppDir in a pinned Debian 12 container; CI smoke on Ubuntu 22.04/24.04, Debian 12/13 and Fedora. |
-| (0.2) AppImage accidentally bundles GPU/driver libs | GL/dma-buf breakage, black console on some hosts | Medium | Explicit exclusion list (`libGL*`, `libEGL*`, `libgbm`, `libdrm`, Mesa/Vulkan drivers); inspect AppDir in CI; test on Intel/AMD/NVIDIA hosts. |
-| (0.2) FUSE 2 missing on modern distros | AppImage fails to launch | Medium | Document `APPIMAGE_EXTRACT_AND_RUN=1`; ship raw AppDir tarball as fallback; test both launch paths. |
-| (0.2) Two packaging targets double maintenance | Slow releases | Medium | One pinned version set and shared QEMU/libmks/edk2/swtpm relocatable staging install consumed by both Flatpak and AppImage builds. |
 
 ---
 
@@ -703,7 +636,6 @@ runciter/
 │   ├── display/                 # libmks wrapper or own D-Bus display client
 │   └── resources/               # style.css, icons, fonts, metainfo.xml, .desktop.in
 ├── build-aux/flatpak/           # manifest, qemu/libmks/edk2/swtpm modules
-├── build-aux/appimage/          # (0.2) Debian 12 base build script, AppRun, exclude list, desktop files
 ├── tests/                       # unit + integration (pytest)
 └── tools/                       # spikes, host probe scripts, screenshot harness
 ```
@@ -733,12 +665,9 @@ All decisions that blocked Phase 1 are settled:
 | 6 | Tray & background | **StatusNotifierItem tray if the session provides one**; closing the window keeps VMs running; without a tray host, quit prompts and stops VMs gracefully; notifications on shutdown/crash |
 | 7 | File access (Flatpak) | **`--filesystem=host`** — disks and ISOs may live at any host path; managed storage is only the default; portal/GTK file dialogs for picking |
 | 8 | Timeline | Solo, full-time; 0.1 target **~9–12 weeks** |
-| 9 | AppImage timing | **Deferred to 0.2**; 0.1 packaging stays relocatable so the 0.2 AppImage reuses the same pinned QEMU/edk2/libmks/swtpm staging install |
-| 10 | AppImage updates | **Plain `.AppImage` release downloads** (no AppImageUpdate/zsync in 0.2) |
 
 Defaults recorded without needing a decision:
 
-- AppImage build base: Debian 12 container (glibc 2.36), Ubuntu 22.04 as fallback.
 - Windows preset: swtpm bundled; Secure Boot via OVMF/AAVMF variables.
 - Default theme follows the system with an in-app light/dark override; default
   accent indigo; window controls remain symbolic/GTK-native (not traffic lights).
@@ -760,9 +689,8 @@ Run **Phase 0**:
 - **S3**: Flatpak build of QEMU + libmks + OVMF + skeleton app — 2–3 days.
 
 Everything in Phases 1–2 is low-risk and can start in parallel once S2 shows
-frames on screen. AppImage is deferred to 0.2; the S3 Flatpak build should still
-install QEMU/edk2/libmks/swtpm into a relocatable staging tree so the 0.2
-AppImage build reuses them unchanged.
+frames on screen. The S3 Flatpak build installs QEMU/edk2/libmks/swtpm into a
+relocatable staging tree so packaging paths stay portable.
 
 ### Phase 0 results (2026-12-18)
 
