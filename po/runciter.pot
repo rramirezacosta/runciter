@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: runciter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 00:21-0700\n"
+"POT-Creation-Date: 2026-12-22 02:33-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -100,17 +100,17 @@ msgstr ""
 msgid "Paused"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:855 src/runciter/ui/wizard.py:1183
+#: src/runciter/ui/console_view.py:855 src/runciter/ui/wizard.py:1185
 #, python-format
 msgid "Downloading VirtIO drivers… %d%%"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:857 src/runciter/ui/wizard.py:1185
+#: src/runciter/ui/console_view.py:857 src/runciter/ui/wizard.py:1187
 #, python-format
 msgid "Downloading VirtIO drivers… %s"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:861 src/runciter/ui/wizard.py:1175
+#: src/runciter/ui/console_view.py:861 src/runciter/ui/wizard.py:1177
 msgid "Downloading VirtIO drivers…"
 msgstr ""
 
@@ -378,7 +378,7 @@ msgstr ""
 msgid "Resume the VM from disk, or discard its saved state"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:328 src/runciter/ui/wizard.py:1148
+#: src/runciter/ui/main_window.py:328 src/runciter/ui/wizard.py:1150
 #, python-brace-format
 msgid "Could not start {}: {}"
 msgstr ""
@@ -809,7 +809,7 @@ msgstr ""
 msgid "Choose disk folder"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1066 src/runciter/ui/wizard.py:1139
+#: src/runciter/ui/settings_pages.py:1066 src/runciter/ui/wizard.py:1141
 #, python-brace-format
 msgid "Created {}"
 msgstr ""
@@ -965,7 +965,7 @@ msgstr ""
 msgid "Choose an installer ISO"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1534 src/runciter/ui/wizard.py:1011
+#: src/runciter/ui/settings_pages.py:1534 src/runciter/ui/wizard.py:1013
 msgid "virtiofsd is not installed"
 msgstr ""
 
@@ -991,7 +991,7 @@ msgstr ""
 msgid "Mounting in guest"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1569 src/runciter/ui/wizard.py:1020
+#: src/runciter/ui/settings_pages.py:1569 src/runciter/ui/wizard.py:1022
 msgid "No shared folders"
 msgstr ""
 
@@ -1000,7 +1000,7 @@ msgid "Click Add Folder… to share a host directory with this VM."
 msgstr ""
 
 #: src/runciter/ui/settings_pages.py:1581
-#: src/runciter/ui/settings_pages.py:1603 src/runciter/ui/wizard.py:1032
+#: src/runciter/ui/settings_pages.py:1603 src/runciter/ui/wizard.py:1034
 msgid "Read-only"
 msgstr ""
 
@@ -1024,7 +1024,7 @@ msgstr ""
 msgid "Prevent the guest from modifying files in this folder"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1611 src/runciter/ui/wizard.py:1046
+#: src/runciter/ui/settings_pages.py:1611 src/runciter/ui/wizard.py:1048
 msgid "Remove shared folder"
 msgstr ""
 
@@ -1051,7 +1051,7 @@ msgstr ""
 msgid "Copied mount command"
 msgstr ""
 
-#: src/runciter/ui/settings_pages.py:1708 src/runciter/ui/wizard.py:991
+#: src/runciter/ui/settings_pages.py:1708 src/runciter/ui/wizard.py:993
 msgid "Choose a folder to share"
 msgstr ""
 
@@ -1650,28 +1650,28 @@ msgstr ""
 msgid "Native: hardware acceleration (KVM) when available"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:1012
+#: src/runciter/ui/wizard.py:1014
 msgid "Install virtiofsd to use shared folders when starting this VM."
 msgstr ""
 
-#: src/runciter/ui/wizard.py:1021
+#: src/runciter/ui/wizard.py:1023
 msgid "You can also add or change shared folders later in VM settings."
 msgstr ""
 
-#: src/runciter/ui/wizard.py:1075 src/runciter/ui/wizard.py:1159
+#: src/runciter/ui/wizard.py:1077 src/runciter/ui/wizard.py:1161
 #, python-brace-format
 msgid "Could not create the VM: {}"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:1166
+#: src/runciter/ui/wizard.py:1168
 #, python-brace-format
 msgid "Could not save the VM: {}"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:1175 src/runciter/ui/wizard.py:1194
+#: src/runciter/ui/wizard.py:1177 src/runciter/ui/wizard.py:1196
 msgid "Creating…"
 msgstr ""
 
-#: src/runciter/ui/wizard.py:1210
+#: src/runciter/ui/wizard.py:1212
 msgid "Importing disk image…"
 msgstr ""

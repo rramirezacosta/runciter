@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: runciter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 00:18-0700\n"
+"POT-Creation-Date: 2026-12-22 02:33-0700\n"
 "PO-Revision-Date: 2026-12-21 21:29-0700\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -59,76 +59,76 @@ msgstr "Alternar pantalla completa de la consola"
 msgid "Send key combination"
 msgstr "Enviar combinación de teclas"
 
-#: src/runciter/ui/console_view.py:217
+#: src/runciter/ui/console_view.py:220
 #, python-brace-format
 msgid "libmks could not be loaded ({}). Install libmks or use the Flatpak."
 msgstr "No se pudo cargar libmks ({}). Instala libmks o usa el Flatpak."
 
-#: src/runciter/ui/console_view.py:515
+#: src/runciter/ui/console_view.py:524
 msgid "Exit Fullscreen"
 msgstr "Salir de pantalla completa"
 
-#: src/runciter/ui/console_view.py:517
+#: src/runciter/ui/console_view.py:526
 msgid "Exit fullscreen (F11 or Ctrl+Alt+F)"
 msgstr "Salir de pantalla completa (F11 o Ctrl+Alt+F)"
 
-#: src/runciter/ui/console_view.py:530
+#: src/runciter/ui/console_view.py:539
 msgid "Minimize to host desktop"
 msgstr "Minimizar al escritorio del anfitrión"
 
-#: src/runciter/ui/console_view.py:722
+#: src/runciter/ui/console_view.py:731
 msgid "No console frame available to capture"
 msgstr "No hay ningún fotograma de consola para capturar"
 
-#: src/runciter/ui/console_view.py:739
+#: src/runciter/ui/console_view.py:748
 #, python-brace-format
 msgid "Could not save screenshot: {}"
 msgstr "No se pudo guardar la captura de pantalla: {}"
 
-#: src/runciter/ui/console_view.py:754
+#: src/runciter/ui/console_view.py:763
 #, python-brace-format
 msgid "Screenshot saved to {} (also copied)"
 msgstr "Captura guardada en {} (también copiada)"
 
-#: src/runciter/ui/console_view.py:758
+#: src/runciter/ui/console_view.py:767
 #, python-brace-format
 msgid "Screenshot saved to {}"
 msgstr "Captura guardada en {}"
 
-#: src/runciter/ui/console_view.py:775
+#: src/runciter/ui/console_view.py:784
 msgid "Paused"
 msgstr "En pausa"
 
-#: src/runciter/ui/console_view.py:846 src/runciter/ui/wizard.py:1183
+#: src/runciter/ui/console_view.py:855 src/runciter/ui/wizard.py:1185
 #, python-format
 msgid "Downloading VirtIO drivers… %d%%"
 msgstr "Descargando controladores VirtIO… %d%%"
 
-#: src/runciter/ui/console_view.py:848 src/runciter/ui/wizard.py:1185
+#: src/runciter/ui/console_view.py:857 src/runciter/ui/wizard.py:1187
 #, python-format
 msgid "Downloading VirtIO drivers… %s"
 msgstr "Descargando controladores VirtIO… %s"
 
-#: src/runciter/ui/console_view.py:852 src/runciter/ui/wizard.py:1175
+#: src/runciter/ui/console_view.py:861 src/runciter/ui/wizard.py:1177
 msgid "Downloading VirtIO drivers…"
 msgstr "Descargando controladores VirtIO…"
 
-#: src/runciter/ui/console_view.py:861
+#: src/runciter/ui/console_view.py:870
 msgid "VirtIO drivers CD inserted — run virtio-win-guest-tools.exe in Windows"
 msgstr ""
 "CD de controladores VirtIO insertado: ejecuta virtio-win-guest-tools.exe en "
 "Windows"
 
-#: src/runciter/ui/console_view.py:865
+#: src/runciter/ui/console_view.py:874
 #, python-format
 msgid "Could not insert VirtIO drivers: %s"
 msgstr "No se pudo insertar el CD de VirtIO: %s"
 
-#: src/runciter/ui/console_view.py:877
+#: src/runciter/ui/console_view.py:886
 msgid "VirtIO drivers CD ejected"
 msgstr "CD de controladores VirtIO expulsado"
 
-#: src/runciter/ui/console_view.py:879
+#: src/runciter/ui/console_view.py:888
 #, python-format
 msgid "Could not eject VirtIO drivers CD: %s"
 msgstr "No se pudo expulsar el CD de VirtIO: %s"
@@ -387,7 +387,7 @@ msgstr "Editar"
 msgid "Resume the VM from disk, or discard its saved state"
 msgstr "Reanuda la VM desde disco o descarta su estado guardado"
 
-#: src/runciter/ui/main_window.py:328 src/runciter/ui/wizard.py:1148
+#: src/runciter/ui/main_window.py:328 src/runciter/ui/wizard.py:1150
 #, python-brace-format
 msgid "Could not start {}: {}"
 msgstr "No se pudo iniciar {}: {}"
@@ -431,7 +431,9 @@ msgstr "Hibernar requiere una VM en ejecución"
 
 #: src/runciter/ui/main_window.py:416
 msgid "Hibernate needs 3D acceleration off; restart the VM with GL off"
-msgstr "Hibernar requiere desactivar la aceleración 3D; reinicia la VM con GL desactivado"
+msgstr ""
+"Hibernar requiere desactivar la aceleración 3D; reinicia la VM con GL "
+"desactivado"
 
 #: src/runciter/ui/main_window.py:419
 #, python-brace-format
@@ -442,7 +444,10 @@ msgstr "¿Hibernar «{}»?"
 msgid ""
 "The VM will be paused, its memory written to disk, and QEMU will exit. The "
 "saved state contains guest memory, so protect it like a disk image."
-msgstr "La VM se pausará, su memoria se escribirá en disco y QEMU finalizará. El estado guardado contiene la memoria invitada, así que protégelo como una imagen de disco."
+msgstr ""
+"La VM se pausará, su memoria se escribirá en disco y QEMU finalizará. El "
+"estado guardado contiene la memoria invitada, así que protégelo como una "
+"imagen de disco."
 
 #: src/runciter/ui/main_window.py:436
 #, python-brace-format
@@ -456,7 +461,8 @@ msgstr "¿Descartar el estado guardado de «{}»?"
 
 #: src/runciter/ui/main_window.py:460
 msgid "The VM will boot normally afterwards. This cannot be undone."
-msgstr "La VM se iniciará normalmente después. Esta acción no se puede deshacer."
+msgstr ""
+"La VM se iniciará normalmente después. Esta acción no se puede deshacer."
 
 #: src/runciter/ui/main_window.py:473
 #, python-brace-format
@@ -828,7 +834,7 @@ msgstr "Ubicación"
 msgid "Choose disk folder"
 msgstr "Elegir carpeta del disco"
 
-#: src/runciter/ui/settings_pages.py:1066 src/runciter/ui/wizard.py:1139
+#: src/runciter/ui/settings_pages.py:1066 src/runciter/ui/wizard.py:1141
 #, python-brace-format
 msgid "Created {}"
 msgstr "Se creó {}"
@@ -987,7 +993,7 @@ msgstr "No se pudieron descargar los controladores VirtIO: {}"
 msgid "Choose an installer ISO"
 msgstr "Elegir una ISO de instalación"
 
-#: src/runciter/ui/settings_pages.py:1534 src/runciter/ui/wizard.py:1011
+#: src/runciter/ui/settings_pages.py:1534 src/runciter/ui/wizard.py:1013
 msgid "virtiofsd is not installed"
 msgstr "virtiofsd no está instalado"
 
@@ -1017,7 +1023,7 @@ msgstr "Añadir carpeta…"
 msgid "Mounting in guest"
 msgstr "Montaje en el invitado"
 
-#: src/runciter/ui/settings_pages.py:1569 src/runciter/ui/wizard.py:1020
+#: src/runciter/ui/settings_pages.py:1569 src/runciter/ui/wizard.py:1022
 msgid "No shared folders"
 msgstr "No hay carpetas compartidas"
 
@@ -1028,7 +1034,7 @@ msgstr ""
 "esta VM."
 
 #: src/runciter/ui/settings_pages.py:1581
-#: src/runciter/ui/settings_pages.py:1603 src/runciter/ui/wizard.py:1032
+#: src/runciter/ui/settings_pages.py:1603 src/runciter/ui/wizard.py:1034
 msgid "Read-only"
 msgstr "Solo lectura"
 
@@ -1052,7 +1058,7 @@ msgstr "Etiqueta de montaje"
 msgid "Prevent the guest from modifying files in this folder"
 msgstr "Impedir que el invitado modifique los archivos de esta carpeta"
 
-#: src/runciter/ui/settings_pages.py:1611 src/runciter/ui/wizard.py:1046
+#: src/runciter/ui/settings_pages.py:1611 src/runciter/ui/wizard.py:1048
 msgid "Remove shared folder"
 msgstr "Quitar carpeta compartida"
 
@@ -1081,7 +1087,7 @@ msgstr ""
 msgid "Copied mount command"
 msgstr "Comando de montaje copiado"
 
-#: src/runciter/ui/settings_pages.py:1708 src/runciter/ui/wizard.py:991
+#: src/runciter/ui/settings_pages.py:1708 src/runciter/ui/wizard.py:993
 msgid "Choose a folder to share"
 msgstr "Elegir una carpeta para compartir"
 
@@ -1381,18 +1387,32 @@ msgid "Share clipboard with guest"
 msgstr "Compartir el portapapeles con el invitado"
 
 #: src/runciter/ui/widgets/console_controls.py:58
+#: src/runciter/ui/widgets/console_controls.py:134
 msgid "Resize guest resolution to window"
 msgstr "Ajustar la resolución del invitado a la ventana"
 
-#: src/runciter/ui/widgets/console_controls.py:180
+#: src/runciter/ui/widgets/console_controls.py:136
+msgid "This guest can't follow window resizes"
+msgstr "Este invitado no puede seguir los cambios de tamaño de la ventana"
+
+#: src/runciter/ui/widgets/console_controls.py:192
+msgid ""
+"This guest can't follow window resizes while running. Set the console "
+"resolution in the VM settings and restart it."
+msgstr ""
+"Este invitado no puede seguir los cambios de tamaño de la ventana mientras "
+"se ejecuta. Ajusta la resolución de la consola en los ajustes de la VM y "
+"reiníciala."
+
+#: src/runciter/ui/widgets/console_controls.py:207
 msgid "Guest media & VirtIO drivers"
 msgstr "Medios del invitado y controladores VirtIO"
 
-#: src/runciter/ui/widgets/console_controls.py:183
+#: src/runciter/ui/widgets/console_controls.py:210
 msgid "Insert VirtIO Drivers CD"
 msgstr "Insertar CD de controladores VirtIO"
 
-#: src/runciter/ui/widgets/console_controls.py:184
+#: src/runciter/ui/widgets/console_controls.py:211
 msgid "Eject VirtIO Drivers CD"
 msgstr "Expulsar CD de controladores VirtIO"
 
@@ -1652,7 +1672,7 @@ msgid "Existing ({}) · {}"
 msgstr "Existente ({}) · {}"
 
 #: src/runciter/ui/wizard.py:849
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "{} GB qcow2{} · {}"
 msgstr "{} GB qcow2{} · {}"
 
@@ -1683,30 +1703,30 @@ msgstr ""
 msgid "Native: hardware acceleration (KVM) when available"
 msgstr "Nativo: aceleración por hardware (KVM) cuando esté disponible"
 
-#: src/runciter/ui/wizard.py:1012
+#: src/runciter/ui/wizard.py:1014
 msgid "Install virtiofsd to use shared folders when starting this VM."
 msgstr "Instala virtiofsd para usar carpetas compartidas al iniciar esta VM."
 
-#: src/runciter/ui/wizard.py:1021
+#: src/runciter/ui/wizard.py:1023
 msgid "You can also add or change shared folders later in VM settings."
 msgstr ""
 "También puedes añadir o cambiar carpetas compartidas más tarde en los "
 "ajustes de la VM."
 
-#: src/runciter/ui/wizard.py:1075 src/runciter/ui/wizard.py:1159
+#: src/runciter/ui/wizard.py:1077 src/runciter/ui/wizard.py:1161
 #, python-brace-format
 msgid "Could not create the VM: {}"
 msgstr "No se pudo crear la VM: {}"
 
-#: src/runciter/ui/wizard.py:1166
+#: src/runciter/ui/wizard.py:1168
 #, python-brace-format
 msgid "Could not save the VM: {}"
 msgstr "No se pudo guardar la VM: {}"
 
-#: src/runciter/ui/wizard.py:1175 src/runciter/ui/wizard.py:1194
+#: src/runciter/ui/wizard.py:1177 src/runciter/ui/wizard.py:1196
 msgid "Creating…"
 msgstr "Creando…"
 
-#: src/runciter/ui/wizard.py:1210
+#: src/runciter/ui/wizard.py:1212
 msgid "Importing disk image…"
 msgstr "Importando imagen de disco…"
