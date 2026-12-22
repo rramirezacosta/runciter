@@ -10,9 +10,14 @@ from __future__ import annotations
 from importlib import resources
 from string import Template
 
-from gi.repository import Adw, Gdk, Gtk
+import gi
 
-from runciter.ui.fonts import register_bundled_fonts
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+
+from gi.repository import Adw, Gdk, Gtk  # noqa: E402
+
+from runciter.ui.fonts import register_bundled_fonts  # noqa: E402
 
 LIGHT = {
     "window": "#F5F5F8",
