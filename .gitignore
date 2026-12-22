@@ -5,6 +5,10 @@ __pycache__/
 .venv/
 build/
 dist/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
 
 # Flatpak / build artefacts
 .flatpak-builder/
@@ -24,3 +28,6 @@ tools/spikes/**/*.log
 .vscode/
 *.swp
 .DS_Store
+
+# Agent scratch directories
+.junie/
