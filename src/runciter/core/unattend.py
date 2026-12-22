@@ -371,7 +371,7 @@ def render_autounattend_xml(cfg: UnattendConfig) -> str:
         spec_sync,
         2,
         'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "'
-        'Get-NetAdapter -ErrorAction SilentlyContinue | '
+        "Get-NetAdapter -ErrorAction SilentlyContinue | "
         'Disable-NetAdapter -Confirm:$false -ErrorAction SilentlyContinue"',
         "Disable network adapters during OOBE to skip OOBEZDP",
     )
@@ -423,7 +423,7 @@ def render_autounattend_xml(cfg: UnattendConfig) -> str:
         net_cmd,
         "CommandLine",
         'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "'
-        'Get-NetAdapter -ErrorAction SilentlyContinue | '
+        "Get-NetAdapter -ErrorAction SilentlyContinue | "
         'Enable-NetAdapter -Confirm:$false -ErrorAction SilentlyContinue"',
     )
 
