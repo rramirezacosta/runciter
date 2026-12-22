@@ -51,6 +51,8 @@ def test_vm_fingerprint_tracks_hardware_only() -> None:
     vm.notes = "notes"
     vm.modified = "2030-01-01T00:00:00Z"
     vm.power.shutdown_timeout_s = 42
+    vm.color_tag = "teal"
+    vm.os_version = "42"
     assert hibernate.vm_fingerprint(vm) == original
 
     vm.memory.mb += 512

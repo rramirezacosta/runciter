@@ -34,7 +34,7 @@ STATE_FILE = "state.bin"
 PARTIAL_FILE = "state.bin.partial"
 
 # vm.toml keys that do not influence QEMU's device model.
-_VOLATILE_KEYS = ("id", "name", "notes", "created", "modified", "power")
+_VOLATILE_KEYS = ("id", "name", "notes", "created", "modified", "power", "color_tag", "os_version")
 
 
 class HibernateError(RuntimeError):
