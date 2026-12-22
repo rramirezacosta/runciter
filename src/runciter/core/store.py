@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 import os
@@ -79,17 +80,17 @@ def atomic_write_text(path: Path, text: str) -> None:
             os.fsync(handle.fileno())
         os.replace(tmp_name, path)
     except BaseException:
-        with _suppress_oserror():
+        with contextlib.suppress(OSError):
             os.unlink(tmp_name)
         raise
-
-
-class _suppress_oserror:
-    def __enter__(self) -> None:
-        return None
-
-    def __exit__(self, exc_type: object, exc: object, tb: object) -> bool:
-        return isinstance(exc, OSError)
+    # Persist the rename itself: without a parent-directory fsync a crash can
+    # lose the new entry even though the data file was synced.
+    with contextlib.suppress(OSError):
+        dir_fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(dir_fd)
+        finally:
+            os.close(dir_fd)
 
 
 class Store:
@@ -190,7 +191,7 @@ class Store:
             present.add(entry.name)
             try:
                 vms.append(self.load(entry.name))
-            except (OSError, ValueError, ValidationLikeError) as exc:
+            except (OSError, ValueError) as exc:
                 log.warning("skipping VM %s: %s", entry.name, exc)
         with self._vm_lock:
             for stale in [vm_id for vm_id in self._vm_cache if vm_id not in present]:
@@ -230,7 +231,7 @@ class Store:
         path = self.config_path(vm.id)
         if path.exists():
             backup = path.with_suffix(".toml.bak")
-            with _suppress_oserror():
+            with contextlib.suppress(OSError):
                 backup.write_bytes(path.read_bytes())
         payload = vm.to_dict()
         atomic_write_text(path, tomli_w.dumps(payload))
@@ -260,7 +261,7 @@ class Store:
     ) -> None:
         external_paths: list[Path] = []
         if remove_files and remove_external_disks:
-            with _suppress_oserror():
+            with contextlib.suppress(OSError):
                 vm = self.load(vm_id)
                 external_paths = [p for p, _managed in self.external_disk_paths(vm)]
         runtime = self.runtime_dir(vm_id)
@@ -273,7 +274,7 @@ class Store:
             with self._vm_lock:
                 self._vm_cache.pop(vm_id, None)
             for path in external_paths:
-                with _suppress_oserror():
+                with contextlib.suppress(OSError):
                     if path.is_file():
                         path.unlink()
                     parent = path.parent
@@ -285,17 +286,19 @@ class Store:
     def read_state(self, vm_id: str) -> dict[str, Any]:
         path = self.runtime_dir(vm_id) / STATE_FILE
         try:
-            state: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
-            return state
+            raw: object = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return {}
+        # A hand-edited or corrupted file can hold valid JSON that is not an
+        # object; callers always treat the result as a mapping.
+        return raw if isinstance(raw, dict) else {}
 
     def write_state(self, vm_id: str, state: dict[str, Any]) -> None:
         path = self.runtime_dir(vm_id) / STATE_FILE
         atomic_write_text(path, json.dumps(state, indent=2, sort_keys=True))
 
     def clear_state(self, vm_id: str) -> None:
-        with _suppress_oserror():
+        with contextlib.suppress(OSError):
             (self.runtime_dir(vm_id) / STATE_FILE).unlink()
 
     # -- settings -----------------------------------------------------------
@@ -310,11 +313,6 @@ class Store:
 
     def save_settings(self, settings: dict[str, Any]) -> None:
         atomic_write_text(self.paths.settings_path, tomli_w.dumps(settings))
-
-
-# VmConfig.validate raises ValidationError (a ValueError); keep list_vms reading
-# naturally with a small alias so the except clause documents intent.
-ValidationLikeError = ValueError
 
 
 def _remove_tree(path: Path) -> None:

@@ -90,6 +90,16 @@ def test_runtime_state_roundtrip(tmp_path: Path) -> None:
     assert store.read_state("abc") == {}
 
 
+def test_read_state_ignores_non_object_json(tmp_path: Path) -> None:
+    store = make_store(tmp_path)
+    runtime = store.runtime_dir("abc")
+    runtime.mkdir(parents=True)
+    (runtime / "state.json").write_text("[1, 2, 3]", encoding="utf-8")
+    assert store.read_state("abc") == {}
+    (runtime / "state.json").write_text("not json", encoding="utf-8")
+    assert store.read_state("abc") == {}
+
+
 def test_settings_roundtrip(tmp_path: Path) -> None:
     store = make_store(tmp_path)
     store.save_settings({"theme": "dark"})
