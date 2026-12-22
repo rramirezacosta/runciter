@@ -149,13 +149,83 @@ HIGH_CONTRAST_DARK = {
 
 PALETTES = {"light": LIGHT, "dark": DARK}
 
+# System accent colors, keyed by the Adw.AccentColor nick: (light, dark) base.
+# The light variants are darkened until accent text reaches 4.5:1 on white, the
+# dark ones lightened until dark foreground text does; tests/test_contrast.py
+# verifies every accent. The app keeps its own indigo when the platform does
+# not support accent colors.
+ACCENT_COLORS: dict[str, tuple[str, str]] = {
+    "blue": ("#1963BD", "#78AEED"),
+    "teal": ("#196E7E", "#5FD3D8"),
+    "green": ("#2D733A", "#57E389"),
+    "yellow": ("#776400", "#F8E45C"),
+    "orange": ("#A94700", "#FFA348"),
+    "red": ("#C01C28", "#FF7B63"),
+    "pink": ("#B22F6F", "#FF8EBB"),
+    "purple": ("#9141AC", "#CF85D7"),
+    "slate": ("#566776", "#B0C4D3"),
+}
 
-def palette(dark: bool, high_contrast: bool = False) -> dict[str, str]:
+
+def _rgb_hex(color: str) -> tuple[int, int, int]:
+    value = color.lstrip("#")
+    r, g, b = (int(value[i : i + 2], 16) for i in (0, 2, 4))
+    return r, g, b
+
+
+def _mix(color: str, other: str, amount: float) -> str:
+    """Blend `color` toward `other` (0 keeps `color`, 1 returns `other`)."""
+    a, b = _rgb_hex(color), _rgb_hex(other)
+    return "#{:02X}{:02X}{:02X}".format(
+        *(round(x * (1 - amount) + y * amount) for x, y in zip(a, b, strict=True))
+    )
+
+
+def _rgba(color: str, alpha: float) -> str:
+    r, g, b = _rgb_hex(color)
+    return f"rgba({r}, {g}, {b}, {alpha})"
+
+
+def accent_tokens(name: str, dark: bool) -> dict[str, str]:
+    """The accent token set for a system accent color."""
+    base = ACCENT_COLORS[name][1 if dark else 0]
+    if dark:
+        return {
+            "accent": base,
+            "accent_hover": _mix(base, "#FFFFFF", 0.12),
+            "accent_press": _mix(base, "#FFFFFF", 0.22),
+            "accent_fg": "#11122A",
+            "accent_soft": _rgba(base, 0.16),
+        }
+    return {
+        "accent": base,
+        "accent_hover": _mix(base, "#000000", 0.10),
+        "accent_press": _mix(base, "#000000", 0.20),
+        "accent_fg": "#FFFFFF",
+        "accent_soft": _rgba(base, 0.11),
+    }
+
+
+def system_accent(manager: Adw.StyleManager | None = None) -> str | None:
+    """The desktop's accent color name, or None when it isn't supported."""
+    manager = manager if manager is not None else Adw.StyleManager.get_default()
+    getter = getattr(manager, "get_accent_color", None)
+    supports = getattr(manager, "get_system_supports_accent_colors", None)
+    if getter is None or supports is None or not supports():
+        return None
+    nick = str(getattr(getter(), "value_nick", ""))
+    return nick if nick in ACCENT_COLORS else None
+
+
+def palette(dark: bool, high_contrast: bool = False, accent: str | None = None) -> dict[str, str]:
     """The token table for a color scheme, optionally in high-contrast mode."""
     base = DARK if dark else LIGHT
+    tokens = dict(base)
+    if accent is not None and accent in ACCENT_COLORS:
+        tokens.update(accent_tokens(accent, dark))
     if not high_contrast:
-        return base
-    return {**base, **(HIGH_CONTRAST_DARK if dark else HIGH_CONTRAST_LIGHT)}
+        return tokens
+    return {**tokens, **(HIGH_CONTRAST_DARK if dark else HIGH_CONTRAST_LIGHT)}
 
 
 # Theme-independent design tokens: spacing, radii, type sizes and motion.
@@ -236,11 +306,11 @@ def tile_css() -> str:
     return "\n".join(rules)
 
 
-def render_css(dark: bool, high_contrast: bool = False) -> str:
+def render_css(dark: bool, high_contrast: bool = False, accent: str | None = None) -> str:
     template_text = (
         resources.files("runciter.resources").joinpath("style.css.in").read_text(encoding="utf-8")
     )
-    tokens = palette(dark, high_contrast)
+    tokens = palette(dark, high_contrast, accent)
     return Template(template_text).substitute(
         {
             **tokens,
@@ -252,9 +322,9 @@ def render_css(dark: bool, high_contrast: bool = False) -> str:
 
 
 def current_palette() -> dict[str, str]:
-    """Return the active token table (color scheme + high contrast)."""
+    """Return the active token table (color scheme, accent and high contrast)."""
     manager = Adw.StyleManager.get_default()
-    return palette(manager.get_dark(), manager.get_high_contrast())
+    return palette(manager.get_dark(), manager.get_high_contrast(), system_accent(manager))
 
 
 class ThemeLoader:
@@ -272,7 +342,13 @@ class ThemeLoader:
         style_manager = Adw.StyleManager.get_default()
         style_manager.connect("notify::dark", self._on_scheme_changed)
         style_manager.connect("notify::high-contrast", self._on_scheme_changed)
-        self.apply(style_manager.get_dark(), style_manager.get_high_contrast())
+        if "accent-color" in {prop.name for prop in style_manager.list_properties()}:
+            style_manager.connect("notify::accent-color", self._on_scheme_changed)
+        self.apply(
+            style_manager.get_dark(),
+            style_manager.get_high_contrast(),
+            system_accent(style_manager),
+        )
 
     def subscribe(self, callback) -> None:
         self._listeners.append(callback)
@@ -280,10 +356,11 @@ class ThemeLoader:
     def _on_scheme_changed(self, manager: Adw.StyleManager, _pspec: object) -> None:
         dark = manager.get_dark()
         high_contrast = manager.get_high_contrast()
-        self.apply(dark, high_contrast)
-        active = palette(dark, high_contrast)
+        accent = system_accent(manager)
+        self.apply(dark, high_contrast, accent)
+        active = palette(dark, high_contrast, accent)
         for callback in list(self._listeners):
             callback(active)
 
-    def apply(self, dark: bool, high_contrast: bool = False) -> None:
-        self.provider.load_from_string(render_css(dark, high_contrast))
+    def apply(self, dark: bool, high_contrast: bool = False, accent: str | None = None) -> None:
+        self.provider.load_from_string(render_css(dark, high_contrast, accent))

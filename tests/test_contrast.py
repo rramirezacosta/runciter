@@ -11,6 +11,7 @@ import re
 import pytest
 
 from runciter.ui.theme import (
+    ACCENT_COLORS,
     DARK,
     HIGH_CONTRAST_DARK,
     HIGH_CONTRAST_LIGHT,
@@ -88,6 +89,23 @@ def test_text_on_input_background(palette: dict[str, str]) -> None:
         ratio = contrast(palette[token], background)
         assert ratio >= 4.5, f"{token} on input_bg: {ratio:.2f}"
     assert contrast(palette["accent_fg"], palette["accent"]) >= 4.5
+
+
+@pytest.mark.parametrize("accent", sorted(ACCENT_COLORS))
+@pytest.mark.parametrize("dark", [False, True], ids=["light", "dark"])
+def test_system_accents_keep_text_contrast(accent: str, dark: bool) -> None:
+    tokens = palette(dark, accent=accent)
+    for background in ("accent", "accent_hover", "accent_press"):
+        ratio = contrast(tokens["accent_fg"], tokens[background])
+        assert ratio >= 4.5, f"{accent} fg on {background}: {ratio:.2f}"
+    for surface in ("window", "card", "sidebar"):
+        ratio = contrast(tokens["accent"], tokens[surface])
+        assert ratio >= 4.5, f"{accent} on {surface}: {ratio:.2f}"
+    composite = "rgb({}, {}, {})".format(
+        *(round(c * 255) for c in _over(tokens["accent_soft"], tokens["card"]))
+    )
+    ratio = contrast(tokens["accent"], composite)
+    assert ratio >= 4.5, f"{accent} on accent_soft: {ratio:.2f}"
 
 
 def test_guest_tile_glyphs_have_non_text_contrast() -> None:

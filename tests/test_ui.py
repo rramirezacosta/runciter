@@ -476,16 +476,20 @@ def test_theme_switch_reloads_palette(broadway_display, isolated_env, monkeypatc
     def action(app):
         from gi.repository import Adw
 
-        from runciter.ui.theme import DARK, LIGHT
+        from runciter.ui.theme import current_palette
 
         seen: list = []
         app.theme.subscribe(seen.append)
         manager = Adw.StyleManager.get_default()
-        manager.set_color_scheme(Adw.ColorScheme.FORCE_DARK)
-        manager.set_color_scheme(Adw.ColorScheme.FORCE_LIGHT)
-        assert DARK in seen
-        assert seen[-1] == LIGHT
-        manager.set_color_scheme(Adw.ColorScheme.DEFAULT)
+        try:
+            manager.set_color_scheme(Adw.ColorScheme.FORCE_DARK)
+            assert seen[-1] == current_palette()
+            dark_window = seen[-1]["window"]
+            manager.set_color_scheme(Adw.ColorScheme.FORCE_LIGHT)
+            assert seen[-1] == current_palette()
+            assert seen[-1]["window"] != dark_window
+        finally:
+            manager.set_color_scheme(Adw.ColorScheme.DEFAULT)
 
     interact(broadway_display, isolated_env, monkeypatch, action)
 
@@ -555,5 +559,54 @@ def test_generic_badge_letter_is_centered(broadway_display, isolated_env, monkey
             tile.get_width(),
         )
         win.close()
+
+    interact(broadway_display, isolated_env, monkeypatch, action)
+
+
+def test_empty_state_illustration_mirrors_in_rtl(
+    broadway_display, isolated_env, monkeypatch
+) -> None:
+    """The decorative illustration is mirrored in right-to-left layouts."""
+    width, height = 196, 124
+
+    def render(widget) -> bytes:
+        import cairo
+
+        surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, width, height)
+        widget._draw(widget, cairo.Context(surface), width, height)
+        surface.flush()
+        return bytes(surface.get_data())
+
+    def action(app):
+        import cairo
+        from gi.repository import Gtk
+
+        from runciter.ui.widgets.illustration import EmptyStateIllustration
+
+        widget = EmptyStateIllustration()
+        widget.set_direction(Gtk.TextDirection.LTR)
+        ltr = render(widget)
+        widget.set_direction(Gtk.TextDirection.RTL)
+        rtl = render(widget)
+        assert rtl != ltr
+
+        stride = cairo.ImageSurface.format_stride_for_width(cairo.FORMAT_ARGB32, width)
+        worst = 0
+        differing = 0
+        total = 0
+        for row in range(height):
+            line = ltr[row * stride : (row + 1) * stride]
+            mirrored = b"".join(
+                rtl[row * stride + (width - 1 - col) * 4 : row * stride + (width - col) * 4]
+                for col in range(width)
+            )
+            diffs = [abs(a - b) for a, b in zip(line, mirrored, strict=True)]
+            worst = max(worst, max(diffs))
+            differing += sum(1 for diff in diffs if diff > 8)
+            total += len(diffs)
+        # Mirrored rasterization can differ by a few coverage steps at edges,
+        # so allow small antialiasing noise but nothing structural.
+        assert worst <= 32, f"largest mirrored channel difference: {worst}"
+        assert differing / total < 0.01, f"{differing} of {total} channels differ"
 
     interact(broadway_display, isolated_env, monkeypatch, action)

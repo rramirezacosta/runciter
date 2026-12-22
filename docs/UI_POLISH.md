@@ -18,6 +18,11 @@ here is verified by the automated suite unless marked as a manual check.
   through `PangoCairo` (`ui/fonts.py`), so typography does not depend on what
   the host or Flatpak runtime has installed. `"Inter Display"` was dropped in
   favor of Inter weights.
+- **System accent color**: when the platform exposes accent colors
+  (`Adw.StyleManager:accent-color`), the accent tokens follow the desktop's
+  choice from `ACCENT_COLORS` in `theme.py`; the curated indigo stays the
+  default when the platform does not support accents. Every accent variant is
+  contrast-tested, and high-contrast mode keeps its own accent.
 
 ## Contrast (WCAG AA / AAA)
 
@@ -48,7 +53,8 @@ change. The HC text tokens are tested at AAA (≥ 7:1 on every surface).
   guest. Both console surfaces share the behavior.
 - **RTL**: verified with `capture_window.py --rtl`; the layout relies on
   start/end margins and GTK's automatic mirroring (sidebar, header, cards and
-  pills all flip). The decorative empty-state illustration is not mirrored.
+  pills all flip), and the decorative empty-state illustration is mirrored
+  too.
 - **Text scaling**: font sizes in `style.css.in` are relative (`100%` base and
   `em` throughout), so GTK's `text-scaling-factor` scales the whole UI. This
   was broken while sizes were hardcoded in `px`.
@@ -113,8 +119,6 @@ and a keyboard-only walkthrough.
 
 ## Follow-ups (0.1.x)
 
-- More translation catalogs and a translator guide; translate OS color-tag names.
+- More translation catalogs; translate OS color-tag names.
 - Orca screen-reader review (needs a live session).
-- Mirror the decorative empty-state illustration in RTL.
-- System accent color support.
 - Deeper per-screen visual review of the settings pages.

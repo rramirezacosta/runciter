@@ -11,11 +11,13 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk  # noqa: E402
 
 from runciter.ui.theme import (  # noqa: E402
+    ACCENT_COLORS,
     COLOR_TAG_COLORS,
     DARK,
     LIGHT,
     METRICS,
     TILE_GRADIENTS,
+    palette,
     render_css,
 )
 
@@ -67,6 +69,24 @@ def test_every_color_tag_is_rendered() -> None:
         css = render_css(dark)
         for tag in COLOR_TAG_COLORS:
             assert f".tag-color-{tag} {{" in css
+
+
+def test_every_system_accent_renders_and_parses() -> None:
+    for accent in ACCENT_COLORS:
+        for dark in (False, True):
+            css = render_css(dark, accent=accent)
+            assert not _UNRESOLVED_TOKEN.findall(css), f"unresolved token for {accent}"
+            assert _parse_errors(css) == [], f"CSS parse error for {accent}"
+
+
+def test_system_accent_keeps_the_palette_shape() -> None:
+    for accent in ACCENT_COLORS:
+        assert set(palette(False, accent=accent)) == set(LIGHT)
+        assert set(palette(True, accent=accent)) == set(DARK)
+
+
+def test_unknown_accent_falls_back_to_the_default() -> None:
+    assert palette(False, accent="chartreuse") == LIGHT
 
 
 def test_metrics_are_substituted() -> None:

@@ -28,6 +28,17 @@ class EmptyStateIllustration(Gtk.DrawingArea):
         self.set_draw_func(self._draw)
 
     def _draw(self, _area: Gtk.DrawingArea, cr: cairo.Context, w: int, h: int) -> None:
+        if self.get_direction() == Gtk.TextDirection.RTL:
+            # Mirror the whole composition in right-to-left layouts.
+            cr.save()
+            cr.translate(w, 0)
+            cr.scale(-1, 1)
+            self._paint(cr, w, h)
+            cr.restore()
+        else:
+            self._paint(cr, w, h)
+
+    def _paint(self, cr: cairo.Context, w: int, h: int) -> None:
         palette = current_palette()
         accent = palette["accent"]
         accent_press = palette["accent_press"]
