@@ -146,6 +146,15 @@ class ConsoleControls(Gtk.Box):
     def set_clipboard_sensitive(self, available: bool) -> None:
         self.clipboard_btn.set_sensitive(available)
 
+    def focus_first(self) -> None:
+        """Move keyboard focus to the first usable control."""
+        child = self.get_first_child()
+        while child is not None:
+            if child.get_can_focus() and child.get_sensitive() and child.get_visible():
+                child.grab_focus()
+                return
+            child = child.get_next_sibling()
+
     # -- internals ---------------------------------------------------------
 
     def _with_view(self, action: Callable[[ConsoleView], None]) -> None:

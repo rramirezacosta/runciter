@@ -80,7 +80,7 @@ def test_console_view_lifecycle_and_events(tmp_path) -> None:
 
         gi.require_version("Gtk", "4.0")
         gi.require_version("Adw", "1")
-        from gi.repository import Adw, Gdk, Gtk
+        from gi.repository import Adw, Gdk, GLib, Gtk
 
         if not Gtk.init_check() or Gdk.Display.get_default() is None:
             pytest.skip("GTK display not available in this environment")
@@ -119,6 +119,21 @@ def test_console_view_lifecycle_and_events(tmp_path) -> None:
     assert not view.hint_label.get_can_target()
     assert view.hint_revealer.get_halign() == Gtk.Align.CENTER
     assert view.hint_revealer.get_valign() == Gtk.Align.END
+
+    # Ctrl+Alt+G releases the VM grab (libmks handles it) and then hands
+    # keyboard focus to the toolbar so keyboard navigation keeps working.
+    focused: list[bool] = []
+    view._on_focus_toolbar = lambda: focused.append(True)
+    handled = view._on_shortcut_key(
+        None,  # type: ignore[arg-type]
+        Gdk.KEY_g,
+        0,
+        Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK,
+    )
+    assert handled is False  # the display still receives the key
+    while GLib.MainContext.default().iteration(False):
+        pass
+    assert focused == [True]
 
     bridge._deliver(StateChanged(vm_id="vm-1", state=VmState.RUNNING))
     bridge._deliver(StateChanged(vm_id="vm-1", state=VmState.PAUSED))
@@ -170,7 +185,8 @@ def test_popout_console_closes_on_vm_stop() -> None:
         listbox=FakeListBox(),
     )
     fake_win._close_popout_console = lambda vm_id: MainWindow._close_popout_console(
-        fake_win, vm_id  # type: ignore[arg-type]
+        fake_win,
+        vm_id,  # type: ignore[arg-type]
     )
     fake_win._dispose_console_view = lambda vm_id: None
     fake_win._invalidate_rows = lambda: None

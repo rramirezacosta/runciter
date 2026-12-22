@@ -264,9 +264,10 @@ class RunciterApp(Adw.Application):
 
         console_section = Adw.ShortcutsSection(title="Console")
         for accel, title in (
-            ("<Primary><Alt>G", "Release keyboard and pointer grab"),
-            ("F11", "Toggle fullscreen console"),
-            ("<Primary><Alt>F", "Toggle fullscreen console"),
+            ("<Primary><Alt>G", _("Release keyboard and pointer grab")),
+            ("F6", _("Move focus between console and toolbar")),
+            ("F11", _("Toggle fullscreen console")),
+            ("<Primary><Alt>F", _("Toggle fullscreen console")),
         ):
             item = Adw.ShortcutsItem(title=title, accelerator=accel)
             console_section.add(item)

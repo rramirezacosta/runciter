@@ -66,6 +66,7 @@ class ConsoleWindow(Adw.ApplicationWindow):
             on_exit_fullscreen=lambda: self._set_fullscreen(False),
             on_minimize=self._minimize_window,
             on_thumbnail_updated=self._on_thumbnail_updated,
+            on_focus_toolbar=lambda: self.controls.focus_first(),
         )
 
         self.controls = ConsoleControls(
@@ -137,6 +138,16 @@ class ConsoleWindow(Adw.ApplicationWindow):
             and mods == (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK)
         ):
             self._toggle_fullscreen()
+            return True
+        if keyval == Gdk.KEY_F6:
+            # Cycle keyboard focus between the guest and the toolbar.
+            if self.view.has_display_focus():
+                self.controls.focus_first()
+            else:
+                self.view.focus_display()
+            return True
+        if keyval == Gdk.KEY_Escape and not self.view.has_display_focus():
+            self.view.focus_display()
             return True
         return False
 

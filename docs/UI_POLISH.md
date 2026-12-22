@@ -41,6 +41,11 @@ change. The HC text tokens are tested at AAA (≥ 7:1 on every surface).
   name and state.
 - `toolbar` controls are shared by the embedded and standalone consoles
   (`ui/widgets/console_controls.py`).
+- **Console focus handoff**: the VM keyboard grab and toolbar navigation no
+  longer compete for keys. Ctrl+Alt+G is observed in the capture phase and,
+  after libmks releases the grab, focus moves to the toolbar; **F6** cycles
+  focus between guest and toolbar, and Escape returns from the toolbar to the
+  guest. Both console surfaces share the behavior.
 - **RTL**: verified with `capture_window.py --rtl`; the layout relies on
   start/end margins and GTK's automatic mirroring (sidebar, header, cards and
   pills all flip). The decorative empty-state illustration is not mirrored.

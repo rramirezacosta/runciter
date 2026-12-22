@@ -119,6 +119,7 @@ class ConsoleView(Gtk.Box):
         on_exit_fullscreen: Callable[[], None] | None = None,
         on_minimize: Callable[[], None] | None = None,
         on_thumbnail_updated: Callable[[], None] | None = None,
+        on_focus_toolbar: Callable[[], None] | None = None,
     ) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         self.app = app
@@ -132,6 +133,7 @@ class ConsoleView(Gtk.Box):
         self._on_exit_fullscreen = on_exit_fullscreen
         self._on_minimize = on_minimize
         self._on_thumbnail_updated = on_thumbnail_updated
+        self._on_focus_toolbar = on_focus_toolbar
 
         self.session = None
         self.screen = None
@@ -199,6 +201,13 @@ class ConsoleView(Gtk.Box):
 
         self.append(self.stack)
 
+        # Capture phase: seen before the display's own input handling. Used to
+        # coordinate the VM keyboard grab with app keyboard navigation.
+        shortcut_keys = Gtk.EventControllerKey()
+        shortcut_keys.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        shortcut_keys.connect("key-pressed", self._on_shortcut_key)
+        self.add_controller(shortcut_keys)
+
         self.bridge.subscribe(self._on_engine_event)
         if Mks is None:
             self._show_error(
@@ -245,6 +254,28 @@ class ConsoleView(Gtk.Box):
     def focus_display(self) -> None:
         if self.display_widget is not None:
             self.display_widget.grab_focus()
+
+    def _on_shortcut_key(
+        self,
+        _controller: Gtk.EventControllerKey,
+        keyval: int,
+        _keycode: int,
+        state: Gdk.ModifierType,
+    ) -> bool:
+        ctrl_alt = bool(state & Gdk.ModifierType.CONTROL_MASK) and bool(
+            state & Gdk.ModifierType.ALT_MASK
+        )
+        if ctrl_alt and keyval in (Gdk.KEY_g, Gdk.KEY_G) and self._on_focus_toolbar is not None:
+            # libmks releases the grab on Ctrl+Alt+G. Hand keyboard focus to
+            # the toolbar afterwards so the grab and toolbar navigation do not
+            # fight over the same key events.
+            GLib.idle_add(self._hand_off_to_toolbar)
+        return False
+
+    def _hand_off_to_toolbar(self) -> bool:
+        if self._on_focus_toolbar is not None:
+            self._on_focus_toolbar()
+        return GLib.SOURCE_REMOVE
 
     def has_display_focus(self) -> bool:
         if self.display_widget is None:

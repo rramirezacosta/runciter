@@ -493,7 +493,24 @@ class MainWindow(Adw.ApplicationWindow):
         if is_toggle and (self._mode == "console" or self.is_fullscreen()):
             self._toggle_console_fullscreen()
             return True
+        if self._mode == "console":
+            view = self._active_console_view()
+            if view is not None:
+                if keyval == Gdk.KEY_F6:
+                    # Cycle keyboard focus between the guest and the toolbar.
+                    if view.has_display_focus():
+                        self._focus_console_toolbar()
+                    else:
+                        view.focus_display()
+                    return True
+                if keyval == Gdk.KEY_Escape and not view.has_display_focus():
+                    view.focus_display()
+                    return True
         return False
+
+    def _focus_console_toolbar(self) -> None:
+        if hasattr(self, "_console_controls"):
+            self._console_controls.focus_first()
 
     def _dispose_console_view(self, vm_id: str) -> None:
         view = self._console_views.pop(vm_id, None)
@@ -637,6 +654,7 @@ class MainWindow(Adw.ApplicationWindow):
                 on_thumbnail_updated=lambda vid=vm_id: (
                     self.detail.refresh_preview() if self.selected_id == vid else None
                 ),
+                on_focus_toolbar=self._focus_console_toolbar,
             )
             self._console_views[vm_id] = view
             self._console_stack.add_named(view, vm_id)
