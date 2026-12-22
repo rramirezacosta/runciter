@@ -9,6 +9,7 @@
   "build-commands": [
     "install -d ${FLATPAK_DEST}/share/runciter",
     "cp -r src/runciter ${FLATPAK_DEST}/share/runciter/runciter",
+    "for po in po/*.po; do [ -e \"$po\" ] || continue; lang=$(basename $po .po); install -d ${FLATPAK_DEST}/share/runciter/runciter/locale/$lang/LC_MESSAGES; msgfmt -o ${FLATPAK_DEST}/share/runciter/runciter/locale/$lang/LC_MESSAGES/runciter.mo $po; done",
     "pip3 install --no-deps --target ${FLATPAK_DEST}/share/runciter qemu-qmp tomli-w",
     "install -Dm644 data/io.github.rramirezacosta.runciter.desktop ${FLATPAK_DEST}/share/applications/io.github.rramirezacosta.runciter.desktop",
     "install -Dm644 data/io.github.rramirezacosta.runciter.metainfo.xml ${FLATPAK_DEST}/share/metainfo/io.github.rramirezacosta.runciter.metainfo.xml",
@@ -26,6 +27,7 @@
         ".venv",
         "build",
         "dist",
+        "src/runciter/locale",
         "__pycache__",
         "*.pyc"
       ]

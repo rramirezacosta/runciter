@@ -19,12 +19,17 @@ here is verified by the automated suite unless marked as a manual check.
   the host or Flatpak runtime has installed. `"Inter Display"` was dropped in
   favor of Inter weights.
 
-## Contrast (WCAG AA)
+## Contrast (WCAG AA / AAA)
 
 Adjusted tokens (light unless noted): `faint`, `success`, `warning`, `danger`,
 dark `accent`, and four guest tile gradients (openSUSE, Mint, Manjaro, Linux).
 `tests/test_contrast.py` enforces ≥ 4.5:1 for text tokens on every surface and
 on soft pill backgrounds, and ≥ 3:1 for guest-tile glyphs.
+
+System **high contrast** is supported by layering `HIGH_CONTRAST_LIGHT` /
+`HIGH_CONTRAST_DARK` over the base tokens (`palette(dark, high_contrast)`);
+`ThemeLoader` re-applies the stylesheet when `Adw.StyleManager` reports a
+change. The HC text tokens are tested at AAA (≥ 7:1 on every surface).
 
 ## Focus, keyboard and accessibility
 
@@ -36,6 +41,12 @@ on soft pill backgrounds, and ≥ 3:1 for guest-tile glyphs.
   name and state.
 - `toolbar` controls are shared by the embedded and standalone consoles
   (`ui/widgets/console_controls.py`).
+- **RTL**: verified with `capture_window.py --rtl`; the layout relies on
+  start/end margins and GTK's automatic mirroring (sidebar, header, cards and
+  pills all flip). The decorative empty-state illustration is not mirrored.
+- **Text scaling**: font sizes in `style.css.in` are relative (`100%` base and
+  `em` throughout), so GTK's `text-scaling-factor` scales the whole UI. This
+  was broken while sizes were hardcoded in `px`.
 
 ## Motion
 
@@ -56,11 +67,19 @@ on soft pill backgrounds, and ≥ 3:1 for guest-tile glyphs.
 ## Internationalization
 
 - `src/runciter/i18n.py` binds the bundled `locale/` directory in `do_startup`.
-- 141 static UI strings are wrapped in `_()`; `po/runciter.pot` has 130
-  messages. `make pot` regenerates the template and `make translations`
-  compiles `po/*.po` into `src/runciter/locale/`.
-- **Not done:** f-strings still need conversion to `_("… {} …").format(…)`
-  before they can be extracted, and there are no translation catalogs yet.
+- All static UI strings **and f-strings** are wrapped: f-strings became
+  `_("… {} …").format(…)`, and true plurals use `ngettext`. `po/runciter.pot`
+  has 360 messages. `make pot` regenerates the template and `make translations`
+  compiles `po/*.po` into `src/runciter/locale/` (gitignored; the Flatpak build
+  runs `msgfmt` itself).
+- `po/es.po` is the first catalog (Spanish, fully translated).
+- `tests/test_i18n.py` enforces that `_()` never wraps an f-string, that every
+  `.po` passes `msgfmt --check`, and that the compiled Spanish catalog loads.
+- Tests pin `LANGUAGE=en`/`LC_ALL=C.UTF-8` so assertions don't depend on the
+  developer's locale.
+- **Remaining:** strings assembled from untranslated units (e.g. `"2 vCPU"`,
+  `"34%"`, byte/port counters) are intentionally left as formatted values;
+  there is no translator documentation yet beyond the POT comments.
 
 ## Verification
 
@@ -69,13 +88,14 @@ make check                                   # ruff, format, mypy, pytest
 .venv/bin/python tools/capture_window.py --matrix build/captures
 ```
 
-`--matrix` renders main (light/dark), wizard (light/dark) and empty state
-(light/dark) offscreen; `--vm NAME`, `--size WxH`, `--empty` and `--wizard`
-work for single shots too. AppStream screenshots in `data/screenshots/` were
-regenerated with it.
+`--matrix` renders main (light/dark/high-contrast/RTL/150 % text), wizard
+(light/dark) and empty state (light/dark) offscreen; `--vm NAME`, `--size WxH`,
+`--empty`, `--wizard`, `--high-contrast`, `--rtl` and `--text-scale F` work for
+single shots too. AppStream screenshots in `data/screenshots/` were regenerated
+with it.
 
 Manual checks (see `docs/QA.md`): Orca reading of the main window and wizard,
-high-contrast mode, RTL layout and text scaling.
+and a keyboard-only walkthrough.
 
 ## Deliberate decisions
 
@@ -88,9 +108,8 @@ high-contrast mode, RTL layout and text scaling.
 
 ## Follow-ups (0.1.x)
 
-- Wrap f-strings for gettext; add a first translation catalog.
-- High-contrast (`Adw.StyleManager` high contrast) pass on the custom CSS.
-- RTL audit (a few `xalign=0.0` labels do not flip).
-- Text-scaling review at 1.25× and 2×.
-- System accent color support and per-VM color tags.
+- More translation catalogs and a translator guide; translate OS color-tag names.
+- Orca screen-reader review (needs a live session).
+- Mirror the decorative empty-state illustration in RTL.
+- System accent color support.
 - Deeper per-screen visual review of the settings pages.

@@ -98,7 +98,63 @@ DARK = {
     "console_hint_fg": "#FFFFFF",
 }
 
+# High-contrast overrides, layered on top of LIGHT/DARK when the system
+# accessibility setting is on. Text-bearing tokens target WCAG AAA (7:1).
+HIGH_CONTRAST_LIGHT = {
+    "text": "#000000",
+    "muted": "#3F4252",
+    "faint": "#4A4E5D",
+    "card_border": "rgba(0, 0, 0, 0.22)",
+    "sidebar_border": "rgba(0, 0, 0, 0.22)",
+    "separator": "rgba(0, 0, 0, 0.20)",
+    "input_bg": "rgba(0, 0, 0, 0.09)",
+    "row_hover": "rgba(0, 0, 0, 0.07)",
+    "dot_off": "#5A5D6D",
+    "accent": "#3F3FB8",
+    "accent_hover": "#33339C",
+    "accent_press": "#282880",
+    "success": "#0A5C3B",
+    "warning": "#6F4600",
+    "danger": "#A31D25",
+    "info": "#0F4C8F",
+    "teal": "#0A5F5D",
+    "button_hover": "#EFEFF5",
+    "button_active": "#E2E2EC",
+    "scrollbar": "rgba(0, 0, 0, 0.45)",
+}
+
+HIGH_CONTRAST_DARK = {
+    "text": "#FFFFFF",
+    "muted": "#D3D6E4",
+    "faint": "#B9BDCE",
+    "card_border": "rgba(255, 255, 255, 0.26)",
+    "sidebar_border": "rgba(255, 255, 255, 0.26)",
+    "separator": "rgba(255, 255, 255, 0.22)",
+    "input_bg": "rgba(255, 255, 255, 0.12)",
+    "row_hover": "rgba(255, 255, 255, 0.10)",
+    "dot_off": "#9A9EB0",
+    "accent": "#B9B9FF",
+    "accent_hover": "#C9C9FF",
+    "accent_press": "#D8D8FF",
+    "accent_fg": "#0B0B1E",
+    "success": "#7BE8B4",
+    "warning": "#FFD479",
+    "danger": "#FFA3A8",
+    "info": "#A8CEFF",
+    "teal": "#7BE0DC",
+    "scrollbar": "rgba(255, 255, 255, 0.45)",
+}
+
 PALETTES = {"light": LIGHT, "dark": DARK}
+
+
+def palette(dark: bool, high_contrast: bool = False) -> dict[str, str]:
+    """The token table for a color scheme, optionally in high-contrast mode."""
+    base = DARK if dark else LIGHT
+    if not high_contrast:
+        return base
+    return {**base, **(HIGH_CONTRAST_DARK if dark else HIGH_CONTRAST_LIGHT)}
+
 
 # Theme-independent design tokens: spacing, radii, type sizes and motion.
 METRICS = {
@@ -174,14 +230,14 @@ def tile_css() -> str:
     return "\n".join(rules)
 
 
-def render_css(dark: bool) -> str:
+def render_css(dark: bool, high_contrast: bool = False) -> str:
     template_text = (
         resources.files("runciter.resources").joinpath("style.css.in").read_text(encoding="utf-8")
     )
-    palette = DARK if dark else LIGHT
+    tokens = palette(dark, high_contrast)
     return Template(template_text).substitute(
         {
-            **palette,
+            **tokens,
             **METRICS,
             "tile_css": tile_css(),
             "color_tag_css": color_tag_css(dark),
@@ -190,8 +246,9 @@ def render_css(dark: bool) -> str:
 
 
 def current_palette() -> dict[str, str]:
-    """Return the active light or dark token table."""
-    return DARK if Adw.StyleManager.get_default().get_dark() else LIGHT
+    """Return the active token table (color scheme + high contrast)."""
+    manager = Adw.StyleManager.get_default()
+    return palette(manager.get_dark(), manager.get_high_contrast())
 
 
 class ThemeLoader:
@@ -208,17 +265,19 @@ class ThemeLoader:
             )
         style_manager = Adw.StyleManager.get_default()
         style_manager.connect("notify::dark", self._on_scheme_changed)
-        self.apply(style_manager.get_dark())
+        style_manager.connect("notify::high-contrast", self._on_scheme_changed)
+        self.apply(style_manager.get_dark(), style_manager.get_high_contrast())
 
     def subscribe(self, callback) -> None:
         self._listeners.append(callback)
 
     def _on_scheme_changed(self, manager: Adw.StyleManager, _pspec: object) -> None:
         dark = manager.get_dark()
-        self.apply(dark)
-        palette = DARK if dark else LIGHT
+        high_contrast = manager.get_high_contrast()
+        self.apply(dark, high_contrast)
+        active = palette(dark, high_contrast)
         for callback in list(self._listeners):
-            callback(palette)
+            callback(active)
 
-    def apply(self, dark: bool) -> None:
-        self.provider.load_from_string(render_css(dark))
+    def apply(self, dark: bool, high_contrast: bool = False) -> None:
+        self.provider.load_from_string(render_css(dark, high_contrast))

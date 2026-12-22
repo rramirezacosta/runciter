@@ -23,7 +23,7 @@ from runciter.core.events import (  # noqa: E402
     VmState,
 )
 from runciter.core.models import VmConfig  # noqa: E402
-from runciter.i18n import _  # noqa: E402
+from runciter.i18n import _, ngettext  # noqa: E402
 from runciter.ui.console_view import ConsoleView  # noqa: E402
 from runciter.ui.detail_pane import VmDetail  # noqa: E402
 from runciter.ui.welcome_pane import WelcomePane  # noqa: E402
@@ -318,7 +318,9 @@ class MainWindow(Adw.ApplicationWindow):
             return
         self.bridge.submit(
             self.bridge.manager.start(vm.id),
-            on_error=lambda exc: self._toast(f"Could not start {vm.name}: {_first_line(exc)}"),
+            on_error=lambda exc: self._toast(
+                _("Could not start {}: {}").format(vm.name, _first_line(exc))
+            ),
         )
 
     def _act_stop(self, *_args) -> None:
@@ -327,7 +329,9 @@ class MainWindow(Adw.ApplicationWindow):
             return
         self.bridge.submit(
             self.bridge.manager.stop(vm.id),
-            on_error=lambda exc: self._toast(f"Could not stop {vm.name}: {_first_line(exc)}"),
+            on_error=lambda exc: self._toast(
+                _("Could not stop {}: {}").format(vm.name, _first_line(exc))
+            ),
         )
 
     def _act_force_stop(self, *_args) -> None:
@@ -335,7 +339,7 @@ class MainWindow(Adw.ApplicationWindow):
         if vm is None or self.bridge.manager is None:
             return
         dialog = Adw.AlertDialog(
-            heading=f"Force stop “{vm.name}”?",
+            heading=_("Force stop “{}”?").format(vm.name),
             body=(
                 _(
                     "This terminates QEMU immediately, like pulling the power cord. "
@@ -354,7 +358,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.bridge.submit(
                 self.bridge.manager.stop(vm.id, force=True),
                 on_error=lambda exc: self._toast(
-                    f"Could not force stop {vm.name}: {_first_line(exc)}"
+                    _("Could not force stop {}: {}").format(vm.name, _first_line(exc))
                 ),
             )
 
@@ -367,7 +371,9 @@ class MainWindow(Adw.ApplicationWindow):
             return
         self.bridge.submit(
             self.bridge.manager.pause(vm.id),
-            on_error=lambda exc: self._toast(f"Could not pause {vm.name}: {_first_line(exc)}"),
+            on_error=lambda exc: self._toast(
+                _("Could not pause {}: {}").format(vm.name, _first_line(exc))
+            ),
         )
 
     def _act_resume(self, *_args) -> None:
@@ -376,7 +382,9 @@ class MainWindow(Adw.ApplicationWindow):
             return
         self.bridge.submit(
             self.bridge.manager.resume(vm.id),
-            on_error=lambda exc: self._toast(f"Could not resume {vm.name}: {_first_line(exc)}"),
+            on_error=lambda exc: self._toast(
+                _("Could not resume {}: {}").format(vm.name, _first_line(exc))
+            ),
         )
 
     def _act_toggle_run(self, *_args) -> None:
@@ -600,7 +608,9 @@ class MainWindow(Adw.ApplicationWindow):
                 reason = "embedded console needs libmks >= 1.0 (or use the Flatpak)"
             else:
                 reason = "VM was started with native display"
-            self._toast(f"Using QEMU's native {display_mode.upper()} window ({reason})")
+            self._toast(
+                _("Using QEMU's native {} window ({})").format(display_mode.upper(), reason)
+            )
             self._set_mode("detail")
             return
         try:
@@ -663,11 +673,17 @@ class MainWindow(Adw.ApplicationWindow):
         body = "The VM configuration, internal disks and snapshots will be permanently deleted."
         if external:
             paths_text = "\n".join(f"• {p}" for p, _managed in external)
-            body += f"\n\nExternal disk images:\n{paths_text}"
-        dialog = Adw.AlertDialog(heading=f"Delete “{vm.name}”?", body=body)
+            body += "\n\n" + _("External disk images:\n{}").format(paths_text)
+        dialog = Adw.AlertDialog(heading=_("Delete “{}”?").format(vm.name), body=body)
         delete_ext_check: Gtk.CheckButton | None = None
         if external:
-            delete_ext_check = Gtk.CheckButton(label=_("Also delete external disk image(s)"))
+            delete_ext_check = Gtk.CheckButton(
+                label=ngettext(
+                    "Also delete the external disk image",
+                    "Also delete {} external disk images",
+                    len(external),
+                ).format(len(external))
+            )
             delete_ext_check.set_active(all(managed for _p, managed in external))
             dialog.set_extra_child(delete_ext_check)
         dialog.add_response("cancel", "Cancel")
@@ -686,7 +702,7 @@ class MainWindow(Adw.ApplicationWindow):
             if self.selected_id == vm.id:
                 self.selected_id = None
             self.reload_vms()
-            self._toast(f"Deleted {vm.name}")
+            self._toast(_("Deleted {}").format(vm.name))
 
         dialog.connect("response", on_response)
         dialog.present(self)
@@ -718,7 +734,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.bridge.submit(
                 storage.create_snapshot(disk, name),
                 on_done=lambda _r: self._after_snapshot(vm),
-                on_error=lambda exc: self._toast(f"Snapshot failed: {_first_line(exc)}"),
+                on_error=lambda exc: self._toast(_("Snapshot failed: {}").format(_first_line(exc))),
             )
 
         dialog.connect("response", on_response)
@@ -740,7 +756,7 @@ class MainWindow(Adw.ApplicationWindow):
         try:
             Gtk.show_uri(self, folder.as_uri(), Gdk_CURRENT_TIME())
         except Exception:
-            self._toast(f"VM folder: {folder}")
+            self._toast(_("VM folder: {}").format(folder))
 
     def _act_search(self, *_args) -> None:
         self.search_entry.grab_focus()
@@ -754,7 +770,9 @@ class MainWindow(Adw.ApplicationWindow):
         self.bridge.submit(
             manager.reconcile(),
             on_done=self._on_reconciled,
-            on_error=lambda exc: self._toast(f"Could not restore running VMs: {_first_line(exc)}"),
+            on_error=lambda exc: self._toast(
+                _("Could not restore running VMs: {}").format(_first_line(exc))
+            ),
         )
 
     def _on_reconciled(self, attached: list[str]) -> None:
@@ -762,7 +780,13 @@ class MainWindow(Adw.ApplicationWindow):
             instance = self.bridge.manager.instance(vm_id)  # type: ignore[union-attr]
             self._apply_state(vm_id, instance.state, instance.state_detail)
         if attached:
-            self._toast(f"Re-attached to {len(attached)} running VM(s)")
+            self._toast(
+                ngettext(
+                    "Re-attached to {} running VM",
+                    "Re-attached to {} running VMs",
+                    len(attached),
+                ).format(len(attached))
+            )
 
     def _on_engine_event(self, event: Event) -> None:
         if isinstance(event, StateChanged):
@@ -869,7 +893,9 @@ class MainWindow(Adw.ApplicationWindow):
     def _filter_rows(self) -> None:
         needle = self.search_entry.get_text().strip().lower()
         self._search_empty.set_text(
-            f"No VMs match “{self.search_entry.get_text().strip()}”" if needle else "No VMs yet"
+            _("No VMs match “{}”").format(self.search_entry.get_text().strip())
+            if needle
+            else _("No VMs yet")
         )
         # Only swap the filter function when the query changes; otherwise just
         # re-run it over the (possibly changed) row set.
@@ -959,7 +985,11 @@ class MainWindow(Adw.ApplicationWindow):
             return False
         dialog = Adw.AlertDialog(
             heading=_("Stop running VMs?"),
-            body=f"{len(running)} VM(s) are running. Quitting shuts them down gracefully.",
+            body=ngettext(
+                "{} VM is running. Quitting shuts it down gracefully.",
+                "{} VMs are running. Quitting shuts them down gracefully.",
+                len(running),
+            ).format(len(running)),
         )
         dialog.add_response("cancel", "Cancel")
         dialog.add_response("quit", "Quit")

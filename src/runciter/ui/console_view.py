@@ -203,7 +203,9 @@ class ConsoleView(Gtk.Box):
         if Mks is None:
             self._show_error(
                 "Console support is not available",
-                f"libmks could not be loaded ({_MKS_ERROR}). Install libmks or use the Flatpak.",
+                _("libmks could not be loaded ({}). Install libmks or use the Flatpak.").format(
+                    _MKS_ERROR
+                ),
             )
         else:
             self.connect_display()
@@ -699,7 +701,10 @@ class ConsoleView(Gtk.Box):
             target_dir.mkdir(parents=True, exist_ok=True)
             texture.save_to_png(str(out_path))
         except Exception as exc:
-            self.show_hint(f"Could not save screenshot: {_first_line(exc)}", duration_s=4)
+            self.show_hint(
+                _("Could not save screenshot: {}").format(_first_line(exc)),
+                duration_s=4,
+            )
             return None
 
         self._queue_thumbnail(texture)
@@ -711,9 +716,12 @@ class ConsoleView(Gtk.Box):
                 copied = True
 
         if copied:
-            self.show_hint(f"Screenshot saved to {out_path.name} (also copied)", duration_s=4)
+            self.show_hint(
+                _("Screenshot saved to {} (also copied)").format(out_path.name),
+                duration_s=4,
+            )
         else:
-            self.show_hint(f"Screenshot saved to {out_path.name}", duration_s=4)
+            self.show_hint(_("Screenshot saved to {}").format(out_path.name), duration_s=4)
         return out_path
 
     # -- VM controls & events ---------------------------------------------

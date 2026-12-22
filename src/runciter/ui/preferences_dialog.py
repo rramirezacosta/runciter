@@ -26,7 +26,7 @@ def _format_free(path: Path) -> str:
     free = storage.free_space_bytes(path)
     if free is None:
         return ""
-    return f"{storage.format_bytes(free)} free"
+    return _("{} free").format(storage.format_bytes(free))
 
 
 class PreferencesDialog(Adw.PreferencesDialog):

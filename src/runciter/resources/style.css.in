@@ -22,7 +22,7 @@ window {
   background-color: $window;
   color: $text;
   font-family: "Inter", "Cantarell", sans-serif;
-  font-size: 14px;
+  font-size: 100%;
 }
 
 .sidebar-pane {
@@ -50,19 +50,19 @@ headerbar.content-header {
 
 .brand-title {
   font-family: "Inter", "Cantarell", sans-serif;
-  font-size: 16px;
+  font-size: 1.143em;
   font-weight: 700;
   color: $text;
 }
 
 .section-caption {
-  font-size: 10.5px;
+  font-size: 0.750em;
   font-weight: 700;
   color: $faint;
 }
 
 .sidebar-count {
-  font-size: 11px;
+  font-size: 0.786em;
   font-weight: 600;
   color: $faint;
 }
@@ -136,13 +136,13 @@ list.vm-list > row.vm-row:selected:hover {
 }
 
 .vm-name {
-  font-size: 13.5px;
+  font-size: 0.964em;
   font-weight: 600;
   color: $text;
 }
 
 .vm-sub {
-  font-size: 11.5px;
+  font-size: 0.821em;
   color: $muted;
   font-feature-settings: "tnum" 1;
 }
@@ -170,13 +170,13 @@ list.vm-list > row.vm-row:selected:hover {
 
 .tile-label-36 {
   font-family: "Inter", "Cantarell", sans-serif;
-  font-size: 15px;
+  font-size: 1.071em;
   font-weight: 700;
 }
 
 .tile-label-64 {
   font-family: "Inter", "Cantarell", sans-serif;
-  font-size: 25px;
+  font-size: 1.786em;
   font-weight: 700;
 }
 
@@ -212,7 +212,7 @@ button.badge-picker-btn:checked {
 }
 
 .sidebar-group-header {
-  font-size: 10px;
+  font-size: 0.714em;
   font-weight: 700;
   color: $faint;
   padding: 10px 16px 3px 16px;
@@ -221,12 +221,12 @@ button.badge-picker-btn:checked {
 .sidebar-empty {
   padding: 24px 16px;
   color: $muted;
-  font-size: 12.5px;
+  font-size: 0.893em;
 }
 
 .log-view {
   font-family: "DejaVu Sans Mono";
-  font-size: 11.5px;
+  font-size: 0.821em;
   padding: 12px;
 }
 
@@ -283,7 +283,7 @@ button.ghost-button {
   min-height: 36px;
   padding: 0 14px;
   border-radius: 9px;
-  font-size: 13.5px;
+  font-size: 0.964em;
 }
 
 button.action-button {
@@ -305,7 +305,7 @@ button.primary-button {
   min-height: 36px;
   padding: 0 16px;
   border-radius: 9px;
-  font-size: 13.5px;
+  font-size: 0.964em;
   background-color: $accent;
   color: $accent_fg;
   border: 1px solid transparent;
@@ -333,7 +333,7 @@ button.new-vm-button {
   min-height: 38px;
   padding: 0 14px;
   border-radius: 10px;
-  font-size: 13.5px;
+  font-size: 0.964em;
   background-color: $accent;
   color: $accent_fg;
   border: 1px solid transparent;
@@ -352,7 +352,7 @@ button.small-button {
   min-height: 28px;
   padding: 0 10px;
   border-radius: 8px;
-  font-size: 12.5px;
+  font-size: 0.893em;
   background-color: $button_bg;
   color: $text;
   border: 1px solid $card_border;
@@ -379,7 +379,7 @@ button.pill-button {
   padding: 0 11px;
   border-radius: 8px;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 0.929em;
   color: $text;
 }
 
@@ -510,7 +510,7 @@ button.ram-chip {
   border-radius: 8px;
   min-height: 28px;
   padding: 0 11px;
-  font-size: 12px;
+  font-size: 0.857em;
   font-weight: 600;
 }
 
@@ -522,20 +522,20 @@ button.ram-chip:hover {
 
 .hero-title {
   font-family: "Inter", "Cantarell", sans-serif;
-  font-size: 26px;
+  font-size: 1.857em;
   font-weight: 700;
   color: $text;
 }
 
 .hero-sub {
-  font-size: 12.5px;
+  font-size: 0.893em;
   color: $muted;
 }
 
 .pill {
   border-radius: 999px;
   padding: 3px 9px;
-  font-size: 11.5px;
+  font-size: 0.821em;
   font-weight: 600;
 }
 
@@ -565,33 +565,33 @@ button.ram-chip:hover {
 }
 
 .stat-caption {
-  font-size: 10.5px;
+  font-size: 0.750em;
   font-weight: 700;
   color: $faint;
 }
 
 .stat-value {
   font-family: "Inter", "Cantarell", sans-serif;
-  font-size: 22px;
+  font-size: 1.571em;
   font-weight: 600;
   color: $text;
   font-feature-settings: "tnum" 1;
 }
 
 .stat-sub {
-  font-size: 12px;
+  font-size: 0.857em;
   color: $muted;
 }
 
 .card-title {
   font-family: "Inter", "Cantarell", sans-serif;
-  font-size: 15px;
+  font-size: 1.071em;
   font-weight: 700;
   color: $text;
 }
 
 .card-meta {
-  font-size: 11.5px;
+  font-size: 0.821em;
   color: $muted;
 }
 
@@ -606,13 +606,13 @@ button.ram-chip:hover {
 }
 
 .snapshot-name {
-  font-size: 13px;
+  font-size: 0.929em;
   font-weight: 600;
   color: $text;
 }
 
 .row-meta {
-  font-size: 11.5px;
+  font-size: 0.821em;
   color: $muted;
 }
 
@@ -634,12 +634,12 @@ button.ram-chip:hover {
   border-radius: 9px;
   padding: 7px 10px;
   color: $muted;
-  font-size: 12px;
+  font-size: 0.857em;
 }
 
 .log-line {
   font-family: "DejaVu Sans Mono";
-  font-size: 10.5px;
+  font-size: 0.750em;
   color: $muted;
 }
 
@@ -647,7 +647,7 @@ button.ram-chip:hover {
   background-color: $input_bg;
   border-radius: 7px;
   padding: 4px 9px;
-  font-size: 11.5px;
+  font-size: 0.821em;
   font-weight: 600;
   color: $muted;
 }
@@ -683,7 +683,7 @@ button.wizard-next-button {
   min-height: 30px;
   padding: 0 14px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 0.929em;
 }
 
 .step-pill {
@@ -703,7 +703,7 @@ button.wizard-next-button {
   border-radius: 999px;
   background-color: $input_bg;
   color: $muted;
-  font-size: 10.5px;
+  font-size: 0.750em;
   font-weight: 700;
   font-feature-settings: "tnum" 1;
 }
@@ -719,7 +719,7 @@ button.wizard-next-button {
 }
 
 .step-pill-label {
-  font-size: 12px;
+  font-size: 0.857em;
   font-weight: 600;
   color: $faint;
 }
@@ -740,13 +740,13 @@ button.wizard-next-button {
 
 .wizard-title {
   font-family: "Inter", "Cantarell", sans-serif;
-  font-size: 20px;
+  font-size: 1.429em;
   font-weight: 700;
   color: $text;
 }
 
 .wizard-sub {
-  font-size: 13px;
+  font-size: 0.929em;
   color: $muted;
 }
 
@@ -796,18 +796,18 @@ button.preset-card:checked .preset-check-icon {
 
 .preset-title {
   font-family: "Inter", "Cantarell", sans-serif;
-  font-size: 14.5px;
+  font-size: 1.036em;
   font-weight: 700;
   color: $text;
 }
 
 .preset-desc {
-  font-size: 12px;
+  font-size: 0.857em;
   color: $muted;
 }
 
 .preset-specs {
-  font-size: 11.5px;
+  font-size: 0.821em;
   font-weight: 600;
   color: $faint;
   font-feature-settings: "tnum" 1;
@@ -830,7 +830,7 @@ button.preset-card:checked .preset-specs {
   color: $console_hint_fg;
   border-radius: 999px;
   padding: 8px 16px;
-  font-size: 12.5px;
+  font-size: 0.893em;
   font-weight: 600;
 }
 
@@ -844,7 +844,7 @@ button.preset-card:checked .preset-specs {
 
 .console-fs-title {
   color: $console_hint_fg;
-  font-size: 12.5px;
+  font-size: 0.893em;
   font-weight: 600;
 }
 
@@ -858,7 +858,7 @@ button.console-fs-icon-btn {
   border-radius: 999px;
   min-height: 28px;
   padding: 0 11px;
-  font-size: 12px;
+  font-size: 0.857em;
   font-weight: 600;
   transition: background-color $duration_base ease;
 }
@@ -882,13 +882,13 @@ button.console-fs-icon-btn:hover {
 
 .welcome-title {
   font-family: "Inter", "Cantarell", sans-serif;
-  font-size: 26px;
+  font-size: 1.857em;
   font-weight: 700;
   color: $text;
 }
 
 .welcome-sub {
-  font-size: 14px;
+  font-size: 1em;
   color: $muted;
 }
 
@@ -914,13 +914,13 @@ button.welcome-template-card:active {
 
 .welcome-card-title {
   font-family: "Inter", "Cantarell", sans-serif;
-  font-size: 14px;
+  font-size: 1em;
   font-weight: 700;
   color: $text;
 }
 
 .welcome-card-meta {
-  font-size: 11.5px;
+  font-size: 0.821em;
   color: $muted;
   font-feature-settings: "tnum" 1;
 }
@@ -945,7 +945,7 @@ button.welcome-drop-bar:hover {
 }
 
 .welcome-drop-title {
-  font-size: 13px;
+  font-size: 0.929em;
   font-weight: 600;
   color: $text;
 }
@@ -1038,7 +1038,7 @@ togglebutton.color-tag-btn:checked {
 $color_tag_css
 
 .notes-body {
-  font-size: 13px;
+  font-size: 0.929em;
   color: $text;
 }
 
@@ -1047,7 +1047,7 @@ $color_tag_css
   border: 1px solid $card_border;
   border-radius: $radius_control;
   padding: 8px 10px;
-  font-size: 13px;
+  font-size: 0.929em;
   color: $text;
 }
 

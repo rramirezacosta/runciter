@@ -18,6 +18,7 @@ from gi.repository import Adw  # noqa: E402
 
 from runciter.core.events import StateChanged, VmState  # noqa: E402
 from runciter.core.models import ValidationError, VmConfig  # noqa: E402
+from runciter.i18n import _  # noqa: E402
 from runciter.ui.settings_pages import (  # noqa: E402
     DisplayPage,
     DrivesPage,
@@ -49,7 +50,7 @@ class SettingsDialog(Adw.PreferencesDialog):
         self.bridge = window.bridge
         self.vm = vm
         self.running = window.states.get(vm.id) in _RUNNING_STATES
-        self.set_title(f"Settings · {vm.name}")
+        self.set_title(_("Settings · {}").format(vm.name))
 
         self._pages: list = []
         for page_class in (

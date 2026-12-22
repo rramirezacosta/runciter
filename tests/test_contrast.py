@@ -10,7 +10,14 @@ import re
 
 import pytest
 
-from runciter.ui.theme import DARK, LIGHT, TILE_GRADIENTS
+from runciter.ui.theme import (
+    DARK,
+    HIGH_CONTRAST_DARK,
+    HIGH_CONTRAST_LIGHT,
+    LIGHT,
+    TILE_GRADIENTS,
+    palette,
+)
 
 _RGBA = re.compile(r"rgba?\(([^)]+)\)")
 
@@ -87,3 +94,23 @@ def test_guest_tile_glyphs_have_non_text_contrast() -> None:
     for badge, (_top, mid, _bottom) in TILE_GRADIENTS.items():
         ratio = contrast(LIGHT["tile_fg"], mid)
         assert ratio >= 3.0, f"tile {badge}: {ratio:.2f}"
+
+
+@pytest.mark.parametrize(
+    ("base", "overrides"),
+    [(LIGHT, HIGH_CONTRAST_LIGHT), (DARK, HIGH_CONTRAST_DARK)],
+    ids=["light", "dark"],
+)
+@pytest.mark.parametrize("surface", ["window", "card", "sidebar"])
+def test_high_contrast_text_tokens_reach_aaa(
+    base: dict[str, str], overrides: dict[str, str], surface: str
+) -> None:
+    tokens = palette(dark=base is DARK, high_contrast=True)
+    for token in ("text", "muted", "faint"):
+        ratio = contrast(tokens[token], tokens[surface])
+        assert ratio >= 7.0, f"HC {token} on {surface}: {ratio:.2f}"
+
+
+def test_high_contrast_overrides_are_known_tokens() -> None:
+    assert set(HIGH_CONTRAST_LIGHT) <= set(LIGHT)
+    assert set(HIGH_CONTRAST_DARK) <= set(DARK)

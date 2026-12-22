@@ -44,28 +44,45 @@ class CaptureApp(RunciterApp):
         theme: str | None,
         wizard: bool,
         size: tuple[int, int] | None,
+        high_contrast: bool = False,
+        rtl: bool = False,
+        text_scale: float | None = None,
     ) -> None:
-        super().__init__()
+        # A unique ID so captures don't forward to an already-running Runciter.
+        super().__init__(application_id=f"io.github.rramirezacosta.runciter.Capture{os.getpid()}")
         self._out = out
         self._delay = delay
         self._vm_name = vm_name
         self._theme = theme
         self._wizard = wizard
         self._size = size
+        self._high_contrast = high_contrast
+        self._rtl = rtl
+        self._text_scale = text_scale
         self._selection_done = False
         self._wizard_dialog: Adw.Dialog | None = None
 
     def do_startup(self) -> None:  # noqa: N802
+        if self._rtl:
+            Gtk.Widget.set_default_direction(Gtk.TextDirection.RTL)
         super().do_startup()
         if self._theme is not None:
             scheme = (
                 Adw.ColorScheme.FORCE_DARK if self._theme == "dark" else Adw.ColorScheme.FORCE_LIGHT
             )
             Adw.StyleManager.get_default().set_color_scheme(scheme)
+        if self._text_scale is not None:
+            settings = Gtk.Settings.get_default()
+            if settings is not None:
+                settings.set_property("text-scaling-factor", self._text_scale)
+        if self._high_contrast and self.theme is not None:
+            self.theme.apply(Adw.StyleManager.get_default().get_dark(), True)
 
     def do_activate(self) -> None:  # noqa: N802
         super().do_activate()
         window = self.window
+        if window is not None and self._high_contrast:
+            window.add_css_class("high-contrast")
         if window is not None and self._size is not None:
             window.set_default_size(*self._size)
             window.queue_resize()
@@ -114,6 +131,10 @@ def _run_matrix(args: argparse.Namespace) -> int:
     shots = [
         ("main-light.png", ["--theme", "light"]),
         ("main-dark.png", ["--theme", "dark"]),
+        ("main-light-hc.png", ["--theme", "light", "--high-contrast"]),
+        ("main-dark-hc.png", ["--theme", "dark", "--high-contrast"]),
+        ("main-rtl.png", ["--theme", "light", "--rtl"]),
+        ("main-text-150.png", ["--theme", "light", "--text-scale", "1.5"]),
         ("wizard-light.png", ["--theme", "light", "--wizard"]),
         ("wizard-dark.png", ["--theme", "dark", "--wizard"]),
         ("empty-light.png", ["--theme", "light", "--empty"]),
@@ -135,6 +156,9 @@ def main() -> int:
     parser.add_argument("--wizard", action="store_true", help="present the New VM wizard")
     parser.add_argument("--empty", action="store_true", help="run with scratch XDG dirs")
     parser.add_argument("--size", help="window size as WIDTHxHEIGHT")
+    parser.add_argument("--high-contrast", action="store_true", help="force high-contrast tokens")
+    parser.add_argument("--rtl", action="store_true", help="lay out right-to-left")
+    parser.add_argument("--text-scale", type=float, help="GTK text scaling factor")
     parser.add_argument("--matrix", type=Path, help="render the standard screenshot matrix")
     args = parser.parse_args()
 
@@ -164,7 +188,17 @@ def main() -> int:
         size = (int(width), int(height))
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    app = CaptureApp(args.output, args.delay, args.vm, args.theme, args.wizard, size)
+    app = CaptureApp(
+        args.output,
+        args.delay,
+        args.vm,
+        args.theme,
+        args.wizard,
+        size,
+        high_contrast=args.high_contrast,
+        rtl=args.rtl,
+        text_scale=args.text_scale,
+    )
     return app.run([sys.argv[0]])
 
 

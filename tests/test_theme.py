@@ -36,8 +36,8 @@ def _parse_errors(css: str) -> list[str]:
 
 
 def test_both_palettes_render_and_parse() -> None:
-    for dark in (False, True):
-        css = render_css(dark)
+    for dark, high_contrast in ((False, False), (True, False), (False, True), (True, True)):
+        css = render_css(dark, high_contrast)
         assert not _UNRESOLVED_TOKEN.findall(css), "unresolved $token left in stylesheet"
         assert _parse_errors(css) == []
 

@@ -198,11 +198,11 @@ class RunciterApp(Adw.Application):
                 log.error("VM %s (%s) entered ERROR state: %s", vm_name, event.vm_id, event.detail)
             if event.state == VmState.STOPPED and event.detail.startswith("guest"):
                 vm_name = self._vm_name(event.vm_id)
-                self.notify(f"{vm_name} stopped", "The guest shut down.")
+                self.notify(_("{} stopped").format(vm_name), "The guest shut down.")
         elif isinstance(event, ErrorEvent):
             vm_name = self._vm_name(event.vm_id)
             log.error("VM %s (%s) error: %s", vm_name, event.vm_id, event.message)
-            self.notify(f"{vm_name} error", event.message.splitlines()[0])
+            self.notify(_("{} error").format(vm_name), event.message.splitlines()[0])
 
     def _vm_name(self, vm_id: str) -> str:
         try:

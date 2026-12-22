@@ -300,7 +300,9 @@ class WelcomePane(Gtk.ScrolledWindow):
         )
         strip.append(gl_pill)
 
-        host_pill = text_pill(f"{arch} · {cpus} CPUs · {ram_gb:g} GB", "pill-neutral")
+        host_pill = text_pill(
+            _("{} · {} CPUs · {:g} GB").format(arch, cpus, ram_gb), "pill-neutral"
+        )
         host_pill.set_tooltip_text(_("Host system resources"))
         strip.append(host_pill)
 

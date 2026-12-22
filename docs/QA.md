@@ -59,6 +59,8 @@ from the Flatpak.
 - [ ] At 760×540 (and with text scaling) nothing clips or becomes unreachable;
       hero badges collapse into the `+N` pill.
 - [ ] Orca reads the main window controls and the wizard steps.
+- [ ] With `LANGUAGE=es` (after `make translations`) the main window, wizard
+      and dialogs read in Spanish and no `{}` placeholders leak into the UI.
 - [ ] Guest tiles and stat cards render with the bundled Inter font
       (`fc-match Inter` should not be required).
 - [ ] Empty state shows the illustration; a VM on an unmounted disk shows the

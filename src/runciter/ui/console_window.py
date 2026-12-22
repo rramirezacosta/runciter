@@ -46,7 +46,7 @@ class ConsoleWindow(Adw.ApplicationWindow):
         self.app = app
         self.vm = vm
 
-        self.set_title(f"{vm.name} — Console")
+        self.set_title(_("{} — Console").format(vm.name))
         self.set_default_size(1024, 720)
         self.connect("close-request", self._on_close_request)
 
