@@ -530,3 +530,30 @@ def test_wizard_and_settings_shared_folders(
         assert win.store.load(vm.id).shares == []
 
     interact(broadway_display, isolated_env, monkeypatch, action)
+
+
+def test_generic_badge_letter_is_centered(broadway_display, isolated_env, monkeypatch) -> None:
+    """The letter badge fills the tile so the glyph is centered, not pinned left."""
+
+    def action(app):
+        from gi.repository import Gtk
+
+        from runciter.ui.widgets.common import guest_tile
+
+        tile = guest_tile("Scratch VM", "generic", 36)
+        win = Gtk.Window(application=app)
+        win.set_default_size(120, 120)
+        win.set_child(tile)
+        win.present()
+        ctx = GLib.MainContext.default()
+        for _ in range(20):
+            ctx.iteration(False)
+        letter = tile.get_last_child()
+        assert letter.get_halign() == Gtk.Align.FILL
+        assert letter.get_width() == tile.get_width(), (
+            letter.get_width(),
+            tile.get_width(),
+        )
+        win.close()
+
+    interact(broadway_display, isolated_env, monkeypatch, action)

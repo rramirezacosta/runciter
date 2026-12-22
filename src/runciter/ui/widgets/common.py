@@ -109,8 +109,15 @@ def guest_tile(name: str, os_hint: str, size: int = 36) -> Gtk.Box:
 
     lbl = Gtk.Label(label=(name.strip() or "?")[0].upper())
     lbl.add_css_class(f"tile-label-{size}")
-    lbl.set_halign(Gtk.Align.CENTER)
-    lbl.set_valign(Gtk.Align.CENTER)
+    # Fill the tile and center the glyph inside it. With halign/valign CENTER
+    # GtkBox gives the label only its natural width at the start edge, which
+    # pins the letter to the left of the badge.
+    lbl.set_halign(Gtk.Align.FILL)
+    lbl.set_valign(Gtk.Align.FILL)
+    lbl.set_xalign(0.5)
+    lbl.set_yalign(0.5)
+    lbl.set_hexpand(True)
+    lbl.set_vexpand(True)
     box.append(lbl)
     return box
 

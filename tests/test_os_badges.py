@@ -11,6 +11,8 @@ def test_detect_os_hint_from_iso_and_volume() -> None:
     assert detect_os_hint(iso_path="/downloads/debian-13-netinst.iso") == "debian"
     assert detect_os_hint(volume_label="CCCOMA_X64FRE_EN-US_DV9") == "windows"
     assert detect_os_hint(iso_path="/downloads/Rocky-9.4-x86_64-minimal.iso") == "rhel"
+    assert detect_os_hint(iso_path="/downloads/haiku-r1beta5-x86_64-anyboot.iso") == "haiku"
+    assert detect_os_hint(volume_label="HaikuOS") == "haiku"
     assert detect_os_hint(name="Arch Dev Box", fallback="linux") == "arch"
     assert detect_os_hint(name="My Custom Box", fallback="linux") == "linux"
     assert detect_os_hint(name="Mystery VM", fallback="generic") == "generic"
@@ -20,6 +22,8 @@ def test_resolve_badge_prefers_explicit_hint_and_falls_back_to_name() -> None:
     assert resolve_badge("fedora", "Work VM").id == "fedora"
     assert resolve_badge("linux", "Fedora Workstation").id == "fedora"
     assert resolve_badge("generic", "Alpine Test").id == "alpine"
+    assert resolve_badge("generic", "HaikuOS").id == "haiku"
+    assert resolve_badge("haiku", "Whatever").id == "haiku"
     assert resolve_badge("linux", "My Server").id == "linux"
     assert resolve_badge("generic", "Scratch").id == "generic"
 

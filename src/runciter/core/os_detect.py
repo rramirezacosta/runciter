@@ -35,6 +35,7 @@ OS_BADGES: tuple[OsBadge, ...] = (
     OsBadge("rhel", "RHEL / Rocky / Alma", ("rhel", "rocky", "almalinux", "alma", "centos")),
     OsBadge("windows", "Windows", ("windows", "win11", "win10", "w11", "cccoma_x64fre")),
     OsBadge("freebsd", "FreeBSD", ("freebsd", "openbsd", "netbsd", "bsd")),
+    OsBadge("haiku", "Haiku", ("haiku", "haikuos", "haiku-os")),
     OsBadge("linux", "Linux", ("linux",)),
     OsBadge("generic", "Generic", (), has_svg=False),
 )

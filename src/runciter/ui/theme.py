@@ -193,6 +193,8 @@ TILE_GRADIENTS = {
     "kali": ("#5AA0FF", "#2673E8", "#1449A8"),
     "rhel": ("#F04848", "#CC0000", "#8F0000"),
     "freebsd": ("#DE5B57", "#AB2B28", "#751816"),
+    # Haiku: golden leaf (#F1CB2B) with the pink accent (#D62B5F).
+    "haiku": ("#F2CE4A", "#B8860B", "#C23A63"),
     "linux": ("#DCB35C", "#C6861A", "#9C6914"),
     "generic": ("#9A9DBA", "#6E7194", "#4C4F6E"),
 }
