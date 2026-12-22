@@ -90,7 +90,7 @@ class SettingsDialog(Adw.PreferencesDialog):
             self.show_error(str(exc))
             return False
         except OSError as exc:
-            self.show_error(f"Could not save: {exc}")
+            self.show_error(_("Could not save: {}").format(exc))
             return False
         self.window.refresh_vm(self.vm.id)
         return True
