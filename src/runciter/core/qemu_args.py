@@ -18,8 +18,6 @@ _DISPLAY_DEVICE = {
     "aarch64": ("virtio-gpu-gl-pci", "virtio-gpu-pci"),
 }
 
-_FIRMWARE_TIMEOUT = 0
-
 _WINDOWS_HYPERV_FLAGS = (
     "hv_relaxed,hv_vapic,hv_spinlocks=0x1fff,hv_vpindex,hv_runtime,"
     "hv_synic,hv_stimer,hv_reset,hv_time,hv_frequencies,"
@@ -65,6 +63,11 @@ def slugify(name: str) -> str:
     return slug or "vm"
 
 
+def _escape_option(value: str | Path) -> str:
+    """Escape a value for QEMU's comma-separated option syntax (`,,` is a comma)."""
+    return str(value).replace(",", ",,")
+
+
 def effective_gl(vm: VmConfig, gl_supported: bool) -> bool:
     """Resolve display.gl auto/on/off against host capability."""
     if vm.display.gl == "on":
@@ -101,7 +104,7 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
     hugepages = vm.memory.hugepages and host.hugepages_free_mb() >= vm.memory.mb
     prealloc = vm.memory.prealloc or (vm.memory.hugepages and not hugepages)
     needs_mem_backend = has_shares or hugepages or prealloc
-    argv += ["-name", f"{vm.name},process={slugify(vm.name)}"]
+    argv += ["-name", f"{_escape_option(vm.name)},process={slugify(vm.name)}"]
     machine_arg = f"{vm.system.machine},accel={options.accel}"
     if needs_mem_backend:
         machine_arg += ",memory-backend=mem"
@@ -138,6 +141,14 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
     has_virtio_disk = any(disk.bus == "virtio" for disk in vm.disks)
     if has_virtio_disk:
         argv += ["-object", "iothread,id=io0"]
+    has_scsi_disk_bus = False
+
+    def _ensure_scsi_disk_bus() -> None:
+        nonlocal has_scsi_disk_bus
+        if not has_scsi_disk_bus:
+            argv.extend(["-device", "virtio-scsi-pci,id=scsi-disk"])
+            has_scsi_disk_bus = True
+
     ide_bus = 0
     for index, disk in enumerate(vm.disks):
         drive_id = f"d{index}"
@@ -149,14 +160,14 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
             key_path = paths.vm_dir / "keys" / f"{disk.id}.key"
             argv += [
                 "-object",
-                f"secret,id={secret_id},file={key_path},format=raw",
+                f"secret,id={secret_id},file={_escape_option(key_path)},format=raw",
             ]
             encrypt = f",encrypt.format=luks,encrypt.key-secret={secret_id}"
         argv += [
             "-drive",
             f"if=none,id={drive_id},format={disk.format},"
             f"cache={cache},aio={options.disk_aio},"
-            f"discard=unmap,file={path}{encrypt}",
+            f"discard=unmap,file={_escape_option(path)}{encrypt}",
         ]
         boot = f",bootindex={disk.boot_index}" if disk.boot_index > 0 else ""
         if disk.bus == "virtio":
@@ -164,10 +175,16 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
             argv += ["-device", f"virtio-blk-pci,drive={drive_id}{boot},iothread=io0{queues}"]
         elif disk.bus == "nvme":
             argv += ["-device", f"nvme,drive={drive_id},serial=runciter{drive_id}{boot}"]
-        else:  # sata
-            bus_arg = f",bus=ide.{ide_bus}" if vm.system.machine == "q35" else ""
-            ide_bus += 1
-            argv += ["-device", f"ide-hd,drive={drive_id}{bus_arg}{boot}"]
+        elif disk.bus == "sata":
+            if vm.system.machine == "virt":
+                # aarch64 'virt' has no IDE controller; back SATA disks with a
+                # virtio-scsi bus so the configured disk still works.
+                _ensure_scsi_disk_bus()
+                argv += ["-device", f"scsi-hd,drive={drive_id}{boot},bus=scsi-disk.0"]
+            else:
+                bus_arg = f",bus=ide.{ide_bus}" if vm.system.machine == "q35" else ""
+                ide_bus += 1
+                argv += ["-device", f"ide-hd,drive={drive_id}{bus_arg}{boot}"]
 
     # Removable media
     has_virtio_cdrom = False
@@ -186,7 +203,10 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
             continue
         media_id = f"cd{index}"
         path = paths.media_paths[index] if index < len(paths.media_paths) else media.path
-        argv += ["-drive", f"if=none,id={media_id},media=cdrom,readonly=on,file={path}"]
+        argv += [
+            "-drive",
+            f"if=none,id={media_id},media=cdrom,readonly=on,file={_escape_option(path)}",
+        ]
         if media.type == "cdrom":
             if virtio.is_virtio_media(media) and not has_virtio_cdrom:
                 dev_id = virtio.VIRTIO_DEVICE_ID

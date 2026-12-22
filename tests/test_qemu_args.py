@@ -210,6 +210,36 @@ def test_sata_disks_and_cdrom_use_distinct_ide_buses(tmp_path: Path) -> None:
     assert "-device ide-cd,drive=cd0,bus=ide.2" in text
 
 
+def test_aarch64_sata_disk_falls_back_to_scsi(tmp_path: Path) -> None:
+    """aarch64 'virt' has no IDE controller, so SATA disks ride a virtio-scsi bus."""
+    vm = presets.build_vm("Arm", preset_id="linux", arch="aarch64")
+    vm.disks[0].bus = "sata"
+    text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions()))
+    assert "virtio-scsi-pci,id=scsi-disk" in text
+    assert "scsi-hd,drive=d0,bootindex=1,bus=scsi-disk.0" in text
+    assert "ide-hd" not in text
+
+
+def test_commas_in_paths_and_names_are_escaped(tmp_path: Path) -> None:
+    weird_disk = tmp_path / "disks" / "we,ird.qcow2"
+    weird_iso = Path("/isos/we,ird.iso")
+    vm = make_vm(iso_path=str(weird_iso))
+    vm.name = "Odd, name"
+    paths = RuntimePaths(
+        vm_dir=tmp_path,
+        runtime_dir=tmp_path / "run",
+        log_path=tmp_path / "logs" / "qemu.log",
+        nvram_path=tmp_path / "nvram.fd",
+        disk_paths=(weird_disk,),
+        media_paths=(weird_iso,),
+    )
+    argv = build_argv(vm, paths, LaunchOptions())
+    assert argv[argv.index("-name") + 1] == "Odd,, name,process=odd-name"
+    text = argv_text(argv)
+    assert f"file={weird_disk}".replace(",", ",,") in text
+    assert f"file={weird_iso}".replace(",", ",,") in text
+
+
 def test_windows_unattend_and_virtio_cdroms(tmp_path: Path) -> None:
     from runciter.core import unattend, virtio
 
