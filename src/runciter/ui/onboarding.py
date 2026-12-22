@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import TYPE_CHECKING
 
 import gi
@@ -59,7 +60,6 @@ class OnboardingDialog(Adw.Dialog):
         header.set_show_title(False)
         toolbar.add_top_bar(header)
 
-        summary = host.host_summary()
         page = Adw.StatusPage()
         page.set_icon_name("computer-symbolic")
         page.set_title(_("Let's check this machine"))
@@ -71,6 +71,49 @@ class OnboardingDialog(Adw.Dialog):
         box.set_margin_start(24)
         box.set_margin_end(24)
         box.set_margin_bottom(16)
+        self._checks_box = box
+        self._show_checking()
+        # The probes spawn QEMU subprocesses; keep them off the GTK thread.
+        app.bridge.submit(
+            asyncio.to_thread(host.host_summary),
+            on_done=self._fill_checks,
+            on_error=lambda _exc: self._fill_checks(None),
+        )
+        page.set_child(box)
+
+        footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        footer.set_halign(Gtk.Align.CENTER)
+        footer.set_margin_bottom(20)
+        continue_button = Gtk.Button(label="Continue")
+        continue_button.add_css_class("primary-button")
+        continue_button.connect("clicked", lambda *_: self.close())
+        footer.append(continue_button)
+
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        page.set_vexpand(True)
+        content.append(page)
+        content.append(footer)
+        toolbar.set_content(content)
+        self.set_child(toolbar)
+
+    # -- host checks ------------------------------------------------------
+
+    def _show_checking(self) -> None:
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        row.add_css_class("hint-row")
+        spinner = Gtk.Spinner(spinning=True)
+        spinner.set_valign(Gtk.Align.CENTER)
+        row.append(spinner)
+        row.append(label(_("Checking this machine…"), "row-meta"))
+        self._checks_box.append(row)
+
+    def _fill_checks(self, summary: dict[str, object] | None) -> None:
+        box = self._checks_box
+        while (child := box.get_first_child()) is not None:
+            box.remove(child)
+        if summary is None:
+            box.append(_check_row("Host check", "Could not inspect this machine", False))
+            return
 
         kvm = bool(summary["kvm"])
         qemu = summary["qemu"]
@@ -121,19 +164,3 @@ class OnboardingDialog(Adw.Dialog):
                 firmware is not None,
             )
         )
-        page.set_child(box)
-
-        footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        footer.set_halign(Gtk.Align.CENTER)
-        footer.set_margin_bottom(20)
-        continue_button = Gtk.Button(label="Continue")
-        continue_button.add_css_class("primary-button")
-        continue_button.connect("clicked", lambda *_: self.close())
-        footer.append(continue_button)
-
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        page.set_vexpand(True)
-        content.append(page)
-        content.append(footer)
-        toolbar.set_content(content)
-        self.set_child(toolbar)

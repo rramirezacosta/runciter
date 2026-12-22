@@ -84,6 +84,50 @@ def test_main_window_empty(broadway_display, isolated_env, monkeypatch) -> None:
     interact(broadway_display, isolated_env, monkeypatch, action)
 
 
+def test_onboarding_host_checks_fill_async(broadway_display, isolated_env, monkeypatch) -> None:
+    def action(app):
+        import time
+
+        from gi.repository import GLib
+
+        from runciter.core import host
+        from runciter.ui.onboarding import OnboardingDialog
+
+        monkeypatch.setattr(
+            host,
+            "host_summary",
+            lambda: {
+                "arch": "x86_64",
+                "kvm": False,
+                "gl": False,
+                "qemu": None,
+                "qemu_img": None,
+                "virtiofsd": None,
+                "dbus_display": False,
+                "libmks": False,
+                "firmware": None,
+            },
+        )
+        dialog = OnboardingDialog(app, app.window)
+
+        def rows() -> list:
+            found, child = [], dialog._checks_box.get_first_child()
+            while child is not None:
+                found.append(child)
+                child = child.get_next_sibling()
+            return found
+
+        assert len(rows()) == 1  # spinner placeholder while probing
+        ctx = GLib.MainContext.default()
+        deadline = time.monotonic() + 5
+        while len(rows()) != 5 and time.monotonic() < deadline:
+            ctx.iteration(False)
+        assert len(rows()) == 5
+        dialog.close()
+
+    interact(broadway_display, isolated_env, monkeypatch, action)
+
+
 def test_wizard_prefill_preset_and_existing_disk(
     broadway_display, isolated_env, monkeypatch
 ) -> None:
