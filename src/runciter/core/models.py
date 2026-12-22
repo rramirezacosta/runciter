@@ -274,6 +274,56 @@ class DiskConfig:
 
 
 @dataclass(slots=True)
+class UsbDeviceConfig:
+    """A host USB device passed through to the guest via `usb-host`."""
+
+    id: str
+    vendor_id: str
+    product_id: str
+    label: str = ""
+    bus: str = ""
+    address: str = ""
+
+    def validate(self, problems: list[str]) -> None:
+        _require(bool(self.id), problems, "usb.id must not be empty")
+        for key, value in (("vendor_id", self.vendor_id), ("product_id", self.product_id)):
+            _require(
+                bool(re.fullmatch(r"[0-9a-fA-F]{4}", value)),
+                problems,
+                f"usb {self.id!r}: {key} must be four hex digits",
+            )
+        for key, value in (("bus", self.bus), ("address", self.address)):
+            _require(
+                not value or value.isdigit(),
+                problems,
+                f"usb {self.id!r}: {key} must be numeric",
+            )
+
+    def to_dict(self) -> dict[str, Any]:
+        data: dict[str, Any] = {
+            "id": self.id,
+            "vendor_id": self.vendor_id.lower(),
+            "product_id": self.product_id.lower(),
+        }
+        for key in ("label", "bus", "address"):
+            value = getattr(self, key)
+            if value:
+                data[key] = value
+        return data
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> UsbDeviceConfig:
+        return cls(
+            id=str(data.get("id", "usb0")),
+            vendor_id=str(data.get("vendor_id", "")),
+            product_id=str(data.get("product_id", "")),
+            label=str(data.get("label", "")),
+            bus=str(data.get("bus", "")),
+            address=str(data.get("address", "")),
+        )
+
+
+@dataclass(slots=True)
 class MediaConfig:
     id: str
     type: str = "cdrom"
@@ -451,6 +501,7 @@ class VmConfig:
     disks: list[DiskConfig] = field(default_factory=list)
     media: list[MediaConfig] = field(default_factory=list)
     nics: list[NicConfig] = field(default_factory=list)
+    usb_devices: list[UsbDeviceConfig] = field(default_factory=list)
     shares: list[SharedDirConfig] = field(default_factory=list)
     extras: ExtraConfig = field(default_factory=ExtraConfig)
 
@@ -501,6 +552,10 @@ class VmConfig:
         _require(len(set(nic_ids)) == len(nic_ids), problems, "nic ids must be unique")
         for nic in self.nics:
             nic.validate(problems)
+        usb_ids = [device.id for device in self.usb_devices]
+        _require(len(set(usb_ids)) == len(usb_ids), problems, "usb device ids must be unique")
+        for device in self.usb_devices:
+            device.validate(problems)
         share_ids = [share.id for share in self.shares]
         _require(len(set(share_ids)) == len(share_ids), problems, "share ids must be unique")
         share_tags = [share.tag for share in self.shares if share.tag]
@@ -535,6 +590,8 @@ class VmConfig:
         }
         if self.color_tag:
             data["color_tag"] = self.color_tag
+        if self.usb_devices:
+            data["usb_devices"] = [device.to_dict() for device in self.usb_devices]
         if self.shares:
             data["shares"] = [share.to_dict() for share in self.shares]
         return data
@@ -559,6 +616,7 @@ class VmConfig:
             disks=[DiskConfig.from_dict(item) for item in data.get("disks", [])],
             media=[MediaConfig.from_dict(item) for item in data.get("media", [])],
             nics=[NicConfig.from_dict(item) for item in data.get("nics", [])],
+            usb_devices=[UsbDeviceConfig.from_dict(item) for item in data.get("usb_devices", [])],
             shares=[SharedDirConfig.from_dict(item) for item in data.get("shares", [])],
             extras=ExtraConfig.from_dict(data.get("extras", {})),
         )

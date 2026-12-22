@@ -17,7 +17,7 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from runciter.core import host, os_detect, storage, virtio, virtiofs  # noqa: E402
+from runciter.core import host, os_detect, storage, usb, virtio, virtiofs  # noqa: E402
 from runciter.core.models import (  # noqa: E402
     COLOR_TAGS,
     DISK_BUSES,
@@ -26,6 +26,7 @@ from runciter.core.models import (  # noqa: E402
     HostFwd,
     MediaConfig,
     SharedDirConfig,
+    UsbDeviceConfig,
     ValidationError,
 )
 from runciter.i18n import _  # noqa: E402
@@ -477,6 +478,98 @@ class SystemPage(SettingsPage):
         advanced.add(self.action("Architecture", self.vm.system.arch))
         advanced.add(self.action("Machine type", self.vm.system.machine))
         advanced.add(self.action("Config schema", str(self.vm.schema_version)))
+
+        self._usb_group = self.group("USB passthrough")
+        self._usb_rows: list[Gtk.Widget] = []
+        self._rebuild_usb()
+
+    # -- USB passthrough ------------------------------------------------
+
+    def _rebuild_usb(self) -> None:
+        self._locked = [w for w in self._locked if w.get_parent() is not None]
+        for row in self._usb_rows:
+            self._usb_group.remove(row)
+        self._usb_rows.clear()
+        for device in self.vm.usb_devices:
+            title = device.label or f"{device.vendor_id}:{device.product_id}"
+            row = Adw.ActionRow(title=title, subtitle=f"{device.vendor_id}:{device.product_id}")
+            remove = self.button(None, "user-trash-symbolic")
+            remove.set_tooltip_text(_("Remove this USB device"))
+            remove.connect("clicked", lambda _b, d=device: self._remove_usb(d))
+            row.add_suffix(remove)
+            self._usb_group.add(row)
+            self._usb_rows.append(row)
+            self._locked.append(remove)
+        add_row = Adw.ActionRow(
+            title=_("Add USB device…"),
+            subtitle=_("Pass a host USB device through (needs /dev/bus/usb access)"),
+        )
+        add_button = self.button(None, "list-add-symbolic")
+        add_button.connect("clicked", lambda *_: self._pick_usb())
+        add_row.add_suffix(add_button)
+        self._usb_group.add(add_row)
+        self._usb_rows.append(add_row)
+        self._locked.append(add_button)
+        self.update_lock()
+
+    def _next_usb_id(self) -> str:
+        used = {device.id for device in self.vm.usb_devices}
+        index = len(used)
+        while f"usb{index}" in used:
+            index += 1
+        return f"usb{index}"
+
+    def _pick_usb(self) -> None:
+        existing = {(d.vendor_id, d.product_id) for d in self.vm.usb_devices}
+        available = [
+            device
+            for device in usb.list_host_usb_devices()
+            if (device.vendor_id, device.product_id) not in existing
+        ]
+        if not available:
+            self.toast(_("No new USB devices found"))
+            return
+        dialog = Adw.AlertDialog(
+            heading=_("Add USB device"),
+            body=_("Choose a host USB device to pass through to this VM:"),
+        )
+        listbox = Gtk.ListBox()
+        listbox.add_css_class("boxed-list")
+        for device in available:
+            row = Gtk.ListBoxRow()
+            row.set_child(Gtk.Label(label=device.display_name, xalign=0))
+            listbox.append(row)
+        listbox.select_row(listbox.get_row_at_index(0))
+        dialog.set_extra_child(listbox)
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("add", _("Add"))
+        dialog.set_response_appearance("add", Adw.ResponseAppearance.SUGGESTED)
+
+        def on_response(_dialog: Adw.AlertDialog, response: str) -> None:
+            if response != "add":
+                return
+            selected = listbox.get_selected_row()
+            device = available[selected.get_index() if selected is not None else 0]
+            self.vm.usb_devices.append(
+                UsbDeviceConfig(
+                    id=self._next_usb_id(),
+                    vendor_id=device.vendor_id,
+                    product_id=device.product_id,
+                    label=device.label,
+                    bus=device.bus,
+                    address=device.address,
+                )
+            )
+            if self.dialog.save():
+                self._rebuild_usb()
+
+        dialog.connect("response", on_response)
+        dialog.present(self.get_root())
+
+    def _remove_usb(self, device: UsbDeviceConfig) -> None:
+        self.vm.usb_devices = [d for d in self.vm.usb_devices if d.id != device.id]
+        if self.dialog.save():
+            self._rebuild_usb()
 
     def _set_firmware(self, index: int) -> None:
         self.vm.system.firmware = "uefi" if index == 0 else "bios"

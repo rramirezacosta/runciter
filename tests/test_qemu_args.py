@@ -338,6 +338,24 @@ def test_per_disk_cache_mode(tmp_path: Path) -> None:
     assert "cache=none,aio=threads" in text
 
 
+def test_usb_passthrough_args(tmp_path: Path) -> None:
+    from runciter.core.models import UsbDeviceConfig
+
+    vm = make_vm()
+    text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions()))
+    assert "usb-host" not in text
+    assert "qemu-xhci" in text
+
+    vm.usb_devices.append(UsbDeviceConfig(id="usb0", vendor_id="046d", product_id="c52b"))
+    text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions()))
+    assert "usb-host,vendorid=0x046d,productid=0xc52b" in text
+
+    vm.usb_devices[0].bus = "1"
+    vm.usb_devices[0].address = "5"
+    text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions()))
+    assert "usb-host,vendorid=0x046d,productid=0xc52b,hostbus=1,hostaddr=5" in text
+
+
 def test_guest_agent_channel(tmp_path: Path) -> None:
     vm = make_vm()
     text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions()))

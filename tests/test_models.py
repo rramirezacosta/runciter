@@ -6,6 +6,7 @@ from runciter.core.models import (
     HostFwd,
     NicConfig,
     SharedDirConfig,
+    UsbDeviceConfig,
     ValidationError,
     VmConfig,
 )
@@ -165,6 +166,32 @@ def test_disk_cache_roundtrip_and_validation() -> None:
     with pytest.raises(ValidationError) as info:
         vm.validate()
     assert any("cache" in problem for problem in info.value.problems)
+
+
+def test_usb_device_roundtrip_and_validation() -> None:
+    vm = make_vm()
+    assert "usb_devices" not in vm.to_dict()
+
+    vm.usb_devices.append(
+        UsbDeviceConfig(
+            id="usb0", vendor_id="046D", product_id="C52B", label="Receiver", bus="1", address="5"
+        )
+    )
+    vm.validate()
+    clone = VmConfig.from_dict(vm.to_dict())
+    assert clone.usb_devices[0].vendor_id == "046d"
+    assert clone.usb_devices[0].product_id == "c52b"
+    assert clone.usb_devices[0].label == "Receiver"
+
+    vm.usb_devices.append(UsbDeviceConfig(id="usb0", vendor_id="046d", product_id="c52b"))
+    with pytest.raises(ValidationError) as info:
+        vm.validate()
+    assert any("unique" in problem for problem in info.value.problems)
+
+    vm.usb_devices = [UsbDeviceConfig(id="usb0", vendor_id="zzzz", product_id="c52b")]
+    with pytest.raises(ValidationError) as info:
+        vm.validate()
+    assert any("vendor_id" in problem for problem in info.value.problems)
 
 
 def test_audio_config_roundtrip_and_validation() -> None:

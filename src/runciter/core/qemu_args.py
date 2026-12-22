@@ -242,6 +242,14 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
 
     # Input and entropy
     argv += ["-device", "qemu-xhci", "-device", "usb-tablet"]
+    for usb_device in vm.usb_devices:
+        usb_arg = (
+            f"usb-host,vendorid=0x{usb_device.vendor_id},"
+            f"productid=0x{usb_device.product_id}"
+        )
+        if usb_device.bus and usb_device.address:
+            usb_arg += f",hostbus={usb_device.bus},hostaddr={usb_device.address}"
+        argv += ["-device", usb_arg]
     if vm.extras.rng:
         argv += [
             "-object",
