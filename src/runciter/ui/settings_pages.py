@@ -14,8 +14,9 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
+gi.require_version("Pango", "1.0")
 
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
 from runciter.core import host, os_detect, storage, usb, virtio, virtiofs  # noqa: E402
 from runciter.core.models import (  # noqa: E402
@@ -272,7 +273,16 @@ class GeneralPage(SettingsPage):
             btn = Gtk.ToggleButton()
             btn.add_css_class("badge-picker-btn")
             btn.set_tooltip_text(badge.label)
-            btn.set_child(guest_tile(self.vm.name, badge.id, 36))
+            btn.update_property([Gtk.AccessibleProperty.LABEL], [badge.label])
+            content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            content.append(guest_tile(self.vm.name, badge.id, 36))
+            caption = Gtk.Label(label=badge.label)
+            caption.add_css_class("caption")
+            caption.add_css_class("dim-label")
+            caption.set_ellipsize(Pango.EllipsizeMode.END)
+            caption.set_max_width_chars(12)
+            content.append(caption)
+            btn.set_child(content)
             if group_btn is not None:
                 btn.set_group(group_btn)
             else:

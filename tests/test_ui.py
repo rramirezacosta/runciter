@@ -563,6 +563,32 @@ def test_generic_badge_letter_is_centered(broadway_display, isolated_env, monkey
     interact(broadway_display, isolated_env, monkeypatch, action)
 
 
+def test_named_badge_without_svg_uses_its_own_initial(
+    broadway_display, isolated_env, monkeypatch
+) -> None:
+    """A distro badge with no SVG shows the distro initial, not the VM's."""
+
+    def action(app):
+        from gi.repository import Gtk
+
+        from runciter.ui.widgets.common import guest_tile
+
+        tile = guest_tile("Scratch VM", "gentoo", 36)
+        win = Gtk.Window(application=app)
+        win.set_default_size(120, 120)
+        win.set_child(tile)
+        win.present()
+        ctx = GLib.MainContext.default()
+        for _ in range(20):
+            ctx.iteration(False)
+        letter = tile.get_last_child()
+        assert isinstance(letter, Gtk.Label)
+        assert letter.get_text() == "G"
+        win.close()
+
+    interact(broadway_display, isolated_env, monkeypatch, action)
+
+
 def test_empty_state_illustration_mirrors_in_rtl(
     broadway_display, isolated_env, monkeypatch
 ) -> None:

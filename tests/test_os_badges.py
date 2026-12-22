@@ -27,6 +27,19 @@ def test_detect_os_hint_from_iso_and_volume() -> None:
     assert detect_os_hint(name="Mystery VM", fallback="generic") == "generic"
 
 
+def test_extended_badges_detect_from_names_and_isos() -> None:
+    assert detect_os_hint(iso_path="/isos/pop-os_22.04_amd64.iso") == "popos"
+    assert detect_os_hint(iso_path="/isos/elementaryos-7.1.iso") == "elementary"
+    assert detect_os_hint(name="Zorin Work") == "zorin"
+    assert detect_os_hint(iso_path="/isos/gentoo-install-amd64.iso") == "gentoo"
+    assert detect_os_hint(name="Void Dev") == "void"
+    assert detect_os_hint(iso_path="/isos/2024-11-19-raspios-bookworm-arm64.img") == "raspbian"
+    assert detect_os_hint(name="Android Emulator") == "android"
+    assert detect_os_hint(name="macOS Sonoma") == "macos"
+    assert detect_os_hint(iso_path="/isos/ChromeOS_Flex.iso") == "chromeos"
+    assert detect_os_hint(iso_path="/isos/OpenIndiana-hipster.iso") == "solaris"
+
+
 def test_resolve_badge_prefers_explicit_hint_and_falls_back_to_name() -> None:
     assert resolve_badge("fedora", "Work VM").id == "fedora"
     assert resolve_badge("linux", "Fedora Workstation").id == "fedora"
@@ -80,7 +93,10 @@ def test_guest_osinfo_maps_to_badge_and_version() -> None:
     assert guest_os_version(windows) == "23H2"
 
     # Unknown distros keep their current badge instead of guessing.
-    assert guest_os_badge({"id": "pop", "name": "Pop!_OS"}) is None
+    assert guest_os_badge({"id": "plan9", "name": "Plan 9"}) is None
+    pop_badge = guest_os_badge({"id": "pop", "pretty-name": "Pop!_OS 22.04 LTS"})
+    assert pop_badge is not None
+    assert pop_badge.id == "popos"
     assert guest_os_version({"version": "1.2"}) == "1.2"
     assert guest_os_version({}) == ""
 

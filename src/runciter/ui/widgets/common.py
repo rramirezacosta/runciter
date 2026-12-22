@@ -107,7 +107,10 @@ def guest_tile(name: str, os_hint: str, size: int = 36) -> Gtk.Box:
         box.append(pic)
         return box
 
-    lbl = Gtk.Label(label=(name.strip() or "?")[0].upper())
+    # Generic tiles fall back to the VM's initial; a named OS badge without an
+    # SVG should still read as that OS, so it uses its own label's initial.
+    source = name if badge.id == "generic" else badge.label
+    lbl = Gtk.Label(label=(source.strip() or "?")[0].upper())
     lbl.add_css_class(f"tile-label-{size}")
     # Fill the tile and center the glyph inside it. With halign/valign CENTER
     # GtkBox gives the label only its natural width at the start edge, which

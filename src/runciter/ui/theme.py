@@ -267,6 +267,16 @@ TILE_GRADIENTS = {
     "freebsd": ("#DE5B57", "#AB2B28", "#751816"),
     # Haiku: golden leaf (#F1CB2B) with the pink accent (#D62B5F).
     "haiku": ("#F2CE4A", "#B8860B", "#C23A63"),
+    "popos": ("#6FD6DE", "#2A8C99", "#175E68"),
+    "elementary": ("#7FC0F2", "#3A7FC0", "#225A8C"),
+    "zorin": ("#5CC8EE", "#0F7FA8", "#08516B"),
+    "gentoo": ("#8E7DC4", "#54487A", "#332B4D"),
+    "void": ("#5FC98A", "#24804A", "#124A2A"),
+    "raspbian": ("#F06292", "#C51A4A", "#8A0F33"),
+    "android": ("#6FE0A2", "#1F9E5A", "#0F6236"),
+    "macos": ("#B8BEC9", "#6B7482", "#3F4652"),
+    "chromeos": ("#7FA8FF", "#2F6BD6", "#1A418C"),
+    "solaris": ("#E8A65C", "#B5651A", "#7A3F0B"),
     "linux": ("#DCB35C", "#C6861A", "#9C6914"),
     "generic": ("#9A9DBA", "#6E7194", "#4C4F6E"),
 }
