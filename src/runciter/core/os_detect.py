@@ -24,6 +24,8 @@ class OsBadge:
 OS_BADGES: tuple[OsBadge, ...] = (
     OsBadge("fedora", "Fedora", ("fedora", "fc40", "fc41", "fc42", "fc43")),
     OsBadge("ubuntu", "Ubuntu", ("ubuntu", "kubuntu", "xubuntu", "lubuntu")),
+    # Before Arch: "omarchy" contains "arch", so Arch's keyword would shadow it.
+    OsBadge("omarchy", "Omarchy", ("omarchy",)),
     OsBadge("arch", "Arch Linux", ("archlinux", "arch", "endeavouros", "cachyos")),
     OsBadge("debian", "Debian", ("debian", "deb12", "deb13")),
     OsBadge("alpine", "Alpine Linux", ("alpine",)),

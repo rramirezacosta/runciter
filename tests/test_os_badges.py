@@ -18,6 +18,8 @@ def test_detect_os_hint_from_iso_and_volume() -> None:
     assert detect_os_hint(iso_path="/downloads/Rocky-9.4-x86_64-minimal.iso") == "rhel"
     assert detect_os_hint(iso_path="/downloads/haiku-r1beta5-x86_64-anyboot.iso") == "haiku"
     assert detect_os_hint(volume_label="HaikuOS") == "haiku"
+    assert detect_os_hint(iso_path="/downloads/omarchy-3.0-x86_64.iso") == "omarchy"
+    assert detect_os_hint(iso_path="/downloads/archlinux-2026.12-x86_64.iso") == "arch"
     assert detect_os_hint(name="Arch Dev Box", fallback="linux") == "arch"
     assert detect_os_hint(name="My Custom Box", fallback="linux") == "linux"
     assert detect_os_hint(name="Mystery VM", fallback="generic") == "generic"
@@ -29,6 +31,8 @@ def test_resolve_badge_prefers_explicit_hint_and_falls_back_to_name() -> None:
     assert resolve_badge("generic", "Alpine Test").id == "alpine"
     assert resolve_badge("generic", "HaikuOS").id == "haiku"
     assert resolve_badge("haiku", "Whatever").id == "haiku"
+    assert resolve_badge("generic", "Omarchy Dev").id == "omarchy"
+    assert resolve_badge("omarchy", "Whatever").id == "omarchy"
     assert resolve_badge("linux", "My Server").id == "linux"
     assert resolve_badge("generic", "Scratch").id == "generic"
 

@@ -184,6 +184,8 @@ TILE_GRADIENTS = {
     "ubuntu": ("#FF9558", "#E95420", "#B93A0E"),
     "windows": ("#5BBCFF", "#1683DC", "#0A5AAE"),
     "alpine": ("#6AD0F7", "#2B96C9", "#176C9C"),
+    # Omarchy: Tokyo Night green (#9ECE6A) shading into its dark purple.
+    "omarchy": ("#9ECE6A", "#6F9B3F", "#414868"),
     "arch": ("#4DC0F5", "#1793D1", "#0E6694"),
     "debian": ("#F55B8E", "#D70A53", "#9B073B"),
     "nixos": ("#7E9FE0", "#5277C3", "#365496"),
