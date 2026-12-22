@@ -26,7 +26,7 @@ FLATPAK_BUNDLE := $(DIST_DIR)/runciter-$(VERSION)-$(ARCH).flatpak
 
 .DEFAULT_GOAL := help
 
-.PHONY: help test lint format-check typecheck check pot translations \
+.PHONY: help test coverage lint format-check typecheck check pot translations \
         flatpak flatpak-install flatpak-run flatpak-bundle flatpak-clean \
         appimage-image appimage appimage-verify appimage-clean \
         clean
@@ -36,6 +36,9 @@ help: ## Show available targets
 
 test: ## Run pytest test suite
 	$(PYTEST) -q
+
+coverage: ## Run tests with a core/ coverage report (fails under 80%)
+	$(PYTEST) -q --cov --cov-report=term-missing
 
 lint: ## Run ruff linter
 	$(RUFF) check .

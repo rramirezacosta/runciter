@@ -697,12 +697,12 @@ def _cmd_share(args: argparse.Namespace) -> int:
         if not vm.shares:
             print("no shared directories")
             return 0
-        for share in vm.shares:
-            mode = "ro" if share.read_only else "rw"
-            status = "enabled" if share.enabled else "disabled"
-            print(f"{share.id:<4} {share.tag:<20} {mode:<3} {status:<9} {share.path}")
-            if share.enabled:
-                print(f"     guest mount: {virtiofs.linux_mount_command(share.tag)}")
+        for item in vm.shares:
+            mode = "ro" if item.read_only else "rw"
+            status = "enabled" if item.enabled else "disabled"
+            print(f"{item.id:<4} {item.tag:<20} {mode:<3} {status:<9} {item.path}")
+            if item.enabled:
+                print(f"     guest mount: {virtiofs.linux_mount_command(item.tag)}")
         return 0
 
     if _state_summary(store, vm.id).startswith("running"):
@@ -713,18 +713,18 @@ def _cmd_share(args: argparse.Namespace) -> int:
         if not resolved.is_dir():
             raise SystemExit(f"error: directory not found: {args.path}")
         tag = args.tag or virtiofs.default_tag(resolved, (s.tag for s in vm.shares))
-        share = SharedDirConfig(
+        new_share = SharedDirConfig(
             id=virtiofs.next_share_id(vm.shares),
             path=str(resolved),
             tag=tag,
             read_only=bool(args.read_only),
             enabled=True,
         )
-        vm.shares.append(share)
+        vm.shares.append(new_share)
         store.save(vm)
-        mode = "ro" if share.read_only else "rw"
-        print(f"added share {share.tag!r} ({mode}) -> {share.path}")
-        print(f"  guest mount: {virtiofs.linux_mount_command(share.tag)}")
+        mode = "ro" if new_share.read_only else "rw"
+        print(f"added share {new_share.tag!r} ({mode}) -> {new_share.path}")
+        print(f"  guest mount: {virtiofs.linux_mount_command(new_share.tag)}")
         return 0
 
     share = _find_share(vm, args.target)
@@ -753,7 +753,7 @@ def main(argv: list[str] | None = None) -> int:
         # No subcommand: launch the GUI.
         from runciter.app import RunciterApp
 
-        return RunciterApp().run([sys.argv[0]])
+        return int(RunciterApp().run([sys.argv[0]]))
     parsed = parser.parse_args(args)
     if parsed.command is None:
         parser.print_help()

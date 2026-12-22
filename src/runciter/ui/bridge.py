@@ -12,6 +12,7 @@ import contextlib
 import logging
 import threading
 from collections.abc import Callable, Coroutine
+from concurrent.futures import Future
 from typing import Any
 
 from gi.repository import GLib
@@ -89,7 +90,7 @@ class EngineBridge:
             self._stats_scheduled = False
         for event in pending.values():
             self._deliver(event)
-        return GLib.SOURCE_REMOVE
+        return bool(GLib.SOURCE_REMOVE)
 
     def _deliver(self, event: Event) -> bool:
         for callback in list(self._callbacks):
@@ -97,7 +98,7 @@ class EngineBridge:
                 callback(event)
             except Exception:
                 log.exception("UI event callback failed")
-        return GLib.SOURCE_REMOVE
+        return bool(GLib.SOURCE_REMOVE)
 
     def submit(
         self,
@@ -105,11 +106,11 @@ class EngineBridge:
         *,
         on_done: Callable[[Any], None] | None = None,
         on_error: Callable[[BaseException], None] | None = None,
-    ):
+    ) -> Future[Any]:
         """Run a coroutine on the engine loop; callbacks run on the GTK loop."""
         future = asyncio.run_coroutine_threadsafe(coro, self.loop)
 
-        def _done(fut) -> None:
+        def _done(fut: Future[Any]) -> None:
             try:
                 result = fut.result()
             except BaseException as exc:  # noqa: BLE001 - forwarded to the UI
@@ -141,4 +142,4 @@ def _invoke(callback: Callable[[Any], None], value: Any) -> bool:
         callback(value)
     except Exception:
         log.exception("UI callback failed")
-    return GLib.SOURCE_REMOVE
+    return bool(GLib.SOURCE_REMOVE)

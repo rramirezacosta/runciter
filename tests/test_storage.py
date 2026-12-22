@@ -220,6 +220,27 @@ async def test_compact_disk_rejects_raw_and_snapshots(
         await storage.compact_disk(qcow)
 
 
+@pytest.mark.skipif(shutil.which("qemu-img") is None, reason="qemu-img not installed")
+async def test_compact_disk_rewrites_image(tmp_path: Path) -> None:
+    payload = bytes(range(256)) * (8 * 1024)  # 2 MiB of non-zero data
+    raw = tmp_path / "data.raw"
+    raw.write_bytes(payload)
+    disk = tmp_path / "disk.qcow2"
+    await storage.export_disk(raw, disk, "qcow2")
+
+    progress: list[float] = []
+    before, after = await storage.compact_disk(disk, on_progress=progress.append)
+    assert before > 0 and after > 0
+    assert storage.detect_disk_format(disk) == "qcow2"
+    assert progress[0] == 0.0
+    assert progress[-1] == 100.0
+
+    # Compaction must preserve the guest-visible content.
+    restored = tmp_path / "restored.raw"
+    await storage.export_disk(disk, restored, "raw")
+    assert restored.read_bytes() == payload
+
+
 def test_format_compact_progress() -> None:
     from runciter.ui.settings_pages import _format_compact_progress
 
