@@ -1095,7 +1095,9 @@ $color_tag_css
 /* ---- Motion ---- */
 
 @keyframes rc-pulse {
-  0%,
+  0% {
+    opacity: 1;
+  }
   100% {
     opacity: 1;
   }
@@ -1112,20 +1114,4 @@ $color_tag_css
 .dot-small.dot-running,
 .dot-small.dot-paused {
   animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dot-running,
-  .dot-paused {
-    animation: none;
-  }
-
-  button,
-  row,
-  .card,
-  searchentry.sidebar-search,
-  .snapshot-row,
-  .step-dot {
-    transition: none;
-  }
 }
