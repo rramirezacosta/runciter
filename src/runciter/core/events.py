@@ -55,6 +55,9 @@ class OsDetected(Event):
 @dataclass(frozen=True, slots=True)
 class ErrorEvent(Event):
     message: str
+    # True when the VM process itself died (a crash worth a dialog), rather
+    # than a recoverable guest error (shown as a toast).
+    fatal: bool = False
 
 
 Subscriber = Callable[[Event], None]

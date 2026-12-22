@@ -74,7 +74,9 @@ change. The HC text tokens are tested at AAA (≥ 7:1 on every surface).
   counter; Escape clears the query.
 - Failed operations toast with a **Copy details** action carrying the full
   exception, and a missing disk image is reported as an expected state
-  instead of logging a traceback.
+  instead of logging a traceback. An unexpected QEMU exit opens a dialog with
+  the reason, the last QEMU output and a **Copy** button; non-fatal guest
+  errors stay toasts.
 - The console HUD can save a guest screenshot to `~/Pictures/Runciter`, and a
   “Clipboard shared” badge is shown while clipboard redirection is active.
   Each VM remembers whether its console was last used fullscreen.
@@ -114,6 +116,7 @@ change. The HC text tokens are tested at AAA (≥ 7:1 on every surface).
 ```sh
 make check                                   # ruff, format, mypy, pytest
 .venv/bin/python tools/capture_window.py --matrix build/captures
+.venv/bin/python tools/scale_check.py         # startup/filtering with 60 VMs
 ```
 
 `--matrix` renders main (light/dark/high-contrast/RTL/150 % text), wizard
@@ -121,6 +124,10 @@ make check                                   # ruff, format, mypy, pytest
 `--empty`, `--wizard`, `--high-contrast`, `--rtl` and `--text-scale F` work for
 single shots too. AppStream screenshots in `data/screenshots/` were regenerated
 with it.
+
+`tools/scale_check.py` seeds an isolated library with 60 VMs and exits non-zero
+if cold start (imports included) exceeds the 2 s target; it also times 30
+sidebar filter rounds (measured: 0.7–1.6 s cold start, ~2–3 ms per filter).
 
 Manual checks (see `docs/QA.md`): Orca reading of the main window and wizard,
 and a keyboard-only walkthrough.

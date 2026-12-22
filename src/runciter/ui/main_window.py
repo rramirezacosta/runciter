@@ -69,6 +69,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._any_running = False
         self._filter_needle: str | None = None
         self.selected_id: str | None = None
+        self._crash_dialogs: dict[str, Adw.AlertDialog] = {}
         self.detail = VmDetail(self)
 
         self.set_title(_("Runciter"))
@@ -958,7 +959,7 @@ class MainWindow(Adw.ApplicationWindow):
             if event.vm_id == self.selected_id and self._mode == "detail" and self.is_visible():
                 self.detail.update_stats(event)
         elif isinstance(event, ErrorEvent):
-            self._toast(_first_line(event.message))
+            self._surface_error(event)
         elif isinstance(event, OsDetected):
             self._apply_os_detected(event.vm_id, event.os_hint, event.version)
         elif isinstance(event, LogLine) and event.vm_id == self.selected_id:
@@ -1213,6 +1214,70 @@ class MainWindow(Adw.ApplicationWindow):
         """Error toast whose action copies the full exception for a bug report."""
         details = "".join(traceback.format_exception(exc))
         self._toast(message, _("Copy details"), lambda: self._copy_text(details))
+
+    def _surface_error(self, event: ErrorEvent) -> None:
+        if not event.fatal:
+            self._toast(_first_line(event.message))
+            return
+        self._show_crash_dialog(event.vm_id, event.message)
+
+    def _show_crash_dialog(self, vm_id: str, message: str) -> None:
+        """Surface an unexpected QEMU exit with its log tail and a Copy action."""
+        if vm_id in self._crash_dialogs:
+            return
+        try:
+            vm_name = self.store.load(vm_id).name
+        except (OSError, ValueError):
+            vm_name = _("VM")
+        lines = message.splitlines()
+        reason = lines[0] if lines else _("QEMU exited unexpectedly")
+        log_tail = "\n".join(lines[1:]).strip() or reason
+
+        dialog = Adw.AlertDialog(
+            heading=_("“{}” stopped unexpectedly").format(vm_name),
+            body=reason,
+        )
+        dialog.add_response("close", _("Close"))
+        dialog.set_default_response("close")
+        dialog.set_close_response("close")
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        header.append(label(_("Last QEMU output"), "card-title"))
+        spacer = Gtk.Box()
+        spacer.set_hexpand(True)
+        header.append(spacer)
+        copy_btn = Gtk.Button(label=_("Copy"))
+        copy_btn.add_css_class("small-button")
+        copy_btn.set_valign(Gtk.Align.CENTER)
+        copy_btn.connect("clicked", lambda btn: self._copy_crash_details(message, btn))
+        header.append(copy_btn)
+        box.append(header)
+
+        log_label = label(log_tail, "log-line")
+        log_label.set_wrap(True)
+        log_label.set_selectable(True)
+        log_label.set_xalign(0)
+        scrolled = Gtk.ScrolledWindow()
+        scrolled.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+        scrolled.set_min_content_height(150)
+        scrolled.set_max_content_height(260)
+        scrolled.set_child(log_label)
+        box.append(scrolled)
+        dialog.set_extra_child(box)
+
+        def on_response(_dialog: Adw.AlertDialog, _response: str) -> None:
+            self._crash_dialogs.pop(vm_id, None)
+
+        dialog.connect("response", on_response)
+        self._crash_dialogs[vm_id] = dialog
+        if not self.is_visible():
+            self.present()
+        dialog.present(self)
+
+    def _copy_crash_details(self, message: str, button: Gtk.Button) -> None:
+        self._copy_text(message)
+        button.set_label(_("Copied"))
 
     def _copy_text(self, text: str) -> None:
         display = Gdk.Display.get_default()

@@ -1312,6 +1312,7 @@ class VmInstance:
                     self.vm.id,
                     f"QEMU exited unexpectedly (code {code}).\n"
                     f"{_tail(self.runtime.log_path if self.runtime else Path(), 2048)}",
+                    fatal=True,
                 )
             )
         await self._finalize()

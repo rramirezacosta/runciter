@@ -254,6 +254,24 @@ def test_sidebar_search_and_memory(broadway_display, isolated_env, monkeypatch) 
         app.window.split.set_show_sidebar(True)
         assert app.settings["sidebar_visible"] is True
 
+        # Scale: 40 more VMs must still reload and filter quickly.
+        import time
+
+        from runciter.core import presets
+
+        for index in range(40):
+            app.store.create(presets.build_vm(f"Bulk VM {index:02d}", preset_id="generic"))
+        t0 = time.monotonic()
+        app.window.reload_vms()
+        for index in range(20):
+            app.window.search_entry.set_text(f"Bulk VM {index:02d}")
+            app.window._filter_rows()
+        app.window.search_entry.set_text("no-such-vm")
+        app.window._filter_rows()
+        assert app.window.count_label.get_text() == "0/42"
+        app.window._on_search_stopped()
+        assert time.monotonic() - t0 < 1.0
+
     interact(broadway_display, isolated_env, monkeypatch, action)
 
 
@@ -291,6 +309,45 @@ def test_error_toast_offers_copy_details(broadway_display, isolated_env, monkeyp
         assert toast.get_button_label() == "Copy details"
         toast.emit("button-clicked")
         assert "ValueError: disk is locked" in copied[0]
+
+    interact(broadway_display, isolated_env, monkeypatch, action)
+
+
+def test_crash_dialog_surfaces_log_tail(broadway_display, isolated_env, monkeypatch) -> None:
+    from gi.repository import Adw
+
+    from runciter.core.events import ErrorEvent
+
+    def action(app):
+        vm = make_vm(app)
+        captured = []
+        monkeypatch.setattr(
+            Adw.AlertDialog, "present", lambda dialog, _parent: captured.append(dialog)
+        )
+        copied = []
+        app.window._copy_text = copied.append
+
+        message = "QEMU exited unexpectedly (code 1).\nqemu: could not open disk\nlast line"
+        app.bridge._deliver(ErrorEvent(vm.id, message, fatal=True))
+        assert len(captured) == 1
+        dialog = captured[0]
+        assert vm.name in dialog.get_heading()
+        assert "QEMU exited unexpectedly" in dialog.get_body()
+
+        box = dialog.get_extra_child()
+        assert box is not None
+        header = box.get_first_child()
+        copy_btn = header.get_last_child()
+        copy_btn.emit("clicked")
+        assert copied == [message]
+        assert copy_btn.get_label() == "Copied"
+
+        # A non-fatal error stays a toast and does not open another dialog.
+        app.bridge._deliver(ErrorEvent(vm.id, "guest kernel panicked"))
+        assert len(captured) == 1
+
+        dialog.emit("response", "close")
+        assert vm.id not in app.window._crash_dialogs
 
     interact(broadway_display, isolated_env, monkeypatch, action)
 
@@ -751,3 +808,40 @@ def test_empty_state_illustration_mirrors_in_rtl(
         assert differing / total < 0.01, f"{differing} of {total} channels differ"
 
     interact(broadway_display, isolated_env, monkeypatch, action)
+
+
+def test_scale_60_vms_startup_and_filter(broadway_display, isolated_env, monkeypatch) -> None:
+    """The 0.1 target: 50+ VMs stay under a 2 s cold start and filter instantly."""
+    import time
+
+    from runciter.core import presets
+    from runciter.core.store import Store
+
+    seed_store = Store()
+    seed_store.ensure_dirs()
+    for index in range(60):
+        seed_store.create(presets.build_vm(f"Scale VM {index:02d}", preset_id="linux"))
+
+    timings: dict[str, float] = {}
+    started = time.monotonic()
+
+    def action(app):
+        timings["startup"] = time.monotonic() - started
+        window = app.window
+        assert len(window.rows) == 60
+
+        t0 = time.monotonic()
+        for index in range(30):
+            window.search_entry.set_text(f"Scale VM {index:02d}")
+            window._filter_rows()
+        timings["filter_30"] = time.monotonic() - t0
+
+        window.search_entry.set_text("no-such-vm")
+        window._filter_rows()
+        assert window.count_label.get_text() == "0/60"
+        window._on_search_stopped()
+
+    interact(broadway_display, isolated_env, monkeypatch, action, delay_ms=1)
+    print(f"SCALE startup={timings['startup']:.3f}s filter_30={timings['filter_30']:.3f}s")
+    assert timings["startup"] < 2.0, f"cold start took {timings['startup']:.3f}s"
+    assert timings["filter_30"] < 0.5, f"30 filters took {timings['filter_30']:.3f}s"
