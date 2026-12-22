@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from runciter.core import presets
 from runciter.core.store import Paths, Store
 
@@ -50,6 +52,33 @@ def test_delete_removes_tree(tmp_path: Path) -> None:
     store.create(vm)
     store.delete(vm.id)
     assert not store.vm_dir(vm.id).exists()
+
+
+def test_load_caches_until_save(tmp_path: Path) -> None:
+    store = make_store(tmp_path)
+    vm = presets.build_vm("Cached", preset_id="linux")
+    store.create(vm)
+
+    # Every load returns a fresh object: mutating it must not poison the cache.
+    loaded = store.load(vm.id)
+    loaded.name = "Mutated in memory"
+    assert store.load(vm.id).name == "Cached"
+
+    # External edits are not seen while the cache is warm...
+    path = store.config_path(vm.id)
+    path.write_text(path.read_text().replace("Cached", "External"))
+    assert store.load(vm.id).name == "Cached"
+
+    # ...but saving through the store refreshes it.
+    fresh = store.load(vm.id)
+    fresh.name = "Saved"
+    store.save(fresh)
+    assert store.load(vm.id).name == "Saved"
+
+    # Deleting the VM drops the cache entry.
+    store.delete(vm.id)
+    with pytest.raises(OSError):
+        store.load(vm.id)
 
 
 def test_runtime_state_roundtrip(tmp_path: Path) -> None:

@@ -6,6 +6,7 @@ import json
 import logging
 import os
 import tempfile
+import threading
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -96,6 +97,10 @@ class Store:
 
     def __init__(self, paths: Paths | None = None) -> None:
         self.paths = paths or Paths.default()
+        # Parsed vm.toml data, keyed by VM id. `save`/`delete` keep it in sync;
+        # callers get a fresh VmConfig per load so mutations cannot leak.
+        self._vm_data: dict[str, dict[str, Any]] = {}
+        self._vm_lock = threading.Lock()
 
     # -- directories ----------------------------------------------------
 
@@ -176,22 +181,36 @@ class Store:
         vms: list[VmConfig] = []
         if not self.paths.vms_dir.is_dir():
             return vms
+        present: set[str] = set()
         for entry in sorted(self.paths.vms_dir.iterdir()):
             if not entry.is_dir():
                 continue
+            present.add(entry.name)
             try:
                 vms.append(self.load(entry.name))
             except (OSError, ValueError, ValidationLikeError) as exc:
                 log.warning("skipping VM %s: %s", entry.name, exc)
+        with self._vm_lock:
+            for stale in [vm_id for vm_id in self._vm_data if vm_id not in present]:
+                del self._vm_data[stale]
         vms.sort(key=lambda vm: vm.name.lower())
         return vms
 
     def load(self, vm_id: str) -> VmConfig:
-        path = self.config_path(vm_id)
-        with open(path, "rb") as handle:
-            data = tomllib.load(handle)
+        with self._vm_lock:
+            data = self._vm_data.get(vm_id)
+        from_cache = data is not None
+        if data is None:
+            path = self.config_path(vm_id)
+            with open(path, "rb") as handle:
+                data = tomllib.load(handle)
         vm = VmConfig.from_dict(data)
         vm.validate()
+        if not from_cache:
+            # Only cache configs that parsed and validated; a broken file can
+            # be fixed on disk and picked up on the next load.
+            with self._vm_lock:
+                self._vm_data.setdefault(vm_id, data)
         return vm
 
     def save(self, vm: VmConfig) -> None:
@@ -202,7 +221,10 @@ class Store:
             backup = path.with_suffix(".toml.bak")
             with _suppress_oserror():
                 backup.write_bytes(path.read_bytes())
-        atomic_write_text(path, tomli_w.dumps(vm.to_dict()))
+        payload = vm.to_dict()
+        atomic_write_text(path, tomli_w.dumps(payload))
+        with self._vm_lock:
+            self._vm_data[vm.id] = payload
 
     def create(self, vm: VmConfig) -> Path:
         self.ensure_dirs()
@@ -231,6 +253,8 @@ class Store:
             vm_dir = self.vm_dir(vm_id)
             if vm_dir.exists():
                 _remove_tree(vm_dir)
+            with self._vm_lock:
+                self._vm_data.pop(vm_id, None)
             for path in external_paths:
                 with _suppress_oserror():
                     if path.is_file():
