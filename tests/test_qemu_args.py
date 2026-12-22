@@ -336,3 +336,23 @@ def test_per_disk_cache_mode(tmp_path: Path) -> None:
     vm.disks[0].cache = "none"
     text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions()))
     assert "cache=none,aio=threads" in text
+
+
+def test_guest_agent_channel(tmp_path: Path) -> None:
+    vm = make_vm()
+    text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions()))
+    assert "org.qemu.guest_agent.0" not in text
+
+    qga = tmp_path / "run" / "qga.sock"
+    paths = RuntimePaths(
+        vm_dir=tmp_path,
+        runtime_dir=tmp_path / "run",
+        log_path=tmp_path / "logs" / "qemu.log",
+        nvram_path=tmp_path / "nvram.fd",
+        disk_paths=(tmp_path / "disks" / "disk0.qcow2",),
+        qga_socket=qga,
+    )
+    text = argv_text(build_argv(vm, paths, LaunchOptions()))
+    assert "virtio-serial-pci" in text
+    assert f"socket,id=qga0,path={qga},server=on,wait=off" in text
+    assert "virtserialport,chardev=qga0,name=org.qemu.guest_agent.0" in text

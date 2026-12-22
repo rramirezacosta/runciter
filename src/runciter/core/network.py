@@ -112,6 +112,23 @@ def resolve_runtime_hostfwds(
     return effective, remapped
 
 
+def guest_ipv4(interfaces: list[dict[str, object]]) -> str | None:
+    """First non-loopback IPv4 address from `guest-network-get-interfaces`."""
+    for iface in interfaces:
+        if not isinstance(iface, dict) or str(iface.get("name", "")) == "lo":
+            continue
+        addresses = iface.get("ip-addresses")
+        if not isinstance(addresses, list):
+            continue
+        for entry in addresses:
+            if not isinstance(entry, dict) or entry.get("ip-address-type") != "ipv4":
+                continue
+            address = str(entry.get("ip-address", ""))
+            if address and not address.startswith("127."):
+                return address
+    return None
+
+
 def ssh_host_port(
     vm: VmConfig,
     runtime_hostfwds: list[dict[str, object]] | None = None,

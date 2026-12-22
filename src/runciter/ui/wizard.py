@@ -879,6 +879,7 @@ class NewVmWizard(Adw.Dialog):
             nvram_path=vm_dir / "nvram.fd",
             disk_paths=(disk_path,),
             media_paths=tuple(media_paths),
+            qga_socket=runtime_dir / "qga.sock",
             share_sockets=share_sockets,
         )
         qemu_bin = host.find_qemu_binary(arch)

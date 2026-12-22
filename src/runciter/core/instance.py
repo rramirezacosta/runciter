@@ -348,6 +348,7 @@ class VmInstance:
             disk_paths=disk_paths,
             media_paths=media_paths,
             tpm_socket=tpm_socket,
+            qga_socket=runtime_dir / "qga.sock",
             share_sockets=share_sockets,
         )
         audio_backend = (
@@ -725,8 +726,7 @@ class VmInstance:
         if external:
             if qmp is not None and qmp.connected:
                 if not force:
-                    with contextlib.suppress(QmpError):
-                        await qmp.execute("system_powerdown", timeout=5)
+                    await self._request_shutdown(qmp)
                     exited = (
                         await self._wait_pid_exit(
                             self._external_pid, self.vm.power.shutdown_timeout_s
@@ -759,8 +759,7 @@ class VmInstance:
             return
 
         if qmp is not None and qmp.connected and not force:
-            with contextlib.suppress(QmpError):
-                await qmp.execute("system_powerdown", timeout=5)
+            await self._request_shutdown(qmp)
             if await self._wait_exit(process, self.vm.power.shutdown_timeout_s):
                 return
             self.events.publish(
@@ -857,6 +856,51 @@ class VmInstance:
         except QmpError as exc:
             raise VmError(f"could not eject CD-ROM: {exc}") from exc
         self.events.publish(LogLine(self.vm.id, f"ejected CD-ROM ({device_id})"))
+
+    # -- guest agent -------------------------------------------------------
+
+    async def _guest_command(
+        self,
+        command: str,
+        arguments: dict[str, object] | None = None,
+        *,
+        timeout: float = 3.0,
+    ) -> dict[str, object] | None:
+        """Run a guest-agent-backed QMP command; None when the agent is absent."""
+        qmp = self.qmp
+        if qmp is None or not qmp.connected:
+            return None
+        try:
+            return await qmp.execute(command, arguments, timeout=timeout)
+        except QmpError:
+            return None
+
+    async def guest_ping(self) -> bool:
+        """True when the QEMU guest agent is running inside the guest."""
+        return await self._guest_command("guest-ping", timeout=2.0) is not None
+
+    async def guest_ip(self) -> str | None:
+        """First non-loopback IPv4 address reported by the guest agent."""
+        reply = await self._guest_command("guest-network-get-interfaces")
+        if reply is None:
+            return None
+        raw = reply.get("value")
+        if not isinstance(raw, list):
+            return None
+        interfaces = [item for item in raw if isinstance(item, dict)]
+        return network.guest_ipv4(interfaces)
+
+    async def trim_disks(self) -> bool:
+        """Ask the guest agent to discard unused blocks (fstrim)."""
+        return await self._guest_command("guest-fstrim", timeout=120.0) is not None
+
+    async def _request_shutdown(self, qmp: QmpClient) -> None:
+        """Prefer a guest-agent poweroff, falling back to the ACPI power button."""
+        reply = await self._guest_command("guest-shutdown", {"mode": "powerdown"}, timeout=5.0)
+        if reply is not None:
+            return
+        with contextlib.suppress(QmpError):
+            await qmp.execute("system_powerdown", timeout=5)
 
     def _require_qmp(self) -> QmpClient:
         if self.qmp is None or not self.qmp.connected:

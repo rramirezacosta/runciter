@@ -38,6 +38,7 @@ class RuntimePaths:
     disk_paths: tuple[Path, ...] = ()
     media_paths: tuple[Path, ...] = ()
     tpm_socket: Path | None = None
+    qga_socket: Path | None = None
     share_sockets: tuple[tuple[str, str, Path], ...] = ()
 
 
@@ -274,6 +275,17 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
         ]
 
     # Control and I/O channels
+    if paths.qga_socket is not None:
+        # QEMU guest agent: lets us read the guest IP, trim disks and request a
+        # clean guest-initiated shutdown. Harmless when the guest has no agent.
+        argv += [
+            "-device",
+            "virtio-serial-pci",
+            "-chardev",
+            f"socket,id=qga0,path={paths.qga_socket},server=on,wait=off",
+            "-device",
+            "virtserialport,chardev=qga0,name=org.qemu.guest_agent.0",
+        ]
     argv += [
         "-chardev",
         f"socket,id=qmp,path={paths.runtime_dir / 'qmp.sock'},server=on,wait=off",

@@ -79,6 +79,8 @@ class VmDetail(Gtk.Box):
         self._log_lines: deque[str] = deque(maxlen=_MAX_LOG_LINES)
         self._log_placeholder: Gtk.Label | None = None
         self._log_widgets = 0
+        self._guest_ip: str | None = None
+        self._guest_ip_gen = 0
         self._started_at: dict[str, float] = {}
         self._uptime_source = 0
         self._disk_stat_gen = 0
@@ -205,6 +207,8 @@ class VmDetail(Gtk.Box):
         self.state = state
         self.state_detail = detail
         self._runtime_hostfwd_cache = None
+        self._guest_ip = None
+        self._guest_ip_gen += 1
         if state == VmState.RUNNING and vm.id not in self._started_at:
             self._started_at[vm.id] = time.monotonic()
         elif state in (VmState.STOPPED, VmState.ERROR):
@@ -226,6 +230,8 @@ class VmDetail(Gtk.Box):
         self._rebuild_logs()
         self._rebuild_snapshots()
         self.set_visible(True)
+        if state == VmState.RUNNING:
+            self._fetch_guest_ip()
 
     def refresh_preview(self) -> None:
         if self.vm is not None:
@@ -237,6 +243,9 @@ class VmDetail(Gtk.Box):
         self.state = state
         self.state_detail = detail
         self._runtime_hostfwd_cache = None
+        if state != VmState.RUNNING:
+            self._guest_ip = None
+            self._guest_ip_gen += 1
         if state == VmState.RUNNING and self.vm.id not in self._started_at:
             self._started_at[self.vm.id] = time.monotonic()
         elif state in (VmState.STOPPED, VmState.ERROR):
@@ -246,6 +255,8 @@ class VmDetail(Gtk.Box):
         self._rebuild_actions()
         self._update_stats_labels()
         self._rebuild_snapshots()
+        if state == VmState.RUNNING:
+            self._fetch_guest_ip()
         if state == VmState.STOPPED:
             self._rebuild_logs()
             self._rebuild_preview()
@@ -263,6 +274,7 @@ class VmDetail(Gtk.Box):
             return GLib.SOURCE_REMOVE
         if self.get_mapped():
             self._rebuild_badges()
+            self._fetch_guest_ip()
         return GLib.SOURCE_CONTINUE
 
     def update_stats(self, tick: StatsTick) -> None:
@@ -575,7 +587,34 @@ class VmDetail(Gtk.Box):
         return f"User{forward}"
 
     def _net_sub(self) -> str:
+        if self._guest_ip:
+            return f"slirp · guest {self._guest_ip}"
         return "slirp · 10.0.2.0/24"
+
+    def _fetch_guest_ip(self) -> None:
+        """Ask the guest agent for its IP address in the background."""
+        if self.vm is None or self.state != VmState.RUNNING:
+            return
+        manager = self.window.bridge.manager
+        if manager is None:
+            return
+        vm_id = self.vm.id
+        self._guest_ip_gen += 1
+        gen = self._guest_ip_gen
+        self.window.bridge.submit(
+            manager.instance(vm_id).guest_ip(),
+            on_done=lambda ip: self._on_guest_ip(gen, vm_id, ip),
+            on_error=lambda _exc: self._on_guest_ip(gen, vm_id, None),
+        )
+
+    def _on_guest_ip(self, gen: int, vm_id: str, ip: str | None) -> None:
+        if gen != self._guest_ip_gen or self.vm is None or self.vm.id != vm_id:
+            return
+        if ip == self._guest_ip:
+            return
+        self._guest_ip = ip
+        if self.state == VmState.RUNNING:
+            self.net_card.update(self._net_label(), self._net_sub(), active=True)
 
     def _current_ssh_command(self) -> str | None:
         if self.vm is None:

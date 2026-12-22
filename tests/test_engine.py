@@ -409,3 +409,53 @@ async def test_start_locked_pidfile_unreachable_preserves_state(store: Store) ->
         assert store.read_state(vm.id).get("pid") == 99999999
     finally:
         os.kill(pid, 9)
+
+
+@pytest.mark.asyncio
+async def test_guest_agent_channel_and_helpers(store: Store) -> None:
+    vm = await prepare(store)
+    manager = VmManager(store)
+    instance = manager.instance(vm.id)
+    await instance.start(display="none", accel="tcg")
+    try:
+        # QEMU creates the qga socket even when no agent runs in the guest.
+        assert (store.runtime_dir(vm.id) / "qga.sock").exists()
+        # No agent in the bare test guest: helpers degrade gracefully.
+        assert await instance.guest_ping() is False
+        assert await instance.guest_ip() is None
+        assert await instance.trim_disks() is False
+    finally:
+        await instance.stop(force=True)
+
+
+@pytest.mark.asyncio
+async def test_shutdown_prefers_guest_agent_then_acpi(store: Store) -> None:
+    from runciter.core.events import EventBus
+    from runciter.core.instance import VmInstance
+    from runciter.core.qmp import QmpError
+
+    class FakeQmp:
+        connected = True
+
+        def __init__(self, agent_ok: bool) -> None:
+            self.agent_ok = agent_ok
+            self.calls: list[str] = []
+
+        async def execute(self, command, arguments=None, *, timeout=30.0):
+            self.calls.append(command)
+            if command == "guest-shutdown" and not self.agent_ok:
+                raise QmpError("guest agent is not connected")
+            return {}
+
+    vm = presets.build_vm("Shutdown Order", preset_id="generic")
+    instance = VmInstance(vm, store, EventBus())
+
+    agent_qmp = FakeQmp(agent_ok=True)
+    instance.qmp = agent_qmp  # type: ignore[assignment]
+    await instance._request_shutdown(agent_qmp)  # type: ignore[arg-type]
+    assert agent_qmp.calls == ["guest-shutdown"]
+
+    acpi_qmp = FakeQmp(agent_ok=False)
+    instance.qmp = acpi_qmp  # type: ignore[assignment]
+    await instance._request_shutdown(acpi_qmp)  # type: ignore[arg-type]
+    assert acpi_qmp.calls == ["guest-shutdown", "system_powerdown"]

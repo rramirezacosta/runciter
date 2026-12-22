@@ -7,6 +7,30 @@ import socket
 from runciter.core import network, presets
 
 
+def test_guest_ipv4_from_agent() -> None:
+    interfaces = [
+        {
+            "name": "lo",
+            "ip-addresses": [{"ip-address-type": "ipv4", "ip-address": "127.0.0.1"}],
+        },
+        {
+            "name": "eth0",
+            "ip-addresses": [
+                {"ip-address-type": "ipv6", "ip-address": "fe80::1"},
+                {"ip-address-type": "ipv4", "ip-address": "10.0.2.15"},
+            ],
+        },
+        {
+            "name": "eth1",
+            "ip-addresses": [{"ip-address-type": "ipv4", "ip-address": "192.168.1.5"}],
+        },
+    ]
+    assert network.guest_ipv4(interfaces) == "10.0.2.15"
+    assert network.guest_ipv4([]) is None
+    loopback_only = [{"name": "lo", "ip-addresses": interfaces[0]["ip-addresses"]}]
+    assert network.guest_ipv4(loopback_only) is None
+
+
 def test_resolve_runtime_hostfwds_remaps_busy_port() -> None:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as holder:
         holder.bind(("127.0.0.1", 0))
