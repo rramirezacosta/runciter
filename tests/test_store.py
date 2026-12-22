@@ -54,7 +54,7 @@ def test_delete_removes_tree(tmp_path: Path) -> None:
     assert not store.vm_dir(vm.id).exists()
 
 
-def test_load_caches_until_save(tmp_path: Path) -> None:
+def test_load_caches_but_tracks_file_changes(tmp_path: Path) -> None:
     store = make_store(tmp_path)
     vm = presets.build_vm("Cached", preset_id="linux")
     store.create(vm)
@@ -64,12 +64,13 @@ def test_load_caches_until_save(tmp_path: Path) -> None:
     loaded.name = "Mutated in memory"
     assert store.load(vm.id).name == "Cached"
 
-    # External edits are not seen while the cache is warm...
+    # External edits are still picked up: the cache is stamped with the file's
+    # (mtime_ns, size), so another Store/CLI process writing vm.toml invalidates it.
     path = store.config_path(vm.id)
     path.write_text(path.read_text().replace("Cached", "External"))
-    assert store.load(vm.id).name == "Cached"
+    assert store.load(vm.id).name == "External"
 
-    # ...but saving through the store refreshes it.
+    # Saving through the store refreshes the cache.
     fresh = store.load(vm.id)
     fresh.name = "Saved"
     store.save(fresh)

@@ -97,9 +97,11 @@ class Store:
 
     def __init__(self, paths: Paths | None = None) -> None:
         self.paths = paths or Paths.default()
-        # Parsed vm.toml data, keyed by VM id. `save`/`delete` keep it in sync;
-        # callers get a fresh VmConfig per load so mutations cannot leak.
-        self._vm_data: dict[str, dict[str, Any]] = {}
+        # Parsed vm.toml data keyed by VM id and stamped with the file's
+        # (mtime_ns, size): a stat hit avoids re-reading and re-parsing, while
+        # external edits still invalidate. Callers get a fresh VmConfig per
+        # load so mutations cannot leak into the cache.
+        self._vm_cache: dict[str, tuple[tuple[int, int], dict[str, Any]]] = {}
         self._vm_lock = threading.Lock()
 
     # -- directories ----------------------------------------------------
@@ -191,26 +193,35 @@ class Store:
             except (OSError, ValueError, ValidationLikeError) as exc:
                 log.warning("skipping VM %s: %s", entry.name, exc)
         with self._vm_lock:
-            for stale in [vm_id for vm_id in self._vm_data if vm_id not in present]:
-                del self._vm_data[stale]
+            for stale in [vm_id for vm_id in self._vm_cache if vm_id not in present]:
+                del self._vm_cache[stale]
         vms.sort(key=lambda vm: vm.name.lower())
         return vms
 
     def load(self, vm_id: str) -> VmConfig:
+        path = self.config_path(vm_id)
+        try:
+            st = path.stat()
+        except OSError:
+            stamp: tuple[int, int] | None = None
+        else:
+            stamp = (st.st_mtime_ns, st.st_size)
         with self._vm_lock:
-            data = self._vm_data.get(vm_id)
-        from_cache = data is not None
-        if data is None:
-            path = self.config_path(vm_id)
+            cached = self._vm_cache.get(vm_id)
+        if cached is not None and stamp is not None and cached[0] == stamp:
+            data = cached[1]
+            fresh = False
+        else:
             with open(path, "rb") as handle:
                 data = tomllib.load(handle)
+            fresh = True
         vm = VmConfig.from_dict(data)
         vm.validate()
-        if not from_cache:
+        if fresh and stamp is not None:
             # Only cache configs that parsed and validated; a broken file can
             # be fixed on disk and picked up on the next load.
             with self._vm_lock:
-                self._vm_data.setdefault(vm_id, data)
+                self._vm_cache[vm_id] = (stamp, data)
         return vm
 
     def save(self, vm: VmConfig) -> None:
@@ -223,8 +234,14 @@ class Store:
                 backup.write_bytes(path.read_bytes())
         payload = vm.to_dict()
         atomic_write_text(path, tomli_w.dumps(payload))
-        with self._vm_lock:
-            self._vm_data[vm.id] = payload
+        try:
+            st = path.stat()
+        except OSError:
+            with self._vm_lock:
+                self._vm_cache.pop(vm.id, None)
+        else:
+            with self._vm_lock:
+                self._vm_cache[vm.id] = ((st.st_mtime_ns, st.st_size), payload)
 
     def create(self, vm: VmConfig) -> Path:
         self.ensure_dirs()
@@ -254,7 +271,7 @@ class Store:
             if vm_dir.exists():
                 _remove_tree(vm_dir)
             with self._vm_lock:
-                self._vm_data.pop(vm_id, None)
+                self._vm_cache.pop(vm_id, None)
             for path in external_paths:
                 with _suppress_oserror():
                     if path.is_file():
