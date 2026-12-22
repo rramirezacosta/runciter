@@ -1,0 +1,27 @@
+{
+  "name": "virtiofsd",
+  "buildsystem": "simple",
+  "build-options": {
+    "append-path": "/usr/lib/sdk/rust-stable/bin",
+    "build-args": [
+      "--share=network"
+    ],
+    "env": {
+      "CARGO_HOME": "/run/build/virtiofsd/cargo",
+      "LIBRARY_PATH": "/app/lib:/app/lib64",
+      "PKG_CONFIG_PATH": "/app/lib/pkgconfig:/app/lib64/pkgconfig:/app/share/pkgconfig"
+    }
+  },
+  "build-commands": [
+    "cargo build --release --locked",
+    "install -Dm755 target/release/virtiofsd ${FLATPAK_DEST}/libexec/virtiofsd"
+  ],
+  "sources": [
+    {
+      "type": "git",
+      "url": "https://gitlab.com/virtio-fs/virtiofsd.git",
+      "tag": "v1.15.0",
+      "commit": "697f63cebc85d7fa06995599116e0e15b4591d7c"
+    }
+  ]
+}

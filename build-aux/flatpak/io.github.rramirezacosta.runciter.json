@@ -3,6 +3,9 @@
   "runtime": "org.gnome.Platform",
   "runtime-version": "51",
   "sdk": "org.gnome.Sdk",
+  "sdk-extensions": [
+    "org.freedesktop.Sdk.Extension.rust-stable"
+  ],
   "command": "runciter",
   "finish-args": [
     "--share=network",
@@ -27,6 +30,8 @@
     "modules/libmks.json",
     "modules/libtpms.json",
     "modules/swtpm.json",
+    "modules/libcap-ng.json",
+    "modules/virtiofsd.json",
     "modules/qemu.json",
     "modules/runciter.json"
   ]

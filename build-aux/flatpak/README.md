@@ -27,6 +27,9 @@ Requires `org.gnome.Sdk//51` and `org.gnome.Platform//51` (install with
   libmks dependency).
 - `modules/libtpms.json` + `modules/swtpm.json` - the software TPM 2.0 used by
   the Windows 11 preset.
+- `modules/libcap-ng.json` + `modules/virtiofsd.json` - the `virtiofsd` shared
+  folder daemon (installed to `/app/libexec/virtiofsd`, built with
+  `org.freedesktop.Sdk.Extension.rust-stable`).
 - `modules/qemu.json` - QEMU from source with the D-Bus display, KVM,
   OpenGL + virglrenderer and slirp support; it also builds the edk2 firmware
   that lands in `/app/share/qemu`.
@@ -46,8 +49,7 @@ Requires `org.gnome.Sdk//51` and `org.gnome.Platform//51` (install with
 - The `runciter` module needs network access at build time for the PyPI
   dependencies (`qemu-qmp`, `tomli-w`); pin them as offline sources before a
   Flathub submission.
-- Shared directories (`virtiofs`) look for `virtiofsd` in `/app/libexec/virtiofsd`
-  (and `/usr/libexec/virtiofsd` on the host) and automatically run it with
-  `--sandbox=none` when `FLATPAK_ID` is set. Bundle `virtiofsd` (with
-  `org.freedesktop.Sdk.Extension.rust-stable` + `libcap-ng`) before a Flathub
-  release so Flatpak builds do not rely on a host `virtiofsd`.
+- Shared directories (`virtiofs`) use the bundled `/app/libexec/virtiofsd`
+  and automatically run it with `--sandbox=none` when `FLATPAK_ID` is set.
+  The `virtiofsd` module currently fetches crates at build time; pin them with
+  `flatpak-cargo-generator` before a Flathub submission.
