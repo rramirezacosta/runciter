@@ -987,3 +987,36 @@ async def test_start_with_unattend_media_arms_boot_key(store: Store) -> None:
     finally:
         await instance.stop(force=True)
     assert instance._boot_key_task is None
+
+
+@pytest.mark.asyncio
+async def test_windows11_preset_launches_with_secure_boot_and_tpm(store: Store) -> None:
+    """Smoke-test the Windows 11 device model: UEFI Secure Boot, vTPM, NVMe disk.
+
+    A real Windows install still needs a manual run with the installer ISO;
+    this proves the launch stack QEMU has to accept for it.
+    """
+    from runciter.core import host, secureboot
+
+    firmware = host.find_firmware("x86_64", secure_boot=True)
+    if firmware is None or firmware.vars_template is None:
+        pytest.skip("Secure Boot UEFI firmware not installed")
+    if shutil.which("swtpm") is None:
+        pytest.skip("swtpm not installed")
+
+    vm = presets.build_vm("Win11 Smoke", preset_id="windows11")
+    vm.nics[0].hostfwd[0].host_port = free_port()
+    store.create(vm)
+    await storage.create_disk(store.resolve_path(vm, vm.disks[0].path), 1)
+
+    instance = VmManager(store).instance(vm.id)
+    await instance.start(display="none", accel="tcg")
+    try:
+        assert instance.state == VmState.RUNNING
+        assert (store.runtime_dir(vm.id) / "swtpm.sock").exists()
+        assert instance._swtpm_process is not None
+    finally:
+        await instance.stop(force=True)
+    nvram = store.vm_dir(vm.id) / "nvram.fd"
+    assert nvram.is_file()
+    assert secureboot.has_enrolled_keys(nvram)
