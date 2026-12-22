@@ -69,6 +69,41 @@ def test_unknown_vm(isolated_env: Path) -> None:
         main(["info", "does-not-exist"])
 
 
+def test_failed_create_leaves_no_vm(isolated_env: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    from runciter.core.store import Store
+
+    # qemu-img rejects a negative size after the VM config was already written;
+    # the half-created VM must be rolled back.
+    assert main(["create", "Broken", "--preset", "generic", "--disk-size", "-1"]) == 1
+    assert "error" in capsys.readouterr().err
+    assert Store().list_vms() == []
+
+
+def test_resolve_vm_does_not_report_false_ambiguity(isolated_env: Path) -> None:
+    from runciter.cli import _resolve_vm
+    from runciter.core import presets
+    from runciter.core.store import Store
+
+    store = Store()
+    store.ensure_dirs()
+    vm = presets.build_vm("placeholder")
+    # The same VM matches both the id prefix and a name substring.
+    vm.name = f"VM {vm.id[:8]}"
+    store.create(vm)
+    assert _resolve_vm(store, vm.id[:8]).id == vm.id
+
+    # A second VM matching only the name substring does not confuse the
+    # id-prefix match of the first.
+    store.create(presets.build_vm(f"Other {vm.id[:8]}"))
+    assert _resolve_vm(store, vm.id[:8]).id == vm.id
+
+    # Two name-only matches are a real ambiguity.
+    store.create(presets.build_vm("Docs box"))
+    store.create(presets.build_vm("Docs box 2"))
+    with pytest.raises(SystemExit):
+        _resolve_vm(store, "docs")
+
+
 def test_create_custom_disk_dir_and_attach_existing(
     isolated_env: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

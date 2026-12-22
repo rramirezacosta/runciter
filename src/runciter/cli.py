@@ -11,6 +11,7 @@ import asyncio
 import contextlib
 import signal
 import sys
+from collections.abc import AsyncIterator
 from pathlib import Path
 
 from runciter import __version__
@@ -26,6 +27,7 @@ from runciter.core import (
     virtiofs,
 )
 from runciter.core.events import StateChanged, VmState
+from runciter.core.instance import VmInstance, running_vm_pid, vm_is_running
 from runciter.core.manager import VmManager
 from runciter.core.models import AUDIO_MODELS, SharedDirConfig, ValidationError, VmConfig
 from runciter.core.store import Store
@@ -232,10 +234,13 @@ def _resolve_vm(store: Store, needle: str) -> VmConfig:
     if len(named) == 1:
         return named[0]
     partial = [vm for vm in vms if lowered in vm.name.lower()]
-    if len(matches) + len(partial) > 1:
+    # One VM can match both by id prefix and by name substring; dedupe by id
+    # so that is not reported as an ambiguity.
+    candidates = {vm.id: vm for vm in (*matches, *partial)}
+    if len(candidates) > 1:
         raise SystemExit(f"error: {needle!r} matches several VMs; use the id")
-    if partial:
-        return partial[0]
+    if candidates:
+        return next(iter(candidates.values()))
     raise SystemExit(f"error: no VM matches {needle!r}")
 
 
@@ -243,21 +248,29 @@ def _primary_disk(store: Store, vm: VmConfig) -> Path:
     return store.resolve_path(vm, vm.disks[0].path)
 
 
+@contextlib.asynccontextmanager
+async def _attached_instance(store: Store, vm_id: str) -> AsyncIterator[VmInstance | None]:
+    """Attach to a running VM for a one-shot command, then detach cleanly."""
+    instance = VmManager(store).instance(vm_id)
+    attached = await instance.attach()
+    try:
+        yield instance if attached else None
+    finally:
+        await instance.detach()
+
+
 def _state_summary(store: Store, vm_id: str) -> str:
     manifest = hibernate.load_manifest(store.vm_dir(vm_id))
     if manifest is not None:
         size = storage.format_bytes(manifest.state_size)
         return f"hibernated ({size}, {manifest.created})"
-    state = store.read_state(vm_id)
-    pid = state.get("pid")
-    if pid:
-        try:
-            import os
-
-            os.kill(int(pid), 0)
-            return f"running (pid {pid})"
-        except (ProcessLookupError, PermissionError, ValueError):
-            return "stopped (stale state)"
+    pid = running_vm_pid(store, vm_id)
+    if pid is not None:
+        return f"running (pid {pid})"
+    if vm_is_running(store, vm_id):
+        return "running"
+    if store.read_state(vm_id):
+        return "stopped (stale state)"
     return "stopped"
 
 
@@ -353,24 +366,31 @@ def _cmd_create(args: argparse.Namespace) -> int:
         vm.disks[0].path = store.relative_path(vm, disk)
         vm.disks[0].format = storage.detect_disk_format(disk)
         vm.disks[0].managed = False
-        vm_dir = store.create(vm)
-        if unattend_cfg is not None:
-            unattend.build_unattend_iso(unattend.unattend_iso_path(vm_dir), unattend_cfg)
-        print(f"created {vm.name} ({vm.id})")
-        print(f"  config: {vm_dir / 'vm.toml'}")
-        print(f"  disk:   {disk} (existing {vm.disks[0].format})")
+        size = None
     else:
         base_dir = Path(args.disk_dir).expanduser() if args.disk_dir else None
         disk = store.default_disk_path(vm, "disk0.qcow2", base_dir=base_dir)
         vm.disks[0].path = store.relative_path(vm, disk)
-        vm_dir = store.create(vm)
+        size = presets.disk_size_for(args.preset, args.disk_size)
+
+    vm_dir = store.create(vm)
+    try:
         if unattend_cfg is not None:
             unattend.build_unattend_iso(unattend.unattend_iso_path(vm_dir), unattend_cfg)
-        size = presets.disk_size_for(args.preset, args.disk_size)
-        asyncio.run(storage.create_disk(disk, size))
-        print(f"created {vm.name} ({vm.id})")
-        print(f"  config: {vm_dir / 'vm.toml'}")
+        if size is not None:
+            asyncio.run(storage.create_disk(disk, size))
+    except BaseException:
+        # Do not leave a half-created VM (config without a usable disk) behind.
+        # A freshly created disk is ours to delete; an existing one is not.
+        store.delete(vm.id, remove_files=True, remove_external_disks=size is not None)
+        raise
+
+    print(f"created {vm.name} ({vm.id})")
+    print(f"  config: {vm_dir / 'vm.toml'}")
+    if size is not None:
         print(f"  disk:   {disk} ({size} GB)")
+    else:
+        print(f"  disk:   {disk} (existing {vm.disks[0].format})")
 
     for item in vm.media:
         if item.attached:
@@ -424,7 +444,7 @@ def _cmd_status(args: argparse.Namespace) -> int:
 def _cmd_delete(args: argparse.Namespace) -> int:
     store = _store()
     vm = _resolve_vm(store, args.vm)
-    if _state_summary(store, vm.id).startswith("running"):
+    if vm_is_running(store, vm.id):
         raise SystemExit("error: VM is running; stop it first")
     external = store.external_disk_paths(vm)
     store.delete(
@@ -525,10 +545,9 @@ def _cmd_console(args: argparse.Namespace) -> int:
 def _cmd_snapshot(args: argparse.Namespace) -> int:
     store = _store()
     vm = _resolve_vm(store, args.vm)
-    summary = _state_summary(store, vm.id)
-    if summary.startswith("running"):
+    if vm_is_running(store, vm.id):
         raise SystemExit("error: snapshots require the VM to be stopped")
-    if summary.startswith("hibernated"):
+    if hibernate.load_manifest(store.vm_dir(vm.id)) is not None:
         raise SystemExit("error: restore or discard the saved hibernation state first")
     disk = _primary_disk(store, vm)
     action = args.snapshot_command
@@ -614,16 +633,11 @@ def _cmd_drivers(args: argparse.Namespace) -> int:
         store.save(vm)
 
         async def _live_insert() -> bool:
-            manager = VmManager(store)
-            inst = manager.instance(vm.id)
-            if await inst.attach():
-                try:
-                    await inst.insert_cdrom(iso_path)
-                    return True
-                finally:
-                    if inst.qmp is not None:
-                        await inst.qmp.disconnect()
-            return False
+            async with _attached_instance(store, vm.id) as inst:
+                if inst is None:
+                    return False
+                await inst.insert_cdrom(iso_path)
+                return True
 
         live = asyncio.run(_live_insert())
         suffix = " (inserted into running VM)" if live else ""
@@ -635,16 +649,11 @@ def _cmd_drivers(args: argparse.Namespace) -> int:
             store.save(vm)
 
         async def _live_eject() -> bool:
-            manager = VmManager(store)
-            inst = manager.instance(vm.id)
-            if await inst.attach():
-                try:
-                    await inst.eject_cdrom()
-                    return True
-                finally:
-                    if inst.qmp is not None:
-                        await inst.qmp.disconnect()
-            return False
+            async with _attached_instance(store, vm.id) as inst:
+                if inst is None:
+                    return False
+                await inst.eject_cdrom()
+                return True
 
         live = asyncio.run(_live_eject())
         suffix = " (ejected from running VM)" if live else ""
@@ -663,16 +672,11 @@ def _cmd_unattend(args: argparse.Namespace) -> int:
             store.save(vm)
 
         async def _live_eject() -> bool:
-            manager = VmManager(store)
-            inst = manager.instance(vm.id)
-            if await inst.attach():
-                try:
-                    await inst.eject_cdrom(device_id=unattend.UNATTEND_DEVICE_ID)
-                    return True
-                finally:
-                    if inst.qmp is not None:
-                        await inst.qmp.disconnect()
-            return False
+            async with _attached_instance(store, vm.id) as inst:
+                if inst is None:
+                    return False
+                await inst.eject_cdrom(device_id=unattend.UNATTEND_DEVICE_ID)
+                return True
 
         live = asyncio.run(_live_eject())
         suffix = " (ejected from running VM)" if live else ""
@@ -705,7 +709,7 @@ def _cmd_share(args: argparse.Namespace) -> int:
                 print(f"     guest mount: {virtiofs.linux_mount_command(item.tag)}")
         return 0
 
-    if _state_summary(store, vm.id).startswith("running"):
+    if vm_is_running(store, vm.id):
         raise SystemExit("error: VM is running; stop it before editing shared directories")
 
     if action == "add":

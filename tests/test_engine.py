@@ -205,6 +205,43 @@ def test_is_vm_qemu_pid_requires_positive_evidence() -> None:
     assert not _is_vm_qemu_pid(99999999, "00000000-0000-0000-0000-000000000000")
 
 
+def test_vm_is_running_detects_locked_pidfile(store: Store) -> None:
+    import subprocess
+    import sys
+
+    from runciter.core.instance import vm_is_running
+
+    vm = make_vm(store)
+    assert vm_is_running(store, vm.id) is False
+    runtime = store.runtime_dir(vm.id)
+    runtime.mkdir(parents=True, exist_ok=True)
+    pid_path = runtime / "qemu.pid"
+    # POSIX locks are per-process, so a child process must hold the lock that
+    # QEMU would hold on its pidfile.
+    holder = subprocess.Popen(
+        [
+            sys.executable,
+            "-c",
+            "import fcntl, os, sys, time\n"
+            "fd = os.open(sys.argv[1], os.O_WRONLY | os.O_CREAT, 0o644)\n"
+            "fcntl.lockf(fd, fcntl.LOCK_EX)\n"
+            "print('locked', flush=True)\n"
+            "time.sleep(60)\n",
+            str(pid_path),
+        ],
+        stdout=subprocess.PIPE,
+    )
+    try:
+        assert holder.stdout is not None
+        assert holder.stdout.readline().strip() == b"locked"
+        # The lock marks the VM as running even when /proc/<pid> is invisible.
+        assert vm_is_running(store, vm.id) is True
+    finally:
+        holder.terminate()
+        holder.wait(timeout=10)
+    assert vm_is_running(store, vm.id) is False
+
+
 @pytest.mark.asyncio
 async def test_external_pid_reuse_is_not_signalled(store: Store) -> None:
     vm = make_vm(store)

@@ -84,6 +84,35 @@ def _read_pidfile(path: Path) -> int:
         return 0
 
 
+def running_vm_pid(store: Store, vm_id: str) -> int | None:
+    """PID of this VM's live QEMU, if one is running and verifiably ours.
+
+    Both the recorded runtime PID and the QEMU pidfile are considered, and each
+    candidate must still belong to this VM (PID reuse guard).
+    """
+    runtime_dir = store.runtime_dir(vm_id)
+    candidates = (store.read_state(vm_id).get("pid"), _read_pidfile(runtime_dir / "qemu.pid"))
+    for raw in candidates:
+        try:
+            pid = int(raw or 0)
+        except (TypeError, ValueError):
+            continue
+        if pid > 0 and _pid_alive(pid) and _is_vm_qemu_pid(pid, vm_id):
+            return pid
+    return None
+
+
+def vm_is_running(store: Store, vm_id: str) -> bool:
+    """True when this VM's QEMU is running, from this or another session.
+
+    The pidfile lock also detects QEMU across Flatpak PID namespaces, where
+    ``/proc/<pid>`` is not visible.
+    """
+    if running_vm_pid(store, vm_id) is not None:
+        return True
+    return _pidfile_is_locked(store.runtime_dir(vm_id) / "qemu.pid")
+
+
 def _pidfile_is_locked(path: Path) -> bool:
     """Return True if another process holds a POSIX lock on `path`.
 
@@ -1512,6 +1541,23 @@ class VmInstance:
         return True
 
     # -- cleanup -----------------------------------------------------------
+
+    async def detach(self) -> None:
+        """Drop our QMP connection and monitor without touching a running QEMU.
+
+        For one-shot CLI commands that only need to talk to an already running
+        VM for a moment.
+        """
+        self._stop_requested = True  # QEMU keeps running; this is not an exit
+        monitor = self._monitor_task
+        if monitor is not None and monitor is not asyncio.current_task():
+            monitor.cancel()
+            with contextlib.suppress(asyncio.CancelledError, Exception):
+                await monitor
+            self._monitor_task = None
+        if self.qmp is not None:
+            await self.qmp.disconnect()
+            self.qmp = None
 
     async def _finalize(self) -> bool:
         """Release per-run helpers; returns True once QEMU is gone.
