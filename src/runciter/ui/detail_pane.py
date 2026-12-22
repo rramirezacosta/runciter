@@ -325,7 +325,8 @@ class VmDetail(Gtk.Box):
         return self.window.store.paths.cache_dir / "thumbnails" / f"{vm_id}.png"
 
     def _rebuild_preview(self) -> None:
-        assert self.vm is not None
+        if self.vm is None:
+            return
         self._clear(self._hero_preview_slot)
         thumb = self._thumbnail_path(self.vm.id)
         if not thumb.is_file():
@@ -355,7 +356,8 @@ class VmDetail(Gtk.Box):
         return " · ".join(parts)
 
     def _rebuild_badges(self) -> None:
-        assert self.vm is not None
+        if self.vm is None:
+            return
         self._clear(self._hero_badges)
         state_text = _STATE_TITLE[self.state]
         if self.state == VmState.RUNNING and self.vm.id in self._started_at:
@@ -428,7 +430,8 @@ class VmDetail(Gtk.Box):
         return btn
 
     def _rebuild_actions(self) -> None:
-        assert self.vm is not None
+        if self.vm is None:
+            return
         self._clear(self._actions)
         state = self.state
         if state == VmState.RUNNING:
@@ -567,7 +570,8 @@ class VmDetail(Gtk.Box):
         self._update_disk_card()
 
     def _update_disk_card(self) -> None:
-        assert self.vm is not None
+        if self.vm is None:
+            return
         disk_cfg = self.vm.disks[0] if self.vm.disks else None
         disk = self.window.store.resolve_path(self.vm, disk_cfg.path) if disk_cfg else None
         if disk is None or disk_cfg is None:
@@ -632,7 +636,8 @@ class VmDetail(Gtk.Box):
         return result
 
     def _net_label(self) -> str:
-        assert self.vm is not None
+        if self.vm is None:
+            return "None"
         if not self.vm.nics:
             return "None"
         nic = self.vm.nics[0]
@@ -716,7 +721,8 @@ class VmDetail(Gtk.Box):
             self.window._toast(_("Copied: {}").format(cmd))
 
     def _rebuild_hardware(self) -> None:
-        assert self.vm is not None
+        if self.vm is None:
+            return
         self._clear(self._hardware_card)
         self._hardware_card.append(label(_("Hardware"), "card-title"))
         grid = Gtk.Grid()
@@ -768,7 +774,8 @@ class VmDetail(Gtk.Box):
             self._hero_color_dot.set_visible(False)
 
     def _rebuild_notes(self) -> None:
-        assert self.vm is not None
+        if self.vm is None:
+            return
         self._clear(self._notes_card)
         head = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         head.append(label(_("Notes"), "card-title"))
@@ -837,7 +844,8 @@ class VmDetail(Gtk.Box):
             self._rebuild_notes()
 
     def _rebuild_logs(self) -> None:
-        assert self.vm is not None
+        if self.vm is None:
+            return
         self._clear(self._log_card)
         head = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
         head.append(label(_("QEMU output"), "card-title"))
@@ -900,7 +908,8 @@ class VmDetail(Gtk.Box):
             self.window._toast(_("Copied QEMU output"))
 
     def _rebuild_snapshots(self) -> None:
-        assert self.vm is not None
+        if self.vm is None:
+            return
         self._clear(self._snapshots_card)
         head = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         head.append(label(_("Snapshots"), "card-title"))

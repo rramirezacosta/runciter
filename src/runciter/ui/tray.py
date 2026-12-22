@@ -171,7 +171,10 @@ class StatusNotifierItem:
         """Own the item name and register with the watcher if present."""
         node = Gio.DBusNodeInfo.new_for_xml(_ITEM_XML)
         iface = node.lookup_interface("org.kde.StatusNotifierItem")
-        assert iface is not None
+        menu_node = Gio.DBusNodeInfo.new_for_xml(_MENU_XML)
+        menu_iface = menu_node.lookup_interface("com.canonical.dbusmenu")
+        if iface is None or menu_iface is None:
+            return False
         self._item_registration = self.connection.register_object(
             _ITEM_PATH,
             iface,
@@ -179,9 +182,6 @@ class StatusNotifierItem:
             self._on_item_property,
             None,
         )
-        menu_node = Gio.DBusNodeInfo.new_for_xml(_MENU_XML)
-        menu_iface = menu_node.lookup_interface("com.canonical.dbusmenu")
-        assert menu_iface is not None
         self._menu_registration = self.connection.register_object(
             _MENU_PATH,
             menu_iface,

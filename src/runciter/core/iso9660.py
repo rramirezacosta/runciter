@@ -329,7 +329,10 @@ def build_iso(
     for _l1, _jol, data, _lba in placed:
         if data:
             out.extend(_pad_sector(data))
-    assert len(out) == total_sectors * SECTOR_SIZE
+    if len(out) != total_sectors * SECTOR_SIZE:
+        raise ValueError(
+            f"ISO layout mismatch: built {len(out)} bytes, expected {total_sectors * SECTOR_SIZE}"
+        )
     return bytes(out)
 
 

@@ -352,8 +352,8 @@ async def compact_disk(
         stderr=asyncio.subprocess.PIPE,
     )
     try:
-        assert process.stdout is not None
-        assert process.stderr is not None
+        if process.stdout is None or process.stderr is None:
+            raise StorageError("qemu-img convert did not provide output pipes")
         stderr_task = asyncio.create_task(process.stderr.read())
         buf = b""
         while True:
@@ -428,6 +428,11 @@ def extract_ova(path: Path, dest_dir: Path) -> Path:
     `dest_dir`.
     """
     dest_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        available = shutil.disk_usage(dest_dir).free
+    except OSError:
+        available = None
+    extracted = 0
     candidates: list[Path] = []
     try:
         with tarfile.open(path) as archive:
@@ -441,6 +446,9 @@ def extract_ova(path: Path, dest_dir: Path) -> Path:
                 source = archive.extractfile(member)
                 if source is None:
                     continue
+                extracted += member.size
+                if available is not None and extracted > available:
+                    raise StorageError("not enough free space to extract the OVA archive")
                 target = dest_dir / f"{index}-{name}"
                 with source, open(target, "wb") as out:
                     shutil.copyfileobj(source, out)

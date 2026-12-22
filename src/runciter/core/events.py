@@ -7,9 +7,12 @@ bus itself stays thread-agnostic.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
+
+log = logging.getLogger(__name__)
 
 
 class VmState(StrEnum):
@@ -83,6 +86,4 @@ class EventBus:
             try:
                 callback(event)
             except Exception:  # a bad subscriber must not break the engine
-                import logging
-
-                logging.getLogger(__name__).exception("event subscriber failed")
+                log.exception("event subscriber failed")

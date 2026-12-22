@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import logging
 from collections.abc import Callable
 from pathlib import Path
 
 from qemu.qmp import EventListener, QMPClient, QMPError
 
 EventCallback = Callable[[str, dict[str, object]], None]
+
+log = logging.getLogger(__name__)
 
 
 class QmpError(RuntimeError):
@@ -107,9 +110,7 @@ class QmpClient:
                 try:
                     callback(name, data)
                 except Exception:
-                    import logging
-
-                    logging.getLogger(__name__).exception("QMP event callback failed")
+                    log.exception("QMP event callback failed")
 
     async def disconnect(self) -> None:
         self.connected = False

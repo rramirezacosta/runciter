@@ -767,7 +767,7 @@ def main(argv: list[str] | None = None) -> int:
     except ValidationError as exc:
         print(f"error: invalid VM configuration: {exc}", file=sys.stderr)
         return 2
-    except (storage.StorageError, RuntimeError) as exc:
+    except (storage.StorageError, RuntimeError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:

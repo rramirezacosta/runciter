@@ -1270,7 +1270,8 @@ class NewVmWizard(Adw.Dialog):
                         await storage.create_disk(disk, disk_gb)
                 elif convert:
                     GLib.idle_add(busy_label.set_label, _("Importing disk image…"))
-                    assert import_source is not None
+                    if import_source is None:
+                        raise RuntimeError("no disk image selected to import")
                     await storage.import_disk(import_source, disk)
             except BaseException:
                 # Roll back the half-created VM; a freshly written disk is ours
