@@ -1,8 +1,11 @@
 """UI smoke tests on the Broadway backend (no compositor needed)."""
 
 import itertools
+import os
 import shutil
+import socket
 import subprocess
+import tempfile
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -18,35 +21,95 @@ pytestmark = pytest.mark.skipif(
 _ids = itertools.count(1)
 
 
+def _free_broadway_display() -> str:
+    """Pick a display whose TCP port is free.
+
+    A daemon left behind by an earlier crashed run keeps holding its port, so
+    never hardcode :5.
+    """
+    for number in range(10, 100):
+        port = 8080 + number
+        free = True
+        for family, address in (
+            (socket.AF_INET6, ("::", port)),
+            (socket.AF_INET, ("127.0.0.1", port)),
+        ):
+            try:
+                with socket.socket(family) as probe:
+                    probe.bind(address)
+            except OSError:
+                free = False
+                break
+        if free:
+            return f":{number}"
+    raise RuntimeError("no free Broadway display port")
+
+
 @pytest.fixture(scope="module")
-def broadway_display():
+def broadway_runtime():
+    """One runtime dir for the whole module.
+
+    The Broadway socket lives in XDG_RUNTIME_DIR and GTK can only initialize
+    once per process, so every app instance in this module must share the
+    daemon's runtime dir. VM ids are unique per test, so state files don't
+    collide.
+    """
+    runtime = Path(tempfile.mkdtemp(prefix="rc-ui-", dir="/tmp"))
+    runtime.chmod(0o700)
+    yield runtime
+    shutil.rmtree(runtime, ignore_errors=True)
+
+
+@pytest.fixture(scope="module")
+def broadway_display(broadway_runtime):
+    display = _free_broadway_display()
     process = subprocess.Popen(
-        ["gtk4-broadwayd", ":5"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        ["gtk4-broadwayd", display],
+        env={**os.environ, "XDG_RUNTIME_DIR": str(broadway_runtime)},
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
     )
     time.sleep(0.5)
-    yield ":5"
+    yield display, broadway_runtime
     process.terminate()
     process.wait(timeout=5)
 
 
 def interact(
-    broadway_display: str,
+    broadway: tuple[str, Path],
     isolated_env: Path,
     monkeypatch: pytest.MonkeyPatch,
     action: Callable[[Any], Any],
     *,
     delay_ms: int = 400,
+    wait_timeout_s: float = 10.0,
 ) -> Any:
     """Run one full app cycle and execute `action(app)` on the main loop."""
+    display, runtime_dir = broadway
     monkeypatch.setenv("GDK_BACKEND", "broadway")
-    monkeypatch.setenv("BROADWAY_DISPLAY", broadway_display)
+    monkeypatch.setenv("BROADWAY_DISPLAY", display)
+    # Must match the Broadway daemon's runtime dir (see broadway_runtime).
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(runtime_dir))
     from runciter.app import RunciterApp
 
     app_id = f"io.github.rramirezacosta.runciter.Test{next(_ids)}"
     app = RunciterApp(application_id=app_id)
     results: dict[str, Any] = {}
+    deadline = time.monotonic() + wait_timeout_s
+    ran = False
 
     def step() -> bool:
+        nonlocal ran
+        # Activation may still be pending when the timeout fires (the scale
+        # test schedules it after 1 ms): wait for the window instead of
+        # racing it, so the test measures real startup time without flakes.
+        if app.window is None:
+            if time.monotonic() < deadline:
+                return GLib.SOURCE_CONTINUE
+            results["error"] = TimeoutError("the app window was never created")
+            app.quit()
+            return GLib.SOURCE_REMOVE
+        ran = True
         try:
             results["value"] = action(app)
         except BaseException as exc:  # noqa: BLE001 - re-raised after run()
@@ -58,6 +121,8 @@ def interact(
     app.run([])
     if "error" in results:
         raise results["error"]
+    if not ran:
+        raise RuntimeError("the app quit before the test action could run")
     return results.get("value")
 
 
