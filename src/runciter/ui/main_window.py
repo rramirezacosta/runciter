@@ -14,7 +14,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 gi.require_version("Pango", "1.0")
 
-from gi.repository import Adw, Gdk, Gio, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from runciter.core import host, os_detect, storage  # noqa: E402
 from runciter.core.events import (  # noqa: E402
@@ -318,6 +318,9 @@ class MainWindow(Adw.ApplicationWindow):
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", getattr(self, f"_act_{name.replace('-', '_')}"))
             group.add_action(action)
+        edit_page = Gio.SimpleAction.new("edit-page", GLib.VariantType.new("s"))
+        edit_page.connect("activate", self._act_edit_page)
+        group.add_action(edit_page)
         self.insert_action_group("win", group)
 
     def open_new_vm_wizard(
@@ -822,12 +825,18 @@ class MainWindow(Adw.ApplicationWindow):
             self._console_controls.set_clipboard_sensitive(available)
 
     def _act_edit(self, *_args) -> None:
+        self._open_settings()
+
+    def _act_edit_page(self, _action: Gio.SimpleAction, param: GLib.Variant) -> None:
+        self._open_settings(param.get_string())
+
+    def _open_settings(self, page: str | None = None) -> None:
         vm = self._selected_vm()
         if vm is None:
             return
         from runciter.ui.settings_window import SettingsDialog
 
-        SettingsDialog(self, vm).present(self)
+        SettingsDialog(self, vm, initial_page=page).present(self)
 
     def _act_delete(self, *_args) -> None:
         vm = self._selected_vm()

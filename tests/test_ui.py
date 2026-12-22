@@ -215,6 +215,10 @@ def test_vm_row_and_detail(broadway_display, isolated_env, monkeypatch) -> None:
         assert app.window.content_stack.get_visible_child_name() == "detail"
         assert app.window.detail._hero_title.get_text() == vm.name
         assert not app.window._back_button.get_visible()
+        # Hardware chips are buttons that deep-link into settings.
+        chip = app.window.detail._hardware_card.get_last_child().get_first_child()
+        assert isinstance(chip, Gtk.Button)
+        assert chip.get_tooltip_text()
 
         app.window._set_mode("console")
         assert app.window._back_button.get_visible()
@@ -423,6 +427,12 @@ def test_settings_dialog(broadway_display, isolated_env, monkeypatch) -> None:
         dialog = SettingsDialog(app.window, vm)
         dialog.present(app.window)
         assert len(dialog._pages) == 8
+
+        # A hardware chip deep-links straight to the matching page.
+        deep = SettingsDialog(app.window, vm, initial_page="drives")
+        deep.present(app.window)
+        assert deep.get_visible_page() is next(p for p in deep._pages if p.title == "Drives")
+        deep.close()
 
         # Disk sizes are measured off the GTK thread and filled in later.
         drives = next(page for page in dialog._pages if page.title == "Drives")

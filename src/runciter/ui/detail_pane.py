@@ -807,37 +807,76 @@ class VmDetail(Gtk.Box):
         grid.set_column_spacing(8)
         grid.set_row_spacing(8)
         chips = [
-            (f"{self.vm.cpu.count} vCPU", "virtio"),
+            (
+                f"{self.vm.cpu.count} vCPU",
+                "virtio",
+                "system",
+                _("Open CPU and memory settings"),
+            ),
             (
                 f"{storage.format_bytes(self.vm.memory.mb * 1024 * 1024)} RAM",
                 "balloon" if self.vm.extras.balloon else "static",
+                "system",
+                _("Open CPU and memory settings"),
             ),
-            (self.vm.disks[0].path.split("/")[-1] if self.vm.disks else "no disk", "boot"),
+            (
+                self.vm.disks[0].path.split("/")[-1] if self.vm.disks else "no disk",
+                "boot",
+                "drives",
+                _("Open drive settings"),
+            ),
             (
                 "virtio-vga-gl" if self.window.gl_supported else "virtio-vga",
                 "3D GL" if self.window.gl_supported else "2D",
+                "display",
+                _("Open display settings"),
             ),
-            (self.vm.system.firmware.upper(), "firmware"),
-            (self.vm.nics[0].mode if self.vm.nics else "none", "network"),
+            (
+                self.vm.system.firmware.upper(),
+                "firmware",
+                "system",
+                _("Open firmware settings"),
+            ),
+            (
+                self.vm.nics[0].mode if self.vm.nics else "none",
+                "network",
+                "network",
+                _("Open network settings"),
+            ),
         ]
         enabled_shares = [s for s in self.vm.shares if s.enabled]
         if enabled_shares:
             count = len(enabled_shares)
             noun = _("folder") if count == 1 else _("folders")
-            chips.append((f"{count} {noun}", "virtiofs"))
-        for index, (key, value) in enumerate(chips):
-            chip = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
-            chip.add_css_class("chip")
-            chip.set_hexpand(True)
-            key_label = label(key, "chip-value")
-            key_label.set_hexpand(True)
-            key_label.set_halign(Gtk.Align.CENTER)
-            value_label = label(value)
-            value_label.set_halign(Gtk.Align.CENTER)
-            chip.append(key_label)
-            chip.append(value_label)
+            chips.append(
+                (f"{count} {noun}", "virtiofs", "sharing", _("Open shared folder settings"))
+            )
+        for index, (key, value, target, tooltip) in enumerate(chips):
+            chip = self._hardware_chip(key, value, target, tooltip)
             grid.attach(chip, index % 3, index // 3, 1, 1)
         self._hardware_card.append(grid)
+
+    def _hardware_chip(self, key: str, value: str, target: str, tooltip: str) -> Gtk.Button:
+        """A hardware summary chip that opens the matching settings page."""
+        content = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+        key_label = label(key, "chip-value")
+        key_label.set_hexpand(True)
+        key_label.set_halign(Gtk.Align.CENTER)
+        value_label = label(value)
+        value_label.set_halign(Gtk.Align.CENTER)
+        content.append(key_label)
+        content.append(value_label)
+        chip = Gtk.Button()
+        chip.add_css_class("chip")
+        chip.add_css_class("chip-button")
+        chip.set_hexpand(True)
+        chip.set_tooltip_text(tooltip)
+        chip.set_child(content)
+        chip.connect(
+            "clicked",
+            lambda _b: self.window.activate_action("win.edit-page", GLib.Variant("s", target)),
+        )
+        return chip
 
     def _sync_hero_color_tag(self, color_tag: str) -> None:
         for cls in list(self._hero_color_dot.get_css_classes()):

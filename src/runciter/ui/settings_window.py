@@ -49,7 +49,7 @@ class SettingsDialog(Adw.PreferencesDialog):
 
     __gtype_name__ = "RunciterSettingsDialog"
 
-    def __init__(self, window: MainWindow, vm: VmConfig) -> None:
+    def __init__(self, window: MainWindow, vm: VmConfig, initial_page: str | None = None) -> None:
         super().__init__()
         self.window = window
         self.store = window.store
@@ -60,19 +60,23 @@ class SettingsDialog(Adw.PreferencesDialog):
         self.set_title(_("Settings · {}").format(vm.name))
 
         self._pages: list = []
-        for page_class in (
-            GeneralPage,
-            SystemPage,
-            DrivesPage,
-            SharingPage,
-            NetworkPage,
-            DisplayPage,
-            SnapshotsPage,
-            LogsPage,
+        self._pages_by_name: dict[str, Adw.PreferencesPage] = {}
+        for name, page_class in (
+            ("general", GeneralPage),
+            ("system", SystemPage),
+            ("drives", DrivesPage),
+            ("sharing", SharingPage),
+            ("network", NetworkPage),
+            ("display", DisplayPage),
+            ("snapshots", SnapshotsPage),
+            ("logs", LogsPage),
         ):
             page = page_class(self)
             self._pages.append(page)
+            self._pages_by_name[name] = page
             self.add(page)
+        if initial_page is not None and initial_page in self._pages_by_name:
+            self.set_visible_page(self._pages_by_name[initial_page])
 
         window.bridge.subscribe(self._on_engine_event)
 
