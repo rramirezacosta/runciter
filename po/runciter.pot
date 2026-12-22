@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: runciter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 12:42-0700\n"
+"POT-Creation-Date: 2026-12-22 13:46-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -116,7 +116,7 @@ msgstr ""
 msgid "Screenshot saved to {}"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:853
+#: src/runciter/ui/console_view.py:853 src/runciter/ui/widgets/vm_row.py:24
 msgid "Paused"
 msgstr ""
 
@@ -161,207 +161,280 @@ msgstr ""
 msgid "Console"
 msgstr ""
 
-#: src/runciter/ui/console_window.py:128 src/runciter/ui/main_window.py:598
+#: src/runciter/ui/console_window.py:128 src/runciter/ui/main_window.py:601
 msgid "Fullscreen — move pointer to top edge or press F11 / Ctrl+Alt+F to exit"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:143
+#: src/runciter/ui/detail_pane.py:145
 msgid ""
 "Unattended install media is attached. Remove it once Windows setup finishes."
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:148 src/runciter/ui/settings_pages.py:1698
+#: src/runciter/ui/detail_pane.py:150 src/runciter/ui/settings_pages.py:1698
 msgid "Remove"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:342
+#: src/runciter/ui/detail_pane.py:358
 msgid "Last console preview — click to open console"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:375
+#: src/runciter/ui/detail_pane.py:391
 msgid "Secure Boot"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:377
+#: src/runciter/ui/detail_pane.py:393
 msgid "vTPM"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:379 src/runciter/ui/welcome_pane.py:175
+#: src/runciter/ui/detail_pane.py:395 src/runciter/ui/welcome_pane.py:175
 #: src/runciter/ui/wizard.py:75
 msgid "Experimental"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:381
+#: src/runciter/ui/detail_pane.py:397
 msgid "Agent"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:382
+#: src/runciter/ui/detail_pane.py:398
 msgid "QEMU guest agent is connected"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:428
+#: src/runciter/ui/detail_pane.py:444
 msgid "More actions"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:661
+#: src/runciter/ui/detail_pane.py:586
+msgid "Could not start"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:588 src/runciter/ui/widgets/vm_row.py:27
+msgid "Hibernated"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:590 src/runciter/ui/widgets/vm_row.py:25
+msgid "Starting…"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:592 src/runciter/ui/widgets/vm_row.py:26
+msgid "Stopping…"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:594
+msgid "Not running"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:606
+msgid "QEMU exited before the VM could start."
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:608
+msgid "Memory state saved to disk. Resume to continue where it left off."
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:610
+msgid "Waiting for QEMU to boot…"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:612
+msgid "Waiting for QEMU to exit…"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:614
+msgid "Run the VM to see live CPU, memory and network stats."
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:632
+msgid "measuring"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:637 src/runciter/ui/detail_pane.py:640
+#: src/runciter/ui/detail_pane.py:643
+msgid "paused"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:738
 msgid "bridged network"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:711
+#: src/runciter/ui/detail_pane.py:788
 #, python-brace-format
 msgid "Copy SSH command ({})"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:721
+#: src/runciter/ui/detail_pane.py:798
 #, python-brace-format
 msgid "Copied: {}"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:727 src/runciter/ui/wizard.py:365
+#: src/runciter/ui/detail_pane.py:804 src/runciter/ui/wizard.py:365
 msgid "Hardware"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:749 src/runciter/ui/wizard.py:930
+#: src/runciter/ui/detail_pane.py:814 src/runciter/ui/detail_pane.py:820
+msgid "Open CPU and memory settings"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:826
+msgid "Open drive settings"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:832
+msgid "Open display settings"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:838
+msgid "Open firmware settings"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:844
+msgid "Open network settings"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:850 src/runciter/ui/wizard.py:930
 msgid "folder"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:749 src/runciter/ui/wizard.py:930
+#: src/runciter/ui/detail_pane.py:850 src/runciter/ui/wizard.py:930
 msgid "folders"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:771
+#: src/runciter/ui/detail_pane.py:852
+msgid "Open shared folder settings"
+msgstr ""
+
+#: src/runciter/ui/detail_pane.py:887
 #, python-brace-format
 msgid "Tag: {}"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:781
+#: src/runciter/ui/detail_pane.py:897
 msgid "Notes"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:787 src/runciter/ui/settings_pages.py:634
+#: src/runciter/ui/detail_pane.py:903 src/runciter/ui/settings_pages.py:634
 msgid "Cancel"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:789
+#: src/runciter/ui/detail_pane.py:905
 msgid "Save"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:814
+#: src/runciter/ui/detail_pane.py:930
 msgid "Notes saved"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:821
+#: src/runciter/ui/detail_pane.py:937
 msgid "Edit notes"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:821
+#: src/runciter/ui/detail_pane.py:937
 msgid "Add notes"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:835
+#: src/runciter/ui/detail_pane.py:951
 msgid "No notes yet. Click edit to jot down credentials or setup details."
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:851
+#: src/runciter/ui/detail_pane.py:967
 msgid "QEMU output"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:893
+#: src/runciter/ui/detail_pane.py:1009
 msgid "No output yet. Run the VM to see QEMU's log here."
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:903
+#: src/runciter/ui/detail_pane.py:1019
 msgid "No QEMU output to copy"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:908
+#: src/runciter/ui/detail_pane.py:1024
 msgid "Copied QEMU output"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:915
+#: src/runciter/ui/detail_pane.py:1031
 msgid "Snapshots"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:919
+#: src/runciter/ui/detail_pane.py:1035
 msgid "New Snapshot"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:930
+#: src/runciter/ui/detail_pane.py:1046
 msgid "Restore or discard the saved state to manage snapshots."
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:932
+#: src/runciter/ui/detail_pane.py:1048
 msgid "Shut down the VM to create or restore snapshots."
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:940
+#: src/runciter/ui/detail_pane.py:1056
 msgid "Loading…"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:943 src/runciter/ui/detail_pane.py:966
+#: src/runciter/ui/detail_pane.py:1059 src/runciter/ui/detail_pane.py:1082
 msgid "No snapshots yet"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:948
+#: src/runciter/ui/detail_pane.py:1064
 msgid "Disk image not available (unmounted?)"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:986
+#: src/runciter/ui/detail_pane.py:1102
 #, python-brace-format
 msgid "Restore “{}”"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:994
+#: src/runciter/ui/detail_pane.py:1110
 #, python-brace-format
 msgid "Delete “{}”"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:1008
+#: src/runciter/ui/detail_pane.py:1124
 #, python-brace-format
 msgid "Restore snapshot “{}”?"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:1011
+#: src/runciter/ui/detail_pane.py:1127
 msgid ""
 "The VM disk will revert to this snapshot. Unsaved changes since then will be "
 "lost."
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:1026
+#: src/runciter/ui/detail_pane.py:1142
 #, python-brace-format
 msgid "Restored “{}”"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:1028 src/runciter/ui/settings_pages.py:2214
+#: src/runciter/ui/detail_pane.py:1144 src/runciter/ui/settings_pages.py:2214
 #, python-brace-format
 msgid "Restore failed: {}"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:1041
+#: src/runciter/ui/detail_pane.py:1157
 #, python-brace-format
 msgid "Delete snapshot “{}”?"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:1042
+#: src/runciter/ui/detail_pane.py:1158
 msgid "This snapshot will be permanently removed from the disk image."
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:1054
+#: src/runciter/ui/detail_pane.py:1170
 #, python-brace-format
 msgid "Deleted “{}”"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:1056 src/runciter/ui/settings_pages.py:2245
+#: src/runciter/ui/detail_pane.py:1172 src/runciter/ui/settings_pages.py:2245
 #, python-brace-format
 msgid "Delete failed: {}"
 msgstr ""
 
-#: src/runciter/ui/detail_pane.py:1083
+#: src/runciter/ui/detail_pane.py:1199
 msgid "Removed unattended install media"
 msgstr ""
 
 #: src/runciter/ui/main_window.py:78 src/runciter/ui/main_window.py:131
-#: src/runciter/ui/main_window.py:1057
+#: src/runciter/ui/main_window.py:1066
 msgid "Runciter"
 msgstr ""
 
@@ -402,246 +475,246 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:349
+#: src/runciter/ui/main_window.py:352
 msgid "Resume the VM from disk, or discard its saved state"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:354 src/runciter/ui/wizard.py:1212
+#: src/runciter/ui/main_window.py:357 src/runciter/ui/wizard.py:1212
 #, python-brace-format
 msgid "Could not start {}: {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:365
+#: src/runciter/ui/main_window.py:368
 #, python-brace-format
 msgid "Could not stop {}: {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:374
+#: src/runciter/ui/main_window.py:377
 #, python-brace-format
 msgid "Force stop “{}”?"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:377
+#: src/runciter/ui/main_window.py:380
 msgid ""
 "This terminates QEMU immediately, like pulling the power cord. Unsaved data "
 "in the guest may be lost."
 msgstr ""
 
-#: src/runciter/ui/main_window.py:393
+#: src/runciter/ui/main_window.py:396
 #, python-brace-format
 msgid "Could not force stop {}: {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:407
+#: src/runciter/ui/main_window.py:410
 #, python-brace-format
 msgid "Could not pause {}: {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:418 src/runciter/ui/main_window.py:476
+#: src/runciter/ui/main_window.py:421 src/runciter/ui/main_window.py:479
 #, python-brace-format
 msgid "Could not resume {}: {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:439
+#: src/runciter/ui/main_window.py:442
 msgid "Hibernate needs a running VM"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:442
+#: src/runciter/ui/main_window.py:445
 msgid "Hibernate needs 3D acceleration off; restart the VM with GL off"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:445
+#: src/runciter/ui/main_window.py:448
 #, python-brace-format
 msgid "Hibernate “{}”?"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:447
+#: src/runciter/ui/main_window.py:450
 msgid ""
 "The VM will be paused, its memory written to disk, and QEMU will exit. The "
 "saved state contains guest memory, so protect it like a disk image."
 msgstr ""
 
-#: src/runciter/ui/main_window.py:462
+#: src/runciter/ui/main_window.py:465
 #, python-brace-format
 msgid "Could not hibernate {}: {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:485
+#: src/runciter/ui/main_window.py:488
 #, python-brace-format
 msgid "Discard the saved state of “{}”?"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:486
+#: src/runciter/ui/main_window.py:489
 msgid "The VM will boot normally afterwards. This cannot be undone."
 msgstr ""
 
-#: src/runciter/ui/main_window.py:499
+#: src/runciter/ui/main_window.py:502
 #, python-brace-format
 msgid "Could not discard the saved state: {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:669 src/runciter/ui/main_window.py:1174
+#: src/runciter/ui/main_window.py:672 src/runciter/ui/main_window.py:1183
 msgid "Overview"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:761
+#: src/runciter/ui/main_window.py:764
 msgid "Resume the VM from disk to open its console"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:764
+#: src/runciter/ui/main_window.py:767
 msgid "Run the VM to open its console"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:776
+#: src/runciter/ui/main_window.py:779
 #, python-brace-format
 msgid "Using QEMU's native {} window ({})"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:837
+#: src/runciter/ui/main_window.py:846
 msgid "Stop the VM before deleting it"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:845
+#: src/runciter/ui/main_window.py:854
 #, python-brace-format
 msgid ""
 "External disk images:\n"
 "{}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:846
+#: src/runciter/ui/main_window.py:855
 #, python-brace-format
 msgid "Delete “{}”?"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:851
+#: src/runciter/ui/main_window.py:860
 #, python-brace-format
 msgid "Also delete the external disk image"
 msgid_plural "Also delete {} external disk images"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/runciter/ui/main_window.py:882
+#: src/runciter/ui/main_window.py:891
 #, python-brace-format
 msgid "Deleted {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:888
+#: src/runciter/ui/main_window.py:897
 #, python-brace-format
 msgid "Could not delete {}: {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:900
+#: src/runciter/ui/main_window.py:909
 msgid "Shut down the VM to create a snapshot"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:903
+#: src/runciter/ui/main_window.py:912
 msgid "Restore or discard the saved state before creating a snapshot"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:907
+#: src/runciter/ui/main_window.py:916
 msgid "New snapshot"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:907
+#: src/runciter/ui/main_window.py:916
 msgid "Name for this snapshot:"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:909
+#: src/runciter/ui/main_window.py:918
 msgid "e.g. Before upgrade"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:926 src/runciter/ui/settings_pages.py:2199
+#: src/runciter/ui/main_window.py:935 src/runciter/ui/settings_pages.py:2199
 #, python-brace-format
 msgid "Snapshot failed: {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:934
+#: src/runciter/ui/main_window.py:943
 msgid "Snapshot created"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:949
+#: src/runciter/ui/main_window.py:958
 #, python-brace-format
 msgid "VM folder: {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:964
+#: src/runciter/ui/main_window.py:973
 #, python-brace-format
 msgid "Could not restore running VMs: {}"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:974
+#: src/runciter/ui/main_window.py:983
 #, python-brace-format
 msgid "Re-attached to {} running VM"
 msgid_plural "Re-attached to {} running VMs"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/runciter/ui/main_window.py:1058
+#: src/runciter/ui/main_window.py:1067
 msgid "No virtual machines"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:1079
+#: src/runciter/ui/main_window.py:1088
 msgid "RUNNING"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:1079 src/runciter/ui/main_window.py:1082
+#: src/runciter/ui/main_window.py:1088 src/runciter/ui/main_window.py:1091
 msgid "STOPPED"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:1089
+#: src/runciter/ui/main_window.py:1098
 #, python-brace-format
 msgid "No VMs match “{}”"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:1091
+#: src/runciter/ui/main_window.py:1100
 msgid "No VMs yet"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:1179
+#: src/runciter/ui/main_window.py:1188
 msgid "Select a VM first"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:1203
+#: src/runciter/ui/main_window.py:1212
 msgid "Stop running VMs?"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:1205
+#: src/runciter/ui/main_window.py:1214
 #, python-brace-format
 msgid "{} VM is running. Quitting shuts it down gracefully."
 msgid_plural "{} VMs are running. Quitting shuts them down gracefully."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/runciter/ui/main_window.py:1248
+#: src/runciter/ui/main_window.py:1257
 msgid "Copy details"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:1263
+#: src/runciter/ui/main_window.py:1272
 msgid "VM"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:1265
+#: src/runciter/ui/main_window.py:1274
 msgid "QEMU exited unexpectedly"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:1269
+#: src/runciter/ui/main_window.py:1278
 #, python-brace-format
 msgid "“{}” stopped unexpectedly"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:1272
+#: src/runciter/ui/main_window.py:1281
 msgid "Close"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:1278
+#: src/runciter/ui/main_window.py:1287
 msgid "Last QEMU output"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:1282
+#: src/runciter/ui/main_window.py:1291
 msgid "Copy"
 msgstr ""
 
-#: src/runciter/ui/main_window.py:1312
+#: src/runciter/ui/main_window.py:1321
 msgid "Copied"
 msgstr ""
 
@@ -1489,19 +1562,60 @@ msgstr ""
 msgid "Eject VirtIO Drivers CD"
 msgstr ""
 
-#: src/runciter/ui/widgets/vm_row.py:107 src/runciter/ui/widgets/vm_row.py:208
+#: src/runciter/ui/widgets/vm_row.py:23
+msgid "Running"
+msgstr ""
+
+#: src/runciter/ui/widgets/vm_row.py:28
+msgid "Error"
+msgstr ""
+
+#: src/runciter/ui/widgets/vm_row.py:29
+msgid "Stopped"
+msgstr ""
+
+#: src/runciter/ui/widgets/vm_row.py:111 src/runciter/ui/widgets/vm_row.py:112
+#: src/runciter/ui/widgets/vm_row.py:210
 msgid "Run VM"
 msgstr ""
 
-#: src/runciter/ui/widgets/vm_row.py:200
+#: src/runciter/ui/widgets/vm_row.py:204 src/runciter/ui/widgets/vm_row.py:253
 msgid "Open Console"
 msgstr ""
 
-#: src/runciter/ui/widgets/vm_row.py:204
+#: src/runciter/ui/widgets/vm_row.py:207 src/runciter/ui/widgets/vm_row.py:257
 msgid "Resume from Disk"
 msgstr ""
 
-#: src/runciter/ui/widgets/vm_row.py:297
+#: src/runciter/ui/widgets/vm_row.py:254
+msgid "Stop"
+msgstr ""
+
+#: src/runciter/ui/widgets/vm_row.py:255 src/runciter/ui/widgets/vm_row.py:260
+msgid "Force Stop"
+msgstr ""
+
+#: src/runciter/ui/widgets/vm_row.py:258
+msgid "Discard Saved State…"
+msgstr ""
+
+#: src/runciter/ui/widgets/vm_row.py:262
+msgid "Run"
+msgstr ""
+
+#: src/runciter/ui/widgets/vm_row.py:266
+msgid "Edit Settings…"
+msgstr ""
+
+#: src/runciter/ui/widgets/vm_row.py:267
+msgid "Show in Files"
+msgstr ""
+
+#: src/runciter/ui/widgets/vm_row.py:272
+msgid "Delete VM…"
+msgstr ""
+
+#: src/runciter/ui/widgets/vm_row.py:299
 #, python-brace-format
 msgid "saved · {}"
 msgstr ""

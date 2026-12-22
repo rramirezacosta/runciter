@@ -16,15 +16,19 @@ from runciter.core.models import VmConfig  # noqa: E402
 from runciter.i18n import _  # noqa: E402
 from runciter.ui.widgets.common import guest_tile, icon, label, status_dot  # noqa: E402
 
-_STATE_TEXT = {
-    VmState.RUNNING: "Running",
-    VmState.PAUSED: "Paused",
-    VmState.STARTING: "Starting…",
-    VmState.STOPPING: "Stopping…",
-    VmState.HIBERNATED: "Hibernated",
-    VmState.ERROR: "Error",
-    VmState.STOPPED: "Stopped",
-}
+
+def _state_text(state: VmState) -> str:
+    """The translated state name (resolved at call time, not import time)."""
+    return {
+        VmState.RUNNING: _("Running"),
+        VmState.PAUSED: _("Paused"),
+        VmState.STARTING: _("Starting…"),
+        VmState.STOPPING: _("Stopping…"),
+        VmState.HIBERNATED: _("Hibernated"),
+        VmState.ERROR: _("Error"),
+        VmState.STOPPED: _("Stopped"),
+    }[state]
+
 
 _DOT_STATE = {
     VmState.RUNNING: "running",
@@ -105,7 +109,7 @@ class VmRow(Gtk.ListBoxRow):
         self._quick_btn.add_css_class("icon-button")
         self._quick_btn.add_css_class("row-quick-action")
         self._quick_btn.set_tooltip_text(_("Run VM"))
-        self._quick_btn.update_property([Gtk.AccessibleProperty.LABEL], ["Run VM"])
+        self._quick_btn.update_property([Gtk.AccessibleProperty.LABEL], [_("Run VM")])
         self._quick_btn.set_halign(Gtk.Align.CENTER)
         self._quick_btn.set_valign(Gtk.Align.CENTER)
         self._quick_btn.set_visible(False)
@@ -197,24 +201,21 @@ class VmRow(Gtk.ListBoxRow):
         running = self.state in (VmState.RUNNING, VmState.PAUSED)
         if running:
             icon_name = "utilities-terminal-symbolic"
-            tooltip = _("Open Console")
-            a11y_label = "Open Console"
+            label_text = _("Open Console")
         elif self.state == VmState.HIBERNATED:
             icon_name = "media-playback-start-symbolic"
-            tooltip = _("Resume from Disk")
-            a11y_label = "Resume from Disk"
+            label_text = _("Resume from Disk")
         else:
             icon_name = "media-playback-start-symbolic"
-            tooltip = _("Run VM")
-            a11y_label = "Run VM"
+            label_text = _("Run VM")
         # Update the existing Gtk.Image in place rather than replacing the
         # button's child: _sync_quick_button runs from EventControllerMotion
         # enter/leave callbacks, and unparenting a child mid-crossing causes
         # GTK4's gtk_synthesize_crossing_events to dereference a NULL parent.
         if self._quick_icon.get_icon_name() != icon_name:
             self._quick_icon.set_from_icon_name(icon_name)
-            self._quick_btn.set_tooltip_text(tooltip)
-            self._quick_btn.update_property([Gtk.AccessibleProperty.LABEL], [a11y_label])
+            self._quick_btn.set_tooltip_text(label_text)
+            self._quick_btn.update_property([Gtk.AccessibleProperty.LABEL], [label_text])
         show_quick = self._hovered or self._selected
         self._quick_btn.set_visible(show_quick)
         self.dot.set_visible(not show_quick)
@@ -249,26 +250,26 @@ class VmRow(Gtk.ListBoxRow):
         busy = self.state in (VmState.STARTING, VmState.STOPPING)
         primary = Gio.Menu()
         if running:
-            primary.append("Open Console", "row.console")
-            primary.append("Stop", "row.stop")
-            primary.append("Force Stop", "row.force-stop")
+            primary.append(_("Open Console"), "row.console")
+            primary.append(_("Stop"), "row.stop")
+            primary.append(_("Force Stop"), "row.force-stop")
         elif hibernated:
-            primary.append("Resume from Disk", "row.restore-hibernate")
-            primary.append("Discard Saved State…", "row.discard-hibernate")
+            primary.append(_("Resume from Disk"), "row.restore-hibernate")
+            primary.append(_("Discard Saved State…"), "row.discard-hibernate")
         elif busy:
-            primary.append("Force Stop", "row.force-stop")
+            primary.append(_("Force Stop"), "row.force-stop")
         else:
-            primary.append("Run", "row.start")
+            primary.append(_("Run"), "row.start")
         menu.append_section(None, primary)
 
         manage = Gio.Menu()
-        manage.append("Edit Settings…", "row.edit")
-        manage.append("Show in Files", "row.show-files")
+        manage.append(_("Edit Settings…"), "row.edit")
+        manage.append(_("Show in Files"), "row.show-files")
         menu.append_section(None, manage)
 
         if not running and not busy:
             danger = Gio.Menu()
-            danger.append("Delete VM…", "row.delete")
+            danger.append(_("Delete VM…"), "row.delete")
             menu.append_section(None, danger)
 
         if self._popover is not None:
@@ -292,7 +293,8 @@ class VmRow(Gtk.ListBoxRow):
             self.sub_label.add_css_class("vm-sub-error")
         else:
             self.sub_label.remove_css_class("vm-sub-error")
-        parts = [_STATE_TEXT[state]]
+        state_text = _state_text(state)
+        parts = [state_text]
         if state == VmState.HIBERNATED:
             parts.append(_("saved · {}").format(format_memory(self.vm.memory.mb)))
         elif state in (VmState.RUNNING, VmState.PAUSED, VmState.STOPPED, VmState.STARTING):
@@ -305,6 +307,6 @@ class VmRow(Gtk.ListBoxRow):
         self.sub_label.set_text(" · ".join(parts))
         self.update_property(
             [Gtk.AccessibleProperty.LABEL],
-            [f"{self.vm.name}, {_STATE_TEXT[state]}"],
+            [f"{self.vm.name}, {state_text}"],
         )
         self._sync_quick_button()
