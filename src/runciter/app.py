@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+import platform
 import sys
 from pathlib import Path
 
@@ -263,10 +264,30 @@ class RunciterApp(Adw.Application):
             application_name=APP_NAME,
             application_icon=APP_ID,
             version=__version__,
-            developer_name="Runciter contributors",
+            developers=["Runciter contributors"],
+            copyright="© 2026 Runciter contributors",
             website="https://github.com/rramirezacosta/runciter",
+            issue_url="https://github.com/rramirezacosta/runciter/issues",
+            support_url="https://github.com/rramirezacosta/runciter#readme",
             license_type=Gtk.License.GPL_3_0,
-            comments=_("Run and manage virtual machines with QEMU and GTK4."),
+            comments=_(
+                "A clean, modern virtual machine manager for Linux.\n\n"
+                "Runciter drives QEMU directly, without libvirt or a background "
+                "daemon, and keeps every VM in its own folder with a readable "
+                "vm.toml."
+            ),
+        )
+        dialog.set_debug_info(
+            "\n".join(
+                (
+                    f"Runciter {__version__}",
+                    f"Python {platform.python_version()}",
+                    f"GTK {Gtk.get_major_version()}."
+                    f"{Gtk.get_minor_version()}.{Gtk.get_micro_version()}",
+                    f"libadwaita {Adw.MAJOR_VERSION}.{Adw.MINOR_VERSION}.{Adw.MICRO_VERSION}",
+                    platform.platform(),
+                )
+            )
         )
         dialog.present(self.get_active_window())
 
