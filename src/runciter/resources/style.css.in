@@ -1139,9 +1139,14 @@ $color_tag_css
   animation: none;
 }
 
+.dot-busy {
+  animation: rc-pulse 1s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dot-running,
-  .dot-paused {
+  .dot-paused,
+  .dot-busy {
     animation: none;
   }
 

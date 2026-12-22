@@ -193,6 +193,12 @@ def test_vm_row_and_detail(broadway_display, isolated_env, monkeypatch) -> None:
         assert not row.sub_label.has_css_class("vm-sub-error")
         assert row.sub_label.get_tooltip_text() is None
 
+        # Transitional states pulse faster than steady ones.
+        row.set_state(VmState.STARTING)
+        assert row.dot.has_css_class("dot-busy")
+        row.set_state(VmState.STOPPED)
+        assert not row.dot.has_css_class("dot-busy")
+
         # Hover and state transitions must update the quick-action icon in place
         # (never unparenting the button's child during crossing events).
         quick_icon = row._quick_btn.get_child()

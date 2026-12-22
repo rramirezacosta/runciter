@@ -285,9 +285,12 @@ class VmRow(Gtk.ListBoxRow):
 
     def set_state(self, state: VmState, detail: str = "") -> None:
         self.state = state
-        for cls in ("dot-running", "dot-paused", "dot-stopped", "dot-error"):
+        for cls in ("dot-running", "dot-paused", "dot-stopped", "dot-error", "dot-busy"):
             self.dot.remove_css_class(cls)
         self.dot.add_css_class(f"dot-{_DOT_STATE[state]}")
+        if state in (VmState.STARTING, VmState.STOPPING):
+            # A faster pulse distinguishes transitioning rows from steady ones.
+            self.dot.add_css_class("dot-busy")
         is_error = state == VmState.ERROR
         if is_error:
             self.sub_label.add_css_class("vm-sub-error")
