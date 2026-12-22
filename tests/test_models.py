@@ -168,6 +168,28 @@ def test_disk_cache_roundtrip_and_validation() -> None:
     assert any("cache" in problem for problem in info.value.problems)
 
 
+def test_bridge_nic_roundtrip_and_validation() -> None:
+    vm = make_vm()
+    nic = vm.nics[0]
+    assert "bridge" not in nic.to_dict()
+
+    nic.mode = "bridge"
+    nic.bridge = ""
+    with pytest.raises(ValidationError) as info:
+        vm.validate()
+    assert any("bridge" in problem for problem in info.value.problems)
+
+    nic.bridge = "virbr0"
+    vm.validate()
+    clone = VmConfig.from_dict(vm.to_dict())
+    assert clone.nics[0].mode == "bridge"
+    assert clone.nics[0].bridge == "virbr0"
+
+    nic.bridge = "bad name"
+    with pytest.raises(ValidationError):
+        vm.validate()
+
+
 def test_usb_device_roundtrip_and_validation() -> None:
     vm = make_vm()
     assert "usb_devices" not in vm.to_dict()

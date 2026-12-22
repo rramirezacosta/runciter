@@ -333,6 +333,11 @@ class VmInstance:
         for path in disk_paths:
             if not path.exists():
                 raise VmError(f"disk image missing: {path}")
+        if any(nic.mode == "bridge" for nic in vm.nics) and host.find_qemu_bridge_helper() is None:
+            raise VmError(
+                "bridge networking needs QEMU's qemu-bridge-helper "
+                "(install the qemu-bridge-helper package)"
+            )
         media_paths = tuple(
             self.store.resolve_path(vm, item.path) if item.attached else Path() for item in vm.media
         )

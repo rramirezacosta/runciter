@@ -239,6 +239,9 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
             if nic.mode == "user":
                 hostfwd = "".join(f",hostfwd={rule.to_qemu()}" for rule in nic.hostfwd)
                 argv += ["-netdev", f"user,id={netdev_id}{hostfwd}"]
+            elif nic.mode == "bridge" and nic.bridge:
+                # QEMU runs its setuid bridge helper to create the TAP device.
+                argv += ["-netdev", f"bridge,id={netdev_id},br={nic.bridge}"]
             else:  # mode none: no backend
                 continue
             mac = f",mac={nic.mac}" if nic.mac else ""
@@ -249,10 +252,7 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
     # Input and entropy
     argv += ["-device", "qemu-xhci", "-device", "usb-tablet"]
     for usb_device in vm.usb_devices:
-        usb_arg = (
-            f"usb-host,vendorid=0x{usb_device.vendor_id},"
-            f"productid=0x{usb_device.product_id}"
-        )
+        usb_arg = f"usb-host,vendorid=0x{usb_device.vendor_id},productid=0x{usb_device.product_id}"
         if usb_device.bus and usb_device.address:
             usb_arg += f",hostbus={usb_device.bus},hostaddr={usb_device.address}"
         argv += ["-device", usb_arg]

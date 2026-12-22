@@ -251,7 +251,7 @@ class GeneralPage(SettingsPage):
 
         badge_group = self.group("OS badge")
         current_badge = os_detect.resolve_badge(self.vm.os_hint, self.vm.name)
-        badge_group.set_description(f"Selected: {current_badge.label}")
+        badge_group.set_description(_("Selected: {}").format(current_badge.label))
         flow = Gtk.FlowBox()
         flow.set_selection_mode(Gtk.SelectionMode.NONE)
         flow.set_max_children_per_line(8)
@@ -283,7 +283,7 @@ class GeneralPage(SettingsPage):
                 if not toggle.get_active():
                     return
                 self.vm.os_hint = b.id
-                badge_group.set_description(f"Selected: {b.label}")
+                badge_group.set_description(_("Selected: {}").format(b.label))
                 self.dialog.save()
 
             btn.connect("toggled", on_toggled)
@@ -296,7 +296,9 @@ class GeneralPage(SettingsPage):
 
         color_group = self.group("Color tag")
         color_group.set_description(
-            f"Selected: {self.vm.color_tag.capitalize()}" if self.vm.color_tag else "Selected: None"
+            _("Selected: {}").format(self.vm.color_tag.capitalize())
+            if self.vm.color_tag
+            else _("Selected: None")
         )
         color_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         color_box.set_margin_top(8)
@@ -332,7 +334,7 @@ class GeneralPage(SettingsPage):
                     return
                 self.vm.color_tag = t
                 color_group.set_description(
-                    f"Selected: {t.capitalize()}" if t else "Selected: None"
+                    _("Selected: {}").format(t.capitalize()) if t else _("Selected: None")
                 )
                 self.dialog.save()
 
@@ -719,8 +721,10 @@ class DrivesPage(SettingsPage):
         cache_options = [cache_labels.get(mode, mode) for mode in cache_values]
         for disk in self.vm.disks:
             bus_row = Adw.ComboRow(
-                title=f"{disk.id} bus",
-                subtitle=f"boot index {disk.boot_index} · {disk.format} · {disk.path}",
+                title=_("{} bus").format(disk.id),
+                subtitle=_("boot index {} · {} · {}").format(
+                    disk.boot_index, disk.format, disk.path
+                ),
             )
             bus_row.set_model(Gtk.StringList.new(bus_options))
             bus_row.set_selected(DISK_BUSES.index(disk.bus) if disk.bus in DISK_BUSES else 0)
@@ -735,7 +739,7 @@ class DrivesPage(SettingsPage):
             self._locked.append(bus_row)
 
             cache_row = Adw.ComboRow(
-                title=f"{disk.id} cache",
+                title=_("{} cache").format(disk.id),
                 subtitle="Host page cache and flush policy for this disk",
             )
             cache_row.set_model(Gtk.StringList.new(cache_options))
@@ -955,7 +959,7 @@ class DrivesPage(SettingsPage):
         def failed(_exc: BaseException) -> None:
             if gen != self._disk_measure_gen:
                 return
-            row.set_subtitle(f"Disk missing (drive unmounted?) · {path}")
+            row.set_subtitle(_("Disk missing (drive unmounted?) · {}").format(path))
 
         self.bridge.submit(asyncio.to_thread(measure), on_done=done, on_error=failed)
 
@@ -1032,11 +1036,11 @@ class DrivesPage(SettingsPage):
         self.dialog.save()
 
         def done(_result: object) -> None:
-            self.toast(f"Created {path.name}")
+            self.toast(_("Created {}").format(path.name))
             self._rebuild_disks()
 
         def failed(exc: BaseException) -> None:
-            self.toast(f"Could not create the disk: {exc}")
+            self.toast(_("Could not create the disk: {}").format(exc))
             self.vm.disks.pop()
             self.dialog.save()
             self._rebuild_disks()
@@ -1078,7 +1082,7 @@ class DrivesPage(SettingsPage):
             )
         )
         self.dialog.save()
-        self.toast(f"Attached {path.name} ({fmt})")
+        self.toast(_("Attached {} ({})").format(path.name, fmt))
         self._rebuild_disks()
 
     def _move_disk(self, index: int, row: Adw.ActionRow | None = None) -> None:
@@ -1090,7 +1094,7 @@ class DrivesPage(SettingsPage):
         if not src.is_file():
             self.toast("Disk file is missing and cannot be moved")
             return
-        dialog = Gtk.FileDialog(title=f"Move {src.name} to folder")
+        dialog = Gtk.FileDialog(title=_("Move {} to folder").format(src.name))
         with contextlib.suppress(Exception):
             dialog.set_initial_folder(Gio.File.new_for_path(str(src.parent)))
 
@@ -1099,7 +1103,7 @@ class DrivesPage(SettingsPage):
                 folder = fd.select_folder_finish(result)
             except GLib.Error as exc:
                 if not exc.matches(Gtk.DialogError.quark(), Gtk.DialogError.DISMISSED):
-                    self.toast(f"Could not choose folder: {exc.message}")
+                    self.toast(_("Could not choose folder: {}").format(exc.message))
                 return
             dest_dir_str = folder.get_path()
             if not dest_dir_str:
@@ -1124,7 +1128,7 @@ class DrivesPage(SettingsPage):
                 total=total_bytes,
             )
             self._rebuild_disks()
-            self.toast(f"Moving {src.name}…")
+            self.toast(_("Moving {}…").format(src.name))
 
             last_report = 0.0
             last_pct = -1
@@ -1159,12 +1163,12 @@ class DrivesPage(SettingsPage):
                 if target is not None:
                     target.path = self.store.relative_path(self.vm, dst)
                     self.dialog.save()
-                self.toast(f"Moved {src.name} to {dst.parent}")
+                self.toast(_("Moved {} to {}").format(src.name, dst.parent))
                 self._rebuild_disks()
 
             def failed(exc: BaseException) -> None:
                 self._moving_disks.pop(disk_id, None)
-                self.toast(f"Move failed: {exc}")
+                self.toast(_("Move failed: {}").format(exc))
                 self._rebuild_disks()
 
             self.bridge.submit(
@@ -1200,11 +1204,11 @@ class DrivesPage(SettingsPage):
         path = self.store.resolve_path(self.vm, self.vm.disks[index].path)
 
         def done(_result: object) -> None:
-            self.toast(f"{path.name} is now {size_gb} GB")
+            self.toast(_("{} is now {} GB").format(path.name, size_gb))
             self._rebuild_disks()
 
         def failed(exc: BaseException) -> None:
-            self.toast(f"Could not grow the disk: {exc}")
+            self.toast(_("Could not grow the disk: {}").format(exc))
 
         self.bridge.submit(storage.resize_disk(path, size_gb), on_done=done, on_error=failed)
 
@@ -1224,13 +1228,14 @@ class DrivesPage(SettingsPage):
         free = storage.free_space_bytes(path.parent)
         if free is not None and actual > 0 and free < actual:
             self.toast(
-                f"Not enough free space to compact {path.name} "
-                f"(need ~{storage.format_bytes(actual)})"
+                _("Not enough free space to compact {} (need ~{})").format(
+                    path.name, storage.format_bytes(actual)
+                )
             )
             return
 
         dialog = Adw.AlertDialog(
-            heading=f"Compact {path.name}?",
+            heading=_("Compact {}?").format(path.name),
             body=_(
                 "Rewrites the qcow2 image to reclaim unused space. "
                 "Requires temporary free space equal to the current file size "
@@ -1252,7 +1257,7 @@ class DrivesPage(SettingsPage):
     def _start_compact_disk(self, disk_id: str, path: Path) -> None:
         self._compacting_disks[disk_id] = _DiskCompactState(pct=0.0)
         self._rebuild_disks()
-        self.toast(f"Compacting {path.name}…")
+        self.toast(_("Compacting {}…").format(path.name))
 
         last_report = 0.0
         last_pct = -1
@@ -1285,9 +1290,11 @@ class DrivesPage(SettingsPage):
             before, after = result
             saved = before - after
             if saved > 0:
-                self.toast(f"Compacted {path.name} (saved {storage.format_bytes(saved)})")
+                self.toast(
+                    _("Compacted {} (saved {})").format(path.name, storage.format_bytes(saved))
+                )
             else:
-                self.toast(f"{path.name} is already compact")
+                self.toast(_("{} is already compact").format(path.name))
             self._rebuild_disks()
             self.dialog.window.detail.refresh_preview()
             if self.dialog.window.detail.vm is not None:
@@ -1295,7 +1302,7 @@ class DrivesPage(SettingsPage):
 
         def failed(exc: BaseException) -> None:
             self._compacting_disks.pop(disk_id, None)
-            self.toast(f"Compact failed: {exc}")
+            self.toast(_("Compact failed: {}").format(exc))
             self._rebuild_disks()
 
         self.bridge.submit(
@@ -1312,7 +1319,7 @@ class DrivesPage(SettingsPage):
             body = f"Detach {path.name} from this VM. Location:\n{path}"
         else:
             body = "The disk file and its snapshots will be deleted permanently."
-        dialog = Adw.AlertDialog(heading=f"Remove {path.name}?", body=body)
+        dialog = Adw.AlertDialog(heading=_("Remove {}?").format(path.name), body=body)
         delete_check: Gtk.CheckButton | None = None
         if external or not disk.managed:
             delete_check = Gtk.CheckButton(label=_("Also delete disk image file from disk"))
@@ -1428,7 +1435,7 @@ class DrivesPage(SettingsPage):
             self._rebuild_media()
 
         def on_error(exc: BaseException) -> None:
-            self.dialog.window._toast(f"Could not download VirtIO drivers: {exc}")
+            self.dialog.window._toast(_("Could not download VirtIO drivers: {}").format(exc))
             self._rebuild_media()
 
         self.dialog.window.bridge.submit(
@@ -1583,7 +1590,7 @@ class SharingPage(SettingsPage):
             for share in enabled:
                 cmd = virtiofs.linux_mount_command(share.tag)
                 row = Adw.ActionRow(
-                    title=f"Linux · {share.tag}",
+                    title=_("Linux · {}").format(share.tag),
                     subtitle=cmd,
                 )
                 row.set_subtitle_selectable(True)
@@ -1690,13 +1697,19 @@ class NetworkPage(SettingsPage):
             self.nic = None
         else:
             self.nic = nic
+            mode_index = {"user": 0, "bridge": 1, "none": 2}.get(nic.mode, 0)
             self.mode_row = self.combo(
                 adapter,
                 "Mode",
-                ["User (NAT)", "None"],
-                0 if nic.mode == "user" else 1,
+                ["User (NAT)", "Bridge", "None"],
+                mode_index,
                 self._set_mode,
             )
+            self.bridge_row = Adw.EntryRow(title=_("Bridge interface (e.g. virbr0)"))
+            self.bridge_row.set_text(nic.bridge)
+            self.bridge_row.connect("changed", self._on_bridge_changed)
+            adapter.add(self.bridge_row)
+            self._locked.append(self.bridge_row)
             mac_row = Adw.ActionRow(title=_("MAC address"), subtitle=nic.mac)
             copy_mac = self.button(None, "edit-copy-symbolic")
             copy_mac.set_tooltip_text(_("Copy MAC address"))
@@ -1730,12 +1743,37 @@ class NetworkPage(SettingsPage):
         self.ports_group.set_header_suffix(add_button)
         self._locked.append(add_button)
         self._rebuild_ports()
+        self._sync_mode_rows()
 
     def _set_mode(self, index: int) -> None:
         if self.nic is not None:
-            self.nic.mode = "user" if index == 0 else "none"
+            self.nic.mode = ("user", "bridge", "none")[index]
+            if self.nic.mode == "bridge" and not self.nic.bridge:
+                bridges = host.list_bridge_interfaces()
+                self.nic.bridge = bridges[0] if bridges else ""
+                if hasattr(self, "bridge_row"):
+                    self.bridge_row.set_text(self.nic.bridge)
+        self._sync_mode_rows()
         if hasattr(self, "ports_group"):
             self._rebuild_ports()
+
+    def _sync_mode_rows(self) -> None:
+        if self.nic is None:
+            return
+        if hasattr(self, "bridge_row"):
+            self.bridge_row.set_visible(self.nic.mode == "bridge")
+        if hasattr(self, "ports_group"):
+            self.ports_group.set_visible(self.nic.mode == "user")
+
+    def _on_bridge_changed(self, entry: Adw.EntryRow) -> None:
+        if self.nic is None:
+            return
+        self.nic.bridge = entry.get_text().strip()
+        try:
+            self.vm.validate()
+        except ValidationError:
+            return  # keep typing; don't spam errors for intermediate values
+        self.dialog.save()
 
     def _copy_mac(self) -> None:
         if self.nic is None:
@@ -1764,7 +1802,9 @@ class NetworkPage(SettingsPage):
         for index, rule in enumerate(self.nic.hostfwd):
             row = Adw.ActionRow(
                 title=f"{rule.proto.upper()} {rule.host_port} → {rule.guest_port}",
-                subtitle=f"127.0.0.1:{rule.host_port} forwards to guest port {rule.guest_port}",
+                subtitle=_("127.0.0.1:{} forwards to guest port {}").format(
+                    rule.host_port, rule.guest_port
+                ),
             )
             remove = self.button(None, "user-trash-symbolic")
             remove.set_tooltip_text(_("Remove this forward"))
@@ -2025,13 +2065,13 @@ class SnapshotsPage(SettingsPage):
             return
 
         def done(_result: object) -> None:
-            self.toast(f"Created snapshot {name!r}")
+            self.toast(_("Created snapshot {!r}").format(name))
             self.name_row.set_text("")
             self._reload()
             self.dialog.window.refresh_vm(self.vm.id)
 
         def failed(exc: BaseException) -> None:
-            self.toast(f"Snapshot failed: {exc}")
+            self.toast(_("Snapshot failed: {}").format(exc))
 
         self.bridge.submit(storage.create_snapshot(disk, name), on_done=done, on_error=failed)
 
@@ -2041,12 +2081,12 @@ class SnapshotsPage(SettingsPage):
             return
 
         def done(_result: object) -> None:
-            self.toast(f"Restored snapshot {name!r}")
+            self.toast(_("Restored snapshot {!r}").format(name))
             self._reload()
             self.dialog.window.refresh_vm(self.vm.id)
 
         def failed(exc: BaseException) -> None:
-            self.toast(f"Restore failed: {exc}")
+            self.toast(_("Restore failed: {}").format(exc))
 
         self.bridge.submit(storage.restore_snapshot(disk, name), on_done=done, on_error=failed)
 
@@ -2054,7 +2094,7 @@ class SnapshotsPage(SettingsPage):
         disk = self._disk()
         if disk is None:
             return
-        dialog = Adw.AlertDialog(heading=f"Delete snapshot {name!r}?")
+        dialog = Adw.AlertDialog(heading=_("Delete snapshot {!r}?").format(name))
         dialog.add_response("cancel", "Cancel")
         dialog.add_response("delete", "Delete")
         dialog.set_response_appearance("delete", Adw.ResponseAppearance.DESTRUCTIVE)
@@ -2073,11 +2113,11 @@ class SnapshotsPage(SettingsPage):
             return
 
         def done(_result: object) -> None:
-            self.toast(f"Deleted snapshot {name!r}")
+            self.toast(_("Deleted snapshot {!r}").format(name))
             self._reload()
 
         def failed(exc: BaseException) -> None:
-            self.toast(f"Delete failed: {exc}")
+            self.toast(_("Delete failed: {}").format(exc))
 
         self.bridge.submit(storage.delete_snapshot(disk, name), on_done=done, on_error=failed)
 
@@ -2122,7 +2162,7 @@ class LogsPage(SettingsPage):
         return data.decode("utf-8", "replace")
 
     def _show_log(self, path: Path) -> None:
-        dlg = Adw.Dialog(title=f"QEMU log · {self.vm.name}")
+        dlg = Adw.Dialog(title=_("QEMU log · {}").format(self.vm.name))
         dlg.set_content_width(760)
         dlg.set_content_height(520)
 

@@ -370,6 +370,20 @@ def test_accel_for_cross_arch(monkeypatch) -> None:
     assert accel_for(guest_arch="x86_64") == "tcg"
 
 
+def test_bridge_netdev(tmp_path: Path) -> None:
+    vm = make_vm()
+    nic = vm.nics[0]
+    nic.mode = "bridge"
+    nic.bridge = "virbr0"
+    text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions()))
+    assert "-netdev bridge,id=n0,br=virbr0" in text
+    assert "hostfwd=" not in text
+
+    nic.mode = "none"
+    text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions()))
+    assert "bridge,id=n0" not in text
+
+
 def test_guest_agent_channel(tmp_path: Path) -> None:
     vm = make_vm()
     text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions()))

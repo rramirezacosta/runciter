@@ -23,7 +23,7 @@ AUDIO_MODELS = ("hda", "virtio")
 DISK_FORMATS = ("qcow2", "raw")
 DISK_BUSES = ("virtio", "nvme", "sata")
 DISK_CACHE_MODES = ("writeback", "none", "directsync", "writethrough")
-NIC_MODES = ("user", "none")
+NIC_MODES = ("user", "none", "bridge")
 MEDIA_TYPES = ("cdrom", "floppy")
 COLOR_TAGS = ("", "indigo", "blue", "teal", "green", "amber", "orange", "red", "purple")
 SHARE_TAG_MAX_BYTES = 36
@@ -381,6 +381,7 @@ class NicConfig:
     mode: str = "user"
     model: str = "virtio-net-pci"
     mac: str = ""
+    bridge: str = ""
     hostfwd: list[HostFwd] = field(default_factory=list)
 
     def validate(self, problems: list[str]) -> None:
@@ -389,6 +390,20 @@ class NicConfig:
             self.mode in NIC_MODES, problems, f"nic {self.id!r}: mode must be one of {NIC_MODES}"
         )
         _require(bool(self.model), problems, f"nic {self.id!r}: model must not be empty")
+        if self.mode == "bridge":
+            _require(
+                bool(self.bridge.strip()),
+                problems,
+                f"nic {self.id!r}: bridge mode needs a bridge interface",
+            )
+            _require(
+                bool(self.bridge)
+                and len(self.bridge) <= 15
+                and "/" not in self.bridge
+                and " " not in self.bridge,
+                problems,
+                f"nic {self.id!r}: invalid bridge interface name",
+            )
         if self.mode == "user":
             seen: set[int] = set()
             for rule in self.hostfwd:
@@ -404,6 +419,8 @@ class NicConfig:
             "model": self.model,
             "mac": self.mac,
         }
+        if self.bridge:
+            data["bridge"] = self.bridge
         if self.hostfwd:
             data["hostfwd"] = [rule.to_dict() for rule in self.hostfwd]
         return data
@@ -415,6 +432,7 @@ class NicConfig:
             mode=str(data.get("mode", "user")),
             model=str(data.get("model", "virtio-net-pci")),
             mac=str(data.get("mac", "")),
+            bridge=str(data.get("bridge", "")),
             hostfwd=[HostFwd.from_dict(item) for item in data.get("hostfwd", [])],
         )
 

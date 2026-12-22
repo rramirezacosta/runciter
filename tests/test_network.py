@@ -5,6 +5,17 @@ from __future__ import annotations
 import socket
 
 from runciter.core import network, presets
+from runciter.core.models import HostFwd
+
+
+def test_ssh_command_prefers_forward_then_guest_ip() -> None:
+    vm = presets.build_vm("SSH", preset_id="linux")
+    vm.nics[0].hostfwd = []
+    assert network.ssh_command(vm, guest_ip=None) is None
+    assert network.ssh_command(vm, guest_ip="192.168.1.7") == "ssh 192.168.1.7"
+
+    vm.nics[0].hostfwd = [HostFwd(host_port=2222, guest_port=22)]
+    assert network.ssh_command(vm, guest_ip="192.168.1.7") == "ssh -p 2222 localhost"
 
 
 def test_guest_ipv4_from_agent() -> None:

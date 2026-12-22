@@ -582,6 +582,8 @@ class VmDetail(Gtk.Box):
         nic = self.vm.nics[0]
         if nic.mode == "none":
             return "None"
+        if nic.mode == "bridge":
+            return f"Bridge · {nic.bridge}" if nic.bridge else "Bridge"
         forward = ""
         runtime_fwds = self._runtime_hostfwds()
         if runtime_fwds:
@@ -594,6 +596,8 @@ class VmDetail(Gtk.Box):
         return f"User{forward}"
 
     def _net_sub(self) -> str:
+        if self.vm is not None and self.vm.nics and self.vm.nics[0].mode == "bridge":
+            return _("bridged network")
         if self._guest_ip:
             return f"slirp · guest {self._guest_ip}"
         return "slirp · 10.0.2.0/24"
@@ -630,19 +634,20 @@ class VmDetail(Gtk.Box):
         if not changed or self.state != VmState.RUNNING:
             return
         self._rebuild_badges()
+        self._update_ssh_button()
         self.net_card.update(self._net_label(), self._net_sub(), active=True)
 
     def _current_ssh_command(self) -> str | None:
         if self.vm is None:
             return None
-        return network.ssh_command(self.vm, self._runtime_hostfwds())
+        return network.ssh_command(self.vm, self._runtime_hostfwds(), self._guest_ip)
 
     def _update_ssh_button(self) -> None:
         cmd = self._current_ssh_command()
         if cmd is None:
             self._copy_ssh_btn.set_visible(False)
             return
-        self._copy_ssh_btn.set_tooltip_text(f"Copy SSH command ({cmd})")
+        self._copy_ssh_btn.set_tooltip_text(_("Copy SSH command ({})").format(cmd))
         self._copy_ssh_btn.set_visible(True)
 
     def _copy_ssh_command(self) -> None:
@@ -652,7 +657,7 @@ class VmDetail(Gtk.Box):
         display = Gdk.Display.get_default()
         if display is not None:
             display.get_clipboard().set(cmd)
-            self.window._toast(f"Copied: {cmd}")
+            self.window._toast(_("Copied: {}").format(cmd))
 
     def _rebuild_hardware(self) -> None:
         assert self.vm is not None
@@ -701,7 +706,7 @@ class VmDetail(Gtk.Box):
                 self._hero_color_dot.remove_css_class(cls)
         if color_tag:
             self._hero_color_dot.add_css_class(f"tag-color-{color_tag}")
-            self._hero_color_dot.set_tooltip_text(f"Tag: {color_tag.capitalize()}")
+            self._hero_color_dot.set_tooltip_text(_("Tag: {}").format(color_tag.capitalize()))
             self._hero_color_dot.set_visible(True)
         else:
             self._hero_color_dot.set_visible(False)
@@ -908,14 +913,16 @@ class VmDetail(Gtk.Box):
             text.append(label(snap.date or "snapshot", "row-meta"))
             row.append(text)
 
-            restore_btn = icon_button("edit-undo-symbolic", tooltip=f"Restore “{snap.tag}”")
+            restore_btn = icon_button(
+                "edit-undo-symbolic", tooltip=_("Restore “{}”").format(snap.tag)
+            )
             restore_btn.set_valign(Gtk.Align.CENTER)
             restore_btn.set_sensitive(stopped)
             restore_btn.connect("clicked", lambda _b, tag=snap.tag: self._confirm_restore(tag))
             row.append(restore_btn)
 
             delete_btn = icon_button(
-                "user-trash-symbolic", "destructive-icon", tooltip=f"Delete “{snap.tag}”"
+                "user-trash-symbolic", "destructive-icon", tooltip=_("Delete “{}”").format(snap.tag)
             )
             delete_btn.set_valign(Gtk.Align.CENTER)
             delete_btn.set_sensitive(stopped)
@@ -929,7 +936,7 @@ class VmDetail(Gtk.Box):
         vm = self.vm
         disk = self.window.store.resolve_path(vm, vm.disks[0].path)
         dialog = Adw.AlertDialog(
-            heading=f"Restore snapshot “{tag}”?",
+            heading=_("Restore snapshot “{}”?").format(tag),
             body=(
                 _(
                     "The VM disk will revert to this snapshot. "
@@ -947,8 +954,8 @@ class VmDetail(Gtk.Box):
                 return
             self.window.bridge.submit(
                 storage.restore_snapshot(disk, tag),
-                on_done=lambda _r: self._after_snapshot_op(vm.id, f"Restored “{tag}”"),
-                on_error=lambda exc: self.window._toast(f"Restore failed: {exc}"),
+                on_done=lambda _r: self._after_snapshot_op(vm.id, _("Restored “{}”").format(tag)),
+                on_error=lambda exc: self.window._toast(_("Restore failed: {}").format(exc)),
             )
 
         dialog.connect("response", on_response)
@@ -960,7 +967,7 @@ class VmDetail(Gtk.Box):
         vm = self.vm
         disk = self.window.store.resolve_path(vm, vm.disks[0].path)
         dialog = Adw.AlertDialog(
-            heading=f"Delete snapshot “{tag}”?",
+            heading=_("Delete snapshot “{}”?").format(tag),
             body=_("This snapshot will be permanently removed from the disk image."),
         )
         dialog.add_response("cancel", "Cancel")
@@ -973,8 +980,8 @@ class VmDetail(Gtk.Box):
                 return
             self.window.bridge.submit(
                 storage.delete_snapshot(disk, tag),
-                on_done=lambda _r: self._after_snapshot_op(vm.id, f"Deleted “{tag}”"),
-                on_error=lambda exc: self.window._toast(f"Delete failed: {exc}"),
+                on_done=lambda _r: self._after_snapshot_op(vm.id, _("Deleted “{}”").format(tag)),
+                on_error=lambda exc: self.window._toast(_("Delete failed: {}").format(exc)),
             )
 
         dialog.connect("response", on_response)

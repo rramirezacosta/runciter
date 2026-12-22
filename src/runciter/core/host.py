@@ -187,6 +187,53 @@ def find_virtiofsd(*, binary: str | os.PathLike[str] | None = None) -> str | Non
     return shutil.which("virtiofsd")
 
 
+_QEMU_BRIDGE_HELPERS = (
+    "/app/libexec/qemu-bridge-helper",
+    "/usr/libexec/qemu-bridge-helper",
+    "/usr/lib/qemu/qemu-bridge-helper",
+    "/usr/local/libexec/qemu-bridge-helper",
+)
+
+
+def find_qemu_bridge_helper() -> str | None:
+    """Locate QEMU's setuid bridge helper (needed for bridged networking)."""
+    override = os.environ.get("RUNCITER_QEMU_BRIDGE_HELPER", "").strip()
+    if override:
+        candidate = Path(override)
+        return str(candidate) if candidate.is_file() and os.access(candidate, os.X_OK) else None
+    for raw in _QEMU_BRIDGE_HELPERS:
+        candidate = Path(raw)
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
+
+
+def list_bridge_interfaces(sysfs: Path = Path("/sys/class/net")) -> list[str]:
+    """Names of the host's bridge interfaces."""
+    bridges: list[str] = []
+    try:
+        entries = sorted(sysfs.iterdir())
+    except OSError:
+        return bridges
+    for entry in entries:
+        if (entry / "bridge").is_dir():
+            bridges.append(entry.name)
+    return bridges
+
+
+def bridge_allowed(bridge: str, conf: Path = Path("/etc/qemu/bridge.conf")) -> bool:
+    """True when qemu-bridge-helper's config allows `bridge`."""
+    try:
+        lines = conf.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return False
+    for raw in lines:
+        fields = raw.split("#", 1)[0].split()
+        if len(fields) == 2 and fields[0] == "allow" and fields[1] in ("all", bridge):
+            return True
+    return False
+
+
 @functools.lru_cache(maxsize=8)
 def qemu_displays(binary: str | None) -> frozenset[str]:
     """Return the set of display backends supported by `binary` (`-display help`)."""

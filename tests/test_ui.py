@@ -275,11 +275,16 @@ def test_settings_dialog(broadway_display, isolated_env, monkeypatch) -> None:
         # Disk sizes are measured off the GTK thread and filled in later.
         drives = next(page for page in dialog._pages if page.title == "Drives")
         assert not drives._trim_btn.get_sensitive()  # trimming needs a running VM
+
+        net_page = next(page for page in dialog._pages if page.title == "Network")
+        assert not net_page.bridge_row.get_visible()  # user-mode NIC
+        net_page._set_mode(1)
+        assert net_page.nic.mode == "bridge"
+        assert net_page.bridge_row.get_visible()
+        assert not net_page.ports_group.get_visible()
         ctx = GLib.MainContext.default()
         deadline = time.monotonic() + 5
-        while (
-            drives._disk_rows[0].get_subtitle() == "Measuring…" and time.monotonic() < deadline
-        ):
+        while drives._disk_rows[0].get_subtitle() == "Measuring…" and time.monotonic() < deadline:
             ctx.iteration(False)
         assert "Disk missing" in drives._disk_rows[0].get_subtitle()
         dialog.close()

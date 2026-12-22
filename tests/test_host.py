@@ -64,6 +64,23 @@ def test_host_resources_are_positive() -> None:
     assert host.host_memory_mb() >= 512
 
 
+def test_bridge_helpers(tmp_path: Path) -> None:
+    net = tmp_path / "net"
+    (net / "virbr0" / "bridge").mkdir(parents=True)
+    (net / "eth0").mkdir()
+    (net / "docker0" / "bridge").mkdir(parents=True)
+    assert host.list_bridge_interfaces(net) == ["docker0", "virbr0"]
+    assert host.list_bridge_interfaces(tmp_path / "missing") == []
+
+    conf = tmp_path / "bridge.conf"
+    assert not host.bridge_allowed("virbr0", conf)  # missing file denies
+    conf.write_text("allow virbr0\n", encoding="utf-8")
+    assert host.bridge_allowed("virbr0", conf)
+    assert not host.bridge_allowed("docker0", conf)
+    conf.write_text("allow all\n# comment\n", encoding="utf-8")
+    assert host.bridge_allowed("docker0", conf)
+
+
 def test_io_uring_available_by_kernel(monkeypatch) -> None:
     monkeypatch.setattr(host.platform, "release", lambda: "6.8.0-arch1-1")
     monkeypatch.setattr(host, "_io_uring_disabled", lambda: None)

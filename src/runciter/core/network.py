@@ -155,11 +155,16 @@ def ssh_host_port(
 def ssh_command(
     vm: VmConfig,
     runtime_hostfwds: list[dict[str, object]] | None = None,
+    guest_ip: str | None = None,
 ) -> str | None:
-    """Return a ready-to-paste `ssh` command when guest port 22 is forwarded."""
+    """Return a ready-to-paste `ssh` command when the guest is reachable.
+
+    Prefers a forwarded host port; with bridged networking (no hostfwd) it
+    falls back to the guest IP reported by the guest agent.
+    """
     port = ssh_host_port(vm, runtime_hostfwds)
     if port is None:
-        return None
+        return f"ssh {guest_ip}" if guest_ip else None
     if port == 22:
         return "ssh localhost"
     return f"ssh -p {port} localhost"
