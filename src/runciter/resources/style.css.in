@@ -583,6 +583,13 @@ button.ram-chip:hover {
   color: $muted;
 }
 
+.idle-summary {
+  font-size: 1.143em;
+  font-weight: 600;
+  color: $text;
+  font-feature-settings: "tnum" 1;
+}
+
 .card-title {
   font-family: "Inter", "Cantarell", sans-serif;
   font-size: 1.071em;

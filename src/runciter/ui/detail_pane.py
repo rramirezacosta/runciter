@@ -168,6 +168,21 @@ class VmDetail(Gtk.Box):
         stats_grid.attach(self.mem_card, 1, 0, 1, 1)
         stats_grid.attach(self.disk_card, 0, 1, 1, 1)
         stats_grid.attach(self.net_card, 1, 1, 1, 1)
+        self._stats_grid = stats_grid
+        self._stats_idle: bool | None = None
+
+        # Shown instead of the live cards while the VM is offline.
+        self._idle_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
+        self._idle_card.add_css_class("card")
+        self._idle_card.add_css_class("idle-card")
+        self._idle_title = label("", "card-title")
+        self._idle_summary = label("", "idle-summary")
+        self._idle_summary.set_ellipsize(Pango.EllipsizeMode.END)
+        self._idle_hint = label("", "row-meta")
+        self._idle_hint.set_wrap(True)
+        self._idle_card.append(self._idle_title)
+        self._idle_card.append(self._idle_summary)
+        self._idle_card.append(self._idle_hint)
         self.append(stats_grid)
 
         # balanced two-column cards: Snapshots + QEMU output
@@ -539,9 +554,78 @@ class VmDetail(Gtk.Box):
         self.disk_card.reset()
         self._update_stats_labels()
 
+    def _sync_stats_layout(self) -> None:
+        """Swap the live cards for one summary card while the VM is offline."""
+        idle = self.state not in (VmState.RUNNING, VmState.PAUSED)
+        if idle == self._stats_idle:
+            return
+        self._stats_idle = idle
+        for widget in (
+            self.cpu_card,
+            self.mem_card,
+            self.disk_card,
+            self.net_card,
+            self._idle_card,
+        ):
+            if widget.get_parent() is self._stats_grid:
+                self._stats_grid.remove(widget)
+        if idle:
+            self._stats_grid.attach(self._idle_card, 0, 0, 2, 1)
+            self._stats_grid.attach(self.disk_card, 0, 1, 2, 1)
+        else:
+            self._stats_grid.attach(self.cpu_card, 0, 0, 1, 1)
+            self._stats_grid.attach(self.mem_card, 1, 0, 1, 1)
+            self._stats_grid.attach(self.disk_card, 0, 1, 1, 1)
+            self._stats_grid.attach(self.net_card, 1, 1, 1, 1)
+
+    def _update_idle_card(self) -> None:
+        if self.vm is None:
+            return
+        if self.state == VmState.ERROR:
+            title = _("Could not start")
+        elif self.state == VmState.HIBERNATED:
+            title = _("Hibernated")
+        elif self.state == VmState.STARTING:
+            title = _("Starting…")
+        elif self.state == VmState.STOPPING:
+            title = _("Stopping…")
+        else:
+            title = _("Not running")
+        firmware = "UEFI" if self.vm.system.firmware == "uefi" else "BIOS"
+        summary = " · ".join(
+            (
+                f"{self.vm.cpu.count} vCPU",
+                f"{storage.format_bytes(self.vm.memory.mb * 1024 * 1024)} RAM",
+                firmware,
+                self._net_label(),
+            )
+        )
+        if self.state == VmState.ERROR:
+            detail = self.state_detail.strip().splitlines()
+            hint = detail[0] if detail else _("QEMU exited before the VM could start.")
+        elif self.state == VmState.HIBERNATED:
+            hint = _("Memory state saved to disk. Resume to continue where it left off.")
+        elif self.state == VmState.STARTING:
+            hint = _("Waiting for QEMU to boot…")
+        elif self.state == VmState.STOPPING:
+            hint = _("Waiting for QEMU to exit…")
+        else:
+            hint = _("Run the VM to see live CPU, memory and network stats.")
+        self._idle_title.set_text(title)
+        self._idle_summary.set_text(summary)
+        self._idle_summary.set_tooltip_text(summary)
+        self._idle_hint.set_text(hint)
+        if self.state == VmState.ERROR:
+            self._idle_hint.add_css_class("vm-sub-error")
+        else:
+            self._idle_hint.remove_css_class("vm-sub-error")
+
     def _update_stats_labels(self) -> None:
         if self.vm is None:
             return
+        self._sync_stats_layout()
+        if self.state not in (VmState.RUNNING, VmState.PAUSED):
+            self._update_idle_card()
         if self.state == VmState.RUNNING:
             self.cpu_card.update("…", f"{self.vm.cpu.count} vCPU · KVM", active=True)
             self.mem_card.update("…", "measuring", active=True)
