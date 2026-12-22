@@ -4,6 +4,8 @@ import asyncio
 import os
 import shutil
 import socket
+import subprocess
+import sys
 import threading
 from collections.abc import Callable, Coroutine
 from pathlib import Path
@@ -65,6 +67,31 @@ def run_in_thread(coro: Coroutine[Any, Any, Any]) -> Any:
     thread.start()
     thread.join(timeout=60)
     return result.get("value")
+
+
+def hold_pidfile_lock(pid_path: Path) -> subprocess.Popen[bytes]:
+    """Spawn a child process holding QEMU's exclusive lock on `pid_path`.
+
+    POSIX locks are per-process, so the lock cannot be taken from the test
+    process itself. The caller must terminate the returned process.
+    """
+    pid_path.parent.mkdir(parents=True, exist_ok=True)
+    holder = subprocess.Popen(
+        [
+            sys.executable,
+            "-c",
+            "import fcntl, os, sys, time\n"
+            "fd = os.open(sys.argv[1], os.O_WRONLY | os.O_CREAT, 0o644)\n"
+            "fcntl.lockf(fd, fcntl.LOCK_EX)\n"
+            "print('locked', flush=True)\n"
+            "time.sleep(60)\n",
+            str(pid_path),
+        ],
+        stdout=subprocess.PIPE,
+    )
+    assert holder.stdout is not None
+    assert holder.stdout.readline().strip() == b"locked"
+    return holder
 
 
 @pytest.fixture
@@ -196,44 +223,33 @@ async def test_reattach_when_qmp_unavailable(store: Store) -> None:
     assert instance.state == VmState.STOPPED
 
 
-def test_is_vm_qemu_pid_requires_positive_evidence() -> None:
-    from runciter.core.instance import _is_vm_qemu_pid
+def test_pid_owns_pidfile_requires_positive_evidence(store: Store) -> None:
+    from runciter.core.instance import _pid_owns_pidfile
 
-    # Our own process is not this VM's QEMU...
-    assert not _is_vm_qemu_pid(os.getpid(), "00000000-0000-0000-0000-000000000000")
-    # ...and an unreadable /proc entry is never treated as a match either.
-    assert not _is_vm_qemu_pid(99999999, "00000000-0000-0000-0000-000000000000")
+    vm = make_vm(store)
+    pid_path = store.runtime_dir(vm.id) / "qemu.pid"
+    pid_path.parent.mkdir(parents=True, exist_ok=True)
+    pid_path.write_text("1\n", encoding="utf-8")
+    # Our own process has not opened the pidfile...
+    assert not _pid_owns_pidfile(os.getpid(), pid_path)
+    # ...an unreadable /proc entry is no match either...
+    assert not _pid_owns_pidfile(99999999, pid_path)
+    # ...but the process holding QEMU's lock is positively identified.
+    holder = hold_pidfile_lock(pid_path)
+    try:
+        assert _pid_owns_pidfile(holder.pid, pid_path)
+    finally:
+        holder.terminate()
+        holder.wait(timeout=10)
 
 
 def test_vm_is_running_detects_locked_pidfile(store: Store) -> None:
-    import subprocess
-    import sys
-
     from runciter.core.instance import vm_is_running
 
     vm = make_vm(store)
     assert vm_is_running(store, vm.id) is False
-    runtime = store.runtime_dir(vm.id)
-    runtime.mkdir(parents=True, exist_ok=True)
-    pid_path = runtime / "qemu.pid"
-    # POSIX locks are per-process, so a child process must hold the lock that
-    # QEMU would hold on its pidfile.
-    holder = subprocess.Popen(
-        [
-            sys.executable,
-            "-c",
-            "import fcntl, os, sys, time\n"
-            "fd = os.open(sys.argv[1], os.O_WRONLY | os.O_CREAT, 0o644)\n"
-            "fcntl.lockf(fd, fcntl.LOCK_EX)\n"
-            "print('locked', flush=True)\n"
-            "time.sleep(60)\n",
-            str(pid_path),
-        ],
-        stdout=subprocess.PIPE,
-    )
+    holder = hold_pidfile_lock(store.runtime_dir(vm.id) / "qemu.pid")
     try:
-        assert holder.stdout is not None
-        assert holder.stdout.readline().strip() == b"locked"
         # The lock marks the VM as running even when /proc/<pid> is invisible.
         assert vm_is_running(store, vm.id) is True
     finally:
@@ -823,3 +839,151 @@ async def test_hibernated_vm_is_visible_after_restart(store: Store) -> None:
     assert fresh.state == VmState.HIBERNATED
     await fresh.discard_hibernate()
     assert fresh.state == VmState.STOPPED
+
+
+# -- lifecycle hardening ------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_detach_leaves_qemu_running(store: Store) -> None:
+    from runciter.core.instance import running_vm_pid
+
+    vm = await prepare(store)
+    instance = VmManager(store).instance(vm.id)
+    await instance.start(display="none", accel="tcg")
+    try:
+        assert instance.process is not None
+        pid = instance.process.pid
+        await instance.detach()
+        assert instance.qmp is None
+        assert instance._monitor_task is None
+        # QEMU is untouched and still findable by a later session.
+        assert running_vm_pid(store, vm.id) == pid
+
+        fresh = VmManager(store).instance(vm.id)
+        assert await fresh.attach() is True
+        await fresh.stop(force=True)
+        assert fresh.state == VmState.STOPPED
+    finally:
+        if instance.qmp is not None:
+            await instance.qmp.disconnect()
+
+
+@pytest.mark.asyncio
+async def test_stop_does_not_signal_a_reused_pid(store: Store) -> None:
+    vm = make_vm(store)
+    instance = VmManager(store).instance(vm.id)
+    holder = hold_pidfile_lock(store.runtime_dir(vm.id) / "qemu.pid")
+    unrelated = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    try:
+        # The recorded PID now belongs to an unrelated process.
+        instance._external_pid = unrelated.pid
+        await instance.stop(force=True)
+        assert unrelated.poll() is None  # it was not signalled
+        # The VM is still running elsewhere: do not claim it stopped.
+        assert instance.state == VmState.ERROR
+    finally:
+        unrelated.terminate()
+        unrelated.wait(timeout=10)
+        holder.terminate()
+        holder.wait(timeout=10)
+    # Once the real owner is gone, cleanup can converge.
+    assert await instance._finalize() is True
+    assert instance._external_pid is None
+
+
+@pytest.mark.asyncio
+async def test_start_with_virtual_tpm(store: Store) -> None:
+    if shutil.which("swtpm") is None:
+        pytest.skip("swtpm not installed")
+    vm = await prepare(store)
+    vm.system.tpm = True
+    store.save(vm)
+    instance = VmManager(store).instance(vm.id)
+    await instance.start(display="none", accel="tcg")
+    try:
+        assert instance.state == VmState.RUNNING
+        assert (store.runtime_dir(vm.id) / "swtpm.sock").exists()
+        assert instance._swtpm_process is not None
+    finally:
+        await instance.stop(force=True)
+    assert instance._swtpm_process is None
+
+
+@pytest.mark.asyncio
+async def test_hibernate_does_not_commit_without_qemu_exit(
+    store: Store, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    vm = await prepare(store)
+    instance = VmManager(store).instance(vm.id)
+    await instance.start(display="none", accel="tcg")
+
+    async def never_exits(process: object, timeout: float) -> bool:
+        return False
+
+    try:
+        monkeypatch.setattr(instance, "_wait_exit", never_exits)
+        with pytest.raises(VmError, match="did not exit"):
+            await instance.hibernate()
+        # A state file that QEMU may still be writing must not be committed.
+        assert hibernate.load_manifest(store.vm_dir(vm.id)) is None
+    finally:
+        monkeypatch.undo()
+        await instance.stop(force=True)
+
+
+def test_rotate_log_keeps_the_tail(tmp_path: Path) -> None:
+    from runciter.core.instance import LOG_KEEP_BYTES, _rotate_log
+
+    log = tmp_path / "qemu.log"
+    log.write_bytes(b"a" * LOG_KEEP_BYTES + b"tail")
+    _rotate_log(log)
+    assert log.stat().st_size == LOG_KEEP_BYTES
+    assert log.read_bytes().endswith(b"tail")
+
+    small = tmp_path / "small.log"
+    small.write_bytes(b"tiny")
+    _rotate_log(small)
+    assert small.read_bytes() == b"tiny"
+
+
+def test_tail_reads_the_end(tmp_path: Path) -> None:
+    from runciter.core.instance import _tail
+
+    path = tmp_path / "log"
+    path.write_bytes(b"x" * 100 + b"end")
+    assert _tail(path, 10) == "xxxxxxxend"
+    assert _tail(tmp_path / "missing") == ""
+
+
+@pytest.mark.asyncio
+async def test_guest_helpers_are_safe_when_stopped(store: Store) -> None:
+    vm = make_vm(store)
+    instance = VmManager(store).instance(vm.id)
+    assert instance.runtime_info() == {}
+    assert await instance.guest_ping() is False
+    assert await instance.trim_disks() is False
+    # A specific stored OS hint is never second-guessed by the guest agent.
+    instance.vm.os_hint = "windows"
+    assert await instance.detect_guest_os(attempts=1, delay=0) is None
+
+
+@pytest.mark.asyncio
+async def test_start_with_unattend_media_arms_boot_key(store: Store) -> None:
+    from runciter.core.models import MediaConfig
+
+    vm = await prepare(store)
+    iso = store.vm_dir(vm.id) / "unattend.iso"
+    iso.write_bytes(b"\x00" * 4096)
+    vm.media.append(MediaConfig(id="unattend", type="cdrom", path=str(iso), attached=True))
+    store.save(vm)
+
+    instance = VmManager(store).instance(vm.id)
+    await instance.start(display="none", accel="tcg")
+    try:
+        assert instance.state == VmState.RUNNING
+        assert instance._boot_key_task is not None
+        assert instance.runtime_info()["pid"] == instance.process.pid
+    finally:
+        await instance.stop(force=True)
+    assert instance._boot_key_task is None

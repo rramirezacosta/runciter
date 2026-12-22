@@ -91,13 +91,14 @@ def running_vm_pid(store: Store, vm_id: str) -> int | None:
     candidate must still belong to this VM (PID reuse guard).
     """
     runtime_dir = store.runtime_dir(vm_id)
-    candidates = (store.read_state(vm_id).get("pid"), _read_pidfile(runtime_dir / "qemu.pid"))
+    pid_path = runtime_dir / "qemu.pid"
+    candidates = (store.read_state(vm_id).get("pid"), _read_pidfile(pid_path))
     for raw in candidates:
         try:
             pid = int(raw or 0)
         except (TypeError, ValueError):
             continue
-        if pid > 0 and _pid_alive(pid) and _is_vm_qemu_pid(pid, vm_id):
+        if pid > 0 and _pid_alive(pid) and _pid_owns_pidfile(pid, pid_path):
             return pid
     return None
 
@@ -138,20 +139,26 @@ def _pidfile_is_locked(path: Path) -> bool:
         os.close(fd)
 
 
-def _is_vm_qemu_pid(pid: int, vm_id: str) -> bool:
-    """Verify `pid` belongs to this VM's QEMU process (guards against PID reuse).
+def _pid_owns_pidfile(pid: int, pid_path: Path) -> bool:
+    """True when `pid` holds this VM's pidfile open (QEMU locks it for its lifetime).
 
-    Runciter always passes this VM's runtime paths, which contain its id, on the
-    QEMU command line, so the id is positive evidence. An unreadable or foreign
-    command line is never treated as a match: losing track of a VM is better
-    than signalling an unrelated process.
+    This is positive proof that `pid` is the VM's QEMU and not an unrelated
+    process that merely reused the PID or mentions the VM in its arguments.
+    An unreadable `/proc/<pid>/fd` is never treated as a match: losing track of
+    a VM is better than signalling an unrelated process.
     """
     try:
-        raw = Path(f"/proc/{pid}/cmdline").read_bytes()
+        entries = list((Path("/proc") / str(pid) / "fd").iterdir())
+        target = pid_path.resolve()
     except OSError:
         return False
-    args = [part.decode("utf-8", "replace") for part in raw.split(b"\x00") if part]
-    return any(vm_id in arg for arg in args)
+    for entry in entries:
+        try:
+            if Path(os.readlink(entry)) == target:
+                return True
+        except OSError:
+            continue
+    return False
 
 
 def _read_proc_env(pid: int, key: str) -> str | None:
@@ -1006,7 +1013,8 @@ class VmInstance:
     def _owned_external_pid(self) -> int | None:
         """The adopted PID, if it still belongs to this VM's QEMU (PID reuse guard)."""
         pid = self._external_pid
-        if pid is not None and _pid_alive(pid) and _is_vm_qemu_pid(pid, self.vm.id):
+        pid_path = self.store.runtime_dir(self.vm.id) / "qemu.pid"
+        if pid is not None and _pid_alive(pid) and _pid_owns_pidfile(pid, pid_path):
             return pid
         return None
 
@@ -1430,10 +1438,16 @@ class VmInstance:
             pid = int(saved.get("pid") or 0)
         except (TypeError, ValueError):
             pid = 0
-        pid_local = bool(pid and _pid_alive(pid) and _is_vm_qemu_pid(pid, self.vm.id))
+        pid_local = bool(
+            pid and _pid_alive(pid) and _pid_owns_pidfile(pid, runtime_dir / "qemu.pid")
+        )
         if not pid_local:
             pidfile_pid = _read_pidfile(runtime_dir / "qemu.pid")
-            if pidfile_pid and _pid_alive(pidfile_pid) and _is_vm_qemu_pid(pidfile_pid, self.vm.id):
+            if (
+                pidfile_pid
+                and _pid_alive(pidfile_pid)
+                and _pid_owns_pidfile(pidfile_pid, runtime_dir / "qemu.pid")
+            ):
                 pid = pidfile_pid
                 pid_local = True
 
@@ -1568,13 +1582,12 @@ class VmInstance:
         process finally exits.
         """
         async with self._cleanup_lock:
-            pid = self.process.pid if self.process is not None else self._external_pid
             pid_path = self.store.runtime_dir(self.vm.id) / "qemu.pid"
+            # QEMU locks its pidfile for its whole lifetime, which also covers
+            # processes we cannot see across PID namespaces.
             still_alive = (
-                (self.process is not None and self.process.returncode is None)
-                or (pid is not None and _pid_alive(pid) and _is_vm_qemu_pid(pid, self.vm.id))
-                or _pidfile_is_locked(pid_path)
-            )
+                self.process is not None and self.process.returncode is None
+            ) or _pidfile_is_locked(pid_path)
             if not still_alive:
                 if self._swtpm_process is not None:
                     if self._swtpm_process.returncode is None:
