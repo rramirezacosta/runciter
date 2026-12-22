@@ -19,7 +19,7 @@ FLATPAK_BUNDLE := $(DIST_DIR)/runciter-$(VERSION)-$(ARCH).flatpak
 
 .DEFAULT_GOAL := help
 
-.PHONY: help test coverage lint format-check typecheck check pot translations \
+.PHONY: help test coverage lint format-check typecheck check release-check pot translations \
         flatpak flatpak-install flatpak-run flatpak-bundle flatpak-clean \
         clean
 
@@ -42,6 +42,10 @@ typecheck: ## Run mypy on core/
 	$(MYPY)
 
 check: lint format-check typecheck test ## Run lint, format check, typecheck, and tests
+
+release-check: check ## Run every automated release gate (incl. packaging metadata)
+	appstreamcli validate --no-net data/$(APP_ID).metainfo.xml
+	desktop-file-validate data/$(APP_ID).desktop
 
 flatpak: ## Build Flatpak into local OSTree repo
 	mkdir -p $(dir $(FLATPAK_BUILD_DIR))

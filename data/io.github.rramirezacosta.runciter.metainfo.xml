@@ -14,11 +14,12 @@
       QEMU directly (no libvirt) and focuses on a native GTK4 experience for
       creating, running and managing local VMs.
     </p>
-    <p>Features planned for 0.1:</p>
+    <p>Highlights:</p>
     <ul>
-      <li>Create VMs from an ISO or an existing disk</li>
-      <li>Embedded console with keyboard and mouse input</li>
-      <li>Snapshots, disk and network management</li>
+      <li>Create VMs from an ISO, an existing disk or an OVA archive</li>
+      <li>Embedded console with keyboard, mouse and clipboard sharing</li>
+      <li>Snapshots, disk, network, USB and shared-folder management</li>
+      <li>Hibernate a running VM to disk and resume it later</li>
       <li>Windows 11 preset (experimental) with Secure Boot and vTPM</li>
     </ul>
   </description>
@@ -26,6 +27,7 @@
   <launchable type="desktop-id">io.github.rramirezacosta.runciter.desktop</launchable>
 
   <url type="homepage">https://github.com/rramirezacosta/runciter</url>
+  <url type="bugtracker">https://github.com/rramirezacosta/runciter/issues</url>
 
   <developer id="io.github.rramirezacosta">
     <name>Runciter contributors</name>
@@ -45,9 +47,17 @@
   <content_rating type="oars-1.1" />
 
   <releases>
-    <release version="0.1.0" date="2026-12-18">
+    <release version="0.1.0" date="2026-12-22">
       <description>
-        <p>First development milestone: Phase 0 spikes and app skeleton.</p>
+        <p>First release.</p>
+        <ul>
+          <li>VM library and wizard for ISO, existing-disk and OVA installs</li>
+          <li>Embedded console with input handling, clipboard and fullscreen</li>
+          <li>Disk, network, USB, shared-folder and snapshot management</li>
+          <li>Hibernate/resume with saved-state safety checks</li>
+          <li>Experimental Windows 11 preset with Secure Boot and vTPM</li>
+          <li>Headless CLI for creating and managing VMs</li>
+        </ul>
       </description>
     </release>
   </releases>

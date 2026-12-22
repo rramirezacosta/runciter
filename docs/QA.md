@@ -4,6 +4,17 @@ Manual checks before tagging a release. Run on a clean user account (or with
 `XDG_*` dirs pointed at a scratch location) on Fedora and on Ubuntu LTS, both
 from the Flatpak.
 
+## Automated gates
+
+Run `make release-check`: ruff lint/format, strict mypy, the full pytest suite,
+AppStream validation and desktop-file validation. Two smoke tests run
+automatically where their host requirements are met:
+
+- `test_windows11_preset_launches_with_secure_boot_and_tpm` (needs Secure Boot
+  OVMF and swtpm) verifies the Windows 11 device model launches.
+- `tests/test_aarch64_smoke.py` (needs a native aarch64 host, QEMU and AAVMF)
+  boots a native aarch64 guest.
+
 ## First run
 
 - [ ] Fresh install starts with no console errors; the onboarding dialog lists
