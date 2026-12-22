@@ -224,7 +224,7 @@ class RunciterApp(Adw.Application):
                 log.error("VM %s (%s) entered ERROR state: %s", vm_name, event.vm_id, event.detail)
             if event.state == VmState.STOPPED and event.detail.startswith("guest"):
                 vm_name = self._vm_name(event.vm_id)
-                self.notify(_("{} stopped").format(vm_name), "The guest shut down.")
+                self.notify(_("{} stopped").format(vm_name), _("The guest shut down."))
         elif isinstance(event, ErrorEvent):
             vm_name = self._vm_name(event.vm_id)
             log.error("VM %s (%s) error: %s", vm_name, event.vm_id, event.message)
@@ -294,21 +294,21 @@ class RunciterApp(Adw.Application):
 
     def _show_shortcuts(self, *_args) -> None:
         dialog = Adw.ShortcutsDialog()
-        section = Adw.ShortcutsSection(title="General")
+        section = Adw.ShortcutsSection(title=_("General"))
         for accel, title in (
-            ("<Primary>N", "New VM"),
-            ("<Primary>R", "Run / stop the selected VM"),
-            ("<Primary>O", "Open the console"),
-            ("<Primary>F", "Search"),
-            ("Delete", "Delete the selected VM"),
-            ("<Primary>comma", "Preferences"),
-            ("<Primary>Q", "Quit"),
+            ("<Primary>N", _("New VM")),
+            ("<Primary>R", _("Run / stop the selected VM")),
+            ("<Primary>O", _("Open the console")),
+            ("<Primary>F", _("Search")),
+            ("Delete", _("Delete the selected VM")),
+            ("<Primary>comma", _("Preferences")),
+            ("<Primary>Q", _("Quit")),
         ):
             item = Adw.ShortcutsItem(title=title, accelerator=accel)
             section.add(item)
         dialog.add(section)
 
-        console_section = Adw.ShortcutsSection(title="Console")
+        console_section = Adw.ShortcutsSection(title=_("Console"))
         for accel, title in (
             ("<Primary><Alt>G", _("Release keyboard and pointer grab")),
             ("F6", _("Move focus between console and toolbar")),

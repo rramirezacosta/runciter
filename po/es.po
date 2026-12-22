@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: runciter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 15:02-0700\n"
+"POT-Creation-Date: 2026-12-22 15:17-0700\n"
 "PO-Revision-Date: 2026-12-21 21:29-0700\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -25,8 +25,8 @@ msgstr "Mostrar Runciter"
 msgid "Stop All VMs"
 msgstr "Detener todas las VM"
 
-#: src/runciter/app.py:191 src/runciter/ui/main_window.py:148
-#: src/runciter/ui/main_window.py:1342
+#: src/runciter/app.py:191 src/runciter/app.py:305
+#: src/runciter/ui/main_window.py:148 src/runciter/ui/main_window.py:1342
 msgid "Quit"
 msgstr "Salir"
 
@@ -34,6 +34,10 @@ msgstr "Salir"
 #, python-brace-format
 msgid "{} stopped"
 msgstr "Se detuvo {}"
+
+#: src/runciter/app.py:227
+msgid "The guest shut down."
+msgstr "El invitado se apagó."
 
 #: src/runciter/app.py:231
 #, python-brace-format
@@ -51,6 +55,44 @@ msgstr ""
 "\n"
 "Runciter controla QEMU directamente, sin libvirt ni un demonio en segundo "
 "plano, y mantiene cada VM en su propia carpeta con un vm.toml legible."
+
+#: src/runciter/app.py:297 src/runciter/ui/preferences_dialog.py:45
+#: src/runciter/ui/settings_pages.py:57
+msgid "General"
+msgstr "General"
+
+#: src/runciter/app.py:299 src/runciter/ui/main_window.py:144
+#: src/runciter/ui/main_window.py:226 src/runciter/ui/wizard.py:207
+#: src/runciter/ui/wizard.py:237 src/runciter/ui/wizard.py:377
+#: src/runciter/ui/wizard.py:690 src/runciter/ui/wizard.py:892
+#: src/runciter/ui/wizard.py:970 src/runciter/ui/wizard.py:1125
+msgid "New VM"
+msgstr "Nueva VM"
+
+#: src/runciter/app.py:300
+msgid "Run / stop the selected VM"
+msgstr "Iniciar / detener la VM seleccionada"
+
+#: src/runciter/app.py:301
+msgid "Open the console"
+msgstr "Abrir la consola"
+
+#: src/runciter/app.py:302
+msgid "Search"
+msgstr "Buscar"
+
+#: src/runciter/app.py:303
+msgid "Delete the selected VM"
+msgstr "Eliminar la VM seleccionada"
+
+#: src/runciter/app.py:304 src/runciter/ui/main_window.py:145
+#: src/runciter/ui/preferences_dialog.py:43
+msgid "Preferences"
+msgstr "Preferencias"
+
+#: src/runciter/app.py:311 src/runciter/ui/console_window.py:56
+msgid "Console"
+msgstr "Consola"
 
 #: src/runciter/app.py:313
 msgid "Release keyboard and pointer grab"
@@ -287,10 +329,6 @@ msgstr "Error desconocido"
 #, python-brace-format
 msgid "{} — Console"
 msgstr "{}: consola"
-
-#: src/runciter/ui/console_window.py:56
-msgid "Console"
-msgstr "Consola"
 
 #: src/runciter/ui/console_window.py:62 src/runciter/ui/main_window.py:1403
 msgid "Close"
@@ -721,18 +759,6 @@ msgstr "Runciter"
 #: src/runciter/ui/main_window.py:142
 msgid "Main menu"
 msgstr "Menú principal"
-
-#: src/runciter/ui/main_window.py:144 src/runciter/ui/main_window.py:226
-#: src/runciter/ui/wizard.py:207 src/runciter/ui/wizard.py:237
-#: src/runciter/ui/wizard.py:377 src/runciter/ui/wizard.py:690
-#: src/runciter/ui/wizard.py:892 src/runciter/ui/wizard.py:970
-#: src/runciter/ui/wizard.py:1125
-msgid "New VM"
-msgstr "Nueva VM"
-
-#: src/runciter/ui/main_window.py:145 src/runciter/ui/preferences_dialog.py:43
-msgid "Preferences"
-msgstr "Preferencias"
 
 #: src/runciter/ui/main_window.py:146
 msgid "Keyboard Shortcuts"
@@ -1191,11 +1217,6 @@ msgstr "Oscuro"
 #, python-brace-format
 msgid "{} free"
 msgstr "{} libres"
-
-#: src/runciter/ui/preferences_dialog.py:45
-#: src/runciter/ui/settings_pages.py:57
-msgid "General"
-msgstr "General"
 
 #: src/runciter/ui/preferences_dialog.py:47
 msgid "Appearance"
@@ -2350,7 +2371,7 @@ msgid "Settings · {}"
 msgstr "Ajustes · {}"
 
 #: src/runciter/ui/settings_window.py:93
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "Could not save: {}"
 msgstr "No se pudo guardar: {}"
 
