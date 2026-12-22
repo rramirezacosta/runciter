@@ -40,6 +40,9 @@ Linux has rock-solid virtualization in KVM and QEMU, yet desktop VM managers oft
 - **Windows 11 Ready (Experimental)** — UEFI with Secure Boot, software vTPM 2.0 (`swtpm`), NVMe + `e1000e` defaults, one-click `virtio-win.iso` driver caching, and opt-in unattended install (`autounattend.xml`).
 - **Snapshots & Storage** — Create, restore, and delete `qcow2` internal snapshots, attach existing disks, or move disk images across filesystems.
 - **Tuned for Speed** — Auto-selects `io_uring` disk I/O when the kernel allows it (override with `RUNCITER_DISK_AIO`), plus optional huge pages / memory preallocation and per-disk cache modes for guests that need more.
+- **Guest Agent & USB** — QEMU guest-agent channel for the guest IP, disk trim and clean shutdown, plus USB passthrough with hotplug while the VM runs.
+- **Flexible Guests & Images** — Cross-architecture guests via TCG (`aarch64` on `x86_64` and vice versa), importing `qcow2`/`raw`/`vmdk`/`vdi`/`vhd`/`ova` images, and exporting disks to any of those formats.
+- **Flexible Networking** — User-mode NAT with port forwarding, or bridged TAP networking through QEMU's bridge helper.
 - **Shared Folders (`virtiofs`)** — Share host directories with guests (read-write or read-only) directly from the UI or CLI.
 - **First-Class Headless CLI** — Script every VM lifecycle action with `runciter` on the exact same `asyncio` core engine.
 
