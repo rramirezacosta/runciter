@@ -499,7 +499,6 @@ class SystemPage(SettingsPage):
             row.add_suffix(remove)
             self._usb_group.add(row)
             self._usb_rows.append(row)
-            self._locked.append(remove)
         add_row = Adw.ActionRow(
             title=_("Add USB device…"),
             subtitle=_("Pass a host USB device through (needs /dev/bus/usb access)"),
@@ -509,7 +508,6 @@ class SystemPage(SettingsPage):
         add_row.add_suffix(add_button)
         self._usb_group.add(add_row)
         self._usb_rows.append(add_row)
-        self._locked.append(add_button)
         self.update_lock()
 
     def _next_usb_id(self) -> str:
@@ -549,27 +547,63 @@ class SystemPage(SettingsPage):
             if response != "add":
                 return
             selected = listbox.get_selected_row()
-            device = available[selected.get_index() if selected is not None else 0]
-            self.vm.usb_devices.append(
-                UsbDeviceConfig(
-                    id=self._next_usb_id(),
-                    vendor_id=device.vendor_id,
-                    product_id=device.product_id,
-                    label=device.label,
-                    bus=device.bus,
-                    address=device.address,
-                )
-            )
-            if self.dialog.save():
-                self._rebuild_usb()
+            self._add_usb(available[selected.get_index() if selected is not None else 0])
 
         dialog.connect("response", on_response)
         dialog.present(self.get_root())
 
+    def _add_usb(self, host_device: usb.HostUsbDevice) -> None:
+        config = UsbDeviceConfig(
+            id=self._next_usb_id(),
+            vendor_id=host_device.vendor_id,
+            product_id=host_device.product_id,
+            label=host_device.label,
+            bus=host_device.bus,
+            address=host_device.address,
+        )
+        self.vm.usb_devices.append(config)
+        if not self.dialog.save():
+            self.vm.usb_devices.remove(config)
+            return
+        if self.dialog.running:
+            self._hotplug_usb(config, attach=True)
+        self._rebuild_usb()
+
     def _remove_usb(self, device: UsbDeviceConfig) -> None:
+        if self.dialog.running:
+            self._hotplug_usb(device, attach=False, then_remove=True)
+            return
+        self._drop_usb(device)
+
+    def _drop_usb(self, device: UsbDeviceConfig) -> None:
         self.vm.usb_devices = [d for d in self.vm.usb_devices if d.id != device.id]
         if self.dialog.save():
             self._rebuild_usb()
+
+    def _hotplug_usb(
+        self, device: UsbDeviceConfig, *, attach: bool, then_remove: bool = False
+    ) -> None:
+        manager = self.bridge.manager
+        if manager is None:
+            return
+        vm_id = self.vm.id
+
+        async def act() -> None:
+            instance = manager.instance(vm_id)
+            if attach:
+                await instance.usb_attach(device)
+            else:
+                await instance.usb_detach(device)
+
+        def done(_result: object) -> None:
+            self.toast(_("USB device attached") if attach else _("USB device detached"))
+            if then_remove:
+                self._drop_usb(device)
+
+        def failed(exc: BaseException) -> None:
+            self.toast(_("USB operation failed: %s") % exc)
+
+        self.bridge.submit(act(), on_done=done, on_error=failed)
 
     def _set_firmware(self, index: int) -> None:
         self.vm.system.firmware = "uefi" if index == 0 else "bios"

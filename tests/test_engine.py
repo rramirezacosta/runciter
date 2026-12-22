@@ -442,6 +442,47 @@ async def test_reconcile_attaches_concurrently(store: Store, monkeypatch) -> Non
 
 
 @pytest.mark.asyncio
+async def test_usb_hotplug_commands(store: Store) -> None:
+    from runciter.core.events import EventBus
+    from runciter.core.instance import VmInstance
+    from runciter.core.models import UsbDeviceConfig
+
+    class FakeQmp:
+        connected = True
+
+        def __init__(self) -> None:
+            self.calls: list[tuple[str, object]] = []
+
+        async def execute(self, command, arguments=None, *, timeout=30.0):
+            self.calls.append((command, arguments))
+            return {}
+
+    vm = presets.build_vm("USB Hotplug", preset_id="generic")
+    instance = VmInstance(vm, store, EventBus())
+    qmp = FakeQmp()
+    instance.qmp = qmp  # type: ignore[assignment]
+
+    device = UsbDeviceConfig(
+        id="usb0", vendor_id="046d", product_id="c52b", bus="1", address="5"
+    )
+    await instance.usb_attach(device)
+    await instance.usb_detach(device)
+
+    assert qmp.calls[0] == (
+        "device_add",
+        {
+            "driver": "usb-host",
+            "id": "usb-usb0",
+            "vendorid": "0x046d",
+            "productid": "0xc52b",
+            "hostbus": 1,
+            "hostaddr": 5,
+        },
+    )
+    assert qmp.calls[1] == ("device_del", {"id": "usb-usb0"})
+
+
+@pytest.mark.asyncio
 async def test_guest_agent_channel_and_helpers(store: Store) -> None:
     vm = await prepare(store)
     manager = VmManager(store)

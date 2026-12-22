@@ -12,6 +12,7 @@
     "--socket=pulseaudio",
     "--device=dri",
     "--device=kvm",
+    "--device=usb",
     "--filesystem=host",
     "--talk-name=org.freedesktop.Notifications",
     "--talk-name=org.kde.StatusNotifierWatcher",

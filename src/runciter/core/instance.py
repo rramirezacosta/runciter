@@ -23,7 +23,7 @@ from runciter.core.events import (
     StatsTick,
     VmState,
 )
-from runciter.core.models import SharedDirConfig, VmConfig
+from runciter.core.models import SharedDirConfig, UsbDeviceConfig, VmConfig
 from runciter.core.qmp import QmpClient, QmpError
 from runciter.core.stats import ProcessSample, ProcessSampler
 from runciter.core.store import Store
@@ -857,8 +857,40 @@ class VmInstance:
             raise VmError(f"could not eject CD-ROM: {exc}") from exc
         self.events.publish(LogLine(self.vm.id, f"ejected CD-ROM ({device_id})"))
 
-    # -- guest agent -------------------------------------------------------
+    # -- USB hotplug -------------------------------------------------------
 
+    async def usb_attach(self, device: UsbDeviceConfig) -> None:
+        """Hot-plug a host USB device into the running VM."""
+        qmp = self._require_qmp()
+        arguments: dict[str, object] = {
+            "driver": "usb-host",
+            "id": f"usb-{device.id}",
+            "vendorid": f"0x{device.vendor_id}",
+            "productid": f"0x{device.product_id}",
+        }
+        if device.bus and device.address:
+            arguments["hostbus"] = int(device.bus)
+            arguments["hostaddr"] = int(device.address)
+        try:
+            await qmp.execute("device_add", arguments, timeout=10)
+        except QmpError as exc:
+            raise VmError(f"could not attach USB device: {exc}") from exc
+        self.events.publish(
+            LogLine(self.vm.id, f"attached USB device {device.vendor_id}:{device.product_id}")
+        )
+
+    async def usb_detach(self, device: UsbDeviceConfig) -> None:
+        """Hot-unplug a previously attached USB device."""
+        qmp = self._require_qmp()
+        try:
+            await qmp.execute("device_del", {"id": f"usb-{device.id}"}, timeout=10)
+        except QmpError as exc:
+            raise VmError(f"could not detach USB device: {exc}") from exc
+        self.events.publish(
+            LogLine(self.vm.id, f"detached USB device {device.vendor_id}:{device.product_id}")
+        )
+
+    # -- guest agent -------------------------------------------------------
     async def _guest_command(
         self,
         command: str,
