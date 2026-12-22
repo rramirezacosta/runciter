@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from pathlib import Path
 
 from runciter.core import virtio
@@ -10,6 +11,8 @@ from runciter.core.events import EventBus
 from runciter.core.instance import VmInstance
 from runciter.core.models import VmConfig
 from runciter.core.store import Store
+
+log = logging.getLogger(__name__)
 
 
 class VmManager:
@@ -49,14 +52,22 @@ class VmManager:
     async def reconcile(self) -> list[str]:
         """Re-attach to VMs still running from a previous session.
 
-        Returns the ids that were re-attached; everything else is left
-        STOPPED (stale runtime state files are cleared by attach()).
+        Attaches run concurrently (each one polls its own QMP socket), so a
+        machine with several leftover VMs no longer pays their timeouts in
+        sequence. Returns the ids that were re-attached; everything else is
+        left STOPPED (stale runtime state files are cleared by attach()).
         """
+        vms = self.store.list_vms()
+        instances = [self.instance(vm.id) for vm in vms]
+        results = await asyncio.gather(
+            *(instance.attach() for instance in instances), return_exceptions=True
+        )
         attached: list[str] = []
-        for vm in self.store.list_vms():
-            instance = self.instance(vm.id)
-            if await instance.attach():
+        for vm, result in zip(vms, results, strict=True):
+            if result is True:
                 attached.append(vm.id)
+            elif isinstance(result, BaseException):
+                log.warning("re-attaching VM %s failed: %r", vm.id, result)
         return attached
 
     # -- commands ----------------------------------------------------------
@@ -106,6 +117,4 @@ class VmManager:
         results = await asyncio.gather(*(inst.stop() for inst in running), return_exceptions=True)
         for result in results:
             if isinstance(result, BaseException):
-                import logging
-
-                logging.getLogger(__name__).warning("stop during shutdown failed: %r", result)
+                log.warning("stop during shutdown failed: %r", result)

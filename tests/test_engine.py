@@ -412,6 +412,36 @@ async def test_start_locked_pidfile_unreachable_preserves_state(store: Store) ->
 
 
 @pytest.mark.asyncio
+async def test_reconcile_attaches_concurrently(store: Store, monkeypatch) -> None:
+    vm1 = presets.build_vm("One", preset_id="generic")
+    vm2 = presets.build_vm("Two", preset_id="generic")
+    store.create(vm1)
+    store.create(vm2)
+    manager = VmManager(store)
+
+    active = 0
+    peak = 0
+
+    class FakeInstance:
+        def __init__(self, attached: bool) -> None:
+            self.attached = attached
+
+        async def attach(self) -> bool:
+            nonlocal active, peak
+            active += 1
+            peak = max(peak, active)
+            await asyncio.sleep(0.05)
+            active -= 1
+            return self.attached
+
+    fakes = iter([FakeInstance(True), FakeInstance(False)])
+    monkeypatch.setattr(manager, "instance", lambda _vm_id: next(fakes))
+    attached = await manager.reconcile()
+    assert attached == [vm1.id]
+    assert peak == 2  # both attaches were in flight at the same time
+
+
+@pytest.mark.asyncio
 async def test_guest_agent_channel_and_helpers(store: Store) -> None:
     vm = await prepare(store)
     manager = VmManager(store)
