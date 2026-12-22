@@ -103,6 +103,7 @@ def test_display_render_node(tmp_path: Path) -> None:
 
 
 def test_gl_render_node_prefers_gtk_context(monkeypatch) -> None:
+    monkeypatch.setattr(Path, "exists", lambda self: str(self) == "/dev/dri/renderD128")
     monkeypatch.setattr(host, "process_render_node", lambda _pid: "/dev/dri/renderD128")
     monkeypatch.setattr(host, "display_render_node", lambda: "/dev/dri/renderD129")
     assert host.gl_render_node() == "/dev/dri/renderD128"
