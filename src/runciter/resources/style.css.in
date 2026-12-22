@@ -825,6 +825,23 @@ button.preset-card:checked .preset-specs {
   color: $console_fg;
 }
 
+.console-view.is-paused {
+  filter: grayscale(1);
+}
+
+.console-pause-scrim {
+  background-color: $console_pause_scrim;
+}
+
+.console-pause-badge {
+  background-color: $console_hint_bg;
+  color: $console_hint_fg;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-weight: 600;
+  box-shadow: $shadow_card;
+}
+
 .console-hint {
   background-color: $console_hint_bg;
   color: $console_hint_fg;

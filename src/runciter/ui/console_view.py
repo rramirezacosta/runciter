@@ -184,6 +184,8 @@ class ConsoleView(Gtk.Box):
         self.hint_revealer.set_child(self.hint_label)
         self.hint_overlay = Gtk.Overlay()
         self.hint_overlay.set_child(self.console_box)
+        self._pause_revealer = self._build_pause_overlay()
+        self.hint_overlay.add_overlay(self._pause_revealer)
         self.hint_overlay.add_overlay(self.hint_revealer)
         self._fs_top_box = self._build_fullscreen_hud()
         self.hint_overlay.add_overlay(self._fs_top_box)
@@ -219,6 +221,7 @@ class ConsoleView(Gtk.Box):
         else:
             self.connect_display()
             self.show_hint(GRAB_HINT)
+        self._sync_initial_pause_state()
 
     # -- public properties & controls -------------------------------------
 
@@ -755,6 +758,53 @@ class ConsoleView(Gtk.Box):
             self.show_hint(_("Screenshot saved to {}").format(out_path.name), duration_s=4)
         return out_path
 
+    # -- paused-state chrome ----------------------------------------------
+
+    def _build_pause_overlay(self) -> Gtk.Revealer:
+        # Overlay (not Box): centers the badge on both axes regardless of size.
+        scrim = Gtk.Overlay()
+        scrim.add_css_class("console-pause-scrim")
+
+        badge = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        badge.add_css_class("console-pause-badge")
+        badge.set_halign(Gtk.Align.CENTER)
+        badge.set_valign(Gtk.Align.CENTER)
+        pause_icon = Gtk.Image.new_from_icon_name("media-playback-pause-symbolic")
+        pause_icon.set_pixel_size(16)
+        badge.append(pause_icon)
+        badge.append(Gtk.Label(label=_("Paused")))
+        scrim.add_overlay(badge)
+
+        revealer = Gtk.Revealer()
+        revealer.set_transition_type(Gtk.RevealerTransitionType.CROSSFADE)
+        revealer.set_transition_duration(180)
+        revealer.set_can_target(False)
+        revealer.set_reveal_child(False)
+        revealer.set_child(scrim)
+        return revealer
+
+    def _apply_pause_chrome(self) -> None:
+        """Mirror the paused state: desaturate the guest screen and show the badge."""
+        if self._is_paused:
+            self.console_box.add_css_class("is-paused")
+        else:
+            self.console_box.remove_css_class("is-paused")
+        self._pause_revealer.set_reveal_child(self._is_paused)
+
+    def _sync_initial_pause_state(self) -> None:
+        """Pick up a VM that was already paused before this console opened."""
+        manager = self.bridge.manager
+        if manager is None:
+            return
+        try:
+            state = manager.instance(self.vm.id).state
+        except (OSError, ValueError):
+            return
+        self._is_paused = state == VmState.PAUSED
+        if self._is_paused:
+            self._vm_state_label = "Paused"
+        self._apply_pause_chrome()
+
     # -- VM controls & events ---------------------------------------------
 
     def toggle_pause(self) -> None:
@@ -839,6 +889,7 @@ class ConsoleView(Gtk.Box):
         if self._disposed or not isinstance(event, StateChanged) or event.vm_id != self.vm.id:
             return
         self._is_paused = event.state == VmState.PAUSED
+        self._apply_pause_chrome()
         if event.state == VmState.PAUSED:
             self.capture_thumbnail()
             self._vm_state_label = "Paused"

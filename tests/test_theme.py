@@ -75,6 +75,13 @@ def test_metrics_are_substituted() -> None:
     assert METRICS["duration_base"] in css
 
 
+def test_console_pause_styles_are_rendered() -> None:
+    css = render_css(False)
+    assert ".console-view.is-paused" in css
+    assert "filter: grayscale(1)" in css
+    assert ".console-pause-badge" in css
+
+
 def test_vm_list_uses_gtk4_list_node_and_error_styles() -> None:
     css = render_css(False)
     assert "listbox.vm-list" not in css

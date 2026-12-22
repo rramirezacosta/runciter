@@ -54,6 +54,7 @@ LIGHT = {
     "console_fg": "#FFFFFF",
     "console_hint_bg": "rgba(20, 21, 26, 0.82)",
     "console_hint_fg": "#FFFFFF",
+    "console_pause_scrim": "rgba(0, 0, 0, 0.30)",
 }
 
 DARK = {
@@ -96,6 +97,7 @@ DARK = {
     "console_fg": "#FFFFFF",
     "console_hint_bg": "rgba(20, 21, 26, 0.82)",
     "console_hint_fg": "#FFFFFF",
+    "console_pause_scrim": "rgba(0, 0, 0, 0.30)",
 }
 
 # High-contrast overrides, layered on top of LIGHT/DARK when the system

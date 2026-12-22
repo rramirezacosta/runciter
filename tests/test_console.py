@@ -113,6 +113,8 @@ def test_console_view_lifecycle_and_events(tmp_path) -> None:
 
     # Without a running bus_address, it falls back to the error page cleanly.
     assert view.stack.get_visible_child_name() == "error"
+    assert not view._pause_revealer.get_reveal_child()
+    assert not view.console_box.has_css_class("is-paused")
 
     # The hint overlay must never intercept pointer events meant for the console display.
     assert not view.hint_revealer.get_can_target()
@@ -136,8 +138,14 @@ def test_console_view_lifecycle_and_events(tmp_path) -> None:
     assert focused == [True]
 
     bridge._deliver(StateChanged(vm_id="vm-1", state=VmState.RUNNING))
+    assert not view._pause_revealer.get_reveal_child()
     bridge._deliver(StateChanged(vm_id="vm-1", state=VmState.PAUSED))
+    # Paused: the guest screen is desaturated and the badge is shown.
+    assert view._pause_revealer.get_reveal_child()
+    assert view.console_box.has_css_class("is-paused")
     bridge._deliver(StateChanged(vm_id="vm-1", state=VmState.STOPPED))
+    assert not view._pause_revealer.get_reveal_child()
+    assert not view.console_box.has_css_class("is-paused")
     assert state_updates == [
         ("Running", False),
         ("Paused", True),
