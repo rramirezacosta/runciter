@@ -860,9 +860,13 @@ def test_meter_tweens_to_target(broadway_display, isolated_env, monkeypatch) -> 
         meter = MeterBar(0.0)
         win.set_child(meter)
         win.present()
-        meter.set_fraction(0.5)
         ctx = GLib.MainContext.default()
         deadline = time.monotonic() + 3
+        # Wait for the widget to map: animations only start on mapped widgets.
+        while time.monotonic() < deadline and not meter.get_mapped():
+            ctx.iteration(False)
+        assert meter.get_mapped()
+        meter.set_fraction(0.5)
         while time.monotonic() < deadline and meter._displayed < 0.5:
             ctx.iteration(False)
         assert meter._displayed == pytest.approx(0.5)

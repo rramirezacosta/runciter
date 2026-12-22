@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 import gi
 
@@ -23,6 +23,27 @@ def _animations_enabled(widget: Gtk.Widget) -> bool:
         return False
     settings = Gtk.Settings.get_default()
     return settings is None or bool(settings.get_property("gtk-enable-animations"))
+
+
+def _tween(
+    widget: Gtk.Widget,
+    start: float,
+    end: float,
+    duration: int,
+    callback: Callable[[float], None],
+) -> Adw.TimedAnimation:
+    """Run an eased value tween; the animation stays referenced by the caller."""
+    animation = Adw.TimedAnimation(
+        widget=widget,
+        value_from=start,
+        value_to=end,
+        duration=duration,
+        easing=Adw.Easing.EASE_OUT_CUBIC,
+    )
+    animation.connect("notify::value", lambda anim, _pspec: callback(float(anim.get_value())))
+    animation.connect("done", lambda anim: callback(float(anim.get_value())))
+    animation.play()
+    return animation
 
 
 def hex_rgba(value: str, alpha: float = 1.0) -> RGBA:
@@ -66,6 +87,13 @@ class Sparkline(Gtk.DrawingArea):
         # Decorative: the numeric value is shown as text next to it.
         self.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)
         self.set_draw_func(self._draw)
+        # A running animation must not tick after its widget leaves the screen.
+        self.connect("unmap", self._stop_animation)
+
+    def _stop_animation(self, *_args: object) -> None:
+        if self._animation is not None:
+            self._animation.pause()
+            self._animation = None
 
     def set_points(self, points: Sequence[float]) -> None:
         target = list(points)
@@ -81,15 +109,7 @@ class Sparkline(Gtk.DrawingArea):
         self._target_points = target
         if self._animation is not None:
             self._animation.pause()
-        self._animation = Adw.TimedAnimation(
-            widget=self,
-            value_from=0.0,
-            value_to=1.0,
-            duration=180,
-            easing=Adw.Easing.EASE_OUT_CUBIC,
-            callback=self._on_animation,
-        )
-        self._animation.play()
+        self._animation = _tween(self, 0.0, 1.0, 180, self._on_animation)
 
     def _on_animation(self, progress: float) -> None:
         self._points = [
@@ -174,6 +194,12 @@ class MeterBar(Gtk.DrawingArea):
         self.set_hexpand(True)
         self.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)
         self.set_draw_func(self._draw)
+        self.connect("unmap", self._stop_animation)
+
+    def _stop_animation(self, *_args: object) -> None:
+        if self._animation is not None:
+            self._animation.pause()
+            self._animation = None
 
     def set_fraction(self, fraction: float) -> None:
         target = max(0.0, min(1.0, fraction))
@@ -185,15 +211,7 @@ class MeterBar(Gtk.DrawingArea):
             return
         if self._animation is not None:
             self._animation.pause()
-        self._animation = Adw.TimedAnimation(
-            widget=self,
-            value_from=self._displayed,
-            value_to=target,
-            duration=220,
-            easing=Adw.Easing.EASE_OUT_CUBIC,
-            callback=self._on_animation,
-        )
-        self._animation.play()
+        self._animation = _tween(self, self._displayed, target, 220, self._on_animation)
 
     def _on_animation(self, value: float) -> None:
         self._displayed = float(value)
