@@ -56,6 +56,7 @@ class RunciterApp(Adw.Application):
         super().__init__(application_id=application_id, flags=flags)
         self.store = Store()
         self.store.ensure_dirs()
+        self.store.purge_staged_deletions()
         self.bridge = EngineBridge(self.store)
         self.settings = self.store.load_settings()
         self.theme: ThemeLoader | None = None

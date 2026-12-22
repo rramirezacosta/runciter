@@ -875,31 +875,86 @@ class MainWindow(Adw.ApplicationWindow):
             self._dispose_console_view(vm.id)
             self._close_popout_console(vm.id)
             remove_ext = delete_ext_check.get_active() if delete_ext_check is not None else False
+            # Deleting external disk images cannot be undone, so those
+            # deletions stay permanent; everything else gets an undo toast.
+            if remove_ext:
+                self._delete_vm_permanently(vm, remove_external_disks=True)
+            else:
+                self._delete_vm_with_undo(vm)
 
-            async def delete_vm() -> None:
-                # Removing multi-GB disk images must stay off the GTK thread,
-                # and the engine registry is owned by the engine loop.
-                await asyncio.to_thread(self.store.delete, vm.id, remove_external_disks=remove_ext)
-                manager = self.bridge.manager
-                if manager is not None:
-                    manager.forget(vm.id)
+        dialog.connect("response", on_response)
+        dialog.present(self)
 
-            def deleted(_result: object) -> None:
-                if self.selected_id == vm.id:
-                    self.selected_id = None
-                self.reload_vms()
-                self._toast(_("Deleted {}").format(vm.name))
+    def _delete_vm_permanently(self, vm: VmConfig, *, remove_external_disks: bool) -> None:
+        async def delete_vm() -> None:
+            # Removing multi-GB disk images must stay off the GTK thread,
+            # and the engine registry is owned by the engine loop.
+            await asyncio.to_thread(
+                self.store.delete, vm.id, remove_external_disks=remove_external_disks
+            )
+            manager = self.bridge.manager
+            if manager is not None:
+                manager.forget(vm.id)
 
+        def deleted(_result: object) -> None:
+            if self.selected_id == vm.id:
+                self.selected_id = None
+            self.reload_vms()
+            self._toast(_("Deleted {}").format(vm.name))
+
+        self.bridge.submit(
+            delete_vm(),
+            on_done=deleted,
+            on_error=lambda exc: self._error_toast(
+                _("Could not delete {}: {}").format(vm.name, _first_line(exc)), exc
+            ),
+        )
+
+    def _delete_vm_with_undo(self, vm: VmConfig) -> None:
+        """Hide the VM now and finish deleting it when the undo toast expires."""
+        try:
+            self.store.stage_delete(vm.id)
+        except OSError as exc:
+            self._error_toast(_("Could not delete {}: {}").format(vm.name, _first_line(exc)), exc)
+            return
+        manager = self.bridge.manager
+        if manager is not None:
+            manager.forget(vm.id)
+        if self.selected_id == vm.id:
+            self.selected_id = None
+        self.reload_vms()
+
+        toast = Adw.Toast(title=_("Deleted {}").format(vm.name))
+        toast.set_button_label(_("Undo"))
+        toast.set_timeout(8)
+        undone = False
+
+        def undo(*_args) -> None:
+            nonlocal undone
+            undone = True
+            try:
+                self.store.unstage_delete(vm.id)
+            except OSError as exc:
+                self._error_toast(
+                    _("Could not restore {}: {}").format(vm.name, _first_line(exc)), exc
+                )
+                return
+            self.reload_vms()
+            self.select_vm(vm.id)
+
+        def dismissed(*_args) -> None:
+            if undone:
+                return
             self.bridge.submit(
-                delete_vm(),
-                on_done=deleted,
+                asyncio.to_thread(self.store.delete, vm.id),
                 on_error=lambda exc: self._error_toast(
                     _("Could not delete {}: {}").format(vm.name, _first_line(exc)), exc
                 ),
             )
 
-        dialog.connect("response", on_response)
-        dialog.present(self)
+        toast.connect("button-clicked", undo)
+        toast.connect("dismissed", dismissed)
+        self.toast_overlay.add_toast(toast)
 
     def _act_snapshot(self, *_args) -> None:
         vm = self._selected_vm()

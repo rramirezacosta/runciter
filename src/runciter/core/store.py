@@ -22,6 +22,8 @@ log = logging.getLogger(__name__)
 
 SETTINGS_FILE = "settings.toml"
 VM_CONFIG_FILE = "vm.toml"
+# Renamed config of a VM whose deletion is staged for undo.
+STAGED_CONFIG_FILE = "vm.toml.deleted"
 STATE_FILE = "state.json"
 SNAPSHOTS_FILE = "snapshots.json"
 
@@ -280,6 +282,42 @@ class Store:
                     parent = path.parent
                     if parent.name == vm_id and parent.is_dir() and not any(parent.iterdir()):
                         parent.rmdir()
+
+    def stage_delete(self, vm_id: str) -> None:
+        """Hide a VM from listings while keeping its files for a possible undo.
+
+        The config is renamed aside so `list_vms()` skips the directory;
+        `unstage_delete()` brings it back and `purge_staged_deletions()`
+        finishes the deletion once the undo window is over.
+        """
+        self.config_path(vm_id).replace(self.vm_dir(vm_id) / STAGED_CONFIG_FILE)
+        with self._vm_lock:
+            self._vm_cache.pop(vm_id, None)
+
+    def unstage_delete(self, vm_id: str) -> None:
+        """Undo a staged deletion."""
+        (self.vm_dir(vm_id) / STAGED_CONFIG_FILE).replace(self.config_path(vm_id))
+
+    def purge_staged_deletions(self) -> None:
+        """Complete staged deletions left behind by a quit or crash."""
+        if not self.paths.vms_dir.is_dir():
+            return
+        for entry in self.paths.vms_dir.iterdir():
+            if not entry.is_dir():
+                continue
+            if not (entry / STAGED_CONFIG_FILE).exists():
+                continue
+            if (entry / VM_CONFIG_FILE).exists():
+                # A live config wins; drop the stale marker instead.
+                with contextlib.suppress(OSError):
+                    (entry / STAGED_CONFIG_FILE).unlink()
+                continue
+            _remove_tree(entry)
+            runtime = self.runtime_dir(entry.name)
+            if runtime.exists():
+                _remove_tree(runtime)
+            with self._vm_lock:
+                self._vm_cache.pop(entry.name, None)
 
     # -- runtime state -----------------------------------------------------
 

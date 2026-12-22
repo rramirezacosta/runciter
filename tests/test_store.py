@@ -54,6 +54,23 @@ def test_delete_removes_tree(tmp_path: Path) -> None:
     assert not store.vm_dir(vm.id).exists()
 
 
+def test_staged_delete_can_be_undone_or_purged(tmp_path: Path) -> None:
+    store = make_store(tmp_path)
+    vm = presets.build_vm("Undoable")
+    store.create(vm)
+
+    store.stage_delete(vm.id)
+    assert store.list_vms() == []
+    assert store.vm_dir(vm.id).is_dir()  # files are kept during the undo window
+
+    store.unstage_delete(vm.id)
+    assert [saved.id for saved in store.list_vms()] == [vm.id]
+
+    store.stage_delete(vm.id)
+    store.purge_staged_deletions()
+    assert not store.vm_dir(vm.id).exists()
+
+
 def test_load_caches_but_tracks_file_changes(tmp_path: Path) -> None:
     store = make_store(tmp_path)
     vm = presets.build_vm("Cached", preset_id="linux")

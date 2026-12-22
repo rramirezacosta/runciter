@@ -826,6 +826,28 @@ def test_empty_state_illustration_mirrors_in_rtl(
     interact(broadway_display, isolated_env, monkeypatch, action)
 
 
+def test_delete_vm_offers_undo(broadway_display, isolated_env, monkeypatch) -> None:
+    from gi.repository import Adw
+
+    def action(app):
+        vm = make_vm(app)
+        app.window.reload_vms()
+        assert vm.id in app.window.rows
+
+        captured = []
+        monkeypatch.setattr(
+            Adw.ToastOverlay, "add_toast", lambda _self, toast: captured.append(toast)
+        )
+        app.window._delete_vm_with_undo(vm)
+        assert vm.id not in app.window.rows
+        assert captured[-1].get_button_label() == "Undo"
+
+        captured[-1].emit("button-clicked")
+        assert vm.id in app.window.rows
+
+    interact(broadway_display, isolated_env, monkeypatch, action)
+
+
 def test_meter_tweens_to_target(broadway_display, isolated_env, monkeypatch) -> None:
     def action(app):
         import time
