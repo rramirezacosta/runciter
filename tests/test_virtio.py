@@ -26,6 +26,13 @@ def _paths(tmp_path: Path) -> Paths:
     )
 
 
+def _fake_iso_bytes(payload: bytes = b"") -> bytes:
+    """A minimal buffer that passes the ISO9660 magic check."""
+    head = bytearray(16 * 2048 + 6)
+    head[16 * 2048 + 1 : 16 * 2048 + 6] = b"CD001"
+    return bytes(head) + payload
+
+
 def _start_test_server(payload: bytes) -> tuple[http.server.ThreadingHTTPServer, str]:
     class Handler(http.server.BaseHTTPRequestHandler):
         def do_GET(self) -> None:  # noqa: N802
@@ -54,8 +61,13 @@ def test_find_virtio_iso_env_override_and_cache(
 
     cached = virtio.cached_iso_path(paths)
     cached.parent.mkdir(parents=True, exist_ok=True)
-    cached.write_bytes(b"cached-iso")
+    cached.write_bytes(_fake_iso_bytes(b"cached-iso"))
     assert virtio.find_virtio_iso(paths) == cached
+
+    # A corrupted cache entry is ignored instead of being attached to a guest.
+    cached.write_bytes(b"cached-iso")
+    assert virtio.find_virtio_iso(paths) is None
+    cached.write_bytes(_fake_iso_bytes(b"cached-iso"))
 
     override = tmp_path / "custom-virtio.iso"
     override.write_bytes(b"override-iso")
@@ -71,7 +83,7 @@ async def test_download_virtio_iso_with_progress(
     monkeypatch.delenv("RUNCITER_VIRTIO_ISO", raising=False)
     monkeypatch.setattr(virtio, "_SYSTEM_VIRTIO_PATHS", ())
 
-    payload = b"VIRTIO-ISO-DATA" * 4096
+    payload = _fake_iso_bytes(b"VIRTIO-ISO-DATA" * 4096)
     server, url = _start_test_server(payload)
     progress: list[tuple[int, int | None]] = []
     try:
@@ -107,6 +119,40 @@ async def test_download_virtio_iso_cancel_cleans_part_file(tmp_path: Path) -> No
 
     assert not virtio.cached_iso_path(paths).exists()
     assert list(virtio.drivers_dir(paths).glob("*.part")) == []
+
+
+@pytest.mark.asyncio
+async def test_download_virtio_iso_rejects_non_iso(tmp_path: Path) -> None:
+    paths = _paths(tmp_path)
+    server, url = _start_test_server(b"definitely not an iso")
+    try:
+        with pytest.raises(virtio.VirtioDownloadError, match="not an ISO"):
+            await virtio.download_virtio_iso(paths, url=url)
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert not virtio.cached_iso_path(paths).exists()
+    assert list(virtio.drivers_dir(paths).glob("*.part")) == []
+
+
+@pytest.mark.asyncio
+async def test_download_virtio_iso_verifies_sha256(tmp_path: Path) -> None:
+    import hashlib
+
+    paths = _paths(tmp_path)
+    payload = _fake_iso_bytes(b"checksum me")
+    server, url = _start_test_server(payload)
+    try:
+        with pytest.raises(virtio.VirtioDownloadError, match="checksum"):
+            await virtio.download_virtio_iso(paths, url=url, expected_sha256="0" * 64)
+        assert not virtio.cached_iso_path(paths).exists()
+
+        digest = hashlib.sha256(payload).hexdigest()
+        dest = await virtio.download_virtio_iso(paths, url=url, expected_sha256=digest)
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert dest.read_bytes() == payload
 
 
 def test_attach_and_detach_virtio_preserves_installer_iso(tmp_path: Path) -> None:

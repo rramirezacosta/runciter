@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import hashlib
+import http.client
 import logging
 import os
 import tempfile
@@ -14,6 +16,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from runciter import __version__
+from runciter.core import storage
 from runciter.core.models import MediaConfig, VmConfig
 from runciter.core.store import Paths
 
@@ -63,6 +66,10 @@ def find_virtio_iso(paths: Paths) -> Path | None:
     1. `RUNCITER_VIRTIO_ISO` environment override (if it points to a file)
     2. Runciter's cached download under `<data_dir>/drivers/virtio-win.iso`
     3. System package locations (e.g. `/usr/share/virtio-win/virtio-win.iso`)
+
+    Cached and system images must still look like an ISO9660 image, so a
+    truncated download is re-fetched instead of attached to a guest. The
+    environment override is used as given: the user picked that file.
     """
     override = os.environ.get("RUNCITER_VIRTIO_ISO", "").strip()
     if override:
@@ -71,13 +78,43 @@ def find_virtio_iso(paths: Paths) -> Path | None:
             return candidate
 
     cached = cached_iso_path(paths)
-    if cached.is_file() and cached.stat().st_size > 0:
+    if cached.is_file() and cached.stat().st_size > 0 and storage.iso_magic(cached):
         return cached
 
     for system_path in _SYSTEM_VIRTIO_PATHS:
-        if system_path.is_file() and system_path.stat().st_size > 0:
+        if (
+            system_path.is_file()
+            and system_path.stat().st_size > 0
+            and storage.iso_magic(system_path)
+        ):
             return system_path
     return None
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _verify_download(path: Path, expected_size: int | None, expected_sha256: str | None) -> None:
+    """Reject truncated, non-ISO or checksum-mismatched downloads before caching."""
+    actual_size = path.stat().st_size
+    if expected_size is not None and actual_size != expected_size:
+        raise VirtioDownloadError(
+            f"VirtIO drivers ISO download is incomplete ({actual_size} of {expected_size} bytes)"
+        )
+    if not storage.iso_magic(path):
+        raise VirtioDownloadError("downloaded VirtIO drivers image is not an ISO file")
+    if expected_sha256:
+        actual = _sha256(path)
+        if actual != expected_sha256.strip().lower():
+            raise VirtioDownloadError(
+                f"VirtIO drivers ISO checksum mismatch "
+                f"(expected {expected_sha256.strip().lower()}, got {actual})"
+            )
 
 
 def _download_sync(
@@ -86,6 +123,7 @@ def _download_sync(
     on_progress: ProgressCallback | None,
     cancel_event: threading.Event | None,
     timeout: float,
+    expected_sha256: str | None = None,
 ) -> Path:
     dest.parent.mkdir(parents=True, exist_ok=True)
     req = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})
@@ -111,7 +149,10 @@ def _download_sync(
                 while True:
                     if cancel_event is not None and cancel_event.is_set():
                         raise VirtioDownloadCancelled("VirtIO drivers download cancelled")
-                    chunk = resp.read(_CHUNK_BYTES)
+                    try:
+                        chunk = resp.read(_CHUNK_BYTES)
+                    except (OSError, http.client.HTTPException) as exc:
+                        raise VirtioDownloadError(f"VirtIO drivers download failed: {exc}") from exc
                     if not chunk:
                         break
                     out.write(chunk)
@@ -122,6 +163,7 @@ def _download_sync(
             os.fsync(out.fileno())
         if downloaded == 0:
             raise VirtioDownloadError("downloaded VirtIO drivers ISO is empty")
+        _verify_download(tmp_path, total, expected_sha256)
         os.replace(tmp_path, dest)
         log.info("downloaded VirtIO drivers ISO (%d bytes) to %s", downloaded, dest)
         return dest
@@ -138,10 +180,19 @@ async def download_virtio_iso(
     on_progress: ProgressCallback | None = None,
     cancel_event: threading.Event | None = None,
     timeout: float = 30.0,
+    expected_sha256: str | None = None,
 ) -> Path:
-    """Download `virtio-win.iso` into `paths.data_dir / 'drivers'` atomically."""
+    """Download `virtio-win.iso` into `paths.data_dir / 'drivers'` atomically.
+
+    The download is rejected unless it is a complete ISO9660 image. When
+    `expected_sha256` (or `$RUNCITER_VIRTIO_ISO_SHA256`) is set, its checksum
+    must match too.
+    """
     dest = cached_iso_path(paths)
-    return await asyncio.to_thread(_download_sync, dest, url, on_progress, cancel_event, timeout)
+    checksum = expected_sha256 or os.environ.get("RUNCITER_VIRTIO_ISO_SHA256", "").strip() or None
+    return await asyncio.to_thread(
+        _download_sync, dest, url, on_progress, cancel_event, timeout, checksum
+    )
 
 
 async def ensure_virtio_iso(
@@ -150,13 +201,18 @@ async def ensure_virtio_iso(
     url: str = VIRTIO_WIN_URL,
     on_progress: ProgressCallback | None = None,
     cancel_event: threading.Event | None = None,
+    expected_sha256: str | None = None,
 ) -> Path:
     """Return a local `virtio-win.iso`, downloading it first if needed."""
     existing = find_virtio_iso(paths)
     if existing is not None:
         return existing
     return await download_virtio_iso(
-        paths, url=url, on_progress=on_progress, cancel_event=cancel_event
+        paths,
+        url=url,
+        on_progress=on_progress,
+        cancel_event=cancel_event,
+        expected_sha256=expected_sha256,
     )
 
 
