@@ -63,6 +63,30 @@ def test_duplicate_disk_ids_rejected() -> None:
     assert any("unique" in problem for problem in info.value.problems)
 
 
+def test_invalid_nic_mac_rejected() -> None:
+    vm = make_vm()
+    vm.nics[0].mac = "52:54:00:zz:cd:ef"
+    with pytest.raises(ValidationError) as info:
+        vm.validate()
+    assert any("mac" in problem for problem in info.value.problems)
+
+    vm.nics[0].mac = "52:54:00:ab:cd:ef"
+    vm.validate()
+
+    vm.nics[0].mac = ""
+    vm.validate()
+
+
+def test_duplicate_media_ids_rejected() -> None:
+    from runciter.core.models import MediaConfig
+
+    vm = make_vm()
+    vm.media.append(MediaConfig(id=vm.media[0].id, path="/isos/other.iso"))
+    with pytest.raises(ValidationError) as info:
+        vm.validate()
+    assert any("media ids" in problem for problem in info.value.problems)
+
+
 def test_os_version_roundtrip() -> None:
     vm = make_vm()
     assert vm.os_version == ""

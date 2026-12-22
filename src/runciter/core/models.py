@@ -28,6 +28,7 @@ MEDIA_TYPES = ("cdrom", "floppy")
 COLOR_TAGS = ("", "indigo", "blue", "teal", "green", "amber", "orange", "red", "purple")
 SHARE_TAG_MAX_BYTES = 36
 _SHARE_TAG_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+_MAC_RE = re.compile(r"^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$")
 
 
 class ValidationError(ValueError):
@@ -394,6 +395,11 @@ class NicConfig:
             self.mode in NIC_MODES, problems, f"nic {self.id!r}: mode must be one of {NIC_MODES}"
         )
         _require(bool(self.model), problems, f"nic {self.id!r}: model must not be empty")
+        _require(
+            not self.mac or bool(_MAC_RE.match(self.mac)),
+            problems,
+            f"nic {self.id!r}: mac must look like 52:54:00:ab:cd:ef",
+        )
         if self.mode == "bridge":
             _require(
                 bool(self.bridge.strip()),
@@ -569,6 +575,8 @@ class VmConfig:
         _require(len(set(disk_ids)) == len(disk_ids), problems, "disk ids must be unique")
         for disk in self.disks:
             disk.validate(problems)
+        media_ids = [item.id for item in self.media]
+        _require(len(set(media_ids)) == len(media_ids), problems, "media ids must be unique")
         for item in self.media:
             item.validate(problems)
         nic_ids = [nic.id for nic in self.nics]
