@@ -19,15 +19,15 @@ from gi.repository import Adw, Gdk, Gtk  # noqa: E402
 from runciter.core.models import VmConfig  # noqa: E402
 from runciter.i18n import _  # noqa: E402
 from runciter.ui.console_view import (  # noqa: E402
-    GRAB_HINT,
     ConsoleView,
+    grab_hint,
 )
 from runciter.ui.widgets.console_controls import ConsoleControls  # noqa: E402
 
 if TYPE_CHECKING:
     from runciter.app import RunciterApp
 
-__all__ = ["ConsoleWindow", "GRAB_HINT", "open_console"]
+__all__ = ["ConsoleWindow", "grab_hint", "open_console"]
 
 
 class ConsoleWindow(Adw.ApplicationWindow):
@@ -59,7 +59,7 @@ class ConsoleWindow(Adw.ApplicationWindow):
         self.view = ConsoleView(
             app,
             vm,
-            close_label="Close",
+            close_label=_("Close"),
             on_close=self.close,
             on_state_changed=self._on_state_changed,
             on_clipboard_availability=self._on_clipboard_availability,

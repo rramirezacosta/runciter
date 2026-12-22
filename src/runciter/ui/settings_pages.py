@@ -51,6 +51,21 @@ def _clear_rows(group: Adw.PreferencesGroup, rows: list[Gtk.Widget]) -> None:
     rows.clear()
 
 
+def _page_title(name: str) -> str:
+    """Translate a page title while the classes keep stable English keys."""
+    titles = {
+        "General": _("General"),
+        "System": _("System"),
+        "Drives": _("Drives"),
+        "Sharing": _("Sharing"),
+        "Network": _("Network"),
+        "Display & Audio": _("Display & Audio"),
+        "Snapshots": _("Snapshots"),
+        "Logs": _("Logs"),
+    }
+    return titles.get(name, name)
+
+
 class SettingsPage(Adw.PreferencesPage):
     """Base class: shared row builders, stopped-only locking, error row."""
 
@@ -64,7 +79,7 @@ class SettingsPage(Adw.PreferencesPage):
         self.store = dialog.store
         self.bridge = dialog.bridge
         self._locked: list[Gtk.Widget] = []
-        self.set_title(self.title)
+        self.set_title(_page_title(self.title))
         self.set_icon_name(self.icon_name)
 
         self._error_group = Adw.PreferencesGroup()
@@ -289,23 +304,23 @@ class GeneralPage(SettingsPage):
     icon_name = "preferences-system-symbolic"
 
     def build(self) -> None:
-        identity = self.group("Identity")
+        identity = self.group(_("Identity"))
         self.name_row = self.entry(
             identity,
-            "Name",
+            _("Name"),
             self.vm.name,
             lambda value: setattr(self.vm, "name", value),
             validator=lambda: None if self.vm.name.strip() else _("Name must not be empty"),
         )
         self.notes_row = self.entry(
             identity,
-            "Notes",
+            _("Notes"),
             self.vm.notes,
             lambda value: setattr(self.vm, "notes", value),
             default="",
         )
 
-        badge_group = self.group("OS badge")
+        badge_group = self.group(_("OS badge"))
         current_badge = os_detect.resolve_badge(self.vm.os_hint, self.vm.name)
         badge_group.set_description(_("Selected: {}").format(current_badge.label))
         flow = Gtk.FlowBox()
@@ -360,7 +375,7 @@ class GeneralPage(SettingsPage):
         badge_row.set_child(flow)
         badge_group.add(badge_row)
 
-        color_group = self.group("Color tag")
+        color_group = self.group(_("Color tag"))
         color_group.set_description(
             _("Selected: {}").format(self.vm.color_tag.capitalize())
             if self.vm.color_tag
@@ -412,16 +427,16 @@ class GeneralPage(SettingsPage):
         color_row.set_child(color_box)
         color_group.add(color_row)
 
-        about = self.group("About")
-        id_row = self.action("ID", self.vm.id)
+        about = self.group(_("About"))
+        id_row = self.action(_("ID"), self.vm.id)
         copy_id = self.button(None, "edit-copy-symbolic")
         copy_id.set_tooltip_text(_("Copy VM ID"))
-        copy_id.connect("clicked", lambda *_: self._copy_text(self.vm.id, "Copied VM ID"))
+        copy_id.connect("clicked", lambda *_: self._copy_text(self.vm.id, _("Copied VM ID")))
         id_row.add_suffix(copy_id)
         about.add(id_row)
-        about.add(self.action("Created", self.vm.created))
-        location = self.action("Location", str(self.store.vm_dir(self.vm.id)))
-        open_button = self.button("Open", "folder-open-symbolic")
+        about.add(self.action(_("Created"), self.vm.created))
+        location = self.action(_("Location"), str(self.store.vm_dir(self.vm.id)))
+        open_button = self.button(_("Open"), "folder-open-symbolic")
         open_button.connect(
             "clicked",
             lambda *_: Gtk.show_uri(
@@ -443,37 +458,37 @@ class SystemPage(SettingsPage):
     icon_name = "emblem-system-symbolic"
 
     def build(self) -> None:
-        firmware = self.group("Firmware")
+        firmware = self.group(_("Firmware"))
         self.firmware_row = self.combo(
             firmware,
-            "Firmware",
+            _("Firmware"),
             ["UEFI", "BIOS"],
             0 if self.vm.system.firmware == "uefi" else 1,
             self._set_firmware,
-            subtitle="UEFI is required for Secure Boot and vTPM",
+            subtitle=_("UEFI is required for Secure Boot and vTPM"),
         )
         if self.vm.system.arch == "aarch64":
             self.firmware_row.set_sensitive(False)
             self._locked.remove(self.firmware_row)
         self.secure_row = self.switch(
             firmware,
-            "Secure Boot",
-            "Requires UEFI firmware",
+            _("Secure Boot"),
+            _("Requires UEFI firmware"),
             self.vm.system.secure_boot,
             lambda value: setattr(self.vm.system, "secure_boot", value),
         )
         self.switch(
             firmware,
-            "Virtual TPM (vTPM)",
-            "TPM 2.0 via swtpm; Windows 11 needs it (experimental)",
+            _("Virtual TPM (vTPM)"),
+            _("TPM 2.0 via swtpm; Windows 11 needs it (experimental)"),
             self.vm.system.tpm,
             lambda value: setattr(self.vm.system, "tpm", value),
         )
 
-        compute = self.group("Compute")
+        compute = self.group(_("Compute"))
         self.spin(
             compute,
-            "vCPUs",
+            _("vCPUs"),
             1,
             64,
             1,
@@ -484,7 +499,7 @@ class SystemPage(SettingsPage):
         can_balloon = self.dialog.running and self.vm.extras.balloon
         self.memory_row = self.spin(
             compute,
-            "Memory (MB)",
+            _("Memory (MB)"),
             256,
             131072,
             256,
@@ -499,15 +514,15 @@ class SystemPage(SettingsPage):
         )
         self.switch(
             compute,
-            "Preallocate memory",
-            "Reserve guest RAM up front for steadier performance",
+            _("Preallocate memory"),
+            _("Reserve guest RAM up front for steadier performance"),
             self.vm.memory.prealloc,
             lambda value: setattr(self.vm.memory, "prealloc", value),
         )
         hugepages_row = self.switch(
             compute,
-            "Use huge pages",
-            "Requires HugePages reserved on the host",
+            _("Use huge pages"),
+            _("Requires HugePages reserved on the host"),
             self.vm.memory.hugepages,
             lambda value: setattr(self.vm.memory, "hugepages", value),
         )
@@ -515,49 +530,49 @@ class SystemPage(SettingsPage):
             hugepages_row.set_sensitive(False)
         self.combo(
             compute,
-            "CPU model",
+            _("CPU model"),
             ["host", "max"],
             0 if self.vm.cpu.model == "host" else 1,
             lambda index: setattr(self.vm.cpu, "model", "host" if index == 0 else "max"),
-            subtitle="host passes through the CPU features (KVM)",
+            subtitle=_("host passes through the CPU features (KVM)"),
             default=0,
         )
 
-        power = self.group("Power")
+        power = self.group(_("Power"))
         self.spin(
             power,
-            "Shutdown timeout",
+            _("Shutdown timeout"),
             0,
             600,
             1,
             self.vm.power.shutdown_timeout_s,
             lambda value: setattr(self.vm.power, "shutdown_timeout_s", int(value)),
-            subtitle="Seconds to wait for a graceful guest shutdown",
+            subtitle=_("Seconds to wait for a graceful guest shutdown"),
             default=10,
         )
 
-        extras = self.group("Extras")
+        extras = self.group(_("Extras"))
         self.switch(
             extras,
-            "Random number generator",
-            "virtio-rng backed by the host",
+            _("Random number generator"),
+            _("virtio-rng backed by the host"),
             self.vm.extras.rng,
             lambda value: setattr(self.vm.extras, "rng", value),
         )
         self.switch(
             extras,
-            "Memory balloon",
-            "Lets the guest return unused memory",
+            _("Memory balloon"),
+            _("Lets the guest return unused memory"),
             self.vm.extras.balloon,
             lambda value: setattr(self.vm.extras, "balloon", value),
         )
 
-        advanced = self.group("Advanced")
-        advanced.add(self.action("Architecture", self.vm.system.arch))
-        advanced.add(self.action("Machine type", self.vm.system.machine))
-        advanced.add(self.action("Config schema", str(self.vm.schema_version)))
+        advanced = self.group(_("Advanced"))
+        advanced.add(self.action(_("Architecture"), self.vm.system.arch))
+        advanced.add(self.action(_("Machine type"), self.vm.system.machine))
+        advanced.add(self.action(_("Config schema"), str(self.vm.schema_version)))
 
-        self._usb_group = self.group("USB passthrough")
+        self._usb_group = self.group(_("USB passthrough"))
         self._usb_rows: list[Gtk.Widget] = []
         self._rebuild_usb()
 
@@ -729,14 +744,13 @@ class _DiskCompactState:
 def _format_move_progress(dest_dir: Path, copied: int, total: int) -> tuple[str, float]:
     """Return `(subtitle, fraction)` for an in-progress disk move."""
     if total <= 0:
-        return f"Moving to {dest_dir}…", 0.0
+        return _("Moving to {}…").format(dest_dir), 0.0
     if copied >= total:
-        return f"Moving to {dest_dir} · 100% · Finalizing…", 1.0
+        return _("Moving to {} · 100% · Finalizing…").format(dest_dir), 1.0
     fraction = max(0.0, min(1.0, copied / total))
     pct = min(99, int(copied * 100 / total))
-    subtitle = (
-        f"Moving to {dest_dir} · {pct}% "
-        f"({storage.format_bytes(copied)} / {storage.format_bytes(total)})"
+    subtitle = _("Moving to {} · {}% ({} / {})").format(
+        dest_dir, pct, storage.format_bytes(copied), storage.format_bytes(total)
     )
     return subtitle, fraction
 
@@ -745,8 +759,8 @@ def _format_compact_progress(pct: float) -> tuple[str, float]:
     """Return `(subtitle, fraction)` for an in-progress disk compaction."""
     clamped = max(0.0, min(100.0, pct))
     if clamped >= 100.0:
-        return "Compacting · 100% · Finalizing…", 1.0
-    return f"Compacting · {int(clamped)}%", clamped / 100.0
+        return _("Compacting · 100% · Finalizing…"), 1.0
+    return _("Compacting · {}%").format(int(clamped)), clamped / 100.0
 
 
 class DrivesPage(SettingsPage):
@@ -760,9 +774,9 @@ class DrivesPage(SettingsPage):
         self._moving_disks: dict[str, _DiskMoveState] = {}
         self._compacting_disks: dict[str, _DiskCompactState] = {}
         self._disk_measure_gen = 0
-        self.disks_group = self.group("Disks")
+        self.disks_group = self.group(_("Disks"))
         header_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
-        attach_button = self.button("Attach…", None)
+        attach_button = self.button(_("Attach…"), None)
         attach_button.set_tooltip_text(_("Attach an existing qcow2 or raw disk image"))
         attach_button.connect("clicked", lambda *_: self._attach_disk())
         add_button = self.button(None, "list-add-symbolic")
@@ -783,15 +797,15 @@ class DrivesPage(SettingsPage):
         self._trim_row.add_suffix(self._trim_btn)
         self.disks_group.add(self._trim_row)
 
-        advanced = self.group("Advanced")
+        advanced = self.group(_("Advanced"))
         self._bus_expander = Adw.ExpanderRow(
-            title="Disk bus and details",
-            subtitle="Use NVMe or SATA for Windows guests without VirtIO drivers",
+            title=_("Disk bus and details"),
+            subtitle=_("Use NVMe or SATA for Windows guests without VirtIO drivers"),
         )
         advanced.add(self._bus_expander)
         self._rebuild_disks()
 
-        self.media_group = self.group("Installer media")
+        self.media_group = self.group(_("Installer media"))
         self._rebuild_media()
 
     def _rebuild_bus_rows(self) -> None:
@@ -802,11 +816,11 @@ class DrivesPage(SettingsPage):
         bus_options = [bus_labels.get(b, b) for b in DISK_BUSES]
         cache_values = ["", *DISK_CACHE_MODES]
         cache_labels = {
-            "": "Default (writeback)",
-            "writeback": "Writeback — fastest",
-            "none": "None — O_DIRECT, safe",
-            "directsync": "Direct sync — safe, slower",
-            "writethrough": "Write through — slowest",
+            "": _("Default (writeback)"),
+            "writeback": _("Writeback — fastest"),
+            "none": _("None — O_DIRECT, safe"),
+            "directsync": _("Direct sync — safe, slower"),
+            "writethrough": _("Write through — slowest"),
         }
         cache_options = [cache_labels.get(mode, mode) for mode in cache_values]
         for disk in self.vm.disks:
@@ -830,7 +844,7 @@ class DrivesPage(SettingsPage):
 
             cache_row = Adw.ComboRow(
                 title=_("{} cache").format(disk.id),
-                subtitle="Host page cache and flush policy for this disk",
+                subtitle=_("Host page cache and flush policy for this disk"),
             )
             cache_row.set_model(Gtk.StringList.new(cache_options))
             selected = cache_values.index(disk.cache) if disk.cache in cache_values else 0
@@ -886,7 +900,7 @@ class DrivesPage(SettingsPage):
         dialog.set_initial_name(f"{source.stem}-export.qcow2")
         filters = Gio.ListStore.new(Gtk.FileFilter)
         image_filter = Gtk.FileFilter()
-        image_filter.set_name("Disk images (*.qcow2, *.raw, *.vmdk, *.vdi, *.vhd)")
+        image_filter.set_name(_("Disk images (*.qcow2, *.raw, *.vmdk, *.vdi, *.vhd)"))
         for pattern in ("*.qcow2", "*.raw", "*.vmdk", "*.vdi", "*.vhd"):
             image_filter.add_pattern(pattern)
         filters.append(image_filter)
@@ -1032,7 +1046,7 @@ class DrivesPage(SettingsPage):
             exists, actual, virtual = result
             external = not self.store.is_internal_path(self.vm, path)
             if not exists:
-                subtitle = f"Disk missing (drive unmounted?) · {path}"
+                subtitle = _("Disk missing (drive unmounted?) · {}").format(path)
             elif virtual is not None:
                 loc = f" · {path.parent}" if external else ""
                 tag = " · attached" if not disk.managed else ""
@@ -1083,11 +1097,11 @@ class DrivesPage(SettingsPage):
 
         def sync_loc() -> None:
             loc_row.set_subtitle(
-                str(chosen_dir[0]) if chosen_dir[0] is not None else "Default (VM folder)"
+                str(chosen_dir[0]) if chosen_dir[0] is not None else _("Default (VM folder)")
             )
 
         sync_loc()
-        pick = self.button("Choose…", None)
+        pick = self.button(_("Choose…"), None)
 
         def pick_folder(*_args) -> None:
             fd = Gtk.FileDialog(title=_("Choose disk folder"))
@@ -1108,8 +1122,8 @@ class DrivesPage(SettingsPage):
         box.append(loc_row)
 
         dialog.set_extra_child(box)
-        dialog.add_response("cancel", "Cancel")
-        dialog.add_response("create", "Create")
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("create", _("Create"))
         dialog.set_response_appearance("create", Adw.ResponseAppearance.SUGGESTED)
         dialog.set_default_response("create")
 
@@ -1169,7 +1183,7 @@ class DrivesPage(SettingsPage):
         dialog = Gtk.FileDialog(title=_("Attach an existing disk image"))
         filters = Gio.ListStore.new(Gtk.FileFilter)
         disk_filter = Gtk.FileFilter()
-        disk_filter.set_name("Disk images (*.qcow2, *.raw, *.img)")
+        disk_filter.set_name(_("Disk images (*.qcow2, *.raw, *.img)"))
         for pattern in ("*.qcow2", "*.raw", "*.img"):
             disk_filter.add_pattern(pattern)
         filters.append(disk_filter)
@@ -1188,7 +1202,7 @@ class DrivesPage(SettingsPage):
         path = Path(raw_path).resolve()
         existing_paths = {self.store.resolve_path(self.vm, d.path).resolve() for d in self.vm.disks}
         if path in existing_paths:
-            self.toast("That disk image is already attached to this VM")
+            self.toast(_("That disk image is already attached to this VM"))
             return
         index = self._next_disk_slot()
         fmt = storage.detect_disk_format(path)
@@ -1210,7 +1224,7 @@ class DrivesPage(SettingsPage):
             return
         src = self.store.resolve_path(self.vm, disk.path)
         if not src.is_file():
-            self.toast("Disk file is missing and cannot be moved")
+            self.toast(_("Disk file is missing and cannot be moved"))
             return
         dialog = Gtk.FileDialog(title=_("Move {} to folder").format(src.name))
         with contextlib.suppress(Exception):
@@ -1225,7 +1239,7 @@ class DrivesPage(SettingsPage):
                 return
             dest_dir_str = folder.get_path()
             if not dest_dir_str:
-                self.toast("Selected folder is not a local path")
+                self.toast(_("Selected folder is not a local path"))
                 return
             dest_dir = Path(dest_dir_str)
             if self.store.is_internal_path(self.vm, dest_dir) or dest_dir.name == self.vm.id:
@@ -1233,7 +1247,7 @@ class DrivesPage(SettingsPage):
             else:
                 dst = dest_dir / self.vm.id / src.name
             if dst.resolve() == src.resolve():
-                self.toast("Disk is already in that location")
+                self.toast(_("Disk is already in that location"))
                 return
 
             try:
@@ -1306,8 +1320,8 @@ class DrivesPage(SettingsPage):
         spin.set_title(_("Size (GB)"))
         spin.set_value(current // GB + 8)
         dialog.set_extra_child(spin)
-        dialog.add_response("cancel", "Cancel")
-        dialog.add_response("grow", "Grow")
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("grow", _("Grow"))
         dialog.set_response_appearance("grow", Adw.ResponseAppearance.SUGGESTED)
         dialog.set_default_response("grow")
 
@@ -1340,7 +1354,7 @@ class DrivesPage(SettingsPage):
             return
         path = self.store.resolve_path(self.vm, disk.path)
         if not path.is_file():
-            self.toast("Disk file is missing and cannot be compacted")
+            self.toast(_("Disk file is missing and cannot be compacted"))
             return
         try:
             actual = path.stat().st_size
@@ -1363,8 +1377,8 @@ class DrivesPage(SettingsPage):
                 "and is not supported while internal snapshots exist."
             ),
         )
-        dialog.add_response("cancel", "Cancel")
-        dialog.add_response("compact", "Compact")
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("compact", _("Compact"))
         dialog.set_response_appearance("compact", Adw.ResponseAppearance.SUGGESTED)
         dialog.set_default_response("compact")
 
@@ -1437,17 +1451,17 @@ class DrivesPage(SettingsPage):
         path = self.store.resolve_path(self.vm, disk.path)
         external = not self.store.is_internal_path(self.vm, path)
         if external or not disk.managed:
-            body = f"Detach {path.name} from this VM. Location:\n{path}"
+            body = _("Detach {} from this VM. Location:\n{}").format(path.name, path)
         else:
-            body = "The disk file and its snapshots will be deleted permanently."
+            body = _("The disk file and its snapshots will be deleted permanently.")
         dialog = Adw.AlertDialog(heading=_("Remove {}?").format(path.name), body=body)
         delete_check: Gtk.CheckButton | None = None
         if external or not disk.managed:
             delete_check = Gtk.CheckButton(label=_("Also delete disk image file from disk"))
             delete_check.set_active(disk.managed)
             dialog.set_extra_child(delete_check)
-        dialog.add_response("cancel", "Cancel")
-        dialog.add_response("remove", "Remove")
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("remove", _("Remove"))
         dialog.set_response_appearance("remove", Adw.ResponseAppearance.DESTRUCTIVE)
         dialog.set_default_response("cancel")
 
@@ -1489,9 +1503,9 @@ class DrivesPage(SettingsPage):
         if media and media.attached:
             row.set_title(Path(media.path).name)
             row.set_subtitle(media.path)
-            change = self.button("Change", None)
+            change = self.button(_("Change"), None)
             change.connect("clicked", lambda *_: self._choose_iso())
-            detach = self.button("Detach", None)
+            detach = self.button(_("Detach"), None)
             detach.connect("clicked", lambda *_: self._detach_iso())
             row.add_suffix(change)
             row.add_suffix(detach)
@@ -1499,7 +1513,7 @@ class DrivesPage(SettingsPage):
         else:
             row.set_title(_("No installer attached"))
             row.set_subtitle(_("Attach an ISO to boot from it"))
-            attach = self.button("Attach ISO", None)
+            attach = self.button(_("Attach ISO"), None)
             attach.connect("clicked", lambda *_: self._choose_iso())
             row.add_suffix(attach)
             self._locked.append(attach)
@@ -1511,7 +1525,7 @@ class DrivesPage(SettingsPage):
         if virtio_entry and virtio_entry.attached:
             vrow.set_title(_("VirtIO drivers ISO"))
             vrow.set_subtitle(virtio_entry.path)
-            vdetach = self.button("Detach", None)
+            vdetach = self.button(_("Detach"), None)
             vdetach.connect("clicked", lambda *_: self._detach_virtio_iso())
             vrow.add_suffix(vdetach)
             self._locked.append(vdetach)
@@ -1520,10 +1534,10 @@ class DrivesPage(SettingsPage):
             vrow.set_title(_("VirtIO drivers ISO"))
             if cached is not None:
                 vrow.set_subtitle(_("Cached virtio-win.iso ready for Windows guests"))
-                vattach = self.button("Attach", None)
+                vattach = self.button(_("Attach"), None)
             else:
                 vrow.set_subtitle(_("Download virtio-win.iso from Fedora for Windows guests"))
-                vattach = self.button("Download & attach", None)
+                vattach = self.button(_("Download & attach"), None)
             vattach.connect("clicked", lambda btn: self._attach_virtio_iso(btn, vrow))
             vrow.add_suffix(vattach)
             self._locked.append(vattach)
@@ -1574,7 +1588,7 @@ class DrivesPage(SettingsPage):
         dialog = Gtk.FileDialog(title=_("Choose an installer ISO"))
         filters = Gio.ListStore.new(Gtk.FileFilter)
         iso_filter = Gtk.FileFilter()
-        iso_filter.set_name("Disk images")
+        iso_filter.set_name(_("Disk images"))
         iso_filter.add_pattern("*.iso")
         iso_filter.add_pattern("*.img")
         filters.append(iso_filter)
@@ -1812,17 +1826,17 @@ class NetworkPage(SettingsPage):
         self._port_rows: list[Gtk.Widget] = []
         nic = self.vm.nics[0] if self.vm.nics else None
 
-        adapter = self.group("Adapter")
+        adapter = self.group(_("Adapter"))
         if nic is None:
-            adapter.add(self.action("No network adapter", "Re-create the VM to add one"))
+            adapter.add(self.action(_("No network adapter"), _("Re-create the VM to add one")))
             self.nic = None
         else:
             self.nic = nic
             mode_index = {"user": 0, "bridge": 1, "none": 2}.get(nic.mode, 0)
             self.mode_row = self.combo(
                 adapter,
-                "Mode",
-                ["User (NAT)", "Bridge", "None"],
+                _("Mode"),
+                [_("User (NAT)"), _("Bridge"), _("None")],
                 mode_index,
                 self._set_mode,
                 default=0,
@@ -1856,18 +1870,18 @@ class NetworkPage(SettingsPage):
             if nic.model not in nic_models:
                 nic_models.append(nic.model)
             model_labels = {
-                "virtio-net-pci": "VirtIO (virtio-net-pci)",
-                "e1000e": "Intel e1000e (Windows-compatible)",
+                "virtio-net-pci": _("VirtIO (virtio-net-pci)"),
+                "e1000e": _("Intel e1000e (Windows-compatible)"),
             }
             self.model_row = self.combo(
                 adapter,
-                "Model",
+                _("Model"),
                 [model_labels.get(m, m) for m in nic_models],
                 nic_models.index(nic.model),
                 lambda idx, models=nic_models: setattr(nic, "model", models[idx]),
             )
 
-        self.ports_group = self.group("Port forwarding")
+        self.ports_group = self.group(_("Port forwarding"))
         add_button = self.button(None, "list-add-symbolic")
         add_button.set_tooltip_text(_("Add a port forward"))
         add_button.connect("clicked", lambda *_: self._add_forward())
@@ -1900,7 +1914,7 @@ class NetworkPage(SettingsPage):
         if self.nic is None:
             return
         self.dialog.window.get_clipboard().set(self.nic.mac)
-        self.toast("Copied MAC address")
+        self.toast(_("Copied MAC address"))
 
     def _regenerate_mac(self, row: Adw.ActionRow) -> None:
         from runciter.core.models import new_mac
@@ -1915,7 +1929,9 @@ class NetworkPage(SettingsPage):
         _clear_rows(self.ports_group, self._port_rows)
         self._locked = [w for w in self._locked if w.get_parent() is not None]
         if self.nic is None or not self.nic.hostfwd:
-            empty = self.action("No port forwards", "The guest is reachable at its NAT address")
+            empty = self.action(
+                _("No port forwards"), _("The guest is reachable at its NAT address")
+            )
             self.ports_group.add(empty)
             self._port_rows.append(empty)
             self.update_lock()
@@ -1954,8 +1970,8 @@ class NetworkPage(SettingsPage):
         box.append(host_spin)
         box.append(guest_spin)
         dialog.set_extra_child(box)
-        dialog.add_response("cancel", "Cancel")
-        dialog.add_response("add", "Add")
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("add", _("Add"))
         dialog.set_response_appearance("add", Adw.ResponseAppearance.SUGGESTED)
         dialog.set_default_response("add")
 
@@ -2004,30 +2020,30 @@ class DisplayPage(SettingsPage):
     icon_name = "video-display-symbolic"
 
     def build(self) -> None:
-        graphics = self.group("Graphics")
+        graphics = self.group(_("Graphics"))
         self.combo(
             graphics,
-            "OpenGL acceleration",
-            ["Automatic", "Always on", "Off"],
+            _("OpenGL acceleration"),
+            [_("Automatic"), _("Always on"), _("Off")],
             {"auto": 0, "on": 1, "off": 2}[self.vm.display.gl],
             lambda index: setattr(self.vm.display, "gl", ("auto", "on", "off")[index]),
-            subtitle="Uses the GPU when a DRM render node is available",
+            subtitle=_("Uses the GPU when a DRM render node is available"),
             default=0,
         )
         self._width_row = self.spin(
             graphics,
-            "Console width",
+            _("Console width"),
             320,
             16384,
             1,
             self.vm.display.width,
             lambda value: setattr(self.vm.display, "width", int(value)),
-            subtitle="Initial guest resolution hint",
+            subtitle=_("Initial guest resolution hint"),
             default=1920,
         )
         self._height_row = self.spin(
             graphics,
-            "Console height",
+            _("Console height"),
             200,
             16384,
             1,
@@ -2047,7 +2063,7 @@ class DisplayPage(SettingsPage):
         graphics.add(res_row)
         self._locked.append(res_row)
 
-        audio = self.group("Audio")
+        audio = self.group(_("Audio"))
         self._audio_enabled_row = self.switch(
             audio,
             _("Enable audio"),
@@ -2073,10 +2089,10 @@ class DisplayPage(SettingsPage):
         )
         self._sync_audio_sensitivity()
 
-        info = self.group("Details")
+        info = self.group(_("Details"))
         device = "virtio-vga-gl" if self.vm.system.arch == "x86_64" else "virtio-gpu-gl-pci"
-        info.add(self.action("Display device", device))
-        info.add(self.action("Console connection", "QEMU D-Bus display + libmks"))
+        info.add(self.action(_("Display device"), device))
+        info.add(self.action(_("Console connection"), _("QEMU D-Bus display + libmks")))
         binary = host.find_qemu_binary(self.vm.system.arch)
         audio_backend = host.preferred_audio_backend(binary)
         backend_labels = {
@@ -2087,7 +2103,7 @@ class DisplayPage(SettingsPage):
         info.add(
             self.action(_("Host audio backend"), backend_labels.get(audio_backend, audio_backend))
         )
-        info.add(self.action("Changes apply", "On the next VM start"))
+        info.add(self.action(_("Changes apply"), _("On the next VM start")))
 
     def _on_audio_enabled(self, enabled: bool) -> None:
         self.vm.audio.enabled = enabled
@@ -2118,15 +2134,15 @@ class SnapshotsPage(SettingsPage):
 
     def build(self) -> None:
         self._snapshot_rows: list[Gtk.Widget] = []
-        create = self.group("Create snapshot")
+        create = self.group(_("Create snapshot"))
         self.name_row = Adw.EntryRow(title=_("Snapshot name"))
-        create_button = self.button("Create", None)
+        create_button = self.button(_("Create"), None)
         create_button.connect("clicked", lambda *_: self._create_snapshot())
         self.name_row.add_suffix(create_button)
         self._locked += [self.name_row, create_button]
         create.add(self.name_row)
 
-        self.list_group = self.group("Snapshots")
+        self.list_group = self.group(_("Snapshots"))
         self.refresh_button = self.button(None, "view-refresh-symbolic")
         self.refresh_button.set_tooltip_text(_("Refresh"))
         self.refresh_button.connect("clicked", lambda *_: self._reload())
@@ -2140,13 +2156,13 @@ class SnapshotsPage(SettingsPage):
 
     def _reload(self) -> None:
         _clear_rows(self.list_group, self._snapshot_rows)
-        loading = self.action("Loading…")
+        loading = self.action(_("Loading…"))
         self.list_group.add(loading)
         self._snapshot_rows.append(loading)
         disk = self._disk()
         if disk is None:
             _clear_rows(self.list_group, self._snapshot_rows)
-            no_disk = self.action("No disk", "This VM has no disk to snapshot")
+            no_disk = self.action(_("No disk"), _("This VM has no disk to snapshot"))
             self.list_group.add(no_disk)
             self._snapshot_rows.append(no_disk)
             return
@@ -2155,7 +2171,8 @@ class SnapshotsPage(SettingsPage):
             _clear_rows(self.list_group, self._snapshot_rows)
             if not snapshots:
                 empty = self.action(
-                    "No snapshots yet", "Snapshots capture the disk while the VM is stopped"
+                    _("No snapshots yet"),
+                    _("Snapshots capture the disk while the VM is stopped"),
                 )
                 self.list_group.add(empty)
                 self._snapshot_rows.append(empty)
@@ -2176,7 +2193,7 @@ class SnapshotsPage(SettingsPage):
 
         def failed(exc: BaseException) -> None:
             _clear_rows(self.list_group, self._snapshot_rows)
-            row = self.action("Could not list snapshots", str(exc))
+            row = self.action(_("Could not list snapshots"), str(exc))
             self.list_group.add(row)
             self._snapshot_rows.append(row)
 
@@ -2186,7 +2203,7 @@ class SnapshotsPage(SettingsPage):
         name = self.name_row.get_text().strip()
         disk = self._disk()
         if not name or disk is None:
-            self.toast("Enter a snapshot name first")
+            self.toast(_("Enter a snapshot name first"))
             return
 
         def done(_result: object) -> None:
@@ -2220,8 +2237,8 @@ class SnapshotsPage(SettingsPage):
         if disk is None:
             return
         dialog = Adw.AlertDialog(heading=_("Delete snapshot {!r}?").format(name))
-        dialog.add_response("cancel", "Cancel")
-        dialog.add_response("delete", "Delete")
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("delete", _("Delete"))
         dialog.set_response_appearance("delete", Adw.ResponseAppearance.DESTRUCTIVE)
         dialog.set_default_response("cancel")
 
@@ -2253,9 +2270,9 @@ class LogsPage(SettingsPage):
 
     def build(self) -> None:
         log_path = self.store.vm_dir(self.vm.id) / "logs" / "qemu.log"
-        group = self.group("QEMU log")
+        group = self.group(_("QEMU log"))
         row = Adw.ActionRow(title=_("qemu.log"), subtitle=str(log_path))
-        view = self.button("View", "document-open-symbolic")
+        view = self.button(_("View"), "document-open-symbolic")
         view.connect("clicked", lambda *_: self._show_log(log_path))
         copy = self.button(None, "edit-copy-symbolic")
         copy.set_tooltip_text(_("Copy the log to the clipboard"))
@@ -2270,14 +2287,14 @@ class LogsPage(SettingsPage):
         row.add_suffix(folder)
         group.add(row)
 
-        info = self.group("Runtime")
+        info = self.group(_("Runtime"))
         info.add(
-            self.action("Monitor socket", str(self.store.runtime_dir(self.vm.id) / "qmp.sock"))
+            self.action(_("Monitor socket"), str(self.store.runtime_dir(self.vm.id) / "qmp.sock"))
         )
         info.add(
-            self.action("Serial socket", str(self.store.runtime_dir(self.vm.id) / "serial.sock"))
+            self.action(_("Serial socket"), str(self.store.runtime_dir(self.vm.id) / "serial.sock"))
         )
-        info.add(self.action("VM directory", str(self.store.vm_dir(self.vm.id))))
+        info.add(self.action(_("VM directory"), str(self.store.vm_dir(self.vm.id))))
 
     def _read_log(self, path: Path) -> str:
         try:
@@ -2327,7 +2344,7 @@ class LogsPage(SettingsPage):
     def _copy_log(self, path: Path) -> None:
         clipboard = self.dialog.window.get_clipboard()
         clipboard.set(self._read_log(path))
-        self.toast("Log copied to the clipboard")
+        self.toast(_("Log copied to the clipboard"))
 
 
 def _children(widget: Gtk.Widget):

@@ -62,12 +62,12 @@ def test_bridge_coalesces_stats(tmp_path) -> None:
 
 
 def test_console_modules_importable() -> None:
-    from runciter.ui.console_view import GRAB_HINT, SEND_KEY_COMBOS, ConsoleView
+    from runciter.ui.console_view import ConsoleView, grab_hint, send_key_combos
     from runciter.ui.console_window import ConsoleWindow, open_console
     from runciter.ui.main_window import MainWindow
 
-    assert "ctrl-alt-del" in SEND_KEY_COMBOS
-    assert "Ctrl+Alt+G" in GRAB_HINT
+    assert "ctrl-alt-del" in send_key_combos()
+    assert "Ctrl+Alt+G" in grab_hint()
     assert ConsoleView is not None
     assert ConsoleWindow is not None
     assert open_console is not None
@@ -88,9 +88,9 @@ def test_console_view_lifecycle_and_events(tmp_path) -> None:
     except Exception:
         pytest.skip("GTK4 / libadwaita not available")
 
-    from runciter.ui.console_view import SEND_KEY_COMBOS, ConsoleView
+    from runciter.ui.console_view import ConsoleView, send_key_combos
 
-    assert "ctrl-alt-del" in SEND_KEY_COMBOS
+    assert "ctrl-alt-del" in send_key_combos()
 
     store = _make_store(tmp_path)
     bridge = EngineBridge(store)

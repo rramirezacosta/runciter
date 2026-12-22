@@ -19,7 +19,10 @@ if TYPE_CHECKING:
     from runciter.app import RunciterApp
 
 _THEMES = ("system", "light", "dark")
-_THEME_LABELS = ["Follow system", "Light", "Dark"]
+
+
+def _theme_labels() -> list[str]:
+    return [_("Follow system"), _("Light"), _("Dark")]
 
 
 def _format_free(path: Path) -> str:
@@ -44,7 +47,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
         appearance = Adw.PreferencesGroup(title=_("Appearance"))
         current_theme = str(app.settings.get("theme", "system"))
         theme_row = Adw.ComboRow(title=_("Color scheme"))
-        theme_row.set_model(Gtk.StringList.new(_THEME_LABELS))
+        theme_row.set_model(Gtk.StringList.new(_theme_labels()))
         theme_row.set_selected(_THEMES.index(current_theme) if current_theme in _THEMES else 0)
         theme_row.connect("notify::selected", self._on_theme_changed)
         appearance.add(theme_row)
@@ -59,7 +62,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
         self._reset_btn.set_valign(Gtk.Align.CENTER)
         self._reset_btn.add_css_class("flat")
         self._reset_btn.connect("clicked", lambda *_: self._set_disks_dir(None))
-        choose_btn = Gtk.Button(label="Choose…")
+        choose_btn = Gtk.Button(label=_("Choose…"))
         choose_btn.set_valign(Gtk.Align.CENTER)
         choose_btn.connect("clicked", lambda *_: self._choose_dir())
         self._dir_row.add_suffix(self._reset_btn)
@@ -87,7 +90,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
         else:
             default_dir = self.app.store.paths.vms_dir
             free = _format_free(default_dir)
-            base = "Default (inside each VM folder)"
+            base = _("Default (inside each VM folder)")
             subtitle = f"{base} · {free}" if free else base
             self._dir_row.set_subtitle(subtitle)
             self._reset_btn.set_visible(False)

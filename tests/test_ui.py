@@ -544,7 +544,7 @@ def test_console_hint_overlay_does_not_intercept_pointer(
 ) -> None:
     from gi.repository import Gtk
 
-    from runciter.ui.console_view import GRAB_HINT, ConsoleView
+    from runciter.ui.console_view import ConsoleView, grab_hint
 
     def action(app):
         vm = make_vm(app)
@@ -566,7 +566,7 @@ def test_console_hint_overlay_does_not_intercept_pointer(
         picked_hidden = view.hint_overlay.pick(width / 2, height / 2, Gtk.PickFlags.DEFAULT)
         assert picked_hidden is view.console_box
 
-        view.show_hint(GRAB_HINT)
+        view.show_hint(grab_hint())
         for _ in range(20):
             ctx.iteration(False)
 

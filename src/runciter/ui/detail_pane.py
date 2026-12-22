@@ -36,15 +36,19 @@ from runciter.ui.widgets.vm_menu import build_vm_menu  # noqa: E402
 if TYPE_CHECKING:
     from runciter.ui.main_window import MainWindow
 
-_STATE_TITLE = {
-    VmState.RUNNING: "Running",
-    VmState.PAUSED: "Paused",
-    VmState.STARTING: "Starting",
-    VmState.STOPPING: "Stopping",
-    VmState.HIBERNATED: "Hibernated",
-    VmState.ERROR: "Error",
-    VmState.STOPPED: "Stopped",
-}
+
+def _state_title(state: VmState) -> str:
+    """The translated state name (resolved at call time, not import time)."""
+    return {
+        VmState.RUNNING: _("Running"),
+        VmState.PAUSED: _("Paused"),
+        VmState.STARTING: _("Starting"),
+        VmState.STOPPING: _("Stopping"),
+        VmState.HIBERNATED: _("Hibernated"),
+        VmState.ERROR: _("Error"),
+        VmState.STOPPED: _("Stopped"),
+    }[state]
+
 
 _PILL_STATE = {
     VmState.RUNNING: "running",
@@ -160,10 +164,10 @@ class VmDetail(Gtk.Box):
         stats_grid.set_column_spacing(14)
         stats_grid.set_row_spacing(14)
         self.cpu_card = StatCard("CPU", palette["accent"])
-        self.mem_card = StatCard("Memory", palette["info"])
-        self.disk_card = StatCard("Storage", palette["accent"], spark=False, meter=True)
-        self.net_card = StatCard("Network", palette["teal"])
-        self._copy_ssh_btn = icon_button("edit-copy-symbolic", tooltip="Copy SSH command")
+        self.mem_card = StatCard(_("Memory"), palette["info"])
+        self.disk_card = StatCard(_("Storage"), palette["accent"], spark=False, meter=True)
+        self.net_card = StatCard(_("Network"), palette["teal"])
+        self._copy_ssh_btn = icon_button("edit-copy-symbolic", tooltip=_("Copy SSH command"))
         self._copy_ssh_btn.set_visible(False)
         self._copy_ssh_btn.connect("clicked", lambda *_: self._copy_ssh_command())
         self.net_card.set_header_action(self._copy_ssh_btn)
@@ -376,7 +380,7 @@ class VmDetail(Gtk.Box):
         if self.vm is None:
             return
         self._clear(self._hero_badges)
-        state_text = _STATE_TITLE[self.state]
+        state_text = _state_title(self.state)
         if self.state == VmState.RUNNING and self.vm.id in self._started_at:
             elapsed = time.monotonic() - self._started_at[self.vm.id]
             state_text = f"{state_text} · {_format_uptime(elapsed)}"
@@ -389,15 +393,15 @@ class VmDetail(Gtk.Box):
             (self.vm.system.arch, text_pill(self.vm.system.arch, "pill-neutral")),
         ]
         if self.vm.system.secure_boot:
-            badges.append(("Secure Boot", text_pill(_("Secure Boot"), "pill-neutral")))
+            badges.append((_("Secure Boot"), text_pill(_("Secure Boot"), "pill-neutral")))
         if self.vm.system.tpm:
-            badges.append(("vTPM", text_pill(_("vTPM"), "pill-experimental")))
+            badges.append((_("vTPM"), text_pill(_("vTPM"), "pill-experimental")))
         if self.vm.os_hint.startswith("windows"):
-            badges.append(("Experimental", text_pill(_("Experimental"), "pill-experimental")))
+            badges.append((_("Experimental"), text_pill(_("Experimental"), "pill-experimental")))
         if self._agent_online:
             agent = text_pill(_("Agent"), "pill-neutral")
             agent.set_tooltip_text(_("QEMU guest agent is connected"))
-            badges.append(("Guest agent", agent))
+            badges.append((_("Guest agent"), agent))
 
         # Keep the hero to one line: at most 5 pills plus an overflow pill whose
         # tooltip lists the rest.
@@ -442,70 +446,72 @@ class VmDetail(Gtk.Box):
         if state == VmState.RUNNING:
             self._actions.append(
                 self._action(
-                    "Open Console", "utilities-terminal-symbolic", "primary-button", "console"
+                    _("Open Console"), "utilities-terminal-symbolic", "primary-button", "console"
                 )
             )
             self._actions.append(
-                self._action("Pause", "media-playback-pause-symbolic", "action-button", "pause")
+                self._action(_("Pause"), "media-playback-pause-symbolic", "action-button", "pause")
             )
             self._actions.append(
                 self._action(
-                    "Hibernate",
+                    _("Hibernate"),
                     "drive-harddisk-symbolic",
                     "action-button",
                     "hibernate",
-                    tooltip="Save the VM's memory to disk and stop it",
+                    tooltip=_("Save the VM's memory to disk and stop it"),
                 )
             )
             self._actions.append(
                 self._action(
-                    "Stop",
+                    _("Stop"),
                     "media-playback-stop-symbolic",
                     "action-button",
                     "stop",
-                    tooltip="Shut down the guest (graceful)",
+                    tooltip=_("Shut down the guest (graceful)"),
                 )
             )
             self._actions.append(self._overflow_menu())
         elif state == VmState.PAUSED:
             self._actions.append(
-                self._action("Resume", "media-playback-start-symbolic", "primary-button", "resume")
-            )
-            self._actions.append(
                 self._action(
-                    "Open Console", "utilities-terminal-symbolic", "action-button", "console"
+                    _("Resume"), "media-playback-start-symbolic", "primary-button", "resume"
                 )
             )
             self._actions.append(
                 self._action(
-                    "Hibernate",
+                    _("Open Console"), "utilities-terminal-symbolic", "action-button", "console"
+                )
+            )
+            self._actions.append(
+                self._action(
+                    _("Hibernate"),
                     "drive-harddisk-symbolic",
                     "action-button",
                     "hibernate",
-                    tooltip="Save the VM's memory to disk and stop it",
+                    tooltip=_("Save the VM's memory to disk and stop it"),
                 )
             )
             self._actions.append(
-                self._action("Stop", "media-playback-stop-symbolic", "action-button", "stop")
+                self._action(_("Stop"), "media-playback-stop-symbolic", "action-button", "stop")
             )
             self._actions.append(self._overflow_menu())
         elif state == VmState.HIBERNATED:
             self._actions.append(
                 self._action(
-                    "Resume from Disk",
+                    _("Resume from Disk"),
                     "media-playback-start-symbolic",
                     "primary-button",
                     "restore-hibernate",
-                    tooltip="Load the saved memory state and continue",
+                    tooltip=_("Load the saved memory state and continue"),
                 )
             )
             self._actions.append(
                 self._action(
-                    "Discard Saved State",
+                    _("Discard Saved State"),
                     "user-trash-symbolic",
                     "action-button",
                     "discard-hibernate",
-                    tooltip="Delete the saved state; the VM boots normally afterwards",
+                    tooltip=_("Delete the saved state; the VM boots normally afterwards"),
                 )
             )
             self._actions.append(self._overflow_menu())
@@ -516,25 +522,27 @@ class VmDetail(Gtk.Box):
             inner = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=7)
             spinner = Gtk.Spinner(spinning=True)
             inner.append(spinner)
-            inner.append(Gtk.Label(label="Starting…" if state == VmState.STARTING else "Stopping…"))
+            inner.append(
+                Gtk.Label(label=_("Starting…") if state == VmState.STARTING else _("Stopping…"))
+            )
             btn.set_child(inner)
             btn.set_sensitive(False)
             self._actions.append(btn)
             self._actions.append(
                 self._action(
-                    "Force Stop",
+                    _("Force Stop"),
                     "process-stop-symbolic",
                     "action-button",
                     "force-stop",
-                    tooltip="Terminate QEMU immediately",
+                    tooltip=_("Terminate QEMU immediately"),
                 )
             )
         else:
             self._actions.append(
-                self._action("Run", "media-playback-start-symbolic", "primary-button", "start")
+                self._action(_("Run"), "media-playback-start-symbolic", "primary-button", "start")
             )
             self._actions.append(
-                self._action("Show in Files", "folder-symbolic", "action-button", "show-files")
+                self._action(_("Show in Files"), "folder-symbolic", "action-button", "show-files")
             )
             self._actions.append(self._overflow_menu())
 
@@ -710,7 +718,8 @@ class VmDetail(Gtk.Box):
         if nic.mode == "none":
             return "None"
         if nic.mode == "bridge":
-            return f"Bridge · {nic.bridge}" if nic.bridge else "Bridge"
+            bridge = _("Bridge")
+            return f"{bridge} · {nic.bridge}" if nic.bridge else bridge
         forward = ""
         runtime_fwds = self._runtime_hostfwds()
         if runtime_fwds:
@@ -809,7 +818,7 @@ class VmDetail(Gtk.Box):
                 _("Open CPU and memory settings"),
             ),
             (
-                self.vm.disks[0].path.split("/")[-1] if self.vm.disks else "no disk",
+                self.vm.disks[0].path.split("/")[-1] if self.vm.disks else _("no disk"),
                 "boot",
                 "drives",
                 _("Open drive settings"),
@@ -957,10 +966,10 @@ class VmDetail(Gtk.Box):
         spacer = Gtk.Box()
         spacer.set_hexpand(True)
         head.append(spacer)
-        copy_button = icon_button("edit-copy-symbolic", tooltip="Copy recent output")
+        copy_button = icon_button("edit-copy-symbolic", tooltip=_("Copy recent output"))
         copy_button.connect("clicked", lambda *_: self._copy_logs())
         head.append(copy_button)
-        open_button = icon_button("folder-open-symbolic", tooltip="Open log folder")
+        open_button = icon_button("folder-open-symbolic", tooltip=_("Open log folder"))
         open_button.connect("clicked", lambda *_: self.window.show_in_files())
         head.append(open_button)
         self._log_card.append(head)
@@ -1084,7 +1093,7 @@ class VmDetail(Gtk.Box):
             text.set_hexpand(True)
             text.set_valign(Gtk.Align.CENTER)
             text.append(label(snap.tag, "snapshot-name"))
-            text.append(label(snap.date or "snapshot", "row-meta"))
+            text.append(label(snap.date or _("snapshot"), "row-meta"))
             row.append(text)
 
             restore_btn = icon_button(
@@ -1118,8 +1127,8 @@ class VmDetail(Gtk.Box):
                 )
             ),
         )
-        dialog.add_response("cancel", "Cancel")
-        dialog.add_response("restore", "Restore")
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("restore", _("Restore"))
         dialog.set_response_appearance("restore", Adw.ResponseAppearance.SUGGESTED)
         dialog.set_default_response("cancel")
 
@@ -1146,8 +1155,8 @@ class VmDetail(Gtk.Box):
             heading=_("Delete snapshot “{}”?").format(tag),
             body=_("This snapshot will be permanently removed from the disk image."),
         )
-        dialog.add_response("cancel", "Cancel")
-        dialog.add_response("delete", "Delete")
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("delete", _("Delete"))
         dialog.set_response_appearance("delete", Adw.ResponseAppearance.DESTRUCTIVE)
         dialog.set_default_response("cancel")
 

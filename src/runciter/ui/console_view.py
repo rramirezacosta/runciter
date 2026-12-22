@@ -57,18 +57,22 @@ except (ValueError, ImportError) as _exc:  # pragma: no cover - depends on host
     Mks = None  # type: ignore[assignment]
     _MKS_ERROR = str(_exc)
 
-GRAB_HINT = "Press Ctrl+Alt+G to release input"
+
+def grab_hint() -> str:
+    return _("Press Ctrl+Alt+G to release input")
+
 
 # QEMU QNum (AT Set 1) keycodes for the Send Key menu.
-SEND_KEY_COMBOS: dict[str, tuple[str, tuple[int, ...]]] = {
-    "ctrl-alt-del": ("Ctrl+Alt+Delete", (29, 56, 211)),
-    "ctrl-alt-bs": ("Ctrl+Alt+Backspace", (29, 56, 14)),
-    "ctrl-alt-f1": ("Ctrl+Alt+F1", (29, 56, 59)),
-    "ctrl-alt-f2": ("Ctrl+Alt+F2", (29, 56, 60)),
-    "ctrl-alt-f3": ("Ctrl+Alt+F3", (29, 56, 61)),
-    "f11": ("F11", (87,)),
-    "print-screen": ("Print Screen", (183,)),
-}
+def send_key_combos() -> dict[str, tuple[str, tuple[int, ...]]]:
+    return {
+        "ctrl-alt-del": (_("Ctrl+Alt+Delete"), (29, 56, 211)),
+        "ctrl-alt-bs": (_("Ctrl+Alt+Backspace"), (29, 56, 14)),
+        "ctrl-alt-f1": (_("Ctrl+Alt+F1"), (29, 56, 59)),
+        "ctrl-alt-f2": (_("Ctrl+Alt+F2"), (29, 56, 60)),
+        "ctrl-alt-f3": (_("Ctrl+Alt+F3"), (29, 56, 61)),
+        "f11": (_("F11"), (87,)),
+        "print-screen": (_("Print Screen"), (183,)),
+    }
 
 
 def _first_line(exc: BaseException) -> str:
@@ -99,10 +103,10 @@ def build_send_key_button(
     btn.set_icon_name("input-keyboard-symbolic")
     btn.add_css_class("icon-button")
     btn.set_tooltip_text(_("Send key combination"))
-    btn.update_property([Gtk.AccessibleProperty.LABEL], ["Send key combination"])
+    btn.update_property([Gtk.AccessibleProperty.LABEL], [_("Send key combination")])
     menu = Gio.Menu()
     group = Gio.SimpleActionGroup()
-    for combo_id, (combo_label, codes) in SEND_KEY_COMBOS.items():
+    for combo_id, (combo_label, codes) in send_key_combos().items():
         menu.append(combo_label, f"{action_prefix}.{combo_id}")
         act = Gio.SimpleAction.new(combo_id, None)
         act.connect("activate", lambda _a, _p, c=codes: on_combo(c))
@@ -121,7 +125,7 @@ class ConsoleView(Gtk.Box):
         app: RunciterApp,
         vm: VmConfig,
         *,
-        close_label: str = "Back to Overview",
+        close_label: str | None = None,
         on_close: Callable[[], None] | None = None,
         on_state_changed: Callable[[str, bool], None] | None = None,
         on_clipboard_availability: Callable[[bool], None] | None = None,
@@ -135,7 +139,7 @@ class ConsoleView(Gtk.Box):
         self.vm = vm
         self.store = app.store
         self.bridge = app.bridge
-        self._close_label = close_label
+        self._close_label = close_label or _("Back to Overview")
         self._on_close = on_close
         self._on_state_changed = on_state_changed
         self._on_clipboard_availability = on_clipboard_availability
@@ -228,14 +232,14 @@ class ConsoleView(Gtk.Box):
         self.bridge.subscribe(self._on_engine_event)
         if Mks is None:
             self._show_error(
-                "Console support is not available",
+                _("Console support is not available"),
                 _("libmks could not be loaded ({}). Install libmks or use the Flatpak.").format(
                     _MKS_ERROR
                 ),
             )
         else:
             self.connect_display()
-            self.show_hint(GRAB_HINT)
+            self.show_hint(grab_hint())
         self._sync_initial_pause_state()
 
     # -- public properties & controls -------------------------------------
@@ -328,8 +332,8 @@ class ConsoleView(Gtk.Box):
         bus_address = state.get("bus_address")
         if not bus_address:
             self._show_error(
-                "The VM is not running",
-                "Start the VM and the console will connect automatically.",
+                _("The VM is not running"),
+                _("Start the VM and the console will connect automatically."),
                 restart=True,
             )
             return
@@ -350,7 +354,7 @@ class ConsoleView(Gtk.Box):
         try:
             connection = Gio.DBusConnection.new_for_address_finish(result)
         except GLib.Error as exc:
-            self._show_error("Could not reach the VM display", exc.message, restart=True)
+            self._show_error(_("Could not reach the VM display"), exc.message, restart=True)
             return
         transport = Mks.DBusTransport.new(connection, "org.qemu")
         # Keep the transport alive until the async session setup completes.
@@ -363,12 +367,14 @@ class ConsoleView(Gtk.Box):
         try:
             session = Mks.Session.new_finish(result)
         except GLib.Error as exc:
-            self._show_error("Could not connect to the VM display", exc.message, restart=True)
+            self._show_error(_("Could not connect to the VM display"), exc.message, restart=True)
             return
         screen = session.dup_primary_screen()
         if screen is None:
             self._show_error(
-                "The VM exposed no screen", "QEMU's display has no primary screen.", restart=True
+                _("The VM exposed no screen"),
+                _("QEMU's display has no primary screen."),
+                restart=True,
             )
             return
         self._clear_display()
@@ -428,7 +434,7 @@ class ConsoleView(Gtk.Box):
         if restart:
             box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
             box.set_halign(Gtk.Align.CENTER)
-            start = Gtk.Button(label="Start Again")
+            start = Gtk.Button(label=_("Start Again"))
             start.add_css_class("primary-button")
             start.connect("clicked", lambda *_: self._restart())
             box.append(start)
@@ -445,12 +451,12 @@ class ConsoleView(Gtk.Box):
         manager = self.bridge.manager
         if manager is None:
             return
-        self._show_error("Starting the VM…", "The console reconnects when the VM is up.")
+        self._show_error(_("Starting the VM…"), _("The console reconnects when the VM is up."))
         self.bridge.submit(
             manager.start(self.vm.id),
             on_done=lambda _result: self.reconnect(),
             on_error=lambda exc: self._show_error(
-                "Could not start the VM", _first_line(exc), restart=True
+                _("Could not start the VM"), _first_line(exc), restart=True
             ),
         )
 
@@ -578,7 +584,7 @@ class ConsoleView(Gtk.Box):
         shot_icon.set_pixel_size(15)
         shot_btn.set_child(shot_icon)
         shot_btn.set_tooltip_text(_("Save guest screenshot"))
-        shot_btn.update_property([Gtk.AccessibleProperty.LABEL], ["Save guest screenshot"])
+        shot_btn.update_property([Gtk.AccessibleProperty.LABEL], [_("Save guest screenshot")])
         shot_btn.connect("clicked", lambda *_: self.take_screenshot())
         self._fs_screenshot_btn = shot_btn
         hud.append(shot_btn)
@@ -590,7 +596,7 @@ class ConsoleView(Gtk.Box):
             min_icon.set_pixel_size(15)
             min_btn.set_child(min_icon)
             min_btn.set_tooltip_text(_("Minimize to host desktop"))
-            min_btn.update_property([Gtk.AccessibleProperty.LABEL], ["Minimize to host desktop"])
+            min_btn.update_property([Gtk.AccessibleProperty.LABEL], [_("Minimize to host desktop")])
             min_btn.connect("clicked", lambda *_: self._on_minimize and self._on_minimize())
             self._fs_minimize_btn = min_btn
             hud.append(min_btn)
@@ -970,34 +976,34 @@ class ConsoleView(Gtk.Box):
         self._apply_pause_chrome()
         if event.state == VmState.PAUSED:
             self.capture_thumbnail()
-            self._vm_state_label = "Paused"
+            self._vm_state_label = _("Paused")
             self._notify_state()
         elif event.state == VmState.RUNNING:
-            self._vm_state_label = "Running"
+            self._vm_state_label = _("Running")
             self._notify_state()
         elif event.state == VmState.STOPPED:
             self.capture_thumbnail()
-            self._vm_state_label = "Stopped"
+            self._vm_state_label = _("Stopped")
             self._notify_state()
             self._show_error(
-                "The VM has stopped",
-                "You can start it again or return to the overview.",
+                _("The VM has stopped"),
+                _("You can start it again or return to the overview."),
                 restart=True,
             )
         elif event.state == VmState.HIBERNATED:
             self.capture_thumbnail()
-            self._vm_state_label = "Hibernated"
+            self._vm_state_label = _("Hibernated")
             self._notify_state()
             self._show_error(
-                "The VM was hibernated",
-                "Resume it from the overview to continue.",
+                _("The VM was hibernated"),
+                _("Resume it from the overview to continue."),
                 restart=False,
             )
         elif event.state == VmState.ERROR:
-            self._vm_state_label = "Error"
+            self._vm_state_label = _("Error")
             self._notify_state()
             self._show_error(
-                "The VM reported an error",
-                event.detail or "Unknown error",
+                _("The VM reported an error"),
+                event.detail or _("Unknown error"),
                 restart=True,
             )

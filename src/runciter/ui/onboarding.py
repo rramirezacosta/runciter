@@ -112,7 +112,7 @@ class OnboardingDialog(Adw.Dialog):
         while (child := box.get_first_child()) is not None:
             box.remove(child)
         if summary is None:
-            box.append(_check_row("Host check", "Could not inspect this machine", False))
+            box.append(_check_row(_("Host check"), _("Could not inspect this machine"), False))
             return
 
         kvm = bool(summary["kvm"])
@@ -123,44 +123,46 @@ class OnboardingDialog(Adw.Dialog):
         firmware = summary["firmware"]
         box.append(
             _check_row(
-                "KVM acceleration",
-                "/dev/kvm is available"
+                _("KVM acceleration"),
+                _("/dev/kvm is available")
                 if kvm
-                else "Not available: VMs will run in slow TCG mode. Enable virtualization "
-                "in your firmware settings.",
+                else _(
+                    "Not available: VMs will run in slow TCG mode. Enable virtualization "
+                    "in your firmware settings."
+                ),
                 kvm,
             )
         )
         box.append(
             _check_row(
                 "QEMU",
-                str(qemu) if qemu else "qemu-system-x86_64 not found (install QEMU)",
+                str(qemu) if qemu else _("qemu-system-x86_64 not found (install QEMU)"),
                 qemu is not None,
             )
         )
         embedded_ok = dbus_display and libmks
         if embedded_ok:
-            console_detail = "Embedded console (libmks + D-Bus) is supported"
+            console_detail = _("Embedded console (libmks + D-Bus) is supported")
         elif not dbus_display:
-            console_detail = "qemu-ui-dbus not installed; VMs will open in QEMU's native window"
+            console_detail = _("qemu-ui-dbus not installed; VMs will open in QEMU's native window")
         else:
-            console_detail = "libmks >= 1.0 not installed; VMs will open in QEMU's native window"
-        box.append(_check_row("Embedded console", console_detail, embedded_ok))
+            console_detail = _("libmks >= 1.0 not installed; VMs will open in QEMU's native window")
+        box.append(_check_row(_("Embedded console"), console_detail, embedded_ok))
         box.append(
             _check_row(
-                "OpenGL / DRM render node",
-                "Console can use GL scanout"
+                _("OpenGL / DRM render node"),
+                _("Console can use GL scanout")
                 if gl
-                else "No render node: the console uses CPU scanout (check your GPU driver)",
+                else _("No render node: the console uses CPU scanout (check your GPU driver)"),
                 gl,
             )
         )
         box.append(
             _check_row(
-                "UEFI firmware",
+                _("UEFI firmware"),
                 str(firmware.code)
                 if firmware
-                else "edk2 not found (install edk2-ovmf for UEFI VMs)",
+                else _("edk2 not found (install edk2-ovmf for UEFI VMs)"),
                 firmware is not None,
             )
         )

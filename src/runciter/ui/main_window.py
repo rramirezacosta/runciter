@@ -240,13 +240,13 @@ class MainWindow(Adw.ApplicationWindow):
         header = Adw.HeaderBar()
         header.add_css_class("content-header")
 
-        sidebar_toggle = icon_button("sidebar-show-symbolic", tooltip="Toggle sidebar")
+        sidebar_toggle = icon_button("sidebar-show-symbolic", tooltip=_("Toggle sidebar"))
         sidebar_toggle.connect(
             "clicked", lambda *_: self.split.set_show_sidebar(not self.split.get_show_sidebar())
         )
         header.pack_start(sidebar_toggle)
 
-        self._back_button = icon_button("go-previous-symbolic", tooltip="Back to overview")
+        self._back_button = icon_button("go-previous-symbolic", tooltip=_("Back to overview"))
         self._back_button.set_visible(False)
         self._back_button.connect("clicked", lambda *_: self.show_overview())
         header.pack_start(self._back_button)
@@ -405,8 +405,8 @@ class MainWindow(Adw.ApplicationWindow):
                 )
             ),
         )
-        dialog.add_response("cancel", "Cancel")
-        dialog.add_response("force", "Force Stop")
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("force", _("Force Stop"))
         dialog.set_response_appearance("force", Adw.ResponseAppearance.DESTRUCTIVE)
         dialog.set_default_response("cancel")
 
@@ -474,8 +474,8 @@ class MainWindow(Adw.ApplicationWindow):
                 "The saved state contains guest memory, so protect it like a disk image."
             ),
         )
-        dialog.add_response("cancel", "Cancel")
-        dialog.add_response("hibernate", "Hibernate")
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("hibernate", _("Hibernate"))
         dialog.set_response_appearance("hibernate", Adw.ResponseAppearance.SUGGESTED)
         dialog.set_default_response("cancel")
 
@@ -511,8 +511,8 @@ class MainWindow(Adw.ApplicationWindow):
             heading=_("Discard the saved state of “{}”?").format(vm.name),
             body=_("The VM will boot normally afterwards. This cannot be undone."),
         )
-        dialog.add_response("cancel", "Cancel")
-        dialog.add_response("discard", "Discard")
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("discard", _("Discard"))
         dialog.set_response_appearance("discard", Adw.ResponseAppearance.DESTRUCTIVE)
         dialog.set_default_response("cancel")
 
@@ -793,11 +793,11 @@ class MainWindow(Adw.ApplicationWindow):
         display_mode = runtime_state.get("display")
         if display_mode in ("gtk", "sdl"):
             if self._dbus_display is False:
-                reason = "embedded console needs qemu-ui-dbus"
+                reason = _("embedded console needs qemu-ui-dbus")
             elif not host.libmks_available():
-                reason = "embedded console needs libmks >= 1.0 (or use the Flatpak)"
+                reason = _("embedded console needs libmks >= 1.0 (or use the Flatpak)")
             else:
-                reason = "VM was started with native display"
+                reason = _("VM was started with native display")
             self._toast(
                 _("Using QEMU's native {} window ({})").format(display_mode.upper(), reason)
             )
@@ -814,7 +814,7 @@ class MainWindow(Adw.ApplicationWindow):
             view = ConsoleView(
                 self.app,
                 vm,
-                close_label="Back to Overview",
+                close_label=_("Back to Overview"),
                 on_close=self.show_overview,
                 on_state_changed=lambda label_text, paused, vid=vm_id: self._on_console_view_state(
                     vid, label_text, paused
@@ -869,9 +869,9 @@ class MainWindow(Adw.ApplicationWindow):
             self._toast(_("Stop the VM before deleting it"))
             return
         external = self.store.external_disk_paths(vm)
-        body = "The VM configuration, internal disks and snapshots will be permanently deleted."
+        body = _("The VM configuration, internal disks and snapshots will be permanently deleted.")
         if self.store.vm_dir(vm.id).joinpath("hibernate").is_dir():
-            body += " Its saved hibernation state will also be deleted."
+            body += " " + _("Its saved hibernation state will also be deleted.")
         if external:
             paths_text = "\n".join(f"• {p}" for p, _managed in external)
             body += "\n\n" + _("External disk images:\n{}").format(paths_text)
@@ -887,8 +887,8 @@ class MainWindow(Adw.ApplicationWindow):
             )
             delete_ext_check.set_active(all(managed for _p, managed in external))
             dialog.set_extra_child(delete_ext_check)
-        dialog.add_response("cancel", "Cancel")
-        dialog.add_response("delete", "Delete")
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("delete", _("Delete"))
         dialog.set_response_appearance("delete", Adw.ResponseAppearance.DESTRUCTIVE)
         dialog.set_default_response("cancel")
 
@@ -996,8 +996,8 @@ class MainWindow(Adw.ApplicationWindow):
         entry.set_placeholder_text(_("e.g. Before upgrade"))
         entry.set_activates_default(True)
         dialog.set_extra_child(entry)
-        dialog.add_response("cancel", "Cancel")
-        dialog.add_response("create", "Create")
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("create", _("Create"))
         dialog.set_response_appearance("create", Adw.ResponseAppearance.SUGGESTED)
         dialog.set_default_response("create")
 
@@ -1069,8 +1069,8 @@ class MainWindow(Adw.ApplicationWindow):
             self._apply_state(event.vm_id, event.state, event.detail)
             if event.state == VmState.ERROR:
                 row = self.rows.get(event.vm_id)
-                name = row.vm.name if row is not None else "VM"
-                self._toast(f"{name}: {_first_line(event.detail) or 'error'}")
+                name = row.vm.name if row is not None else _("VM")
+                self._toast(f"{name}: {_first_line(event.detail) or _('error')}")
         elif isinstance(event, StatsTick):
             self._last_stats[event.vm_id] = event
             if event.vm_id == self.selected_id and self._mode == "detail" and self.is_visible():
@@ -1338,8 +1338,8 @@ class MainWindow(Adw.ApplicationWindow):
                 len(running),
             ).format(len(running)),
         )
-        dialog.add_response("cancel", "Cancel")
-        dialog.add_response("quit", "Quit")
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("quit", _("Quit"))
         dialog.set_response_appearance("quit", Adw.ResponseAppearance.DESTRUCTIVE)
         dialog.set_default_response("cancel")
 

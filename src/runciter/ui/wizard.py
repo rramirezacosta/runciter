@@ -26,18 +26,15 @@ log = logging.getLogger(__name__)
 if TYPE_CHECKING:
     from runciter.ui.main_window import MainWindow
 
-_PRESET_TRAITS = {
-    "linux": "UEFI · VirtIO · 3D GL",
-    "freebsd": "UEFI · VirtIO · 2D display",
-    "windows11": "UEFI · Secure Boot · vTPM · NVMe",
-    "generic": "UEFI · Standard hardware",
-}
 
-_STEP_NAMES = (
-    "System",
-    "Hardware",
-    "Summary",
-)
+def _preset_traits(preset_id: str, fallback: str) -> str:
+    traits = {
+        "linux": _("UEFI · VirtIO · 3D GL"),
+        "freebsd": _("UEFI · VirtIO · 2D display"),
+        "windows11": _("UEFI · Secure Boot · vTPM · NVMe"),
+        "generic": _("UEFI · Standard hardware"),
+    }
+    return traits.get(preset_id, fallback)
 
 
 class _PresetCard(Gtk.ToggleButton):
@@ -93,7 +90,7 @@ class _PresetCard(Gtk.ToggleButton):
 
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
         text_box.append(label(preset.label, "preset-title"))
-        traits = _PRESET_TRAITS.get(preset.id, preset.description)
+        traits = _preset_traits(preset.id, preset.description)
         desc = label(traits, "preset-desc")
         desc.set_wrap(True)
         text_box.append(desc)
@@ -160,7 +157,8 @@ class NewVmWizard(Adw.Dialog):
         stepper.set_halign(Gtk.Align.CENTER)
         stepper.set_margin_top(6)
         stepper.set_margin_bottom(8)
-        for index, step_name in enumerate(_STEP_NAMES):
+        step_names = (_("System"), _("Hardware"), _("Summary"))
+        for index, step_name in enumerate(step_names):
             pill = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
             pill.add_css_class("step-pill")
             num = Gtk.Label(label=str(index + 1))
@@ -171,7 +169,7 @@ class NewVmWizard(Adw.Dialog):
             pill.append(label(_(step_name), "step-pill-label"))
             self._step_pills.append(pill)
             stepper.append(pill)
-            if index < len(_STEP_NAMES) - 1:
+            if index < len(step_names) - 1:
                 sep = Gtk.Box()
                 sep.add_css_class("step-connector")
                 sep.set_valign(Gtk.Align.CENTER)
@@ -206,7 +204,7 @@ class NewVmWizard(Adw.Dialog):
             self.use_existing_disk.set_active(True)
             if existing_disk is not None:
                 self.existing_disk = existing_disk
-                if self.name_row.get_text() in ("", "New VM"):
+                if self.name_row.get_text() in ("", _("New VM")):
                     self.name_row.set_text(existing_disk.stem[:60])
             self._sync_disk_rows()
             self._sync_badge_preview()
@@ -236,7 +234,7 @@ class NewVmWizard(Adw.Dialog):
         self.iso_volume = storage.iso_volume_label(Path(path))
         self.iso_row.set_title(Path(path).name)
         self._sync_iso_row()
-        if self.name_row.get_text() in ("", "New VM"):
+        if self.name_row.get_text() in ("", _("New VM")):
             self.name_row.set_text(
                 self.iso_volume.title() if self.iso_volume else Path(path).stem[:60]
             )
@@ -542,7 +540,7 @@ class NewVmWizard(Adw.Dialog):
         self.run_after.set_margin_top(4)
         page.append(self.run_after)
 
-        self.argv_expander = Gtk.Expander(label="QEMU command preview")
+        self.argv_expander = Gtk.Expander(label=_("QEMU command preview"))
         self.argv_expander.set_margin_top(8)
         self.argv_label = Gtk.Label(xalign=0.0)
         self.argv_label.set_selectable(True)
@@ -689,7 +687,7 @@ class NewVmWizard(Adw.Dialog):
             return
         while (child := self._badge_preview_slot.get_first_child()) is not None:
             self._badge_preview_slot.remove(child)
-        name = self.name_row.get_text().strip() or "New VM"
+        name = self.name_row.get_text().strip() or _("New VM")
         self._badge_preview_slot.append(guest_tile(name, self._effective_os_hint(), 36))
 
     def _sync_iso_row(self) -> None:
@@ -700,7 +698,7 @@ class NewVmWizard(Adw.Dialog):
         else:
             self.iso_row.set_sensitive(True)
             self.iso_row.set_subtitle(
-                self.iso_path or "Choose or drop an ISO/IMG file here, or install later."
+                self.iso_path or _("Choose or drop an ISO/IMG file here, or install later.")
             )
         self._sync_unattend_row()
 
@@ -713,7 +711,9 @@ class NewVmWizard(Adw.Dialog):
         if not existing:
             target = self.disk_dir or self.window.store.paths.vms_dir
             free = storage.free_space_bytes(target)
-            label_path = str(self.disk_dir) if self.disk_dir is not None else "Default (VM folder)"
+            label_path = (
+                str(self.disk_dir) if self.disk_dir is not None else _("Default (VM folder)")
+            )
             if free is not None:
                 free_gb = free / 1024**3
                 warn = _(" · low free space") if self.disk_row.get_value() > free_gb else ""
@@ -757,7 +757,7 @@ class NewVmWizard(Adw.Dialog):
         dialog = Gtk.FileDialog(title=_("Choose an existing disk image"))
         filters = Gio.ListStore.new(Gtk.FileFilter)
         disk_filter = Gtk.FileFilter()
-        disk_filter.set_name("Disk images (*.qcow2, *.raw, *.img, *.vmdk, *.vdi, *.vhd, *.ova)")
+        disk_filter.set_name(_("Disk images (*.qcow2, *.raw, *.img, *.vmdk, *.vdi, *.vhd, *.ova)"))
         for pattern in (
             "*.qcow2",
             "*.raw",
@@ -805,7 +805,7 @@ class NewVmWizard(Adw.Dialog):
         dialog = Gtk.FileDialog(title=_("Choose an installer ISO"))
         filters = Gio.ListStore.new(Gtk.FileFilter)
         iso_filter = Gtk.FileFilter()
-        iso_filter.set_name("Disk images")
+        iso_filter.set_name(_("Disk images"))
         iso_filter.add_pattern("*.iso")
         iso_filter.add_pattern("*.img")
         filters.append(iso_filter)
@@ -889,7 +889,7 @@ class NewVmWizard(Adw.Dialog):
 
     def _fill_summary(self) -> None:
         preset = presets.get_preset(self.preset_id)
-        self.summary_name.set_subtitle(self.name_row.get_text() or "New VM")
+        self.summary_name.set_subtitle(self.name_row.get_text() or _("New VM"))
         self.summary_preset.set_subtitle(preset.label)
         self.summary_cpu.set_subtitle(
             _("{} vCPU · {} MB RAM").format(
@@ -905,7 +905,7 @@ class NewVmWizard(Adw.Dialog):
             else:
                 self.summary_disk.set_subtitle(_("No disk image selected"))
         else:
-            loc = str(self.disk_dir) if self.disk_dir is not None else "Default VM folder"
+            loc = str(self.disk_dir) if self.disk_dir is not None else _("Default VM folder")
             lock = " · LUKS" if self.encrypt_disk.get_active() else ""
             self.summary_disk.set_subtitle(
                 _("{} GB qcow2{} · {}").format(int(self.disk_row.get_value()), lock, loc)
@@ -967,7 +967,7 @@ class NewVmWizard(Adw.Dialog):
         from runciter.core import qemu_args
         from runciter.core.store import Paths
 
-        name = self.name_row.get_text().strip() or "New VM"
+        name = self.name_row.get_text().strip() or _("New VM")
         iso = None if self.install_later.get_active() else self.iso_path
         arch = self._selected_arch()
         vm = presets.build_vm(
@@ -1122,7 +1122,7 @@ class NewVmWizard(Adw.Dialog):
             self.window._toast(_("Choose an existing disk image first"))
             return
 
-        name = self.name_row.get_text().strip() or "New VM"
+        name = self.name_row.get_text().strip() or _("New VM")
         iso = None if self.install_later.get_active() else self.iso_path
         arch = self._selected_arch()
         try:

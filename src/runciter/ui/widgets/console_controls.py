@@ -47,7 +47,7 @@ class ConsoleControls(Gtk.Box):
         self.clipboard_btn.add_css_class("icon-button")
         self.clipboard_btn.set_tooltip_text(_("Share clipboard with guest"))
         self.clipboard_btn.update_property(
-            [Gtk.AccessibleProperty.LABEL], ["Share clipboard with guest"]
+            [Gtk.AccessibleProperty.LABEL], [_("Share clipboard with guest")]
         )
         self.clipboard_btn.connect("toggled", self._on_clipboard_toggled)
         self.append(self.clipboard_btn)
@@ -57,7 +57,7 @@ class ConsoleControls(Gtk.Box):
         self.fit_btn.add_css_class("icon-button")
         self.fit_btn.set_tooltip_text(_("Resize guest resolution to window"))
         self.fit_btn.update_property(
-            [Gtk.AccessibleProperty.LABEL], ["Resize guest resolution to window"]
+            [Gtk.AccessibleProperty.LABEL], [_("Resize guest resolution to window")]
         )
         self.fit_btn.connect("toggled", self._on_fit_toggled)
         self.append(self.fit_btn)
@@ -71,38 +71,38 @@ class ConsoleControls(Gtk.Box):
         self.append(media_btn)
 
         self.screenshot_btn = icon_button(
-            "camera-photo-symbolic", tooltip="Take screenshot & refresh preview"
+            "camera-photo-symbolic", tooltip=_("Take screenshot & refresh preview")
         )
         self.screenshot_btn.connect(
             "clicked", lambda *_: self._with_view(lambda v: v.take_screenshot())
         )
         self.append(self.screenshot_btn)
 
-        self.pause_btn = icon_button("media-playback-pause-symbolic", tooltip="Pause guest")
+        self.pause_btn = icon_button("media-playback-pause-symbolic", tooltip=_("Pause guest"))
         self.pause_btn.connect("clicked", lambda *_: self._with_view(lambda v: v.toggle_pause()))
         self.append(self.pause_btn)
 
-        reset_btn = icon_button("view-refresh-symbolic", tooltip="Reset guest")
+        reset_btn = icon_button("view-refresh-symbolic", tooltip=_("Reset guest"))
         reset_btn.connect("clicked", lambda *_: self._with_view(lambda v: v.engine_action("reset")))
         self.append(reset_btn)
 
         if on_fullscreen is not None:
             self.fullscreen_btn = icon_button(
-                "view-fullscreen-symbolic", tooltip="Toggle fullscreen (F11 or Ctrl+Alt+F)"
+                "view-fullscreen-symbolic", tooltip=_("Toggle fullscreen (F11 or Ctrl+Alt+F)")
             )
             self.fullscreen_btn.connect("clicked", lambda *_: on_fullscreen())
             self.append(self.fullscreen_btn)
 
         if on_popout is not None:
             self.popout_btn = icon_button(
-                "window-new-symbolic", tooltip="Pop out console to separate window"
+                "window-new-symbolic", tooltip=_("Pop out console to separate window")
             )
             self.popout_btn.connect("clicked", lambda *_: on_popout())
             self.append(self.popout_btn)
 
         if on_attach is not None:
             self.attach_btn = icon_button(
-                "window-restore-symbolic", tooltip="Attach console back to main window"
+                "window-restore-symbolic", tooltip=_("Attach console back to main window")
             )
             self.attach_btn.connect("clicked", lambda *_: on_attach())
             self.append(self.attach_btn)
@@ -110,7 +110,7 @@ class ConsoleControls(Gtk.Box):
         stop_btn = icon_button(
             "media-playback-stop-symbolic",
             "destructive-icon",
-            tooltip="Shut down guest (graceful)",
+            tooltip=_("Shut down guest (graceful)"),
         )
         stop_btn.connect("clicked", lambda *_: self._with_view(lambda v: v.engine_action("stop")))
         self.append(stop_btn)
@@ -154,7 +154,7 @@ class ConsoleControls(Gtk.Box):
                 16,
             )
         )
-        self.pause_btn.set_tooltip_text("Resume guest" if paused else "Pause guest")
+        self.pause_btn.set_tooltip_text(_("Resume guest") if paused else _("Pause guest"))
 
     def set_fullscreen(self, entering: bool) -> None:
         if hasattr(self, "fullscreen_btn"):
@@ -216,7 +216,7 @@ class ConsoleControls(Gtk.Box):
         btn.set_icon_name("media-optical-symbolic")
         btn.add_css_class("icon-button")
         btn.set_tooltip_text(_("Guest media & VirtIO drivers"))
-        btn.update_property([Gtk.AccessibleProperty.LABEL], ["Guest media & VirtIO drivers"])
+        btn.update_property([Gtk.AccessibleProperty.LABEL], [_("Guest media & VirtIO drivers")])
         menu = Gio.Menu()
         menu.append(_("Insert VirtIO Drivers CD"), "console-media.insert-virtio")
         menu.append(_("Eject VirtIO Drivers CD"), "console-media.eject-virtio")
