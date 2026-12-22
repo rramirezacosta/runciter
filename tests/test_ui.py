@@ -2,8 +2,6 @@
 
 import itertools
 import shutil
-import subprocess
-import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -16,17 +14,6 @@ pytestmark = pytest.mark.skipif(
 )
 
 _ids = itertools.count(1)
-
-
-@pytest.fixture(scope="module")
-def broadway_display():
-    process = subprocess.Popen(
-        ["gtk4-broadwayd", ":5"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-    )
-    time.sleep(0.5)
-    yield ":5"
-    process.terminate()
-    process.wait(timeout=5)
 
 
 def interact(
@@ -58,6 +45,7 @@ def interact(
     app.run([])
     if "error" in results:
         raise results["error"]
+    assert "value" in results, "application did not execute the test action"
     return results.get("value")
 
 
