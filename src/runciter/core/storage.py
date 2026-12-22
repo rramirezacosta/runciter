@@ -58,6 +58,40 @@ async def create_disk(path: Path, size_gb: int, *, fmt: str = "qcow2") -> None:
     await _run("create", "-f", fmt, *extra, str(path), f"{size_gb}G")
 
 
+def disk_key_path(vm_dir: Path, disk_id: str) -> Path:
+    """Where a disk's LUKS key lives (inside the VM folder, mode 0600)."""
+    return vm_dir / "keys" / f"{disk_id}.key"
+
+
+def ensure_disk_key(path: Path) -> Path:
+    """Create a random LUKS key at `path` (0600) if it does not exist."""
+    if path.is_file():
+        return path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    os.chmod(path.parent, 0o700)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        handle.write(os.urandom(32).hex())
+    return path
+
+
+async def create_encrypted_disk(path: Path, size_gb: int, key_path: Path) -> None:
+    """Create a LUKS-encrypted qcow2 disk unlocked by the key at `key_path`."""
+    ensure_disk_key(key_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    await _run(
+        "create",
+        "--object",
+        f"secret,id=sec0,file={key_path},format=raw",
+        "-f",
+        "qcow2",
+        "-o",
+        "extended_l2=on,encrypt.format=luks,encrypt.key-secret=sec0",
+        str(path),
+        f"{size_gb}G",
+    )
+
+
 async def disk_info(path: Path) -> dict[str, object]:
     output = await _run("info", "-U", "--output=json", str(path))
     info: dict[str, object] = json.loads(output)

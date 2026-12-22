@@ -13,7 +13,16 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from runciter.core import host, network, qemu_args, secureboot, unattend, virtio, virtiofs
+from runciter.core import (
+    host,
+    network,
+    qemu_args,
+    secureboot,
+    storage,
+    unattend,
+    virtio,
+    virtiofs,
+)
 from runciter.core.display import PrivateBus
 from runciter.core.events import (
     ErrorEvent,
@@ -333,6 +342,11 @@ class VmInstance:
         for path in disk_paths:
             if not path.exists():
                 raise VmError(f"disk image missing: {path}")
+        for disk in vm.disks:
+            if disk.encrypted:
+                key_path = storage.disk_key_path(vm_dir, disk.id)
+                if not key_path.is_file():
+                    raise VmError(f"encryption key missing for disk {disk.id}: {key_path}")
         if any(nic.mode == "bridge" for nic in vm.nics) and host.find_qemu_bridge_helper() is None:
             raise VmError(
                 "bridge networking needs QEMU's qemu-bridge-helper "

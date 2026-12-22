@@ -168,6 +168,16 @@ def test_disk_cache_roundtrip_and_validation() -> None:
     assert any("cache" in problem for problem in info.value.problems)
 
 
+def test_encrypted_disk_roundtrip() -> None:
+    vm = make_vm()
+    assert "encrypted" not in vm.disks[0].to_dict()
+
+    vm.disks[0].encrypted = True
+    vm.validate()
+    clone = VmConfig.from_dict(vm.to_dict())
+    assert clone.disks[0].encrypted is True
+
+
 def test_bridge_nic_roundtrip_and_validation() -> None:
     vm = make_vm()
     nic = vm.nics[0]

@@ -141,11 +141,20 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
         drive_id = f"d{index}"
         path = paths.disk_paths[index] if index < len(paths.disk_paths) else disk.path
         cache = disk.cache or options.disk_cache
+        encrypt = ""
+        if disk.encrypted:
+            secret_id = f"luks-{drive_id}"
+            key_path = paths.vm_dir / "keys" / f"{disk.id}.key"
+            argv += [
+                "-object",
+                f"secret,id={secret_id},file={key_path},format=raw",
+            ]
+            encrypt = f",encrypt.format=luks,encrypt.key-secret={secret_id}"
         argv += [
             "-drive",
             f"if=none,id={drive_id},format={disk.format},"
             f"cache={cache},aio={options.disk_aio},"
-            f"discard=unmap,file={path}",
+            f"discard=unmap,file={path}{encrypt}",
         ]
         boot = f",bootindex={disk.boot_index}" if disk.boot_index > 0 else ""
         if disk.bus == "virtio":

@@ -788,6 +788,9 @@ class DrivesPage(SettingsPage):
     def _export_disk(self, index: int) -> None:
         if index >= len(self.vm.disks):
             return
+        if self.vm.disks[index].encrypted:
+            self.toast(_("Encrypted disks cannot be exported yet"))
+            return
         source = self.store.resolve_path(self.vm, self.vm.disks[index].path)
         dialog = Gtk.FileDialog(title=_("Export disk image"))
         dialog.set_initial_name(f"{source.stem}-export.qcow2")
@@ -943,6 +946,8 @@ class DrivesPage(SettingsPage):
             elif virtual is not None:
                 loc = f" · {path.parent}" if external else ""
                 tag = " · attached" if not disk.managed else ""
+                if disk.encrypted:
+                    tag += " · encrypted"
                 subtitle = (
                     f"{storage.format_bytes(virtual)} virtual · "
                     f"{storage.format_bytes(actual)} on disk{tag}{loc}"
@@ -978,6 +983,11 @@ class DrivesPage(SettingsPage):
         spin.set_title(_("Size (GB)"))
         spin.set_value(16)
         box.append(spin)
+        encrypt = Adw.SwitchRow(
+            title=_("Encrypt disk (LUKS)"),
+            subtitle=_("The key is stored in the VM folder with 0600 permissions"),
+        )
+        box.append(encrypt)
 
         loc_row = Adw.ActionRow(title=_("Location"))
 
@@ -1015,12 +1025,18 @@ class DrivesPage(SettingsPage):
 
         def on_response(_dialog: Adw.AlertDialog, response: str) -> None:
             if response == "create":
-                self.create_disk(int(spin.get_value()), base_dir=chosen_dir[0])
+                self.create_disk(
+                    int(spin.get_value()),
+                    base_dir=chosen_dir[0],
+                    encrypted=encrypt.get_active(),
+                )
 
         dialog.connect("response", on_response)
         dialog.present(self.dialog)
 
-    def create_disk(self, size_gb: int, *, base_dir: Path | None = None) -> None:
+    def create_disk(
+        self, size_gb: int, *, base_dir: Path | None = None, encrypted: bool = False
+    ) -> None:
         index = self._next_disk_slot()
         filename = f"disk{index}.qcow2"
         path = (
@@ -1031,7 +1047,14 @@ class DrivesPage(SettingsPage):
         stored = self.store.relative_path(self.vm, path)
         bus = self.vm.disks[0].bus if self.vm.disks else "virtio"
         self.vm.disks.append(
-            DiskConfig(id=f"d{index}", path=stored, bus=bus, boot_index=0, managed=True)
+            DiskConfig(
+                id=f"d{index}",
+                path=stored,
+                bus=bus,
+                boot_index=0,
+                managed=True,
+                encrypted=encrypted,
+            )
         )
         self.dialog.save()
 
@@ -1045,7 +1068,12 @@ class DrivesPage(SettingsPage):
             self.dialog.save()
             self._rebuild_disks()
 
-        self.bridge.submit(storage.create_disk(path, size_gb), on_done=done, on_error=failed)
+        if encrypted:
+            key_path = storage.disk_key_path(self.store.vm_dir(self.vm.id), f"d{index}")
+            coro = storage.create_encrypted_disk(path, size_gb, key_path)
+        else:
+            coro = storage.create_disk(path, size_gb)
+        self.bridge.submit(coro, on_done=done, on_error=failed)
 
     def _attach_disk(self) -> None:
         dialog = Gtk.FileDialog(title=_("Attach an existing disk image"))
@@ -1216,6 +1244,9 @@ class DrivesPage(SettingsPage):
         disk = self.vm.disks[index]
         disk_id = disk.id
         if disk_id in self._compacting_disks or disk_id in self._moving_disks:
+            return
+        if disk.encrypted:
+            self.toast(_("Encrypted disks cannot be compacted yet"))
             return
         path = self.store.resolve_path(self.vm, disk.path)
         if not path.is_file():

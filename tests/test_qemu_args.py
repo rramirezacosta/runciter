@@ -338,6 +338,18 @@ def test_per_disk_cache_mode(tmp_path: Path) -> None:
     assert "cache=none,aio=threads" in text
 
 
+def test_encrypted_disk_secret(tmp_path: Path) -> None:
+    vm = make_vm()
+    text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions()))
+    assert "encrypt.format=luks" not in text
+
+    vm.disks[0].encrypted = True
+    key_path = tmp_path / "keys" / "d0.key"
+    text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions()))
+    assert f"-object secret,id=luks-d0,file={key_path},format=raw" in text
+    assert "encrypt.format=luks,encrypt.key-secret=luks-d0" in text
+
+
 def test_usb_passthrough_args(tmp_path: Path) -> None:
     from runciter.core.models import UsbDeviceConfig
 

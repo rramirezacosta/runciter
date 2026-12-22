@@ -394,13 +394,13 @@ class NewVmWizard(Adw.Dialog):
 
         self.cpus_row = Adw.SpinRow.new_with_range(1, max(host_cpus, 16), 1)
         self.cpus_row.set_title(_("vCPUs"))
-        self.cpus_row.set_subtitle(f"Host has {host_cpus} logical CPUs")
+        self.cpus_row.set_subtitle(_("Host has {} logical CPUs").format(host_cpus))
         self.cpus_row.set_value(min(2, host_cpus))
         group.add(self.cpus_row)
 
         self.memory_row = Adw.SpinRow.new_with_range(512, max_ram_mb, 512)
         self.memory_row.set_title(_("Memory (MB)"))
-        self.memory_row.set_subtitle(f"Host has {host_ram_gb:g} GB RAM")
+        self.memory_row.set_subtitle(_("Host has {:g} GB RAM").format(host_ram_gb))
         self.memory_row.set_value(min(4096, max_ram_mb))
         group.add(self.memory_row)
 
@@ -409,7 +409,7 @@ class NewVmWizard(Adw.Dialog):
         for gb in (2, 4, 8, 16):
             mb = gb * 1024
             if mb <= max_ram_mb:
-                chip = Gtk.Button(label=f"{gb} GB")
+                chip = Gtk.Button(label=_("{} GB").format(gb))
                 chip.add_css_class("ram-chip")
                 chip.connect("clicked", lambda _b, val=mb: self.memory_row.set_value(val))
                 chips_box.append(chip)
@@ -446,6 +446,12 @@ class NewVmWizard(Adw.Dialog):
         self.disk_location_row.add_suffix(self._disk_reset_btn)
         self.disk_location_row.add_suffix(disk_dir_btn)
         storage_group.add(self.disk_location_row)
+
+        self.encrypt_disk = Adw.SwitchRow(
+            title=_("Encrypt disk (LUKS)"),
+            subtitle=_("The key is stored in the VM folder with 0600 permissions"),
+        )
+        storage_group.add(self.encrypt_disk)
 
         self.existing_disk_row = Adw.ActionRow(
             title=_("No disk image selected"),
@@ -640,6 +646,7 @@ class NewVmWizard(Adw.Dialog):
         existing = self.use_existing_disk.get_active()
         self.disk_row.set_visible(not existing)
         self.disk_location_row.set_visible(not existing)
+        self.encrypt_disk.set_visible(not existing)
         self.existing_disk_row.set_visible(existing)
         if not existing:
             target = self.disk_dir or self.window.store.paths.vms_dir
@@ -647,9 +654,9 @@ class NewVmWizard(Adw.Dialog):
             label_path = str(self.disk_dir) if self.disk_dir is not None else "Default (VM folder)"
             if free is not None:
                 free_gb = free / 1024**3
-                warn = " · low free space" if self.disk_row.get_value() > free_gb else ""
+                warn = _(" · low free space") if self.disk_row.get_value() > free_gb else ""
                 self.disk_location_row.set_subtitle(
-                    f"{label_path} · {storage.format_bytes(free)} free{warn}"
+                    _("{} · {} free{}").format(label_path, storage.format_bytes(free), warn)
                 )
             else:
                 self.disk_location_row.set_subtitle(label_path)
@@ -660,7 +667,7 @@ class NewVmWizard(Adw.Dialog):
                 kind = self.existing_disk.suffix.lstrip(".").upper() or "Image"
                 self.existing_disk_row.set_title(self.existing_disk.name)
                 self.existing_disk_row.set_subtitle(
-                    f"{kind} · will be imported as qcow2 · {parent}"
+                    _("{} · will be imported as qcow2 · {}").format(kind, parent)
                 )
             else:
                 fmt = storage.detect_disk_format(self.existing_disk)
@@ -806,7 +813,7 @@ class NewVmWizard(Adw.Dialog):
         self.back_button.set_visible(self._page > 0)
         self.back_button.set_sensitive(self._page > 0)
         self.next_button.set_label(_("Create") if self._page == len(self.pages) - 1 else _("Next"))
-        self._header_title.set_subtitle(f"Step {self._page + 1} of {len(self.pages)}")
+        self._header_title.set_subtitle(_("Step {} of {}").format(self._page + 1, len(self.pages)))
         for idx, pill in enumerate(self._step_pills):
             if idx == self._page:
                 pill.add_css_class("step-pill-active")
@@ -823,17 +830,24 @@ class NewVmWizard(Adw.Dialog):
         self.summary_name.set_subtitle(self.name_row.get_text() or "New VM")
         self.summary_preset.set_subtitle(preset.label)
         self.summary_cpu.set_subtitle(
-            f"{int(self.cpus_row.get_value())} vCPU · {int(self.memory_row.get_value())} MB RAM"
+            _("{} vCPU · {} MB RAM").format(
+                int(self.cpus_row.get_value()), int(self.memory_row.get_value())
+            )
         )
         if self.use_existing_disk.get_active():
             if self.existing_disk is not None:
                 fmt = storage.detect_disk_format(self.existing_disk)
-                self.summary_disk.set_subtitle(f"Existing ({fmt}) · {self.existing_disk}")
+                self.summary_disk.set_subtitle(
+                    _("Existing ({}) · {}").format(fmt, self.existing_disk)
+                )
             else:
                 self.summary_disk.set_subtitle(_("No disk image selected"))
         else:
             loc = str(self.disk_dir) if self.disk_dir is not None else "Default VM folder"
-            self.summary_disk.set_subtitle(f"{int(self.disk_row.get_value())} GB qcow2 · {loc}")
+            lock = " · LUKS" if self.encrypt_disk.get_active() else ""
+            self.summary_disk.set_subtitle(
+                _("{} GB qcow2{} · {}").format(int(self.disk_row.get_value()), lock, loc)
+            )
         if self.install_later.get_active():
             iso_text = _("Install later (no ISO)")
         else:
@@ -916,6 +930,8 @@ class NewVmWizard(Adw.Dialog):
                 vm.disks[0].format = "qcow2"
             else:
                 vm.disks[0].format = storage.detect_disk_format(self.existing_disk)
+        else:
+            vm.disks[0].encrypted = self.encrypt_disk.get_active()
         media_paths: list[Path] = [Path(self.iso_path)] if iso and self.iso_path else []
         if self._wants_virtio_drivers():
             virtio_path = virtio.find_virtio_iso(paths) or virtio.cached_iso_path(paths)
@@ -1056,7 +1072,7 @@ class NewVmWizard(Adw.Dialog):
             )
         except Exception as exc:  # noqa: BLE001 - surfaced in a toast
             log.exception("Wizard: could not build VM %r", name)
-            self.window._toast(f"Could not create the VM: {exc}")
+            self.window._toast(_("Could not create the VM: {}").format(exc))
             return
 
         vm.os_hint = self._effective_os_hint()
@@ -1076,6 +1092,7 @@ class NewVmWizard(Adw.Dialog):
             rule.host_port = network.pick_free_port(rule.proto, rule.host_port, reserved=used_ports)
         disk = self._target_disk_path(vm.id)
         convert = use_existing and self._needs_import_conversion()
+        encrypt = not use_existing and self.encrypt_disk.get_active()
         import_source = self.existing_disk
         vm.disks[0].path = self.window.store.relative_path(vm, disk)
         if convert:
@@ -1084,6 +1101,8 @@ class NewVmWizard(Adw.Dialog):
         elif use_existing:
             vm.disks[0].format = storage.detect_disk_format(disk)
             vm.disks[0].managed = False
+        else:
+            vm.disks[0].encrypted = encrypt
 
         wants_virtio = self._wants_virtio_drivers()
         cached_virtio = virtio.find_virtio_iso(self.window.store.paths) if wants_virtio else None
@@ -1117,7 +1136,7 @@ class NewVmWizard(Adw.Dialog):
         def done(_result: object) -> None:
             self.window.reload_vms()
             self.window.select_vm(vm.id)
-            self.window._toast(f"Created {vm.name}")
+            self.window._toast(_("Created {}").format(vm.name))
             with contextlib.suppress(Exception):
                 self.close()
             manager = self.window.bridge.manager
@@ -1125,7 +1144,9 @@ class NewVmWizard(Adw.Dialog):
                 self.window.bridge.submit(
                     manager.start(vm.id),
                     on_done=lambda _result: self.window.open_console_for(vm.id),
-                    on_error=lambda exc: self.window._toast(f"Could not start {vm.name}: {exc}"),
+                    on_error=lambda exc: self.window._toast(
+                        _("Could not start {}: {}").format(vm.name, exc)
+                    ),
                 )
 
         def failed(exc: BaseException) -> None:
@@ -1135,14 +1156,14 @@ class NewVmWizard(Adw.Dialog):
             if convert:
                 with contextlib.suppress(Exception):
                     self.window.store.delete(vm.id, remove_files=True)
-            self.window._toast(f"Could not create the VM: {exc}")
+            self.window._toast(_("Could not create the VM: {}").format(exc))
 
         if use_existing and not convert and not needs_virtio_download and unattend_cfg is None:
             try:
                 self.window.store.create(vm)
             except Exception as exc:  # noqa: BLE001
                 log.exception("Wizard: could not save VM %r", vm.name)
-                self.window._toast(f"Could not save the VM: {exc}")
+                self.window._toast(_("Could not save the VM: {}").format(exc))
                 return
             done(None)
             return
@@ -1178,7 +1199,13 @@ class NewVmWizard(Adw.Dialog):
                     unattend_cfg,
                 )
             if not use_existing:
-                await storage.create_disk(disk, disk_gb)
+                if encrypt:
+                    key_path = storage.disk_key_path(
+                        self.window.store.vm_dir(vm.id), vm.disks[0].id
+                    )
+                    await storage.create_encrypted_disk(disk, disk_gb, key_path)
+                else:
+                    await storage.create_disk(disk, disk_gb)
             elif convert:
                 GLib.idle_add(busy_label.set_label, _("Importing disk image…"))
                 assert import_source is not None

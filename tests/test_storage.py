@@ -232,6 +232,21 @@ def test_format_compact_progress() -> None:
 
 
 @pytest.mark.skipif(shutil.which("qemu-img") is None, reason="qemu-img not installed")
+async def test_create_encrypted_disk(tmp_path: Path) -> None:
+    disk = tmp_path / "vms" / "vm1" / "disks" / "disk0.qcow2"
+    key = storage.disk_key_path(tmp_path / "vms" / "vm1", "d0")
+    await storage.create_encrypted_disk(disk, 1, key)
+
+    assert disk.is_file()
+    assert disk.read_bytes()[:4] == b"QFI\xfb"
+    assert key.is_file()
+    assert key.stat().st_mode & 0o777 == 0o600
+    first_key = key.read_text()
+    assert storage.ensure_disk_key(key) == key
+    assert key.read_text() == first_key  # never regenerated
+
+
+@pytest.mark.skipif(shutil.which("qemu-img") is None, reason="qemu-img not installed")
 async def test_export_and_import_disk(tmp_path: Path) -> None:
     source = tmp_path / "source.qcow2"
     await storage.create_disk(source, 1)

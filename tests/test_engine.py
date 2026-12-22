@@ -227,6 +227,31 @@ async def test_reattach_across_pid_namespace(store: Store) -> None:
 
 
 @pytest.mark.asyncio
+async def test_start_encrypted_disk(store: Store) -> None:
+    from runciter.core.instance import VmError
+
+    vm = make_vm(store)
+    disk = store.resolve_path(vm, vm.disks[0].path)
+    key = storage.disk_key_path(store.vm_dir(vm.id), vm.disks[0].id)
+    await storage.create_encrypted_disk(disk, 1, key)
+    vm.disks[0].encrypted = True
+    store.save(vm)
+
+    manager = VmManager(store)
+    instance = manager.instance(vm.id)
+    await instance.start(display="none", accel="tcg")
+    try:
+        assert instance.state == VmState.RUNNING
+    finally:
+        await instance.stop(force=True)
+
+    # A missing key is a clear error before QEMU is even spawned.
+    key.unlink()
+    with pytest.raises(VmError, match="encryption key missing"):
+        await instance.start(display="none", accel="tcg")
+
+
+@pytest.mark.asyncio
 async def test_start_missing_disk_fails(store: Store) -> None:
     from runciter.core.instance import VmError
 

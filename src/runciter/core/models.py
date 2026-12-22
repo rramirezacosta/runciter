@@ -233,6 +233,7 @@ class DiskConfig:
     boot_index: int = 0
     managed: bool = True
     cache: str = ""
+    encrypted: bool = False
 
     def validate(self, problems: list[str]) -> None:
         _require(bool(self.id), problems, "disk.id must not be empty")
@@ -258,6 +259,8 @@ class DiskConfig:
             data["managed"] = False
         if self.cache:
             data["cache"] = self.cache
+        if self.encrypted:
+            data["encrypted"] = True
         return data
 
     @classmethod
@@ -270,6 +273,7 @@ class DiskConfig:
             boot_index=int(data.get("boot_index", 0)),
             managed=bool(data.get("managed", True)),
             cache=str(data.get("cache", "")),
+            encrypted=bool(data.get("encrypted", False)),
         )
 
 
