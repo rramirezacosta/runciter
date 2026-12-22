@@ -66,6 +66,69 @@ def gl_available() -> bool:
     return any(os.access(node, os.R_OK | os.W_OK) for node in nodes)
 
 
+def process_render_node(pid: int, proc: Path = Path("/proc")) -> str | None:
+    """The DRM render node `pid` has open, if any (most-opened node wins)."""
+    try:
+        entries = list((proc / str(pid) / "fd").iterdir())
+    except OSError:
+        return None
+    counts: dict[str, int] = {}
+    for entry in entries:
+        try:
+            target = os.readlink(entry)
+        except OSError:
+            continue
+        name = Path(target).name
+        if target.startswith("/dev/dri/") and name.startswith("renderD"):
+            counts[name] = counts.get(name, 0) + 1
+    if not counts:
+        return None
+    best = max(sorted(counts), key=lambda name: counts[name])
+    return f"/dev/dri/{best}"
+
+
+def display_render_node(sysfs: Path = Path("/sys/class/drm")) -> str | None:
+    """Render node of the GPU driving a connected display connector."""
+    try:
+        entries = sorted(sysfs.iterdir())
+    except OSError:
+        return None
+    connected: set[str] = set()
+    for entry in entries:
+        match = re.match(r"card(\d+)-", entry.name)
+        if match is None:
+            continue
+        try:
+            status = (entry / "status").read_text(encoding="utf-8").strip()
+        except OSError:
+            continue
+        if status == "connected":
+            connected.add(f"card{match.group(1)}")
+    nodes = sorted(sysfs.glob("renderD*"))
+    for card in sorted(connected):
+        device = (sysfs / card / "device").resolve()
+        for node in nodes:
+            if (node / "device").resolve() == device:
+                return f"/dev/dri/{node.name}"
+    return None
+
+
+def gl_render_node() -> str | None:
+    """Render node QEMU should use for GL so its DMA-BUFs match GTK's GPU.
+
+    QEMU and GTK can end up on different GPUs (common on hybrid laptops with
+    an iGPU + dGPU). Importing a DMA-BUF across GPUs yields garbled console
+    frames because the buffer carries the exporting GPU's tiling modifiers.
+    GTK opens the render node of the GPU it renders with, so prefer that one,
+    falling back to the GPU driving a connected display when no GL context
+    exists yet (pure CLI use).
+    """
+    node = process_render_node(os.getpid())
+    if node is not None and Path(node).exists():
+        return node
+    return display_render_node()
+
+
 def _io_uring_disabled() -> int | None:
     """Value of `/proc/sys/kernel/io_uring_disabled`, or None when not readable."""
     try:

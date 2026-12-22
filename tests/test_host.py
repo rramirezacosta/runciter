@@ -59,6 +59,63 @@ def test_find_virtiofsd_override(tmp_path: Path, monkeypatch) -> None:
     assert host.find_virtiofsd() is None
 
 
+def test_process_render_node(tmp_path: Path) -> None:
+    fd_dir = tmp_path / "1234" / "fd"
+    fd_dir.mkdir(parents=True)
+    (fd_dir / "0").symlink_to("/dev/null")
+    assert host.process_render_node(1234, proc=tmp_path) is None
+
+    # Most-opened render node wins; non-render DRM nodes are ignored.
+    (fd_dir / "7").symlink_to("/dev/dri/renderD129")
+    (fd_dir / "8").symlink_to("/dev/dri/renderD129")
+    (fd_dir / "9").symlink_to("/dev/dri/renderD128")
+    (fd_dir / "10").symlink_to("/dev/dri/card0")
+    assert host.process_render_node(1234, proc=tmp_path) == "/dev/dri/renderD129"
+
+    # Unknown pid (or a system without /proc) is not an error.
+    assert host.process_render_node(9999, proc=tmp_path) is None
+
+
+def test_display_render_node(tmp_path: Path) -> None:
+    sysfs = tmp_path / "drm"
+    gpu0 = tmp_path / "gpu0"
+    gpu1 = tmp_path / "gpu1"
+    gpu0.mkdir()
+    gpu1.mkdir()
+    (sysfs / "card0").mkdir(parents=True)
+    (sysfs / "card0" / "device").symlink_to(gpu0)
+    (sysfs / "card1").mkdir()
+    (sysfs / "card1" / "device").symlink_to(gpu1)
+    (sysfs / "renderD128").mkdir()
+    (sysfs / "renderD128" / "device").symlink_to(gpu1)
+    (sysfs / "renderD129").mkdir()
+    (sysfs / "renderD129" / "device").symlink_to(gpu0)
+    (sysfs / "card0-DP-1").mkdir()
+    (sysfs / "card0-DP-1" / "status").write_text("disconnected\n")
+    (sysfs / "card1-DP-3").mkdir()
+    (sysfs / "card1-DP-3" / "status").write_text("connected\n")
+    # The connector belongs to card1, whose render node is renderD128.
+    assert host.display_render_node(sysfs) == "/dev/dri/renderD128"
+
+    (sysfs / "card1-DP-3" / "status").write_text("disconnected\n")
+    assert host.display_render_node(sysfs) is None
+    assert host.display_render_node(tmp_path / "missing") is None
+
+
+def test_gl_render_node_prefers_gtk_context(monkeypatch) -> None:
+    monkeypatch.setattr(host, "process_render_node", lambda _pid: "/dev/dri/renderD128")
+    monkeypatch.setattr(host, "display_render_node", lambda: "/dev/dri/renderD129")
+    assert host.gl_render_node() == "/dev/dri/renderD128"
+
+    # No GL context yet (CLI): fall back to the GPU driving the display.
+    monkeypatch.setattr(host, "process_render_node", lambda _pid: None)
+    assert host.gl_render_node() == "/dev/dri/renderD129"
+
+    # A render node that does not exist in this namespace is ignored.
+    monkeypatch.setattr(host, "process_render_node", lambda _pid: "/dev/dri/renderD404")
+    assert host.gl_render_node() == "/dev/dri/renderD129"
+
+
 def test_host_resources_are_positive() -> None:
     assert host.host_cpu_count() >= 1
     assert host.host_memory_mb() >= 512

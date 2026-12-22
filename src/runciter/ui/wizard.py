@@ -958,11 +958,13 @@ class NewVmWizard(Adw.Dialog):
         )
         qemu_bin = host.find_qemu_binary(arch)
         audio_backend = host.preferred_audio_backend(qemu_bin) if vm.audio.enabled else "none"
+        gl = qemu_args.effective_gl(vm, host.gl_available())
         options = qemu_args.LaunchOptions(
             qemu_binary=qemu_bin or f"qemu-system-{arch.replace('_', '-')}",
             accel=qemu_args.accel_for(guest_arch=arch),
             display="dbus",
-            gl=qemu_args.effective_gl(vm, host.gl_available()),
+            gl=gl,
+            gl_render_node=host.gl_render_node() if gl else None,
             audio_backend=audio_backend,
             audio_server=host.pulse_server_address() if audio_backend == "pa" else None,
             disk_aio=host.preferred_disk_aio(),

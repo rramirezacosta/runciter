@@ -49,6 +49,7 @@ class LaunchOptions:
     accel: str = "kvm"  # "kvm" | "tcg"
     display: str = "dbus"  # "dbus" | "gtk" | "sdl" | "none"
     gl: bool = False
+    gl_render_node: str | None = None  # GPU QEMU's GL context should use
     audio_backend: str = "none"  # "pipewire" | "pa" | "none"
     audio_server: str | None = None
     disk_aio: str = "threads"  # "threads" | "io_uring" | "native"
@@ -225,7 +226,12 @@ def build_argv(vm: VmConfig, paths: RuntimePaths, options: LaunchOptions) -> lis
         f"{device},xres={vm.display.width},yres={vm.display.height}{blob}",
     ]
     if options.display in ("dbus", "gtk", "sdl"):
-        argv += ["-display", f"{options.display},gl=on" if options.gl else options.display]
+        display_arg = f"{options.display},gl=on" if options.gl else options.display
+        if options.gl and options.gl_render_node and options.display == "dbus":
+            # Pin QEMU's virgl context to the GPU GTK scans the frames out on;
+            # a cross-GPU DMA-BUF import shows up as a garbled console.
+            display_arg += f",rendernode={options.gl_render_node}"
+        argv += ["-display", display_arg]
     else:
         argv += ["-display", "none"]
 

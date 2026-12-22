@@ -417,6 +417,7 @@ class VmInstance:
             accel=accel,
             display=display,
             gl=gl,
+            gl_render_node=host.gl_render_node() if gl else None,
             audio_backend=audio_backend,
             audio_server=audio_server,
             disk_aio=host.preferred_disk_aio(),

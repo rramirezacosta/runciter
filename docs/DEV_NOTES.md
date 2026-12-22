@@ -121,3 +121,17 @@ live in `phase0/FINDINGS.md`.
   explanation; virtiofs shares, USB passthrough and vTPM are blocked too.
 - The state file is guest RAM and can contain secrets: the directory is 0700,
   the file 0600, and the UI warns before saving.
+
+## GL console on multi-GPU hosts (2026-12-22)
+
+- Garbled GL console frames (vertical stripes, mangled glyphs) on a hybrid
+  AMD host were a cross-GPU DMA-BUF import: QEMU's virgl context picked the
+  iGPU (`renderD129`) while GTK/the compositor rendered on the dGPU
+  (`renderD128`), so the scanout carried the exporter's tiling modifiers into
+  a different GPU. Verified by capturing the Mks paintable offscreen: CPU
+  scanout was pixel-perfect, GL was corrupted, and `-display
+  dbus,gl=on,rendernode=/dev/dri/renderD128` made GL match the CPU path.
+- `host.gl_render_node()` reads the render node GTK has open from
+  `/proc/self/fd` (falling back to the GPU of a connected connector for CLI
+  use), and `qemu_args` appends it as `rendernode=` to the D-Bus display when
+  GL is on. `blob=on` was not the trigger (corruption reproduces without it).

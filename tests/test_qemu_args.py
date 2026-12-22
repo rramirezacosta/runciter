@@ -285,6 +285,30 @@ def test_audio_devices_and_backends(tmp_path: Path) -> None:
     assert "snd0" not in text
 
 
+def test_gl_rendernode_pins_dbus_gl_to_one_gpu(tmp_path: Path) -> None:
+    vm = make_vm()
+
+    def display_arg(options: LaunchOptions) -> str:
+        argv = build_argv(vm, make_paths(tmp_path), options)
+        return argv[argv.index("-display") + 1]
+
+    assert (
+        display_arg(LaunchOptions(display="dbus", gl=True, gl_render_node="/dev/dri/renderD128"))
+        == "dbus,gl=on,rendernode=/dev/dri/renderD128"
+    )
+    # Without GL, or without a known node, the display line is unchanged.
+    assert (
+        display_arg(LaunchOptions(display="dbus", gl=False, gl_render_node="/dev/dri/renderD128"))
+        == "dbus"
+    )
+    assert display_arg(LaunchOptions(display="dbus", gl=True)) == "dbus,gl=on"
+    # Only the D-Bus display takes a rendernode; gtk/sdl do not.
+    assert (
+        display_arg(LaunchOptions(display="gtk", gl=True, gl_render_node="/dev/dri/renderD128"))
+        == "gtk,gl=on"
+    )
+
+
 def test_disk_iothread_aio_and_gl_blob_perf_flags(tmp_path: Path) -> None:
     vm = make_vm(cpus=4)
     text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions(gl=True)))
