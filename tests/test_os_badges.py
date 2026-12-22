@@ -1,7 +1,12 @@
 from importlib import resources
 from pathlib import Path
 
-from runciter.core.os_detect import OS_BADGES, detect_os_hint, resolve_badge
+from runciter.core.os_detect import (
+    OS_BADGES,
+    detect_os_hint,
+    resolve_badge,
+    supports_live_resize,
+)
 
 
 def test_detect_os_hint_from_iso_and_volume() -> None:
@@ -26,6 +31,13 @@ def test_resolve_badge_prefers_explicit_hint_and_falls_back_to_name() -> None:
     assert resolve_badge("haiku", "Whatever").id == "haiku"
     assert resolve_badge("linux", "My Server").id == "linux"
     assert resolve_badge("generic", "Scratch").id == "generic"
+
+
+def test_live_resize_capability() -> None:
+    assert supports_live_resize("haiku") is False
+    assert supports_live_resize("generic", "HaikuOS") is False
+    assert supports_live_resize("fedora") is True
+    assert supports_live_resize("generic", "Mystery VM") is True
 
 
 def test_every_badge_has_svg_and_css_gradient() -> None:

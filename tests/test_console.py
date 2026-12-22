@@ -158,6 +158,26 @@ def test_console_view_lifecycle_and_events(tmp_path) -> None:
     assert len(state_updates) == 3
     assert not closed
 
+    # Haiku's display drivers ignore host-side resize requests, so the fit
+    # toggle is reported as unavailable and requests are dropped.
+    haiku_view = ConsoleView(
+        fake_app,  # type: ignore[arg-type]
+        VmConfig(id="vm-2", name="Haiku OS", os_hint="haiku"),
+    )
+    assert not haiku_view.auto_resize_available
+    haiku_view.set_auto_resize(True)
+    assert not haiku_view.auto_resize
+    haiku_view.disconnect()
+
+    linux_view = ConsoleView(
+        fake_app,  # type: ignore[arg-type]
+        VmConfig(id="vm-3", name="Work VM", os_hint="fedora"),
+    )
+    assert linux_view.auto_resize_available
+    linux_view.set_auto_resize(True)
+    assert linux_view.auto_resize
+    linux_view.disconnect()
+
 
 def test_popout_console_closes_on_vm_stop() -> None:
     from runciter.ui.main_window import MainWindow
@@ -302,3 +322,53 @@ def test_console_controls_attach_button() -> None:
     assert hasattr(detached, "attach_btn")
     detached.attach_btn.emit("clicked")
     assert attached
+
+
+def test_console_controls_fit_toggle_respects_guest_support() -> None:
+    try:
+        import gi
+
+        gi.require_version("Gtk", "4.0")
+        gi.require_version("Adw", "1")
+        from gi.repository import Adw, Gdk, Gtk
+
+        if not Gtk.init_check() or Gdk.Display.get_default() is None:
+            pytest.skip("GTK display not available in this environment")
+        Adw.init()
+    except Exception:
+        pytest.skip("GTK4 / libadwaita not available")
+
+    from runciter.ui.widgets.console_controls import ConsoleControls
+
+    class FakeView:
+        auto_resize = False
+        auto_resize_available = True
+        clipboard_enabled = True
+        clipboard_available = True
+        is_paused = False
+
+        def __init__(self) -> None:
+            self.hints: list[str] = []
+            self.resize_requests: list[bool] = []
+
+        def set_auto_resize(self, enabled: bool) -> None:
+            self.resize_requests.append(enabled)
+
+        def show_hint(self, text: str, *, duration_s: int = 3) -> None:
+            self.hints.append(text)
+
+    unsupported = FakeView()
+    unsupported.auto_resize_available = False
+    controls = ConsoleControls(lambda: unsupported)
+    controls.sync(unsupported)
+    controls.fit_btn.set_active(True)
+    # The toggle snaps back and no resize is sent to a guest that ignores it.
+    assert not controls.fit_btn.get_active()
+    assert unsupported.resize_requests == []
+    assert unsupported.hints
+
+    supported = FakeView()
+    controls = ConsoleControls(lambda: supported)
+    controls.sync(supported)
+    controls.fit_btn.set_active(True)
+    assert supported.resize_requests == [True]

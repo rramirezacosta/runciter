@@ -26,7 +26,7 @@ gi.require_version("Graphene", "1.0")
 
 from gi.repository import Adw, Gdk, Gio, GLib, Graphene, Gtk  # noqa: E402
 
-from runciter.core import qemu_args, storage, virtio  # noqa: E402
+from runciter.core import os_detect, qemu_args, storage, virtio  # noqa: E402
 from runciter.core.events import StateChanged, VmState  # noqa: E402
 from runciter.core.models import VmConfig  # noqa: E402
 from runciter.i18n import _  # noqa: E402
@@ -142,6 +142,9 @@ class ConsoleView(Gtk.Box):
         self.display_widget: Gtk.Widget | None = None
         self._clipboard_redirector = None
         self._auto_resize = False
+        # Some guests (Haiku) only read the host resolution at boot, so a live
+        # resize request is silently ignored. Don't pretend the toggle works.
+        self._auto_resize_available = os_detect.supports_live_resize(vm.os_hint, vm.name)
         self._clipboard_enabled = True
         self._clipboard_available = (
             hasattr(Mks, "ClipboardRedirector") if Mks is not None else False
@@ -230,6 +233,11 @@ class ConsoleView(Gtk.Box):
         return self._auto_resize
 
     @property
+    def auto_resize_available(self) -> bool:
+        """False when the guest OS can't follow host window resizes."""
+        return self._auto_resize_available
+
+    @property
     def clipboard_enabled(self) -> bool:
         return self._clipboard_enabled
 
@@ -246,6 +254,7 @@ class ConsoleView(Gtk.Box):
         return self._is_paused
 
     def set_auto_resize(self, enabled: bool) -> None:
+        enabled = enabled and self._auto_resize_available
         self._auto_resize = enabled
         if Mks is not None and isinstance(self.display_widget, Mks.Display):
             self.display_widget.set_auto_resize(enabled)

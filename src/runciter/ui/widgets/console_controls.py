@@ -121,12 +121,21 @@ class ConsoleControls(Gtk.Box):
         """Reflect a (possibly new) console view's state in the toggles."""
         self._syncing = True
         try:
-            self.fit_btn.set_active(view.auto_resize)
+            self.fit_btn.set_active(view.auto_resize and view.auto_resize_available)
+            self._sync_fit_tooltip(view.auto_resize_available)
             self.clipboard_btn.set_active(view.clipboard_enabled)
             self.clipboard_btn.set_sensitive(view.clipboard_available)
         finally:
             self._syncing = False
         self.set_paused(view.is_paused)
+
+    def _sync_fit_tooltip(self, available: bool) -> None:
+        if available:
+            text = _("Resize guest resolution to window")
+        else:
+            text = _("This guest can't follow window resizes")
+        self.fit_btn.set_tooltip_text(text)
+        self.fit_btn.update_property([Gtk.AccessibleProperty.LABEL], [text])
 
     def set_paused(self, paused: bool) -> None:
         self.pause_btn.set_child(
@@ -167,8 +176,26 @@ class ConsoleControls(Gtk.Box):
             self._with_view(lambda v: v.set_clipboard_enabled(btn.get_active()))
 
     def _on_fit_toggled(self, btn: Gtk.ToggleButton) -> None:
-        if not self._syncing:
-            self._with_view(lambda v: v.set_auto_resize(btn.get_active()))
+        if self._syncing:
+            return
+        view = self._get_view()
+        if view is None:
+            return
+        if btn.get_active() and not view.auto_resize_available:
+            # The guest ignores the resize request; explain instead of
+            # leaving the toggle on with no visible effect.
+            self._syncing = True
+            btn.set_active(False)
+            self._syncing = False
+            view.show_hint(
+                _(
+                    "This guest can't follow window resizes while running. "
+                    "Set the console resolution in the VM settings and restart it."
+                ),
+                duration_s=6,
+            )
+            return
+        view.set_auto_resize(btn.get_active())
 
     def _on_send_key(self, codes: tuple[int, ...]) -> None:
         self._with_view(lambda v: v.send_key_combo(codes))

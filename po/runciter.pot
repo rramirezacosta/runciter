@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: runciter\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 00:18-0700\n"
+"POT-Creation-Date: 2026-12-22 00:21-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -60,74 +60,74 @@ msgstr ""
 msgid "Send key combination"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:217
+#: src/runciter/ui/console_view.py:220
 #, python-brace-format
 msgid "libmks could not be loaded ({}). Install libmks or use the Flatpak."
 msgstr ""
 
-#: src/runciter/ui/console_view.py:515
+#: src/runciter/ui/console_view.py:524
 msgid "Exit Fullscreen"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:517
+#: src/runciter/ui/console_view.py:526
 msgid "Exit fullscreen (F11 or Ctrl+Alt+F)"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:530
+#: src/runciter/ui/console_view.py:539
 msgid "Minimize to host desktop"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:722
+#: src/runciter/ui/console_view.py:731
 msgid "No console frame available to capture"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:739
+#: src/runciter/ui/console_view.py:748
 #, python-brace-format
 msgid "Could not save screenshot: {}"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:754
+#: src/runciter/ui/console_view.py:763
 #, python-brace-format
 msgid "Screenshot saved to {} (also copied)"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:758
+#: src/runciter/ui/console_view.py:767
 #, python-brace-format
 msgid "Screenshot saved to {}"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:775
+#: src/runciter/ui/console_view.py:784
 msgid "Paused"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:846 src/runciter/ui/wizard.py:1183
+#: src/runciter/ui/console_view.py:855 src/runciter/ui/wizard.py:1183
 #, python-format
 msgid "Downloading VirtIO drivers… %d%%"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:848 src/runciter/ui/wizard.py:1185
+#: src/runciter/ui/console_view.py:857 src/runciter/ui/wizard.py:1185
 #, python-format
 msgid "Downloading VirtIO drivers… %s"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:852 src/runciter/ui/wizard.py:1175
+#: src/runciter/ui/console_view.py:861 src/runciter/ui/wizard.py:1175
 msgid "Downloading VirtIO drivers…"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:861
+#: src/runciter/ui/console_view.py:870
 msgid "VirtIO drivers CD inserted — run virtio-win-guest-tools.exe in Windows"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:865
+#: src/runciter/ui/console_view.py:874
 #, python-format
 msgid "Could not insert VirtIO drivers: %s"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:877
+#: src/runciter/ui/console_view.py:886
 msgid "VirtIO drivers CD ejected"
 msgstr ""
 
-#: src/runciter/ui/console_view.py:879
+#: src/runciter/ui/console_view.py:888
 #, python-format
 msgid "Could not eject VirtIO drivers CD: %s"
 msgstr ""
@@ -1345,18 +1345,29 @@ msgid "Share clipboard with guest"
 msgstr ""
 
 #: src/runciter/ui/widgets/console_controls.py:58
+#: src/runciter/ui/widgets/console_controls.py:134
 msgid "Resize guest resolution to window"
 msgstr ""
 
-#: src/runciter/ui/widgets/console_controls.py:180
+#: src/runciter/ui/widgets/console_controls.py:136
+msgid "This guest can't follow window resizes"
+msgstr ""
+
+#: src/runciter/ui/widgets/console_controls.py:192
+msgid ""
+"This guest can't follow window resizes while running. Set the console "
+"resolution in the VM settings and restart it."
+msgstr ""
+
+#: src/runciter/ui/widgets/console_controls.py:207
 msgid "Guest media & VirtIO drivers"
 msgstr ""
 
-#: src/runciter/ui/widgets/console_controls.py:183
+#: src/runciter/ui/widgets/console_controls.py:210
 msgid "Insert VirtIO Drivers CD"
 msgstr ""
 
-#: src/runciter/ui/widgets/console_controls.py:184
+#: src/runciter/ui/widgets/console_controls.py:211
 msgid "Eject VirtIO Drivers CD"
 msgstr ""
 

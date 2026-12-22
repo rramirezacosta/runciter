@@ -76,7 +76,10 @@ live in `phase0/FINDINGS.md`.
   modifier sticks), a transient hint overlay, clipboard sharing through
   `Mks.ClipboardRedirector` (toggle, only when libmks exposes it), a "Fit"
   toggle driving the display's `auto-resize`, and a restart flow on the error
-  page when the VM stops or crashes.
+  page when the VM stops or crashes. Guests whose drivers ignore host-side
+  resizes (Haiku reads the display size only at boot) can't enable Fit: the
+  toggle snaps back and points at the VM's display settings, where the boot
+  resolution is configured.
 - **Wizard** (`ui/wizard.py`): ISO drag-and-drop, a QEMU command preview on
   the summary page built with the same `qemu_args` code as the engine, and an
   optional "Start the VM after creating it" that opens the console when the

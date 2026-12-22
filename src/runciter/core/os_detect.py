@@ -103,3 +103,15 @@ def resolve_badge(os_hint: str, name: str = "") -> OsBadge:
     if matched is not None:
         return BADGES_BY_ID[matched]
     return BADGES_BY_ID.get(hint, BADGES_BY_ID["generic"])
+
+
+# Guests whose display drivers only read the host resolution at boot, so the
+# console cannot change their resolution while they run. Haiku's virtio-gpu
+# and framebuffer drivers ignore host-side display changes (the guest has to
+# set a mode itself), which makes the console's "fit" toggle a no-op.
+GUESTS_WITHOUT_LIVE_RESIZE: frozenset[str] = frozenset({"haiku"})
+
+
+def supports_live_resize(os_hint: str, name: str = "") -> bool:
+    """Whether the guest can follow host window resizes at runtime."""
+    return resolve_badge(os_hint, name).id not in GUESTS_WITHOUT_LIVE_RESIZE
