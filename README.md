@@ -39,6 +39,7 @@ Linux has rock-solid virtualization in KVM and QEMU, yet desktop VM managers oft
 - **One-Click OS Presets** — Curated templates for **Linux**, **FreeBSD**, **Windows 11** *(experimental)*, and **Generic ISO**, plus drag-and-drop ISO and disk image import.
 - **Windows 11 Ready (Experimental)** — UEFI with Secure Boot, software vTPM 2.0 (`swtpm`), NVMe + `e1000e` defaults, one-click `virtio-win.iso` driver caching, and opt-in unattended install (`autounattend.xml`).
 - **Snapshots & Storage** — Create, restore, and delete `qcow2` internal snapshots, attach existing disks, or move disk images across filesystems.
+- **Tuned for Speed** — Auto-selects `io_uring` disk I/O when the kernel allows it (override with `RUNCITER_DISK_AIO`), plus optional huge pages / memory preallocation and per-disk cache modes for guests that need more.
 - **Shared Folders (`virtiofs`)** — Share host directories with guests (read-write or read-only) directly from the UI or CLI.
 - **First-Class Headless CLI** — Script every VM lifecycle action with `runciter` on the exact same `asyncio` core engine.
 
