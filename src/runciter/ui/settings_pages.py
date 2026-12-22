@@ -647,6 +647,16 @@ class DrivesPage(SettingsPage):
         self.disks_group.set_header_suffix(header_box)
         self._locked += [attach_button, add_button]
 
+        self._trim_row = Adw.ActionRow(
+            title=_("Trim disks"),
+            subtitle=_("Ask the guest agent to discard unused blocks (fstrim)"),
+        )
+        self._trim_btn = self.button(_("Trim"), None)
+        self._trim_btn.set_valign(Gtk.Align.CENTER)
+        self._trim_btn.connect("clicked", lambda *_: self._trim_disks())
+        self._trim_row.add_suffix(self._trim_btn)
+        self.disks_group.add(self._trim_row)
+
         advanced = self.group("Advanced")
         self._bus_expander = Adw.ExpanderRow(
             title="Disk bus & details",
@@ -708,6 +718,34 @@ class DrivesPage(SettingsPage):
             self._locked.append(cache_row)
 
     # -- disks --------------------------------------------------------
+
+    def on_lock_changed(self) -> None:
+        super().on_lock_changed()
+        if hasattr(self, "_trim_btn"):
+            # Trimming needs a running VM (and its guest agent).
+            self._trim_btn.set_sensitive(self.dialog.running)
+
+    def _trim_disks(self) -> None:
+        manager = self.bridge.manager
+        if manager is None:
+            return
+        vm_id = self.vm.id
+        self._trim_btn.set_sensitive(False)
+
+        async def run_trim() -> bool:
+            return await manager.instance(vm_id).trim_disks()
+
+        def done(trimmed: bool) -> None:
+            self._trim_btn.set_sensitive(self.dialog.running)
+            self.toast(
+                _("Disks trimmed") if trimmed else _("Guest agent unavailable; nothing trimmed")
+            )
+
+        def failed(exc: BaseException) -> None:
+            self._trim_btn.set_sensitive(self.dialog.running)
+            self.toast(_("Trim failed: %s") % exc)
+
+        self.bridge.submit(run_trim(), on_done=done, on_error=failed)
 
     def _rebuild_disks(self) -> None:
         _clear_rows(self.disks_group, self._disk_rows)

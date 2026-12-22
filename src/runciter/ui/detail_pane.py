@@ -80,6 +80,7 @@ class VmDetail(Gtk.Box):
         self._log_placeholder: Gtk.Label | None = None
         self._log_widgets = 0
         self._guest_ip: str | None = None
+        self._agent_online: bool | None = None
         self._guest_ip_gen = 0
         self._started_at: dict[str, float] = {}
         self._uptime_source = 0
@@ -208,6 +209,7 @@ class VmDetail(Gtk.Box):
         self.state_detail = detail
         self._runtime_hostfwd_cache = None
         self._guest_ip = None
+        self._agent_online = None
         self._guest_ip_gen += 1
         if state == VmState.RUNNING and vm.id not in self._started_at:
             self._started_at[vm.id] = time.monotonic()
@@ -245,6 +247,7 @@ class VmDetail(Gtk.Box):
         self._runtime_hostfwd_cache = None
         if state != VmState.RUNNING:
             self._guest_ip = None
+            self._agent_online = None
             self._guest_ip_gen += 1
         if state == VmState.RUNNING and self.vm.id not in self._started_at:
             self._started_at[self.vm.id] = time.monotonic()
@@ -369,6 +372,10 @@ class VmDetail(Gtk.Box):
             badges.append(("vTPM", text_pill(_("vTPM"), "pill-experimental")))
         if self.vm.os_hint.startswith("windows"):
             badges.append(("Experimental", text_pill(_("Experimental"), "pill-experimental")))
+        if self._agent_online:
+            agent = text_pill(_("Agent"), "pill-neutral")
+            agent.set_tooltip_text(_("QEMU guest agent is connected"))
+            badges.append(("Guest agent", agent))
 
         # Keep the hero to one line: at most 5 pills plus an overflow pill whose
         # tooltip lists the rest.
@@ -592,29 +599,38 @@ class VmDetail(Gtk.Box):
         return "slirp · 10.0.2.0/24"
 
     def _fetch_guest_ip(self) -> None:
-        """Ask the guest agent for its IP address in the background."""
+        """Probe the guest agent in the background for its status and IP."""
         if self.vm is None or self.state != VmState.RUNNING:
             return
         manager = self.window.bridge.manager
         if manager is None:
             return
         vm_id = self.vm.id
+        instance = manager.instance(vm_id)
         self._guest_ip_gen += 1
         gen = self._guest_ip_gen
+
+        async def probe() -> tuple[bool, str | None]:
+            if not await instance.guest_ping():
+                return False, None
+            return True, await instance.guest_ip()
+
         self.window.bridge.submit(
-            manager.instance(vm_id).guest_ip(),
-            on_done=lambda ip: self._on_guest_ip(gen, vm_id, ip),
-            on_error=lambda _exc: self._on_guest_ip(gen, vm_id, None),
+            probe(),
+            on_done=lambda result: self._on_guest_info(gen, vm_id, *result),
+            on_error=lambda _exc: self._on_guest_info(gen, vm_id, False, None),
         )
 
-    def _on_guest_ip(self, gen: int, vm_id: str, ip: str | None) -> None:
+    def _on_guest_info(self, gen: int, vm_id: str, online: bool, ip: str | None) -> None:
         if gen != self._guest_ip_gen or self.vm is None or self.vm.id != vm_id:
             return
-        if ip == self._guest_ip:
-            return
+        changed = (online, ip) != (self._agent_online, self._guest_ip)
+        self._agent_online = online
         self._guest_ip = ip
-        if self.state == VmState.RUNNING:
-            self.net_card.update(self._net_label(), self._net_sub(), active=True)
+        if not changed or self.state != VmState.RUNNING:
+            return
+        self._rebuild_badges()
+        self.net_card.update(self._net_label(), self._net_sub(), active=True)
 
     def _current_ssh_command(self) -> str | None:
         if self.vm is None:

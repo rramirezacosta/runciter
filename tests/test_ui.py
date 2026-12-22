@@ -274,6 +274,7 @@ def test_settings_dialog(broadway_display, isolated_env, monkeypatch) -> None:
 
         # Disk sizes are measured off the GTK thread and filled in later.
         drives = next(page for page in dialog._pages if page.title == "Drives")
+        assert not drives._trim_btn.get_sensitive()  # trimming needs a running VM
         ctx = GLib.MainContext.default()
         deadline = time.monotonic() + 5
         while (
