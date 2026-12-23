@@ -1,0 +1,2880 @@
+# Cornish translations for runciter package.
+# Copyright (C) 2026 THE runciter'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the runciter package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: runciter\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 15:17-0700\n"
+"PO-Revision-Date: 2026-12-22 15:17-0700\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: kw\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/runciter/app.py:179
+msgid "Show Runciter"
+msgstr "Diskwedhes Runciter"
+
+#: src/runciter/app.py:189
+msgid "Stop All VMs"
+msgstr "Hedhi pub VM"
+
+#: src/runciter/app.py:191 src/runciter/app.py:305
+#: src/runciter/ui/main_window.py:148 src/runciter/ui/main_window.py:1342
+msgid "Quit"
+msgstr "Kwitta"
+
+#: src/runciter/app.py:227
+#, python-brace-format
+msgid "{} stopped"
+msgstr "{} hedhys"
+
+#: src/runciter/app.py:227
+msgid "The guest shut down."
+msgstr "Hedhys veu an gwester."
+
+#: src/runciter/app.py:231
+#, python-brace-format
+msgid "{} error"
+msgstr "Gwall: {}"
+
+#: src/runciter/app.py:275
+msgid ""
+"A clean, modern virtual machine manager for Linux.\n"
+"\n"
+"Runciter drives QEMU directly, without libvirt or a background daemon, and "
+"keeps every VM in its own folder with a readable vm.toml."
+msgstr ""
+"Menystrer VM nowydh ha klen rag Linux.\n"
+"\n"
+"Runciter a dhevnydh QEMU yn unn tost, heb libvirt na daemon a-dhelergh, ha gwitha pub VM yn folder dhe honan gans vm.toml a yllir y lenna."
+
+#: src/runciter/app.py:297 src/runciter/ui/preferences_dialog.py:45
+#: src/runciter/ui/settings_pages.py:57
+msgid "General"
+msgstr "Kemmyn"
+
+#: src/runciter/app.py:299 src/runciter/ui/main_window.py:144
+#: src/runciter/ui/main_window.py:226 src/runciter/ui/wizard.py:207
+#: src/runciter/ui/wizard.py:237 src/runciter/ui/wizard.py:377
+#: src/runciter/ui/wizard.py:690 src/runciter/ui/wizard.py:892
+#: src/runciter/ui/wizard.py:970 src/runciter/ui/wizard.py:1125
+msgid "New VM"
+msgstr "VM nowydh"
+
+#: src/runciter/app.py:300
+msgid "Run / stop the selected VM"
+msgstr "Dalleth / hedhi an VM dewisys"
+
+#: src/runciter/app.py:301
+msgid "Open the console"
+msgstr "Ygori an gonsol"
+
+#: src/runciter/app.py:302
+msgid "Search"
+msgstr "Hwilas"
+
+#: src/runciter/app.py:303
+msgid "Delete the selected VM"
+msgstr "Dilea an VM dewisys"
+
+#: src/runciter/app.py:304 src/runciter/ui/main_window.py:145
+#: src/runciter/ui/preferences_dialog.py:43
+msgid "Preferences"
+msgstr "Settyansow"
+
+#: src/runciter/app.py:311 src/runciter/ui/console_window.py:56
+msgid "Console"
+msgstr "Konsol"
+
+#: src/runciter/app.py:313
+msgid "Release keyboard and pointer grab"
+msgstr "Dyllo an glaviwor ha'n poynter"
+
+#: src/runciter/app.py:314
+msgid "Move focus between console and toolbar"
+msgstr "Tremena an fokus yntra an gonsol ha'n barr toulys"
+
+#: src/runciter/app.py:315 src/runciter/app.py:316
+msgid "Toggle fullscreen console"
+msgstr "Treylya konsol leunskrin"
+
+#: src/runciter/ui/console_view.py:62
+msgid "Press Ctrl+Alt+G to release input"
+msgstr "Gwask Ctrl+Alt+G dhe dhyllo an ynworrans"
+
+#: src/runciter/ui/console_view.py:68
+msgid "Ctrl+Alt+Delete"
+msgstr "Ctrl+Alt+Delete"
+
+#: src/runciter/ui/console_view.py:69
+msgid "Ctrl+Alt+Backspace"
+msgstr "Ctrl+Alt+Backspace"
+
+#: src/runciter/ui/console_view.py:70
+msgid "Ctrl+Alt+F1"
+msgstr "Ctrl+Alt+F1"
+
+#: src/runciter/ui/console_view.py:71
+msgid "Ctrl+Alt+F2"
+msgstr "Ctrl+Alt+F2"
+
+#: src/runciter/ui/console_view.py:72
+msgid "Ctrl+Alt+F3"
+msgstr "Ctrl+Alt+F3"
+
+#: src/runciter/ui/console_view.py:73
+msgid "F11"
+msgstr "F11"
+
+#: src/runciter/ui/console_view.py:74
+msgid "Print Screen"
+msgstr "Print Screen"
+
+#: src/runciter/ui/console_view.py:105 src/runciter/ui/console_view.py:106
+msgid "Send key combination"
+msgstr "Dannvon kesunyans alhwedhyow"
+
+#: src/runciter/ui/console_view.py:142 src/runciter/ui/main_window.py:817
+msgid "Back to Overview"
+msgstr "War-dhelergh dhe'n Golok"
+
+#: src/runciter/ui/console_view.py:235
+msgid "Console support is not available"
+msgstr "Nyns yw skoodhyans konsol kavadow"
+
+#: src/runciter/ui/console_view.py:236
+#, python-brace-format
+msgid "libmks could not be loaded ({}). Install libmks or use the Flatpak."
+msgstr "Ny yllis karga libmks ({}). Ynstallya libmks po devnydhya an Flatpak."
+
+#: src/runciter/ui/console_view.py:284
+msgid "Clipboard shared with guest"
+msgstr "Klipbord kesrannys gans an gwester"
+
+#: src/runciter/ui/console_view.py:284
+msgid "Clipboard sharing off"
+msgstr "Kesranna klipbord difygys"
+
+#: src/runciter/ui/console_view.py:335
+msgid "The VM is not running"
+msgstr "Nyns yw an VM ow resek"
+
+#: src/runciter/ui/console_view.py:336
+msgid "Start the VM and the console will connect automatically."
+msgstr "Dalleth an VM hag an gonsol a omgelm yn awtomatek."
+
+#: src/runciter/ui/console_view.py:357
+msgid "Could not reach the VM display"
+msgstr "Ny yllis drehedhes displetyans an VM"
+
+#: src/runciter/ui/console_view.py:370
+msgid "Could not connect to the VM display"
+msgstr "Ny yllis omgelmi dhe dhispletyans an VM"
+
+#: src/runciter/ui/console_view.py:375
+msgid "The VM exposed no screen"
+msgstr "Nyns esa skrin vyth dhe'n VM"
+
+#: src/runciter/ui/console_view.py:376
+msgid "QEMU's display has no primary screen."
+msgstr "Nyns eus skrin penn dhe dhispletyans QEMU."
+
+#: src/runciter/ui/console_view.py:437
+msgid "Start Again"
+msgstr "Dalleth arta"
+
+#: src/runciter/ui/console_view.py:454
+msgid "Starting the VM…"
+msgstr "Ow talleth an VM…"
+
+#: src/runciter/ui/console_view.py:454
+msgid "The console reconnects when the VM is up."
+msgstr "An gonsol a omgelm arta pan vo an VM yn fyw."
+
+#: src/runciter/ui/console_view.py:459
+msgid "Could not start the VM"
+msgstr "Ny yllis dalleth an VM"
+
+#: src/runciter/ui/console_view.py:480
+msgid "Clipboard shared"
+msgstr "Klipbord kesrannys"
+
+#: src/runciter/ui/console_view.py:572
+msgid "Exit Fullscreen"
+msgstr "Kwitta leunskrin"
+
+#: src/runciter/ui/console_view.py:574
+msgid "Exit fullscreen (F11 or Ctrl+Alt+F)"
+msgstr "Kwitta leunskrin (F11 po Ctrl+Alt+F)"
+
+#: src/runciter/ui/console_view.py:586 src/runciter/ui/console_view.py:587
+msgid "Save guest screenshot"
+msgstr "Gwitha skeusen skrin an gwester"
+
+#: src/runciter/ui/console_view.py:598 src/runciter/ui/console_view.py:599
+msgid "Minimize to host desktop"
+msgstr "Bihanna dhe'n ost"
+
+#: src/runciter/ui/console_view.py:806
+msgid "No console frame available to capture"
+msgstr "Nyns eus fram konsol kavadow dhe dhalghenna"
+
+#: src/runciter/ui/console_view.py:823
+#, python-brace-format
+msgid "Could not save screenshot: {}"
+msgstr "Ny yllis gwitha an skeusen skrin: {}"
+
+#: src/runciter/ui/console_view.py:838
+#, python-brace-format
+msgid "Screenshot saved to {} (also copied)"
+msgstr "Skeusen skrin gwithys yn {} (kopiys ynwedh)"
+
+#: src/runciter/ui/console_view.py:842
+#, python-brace-format
+msgid "Screenshot saved to {}"
+msgstr "Skeusen skrin gwithys yn {}"
+
+#: src/runciter/ui/console_view.py:859 src/runciter/ui/console_view.py:979
+#: src/runciter/ui/detail_pane.py:44 src/runciter/ui/widgets/vm_row.py:25
+msgid "Paused"
+msgstr "Powesys"
+
+#: src/runciter/ui/console_view.py:930 src/runciter/ui/wizard.py:1244
+#, python-format
+msgid "Downloading VirtIO drivers… %d%%"
+msgstr "Owth iskarga driwers VirtIO… %d%%"
+
+#: src/runciter/ui/console_view.py:932 src/runciter/ui/wizard.py:1246
+#, python-format
+msgid "Downloading VirtIO drivers… %s"
+msgstr "Owth iskarga driwers VirtIO… %s"
+
+#: src/runciter/ui/console_view.py:936 src/runciter/ui/wizard.py:1236
+msgid "Downloading VirtIO drivers…"
+msgstr "Owth iskarga driwers VirtIO…"
+
+#: src/runciter/ui/console_view.py:945
+msgid "VirtIO drivers CD inserted — run virtio-win-guest-tools.exe in Windows"
+msgstr "CD driwers VirtIO gorris a-ji — resek virtio-win-guest-tools.exe yn Windows"
+
+#: src/runciter/ui/console_view.py:949
+#, python-format
+msgid "Could not insert VirtIO drivers: %s"
+msgstr "Ny yllis gorra driwers VirtIO a-ji: %s"
+
+#: src/runciter/ui/console_view.py:961
+msgid "VirtIO drivers CD ejected"
+msgstr "CD driwers VirtIO tennys yn-mes"
+
+#: src/runciter/ui/console_view.py:963
+#, python-format
+msgid "Could not eject VirtIO drivers CD: %s"
+msgstr "Ny yllis tenna CD driwers VirtIO yn-mes: %s"
+
+#: src/runciter/ui/console_view.py:982 src/runciter/ui/detail_pane.py:43
+#: src/runciter/ui/widgets/vm_row.py:24
+msgid "Running"
+msgstr "Ow resek"
+
+#: src/runciter/ui/console_view.py:986 src/runciter/ui/detail_pane.py:49
+#: src/runciter/ui/widgets/vm_row.py:30
+msgid "Stopped"
+msgstr "Hedhys"
+
+#: src/runciter/ui/console_view.py:989
+msgid "The VM has stopped"
+msgstr "Hedhys yw an VM"
+
+#: src/runciter/ui/console_view.py:990
+msgid "You can start it again or return to the overview."
+msgstr "Hwi a yll dalleth arta po mos dhe'n golok."
+
+#: src/runciter/ui/console_view.py:995 src/runciter/ui/detail_pane.py:47
+#: src/runciter/ui/detail_pane.py:585 src/runciter/ui/widgets/vm_row.py:28
+msgid "Hibernated"
+msgstr "Koskhes"
+
+#: src/runciter/ui/console_view.py:998
+msgid "The VM was hibernated"
+msgstr "Koskhes o an VM"
+
+#: src/runciter/ui/console_view.py:999
+msgid "Resume it from the overview to continue."
+msgstr "Dihuna an VM dhyworth an golok dhe besya."
+
+#: src/runciter/ui/console_view.py:1003 src/runciter/ui/detail_pane.py:48
+#: src/runciter/ui/widgets/vm_row.py:29
+msgid "Error"
+msgstr "Gwall"
+
+#: src/runciter/ui/console_view.py:1006
+msgid "The VM reported an error"
+msgstr "An VM a dherivas gwall"
+
+#: src/runciter/ui/console_view.py:1007
+msgid "Unknown error"
+msgstr "Gwall ankoth"
+
+#: src/runciter/ui/console_window.py:49
+#, python-brace-format
+msgid "{} — Console"
+msgstr "{} — Konsol"
+
+#: src/runciter/ui/console_window.py:62 src/runciter/ui/main_window.py:1403
+msgid "Close"
+msgstr "Deges"
+
+#: src/runciter/ui/console_window.py:128 src/runciter/ui/main_window.py:624
+msgid "Fullscreen — move pointer to top edge or press F11 / Ctrl+Alt+F to exit"
+msgstr "Leunskrin — gwaya an poynter dhe'n amal a-wartha po gwask F11 / Ctrl+Alt+F dhe gwitta"
+
+#: src/runciter/ui/detail_pane.py:45
+msgid "Starting"
+msgstr "Ow talleth"
+
+#: src/runciter/ui/detail_pane.py:46
+msgid "Stopping"
+msgstr "Ow hedhi"
+
+#: src/runciter/ui/detail_pane.py:150
+msgid ""
+"Unattended install media is attached. Remove it once Windows setup finishes."
+msgstr "Media ynstallya heb attendans yw stagys. Dilea an media pan worfenno settyans Windows."
+
+#: src/runciter/ui/detail_pane.py:155 src/runciter/ui/settings_pages.py:1464
+#: src/runciter/ui/settings_pages.py:1712
+msgid "Remove"
+msgstr "Dilea"
+
+#: src/runciter/ui/detail_pane.py:167
+msgid "Memory"
+msgstr "Kov"
+
+#: src/runciter/ui/detail_pane.py:168 src/runciter/ui/preferences_dialog.py:57
+#: src/runciter/ui/wizard.py:440
+msgid "Storage"
+msgstr "Gwithva"
+
+#: src/runciter/ui/detail_pane.py:169 src/runciter/ui/settings_pages.py:61
+msgid "Network"
+msgstr "Rosweyth"
+
+#: src/runciter/ui/detail_pane.py:170
+msgid "Copy SSH command"
+msgstr "Kopia gorhemmyn SSH"
+
+#: src/runciter/ui/detail_pane.py:363
+msgid "Last console preview — click to open console"
+msgstr "Diwettha ragwel konsol — klikya dhe ygori konsol"
+
+#: src/runciter/ui/detail_pane.py:396 src/runciter/ui/settings_pages.py:475
+msgid "Secure Boot"
+msgstr "Secure Boot"
+
+#: src/runciter/ui/detail_pane.py:398
+msgid "vTPM"
+msgstr "vTPM"
+
+#: src/runciter/ui/detail_pane.py:400 src/runciter/ui/welcome_pane.py:175
+#: src/runciter/ui/wizard.py:72
+#, fuzzy
+msgid "Experimental"
+msgstr "Arbrovansel"
+
+#: src/runciter/ui/detail_pane.py:402
+msgid "Agent"
+msgstr "Ajent"
+
+#: src/runciter/ui/detail_pane.py:403
+msgid "QEMU guest agent is connected"
+msgstr "Ajent gwester QEMU yw gelmys"
+
+#: src/runciter/ui/detail_pane.py:404
+msgid "Guest agent"
+msgstr "Ajent gwester"
+
+#: src/runciter/ui/detail_pane.py:437
+msgid "More actions"
+msgstr "Moy gwryow"
+
+#: src/runciter/ui/detail_pane.py:449 src/runciter/ui/detail_pane.py:482
+#: src/runciter/ui/widgets/vm_menu.py:36 src/runciter/ui/widgets/vm_row.py:214
+msgid "Open Console"
+msgstr "Ygori Konsol"
+
+#: src/runciter/ui/detail_pane.py:453
+msgid "Pause"
+msgstr "Powes"
+
+#: src/runciter/ui/detail_pane.py:457 src/runciter/ui/detail_pane.py:487
+#: src/runciter/ui/main_window.py:478
+msgid "Hibernate"
+msgstr "Koskhe"
+
+#: src/runciter/ui/detail_pane.py:461 src/runciter/ui/detail_pane.py:491
+msgid "Save the VM's memory to disk and stop it"
+msgstr "Gwitha kov an VM war an disk ha'y hedhi"
+
+#: src/runciter/ui/detail_pane.py:466 src/runciter/ui/detail_pane.py:495
+#: src/runciter/ui/widgets/vm_menu.py:37
+msgid "Stop"
+msgstr "Hedhi"
+
+#: src/runciter/ui/detail_pane.py:470
+msgid "Shut down the guest (graceful)"
+msgstr "Difygya an gwester (yn hweg)"
+
+#: src/runciter/ui/detail_pane.py:477
+msgid "Resume"
+msgstr "Dihuna"
+
+#: src/runciter/ui/detail_pane.py:501 src/runciter/ui/widgets/vm_menu.py:40
+#: src/runciter/ui/widgets/vm_row.py:217
+msgid "Resume from Disk"
+msgstr "Dihuna dhyworth Disk"
+
+#: src/runciter/ui/detail_pane.py:505
+msgid "Load the saved memory state and continue"
+msgstr "Karga an studh kov gwithys ha pesya"
+
+#: src/runciter/ui/detail_pane.py:510
+msgid "Discard Saved State"
+msgstr "Tewlel an Studh Gwithys dhe-ves"
+
+#: src/runciter/ui/detail_pane.py:514
+msgid "Delete the saved state; the VM boots normally afterwards"
+msgstr "Dilea an studh gwithys; an VM a dhalleth yn kettomm wosa henna"
+
+#: src/runciter/ui/detail_pane.py:526 src/runciter/ui/detail_pane.py:587
+#: src/runciter/ui/widgets/vm_row.py:26
+msgid "Starting…"
+msgstr "Ow talleth…"
+
+#: src/runciter/ui/detail_pane.py:526 src/runciter/ui/detail_pane.py:589
+#: src/runciter/ui/widgets/vm_row.py:27
+msgid "Stopping…"
+msgstr "Ow hedhi…"
+
+#: src/runciter/ui/detail_pane.py:533 src/runciter/ui/main_window.py:409
+#: src/runciter/ui/widgets/vm_menu.py:38 src/runciter/ui/widgets/vm_menu.py:43
+#: src/runciter/ui/widgets/vm_menu.py:47
+msgid "Force Stop"
+msgstr "Hedhi der Nerth"
+
+#: src/runciter/ui/detail_pane.py:537
+msgid "Terminate QEMU immediately"
+msgstr "Gorfenna QEMU a-dhistowgh"
+
+#: src/runciter/ui/detail_pane.py:542 src/runciter/ui/widgets/vm_menu.py:45
+msgid "Run"
+msgstr "Resek"
+
+#: src/runciter/ui/detail_pane.py:545 src/runciter/ui/widgets/vm_menu.py:53
+msgid "Show in Files"
+msgstr "Diskwedhes yn Restrennow"
+
+#: src/runciter/ui/detail_pane.py:583
+msgid "Could not start"
+msgstr "Ny yllis dalleth"
+
+#: src/runciter/ui/detail_pane.py:591
+msgid "Not running"
+msgstr "Nyns yw ow resek"
+
+#: src/runciter/ui/detail_pane.py:603
+msgid "QEMU exited before the VM could start."
+msgstr "QEMU a dhennas kyns may halla an VM dalleth."
+
+#: src/runciter/ui/detail_pane.py:605
+msgid "Memory state saved to disk. Resume to continue where it left off."
+msgstr "Studh kov gwithys war an disk. Dihuna dhe besya le may hedhis."
+
+#: src/runciter/ui/detail_pane.py:607
+msgid "Waiting for QEMU to boot…"
+msgstr "Ow kortos QEMU dhe dhalleth…"
+
+#: src/runciter/ui/detail_pane.py:609
+msgid "Waiting for QEMU to exit…"
+msgstr "Ow kortos QEMU dhe dhenna…"
+
+#: src/runciter/ui/detail_pane.py:611
+msgid "Run the VM to see live CPU, memory and network stats."
+msgstr "Dalleth an VM dhe weles statystek CPU, kov ha rosweyth yn fyw."
+
+#: src/runciter/ui/detail_pane.py:629
+msgid "measuring"
+msgstr "ow musura"
+
+#: src/runciter/ui/detail_pane.py:634 src/runciter/ui/detail_pane.py:637
+#: src/runciter/ui/detail_pane.py:640
+msgid "paused"
+msgstr "powesys"
+
+#: src/runciter/ui/detail_pane.py:721 src/runciter/ui/settings_pages.py:1839
+msgid "Bridge"
+msgstr "Pons"
+
+#: src/runciter/ui/detail_pane.py:736
+msgid "bridged network"
+msgstr "rosweyth pons"
+
+#: src/runciter/ui/detail_pane.py:786
+#, python-brace-format
+msgid "Copy SSH command ({})"
+msgstr "Kopia gorhemmyn SSH ({})"
+
+#: src/runciter/ui/detail_pane.py:796
+#, python-brace-format
+msgid "Copied: {}"
+msgstr "Kopiys: {}"
+
+#: src/runciter/ui/detail_pane.py:802 src/runciter/ui/wizard.py:160
+#: src/runciter/ui/wizard.py:363
+#, fuzzy
+msgid "Hardware"
+msgstr "Kalesweyth"
+
+#: src/runciter/ui/detail_pane.py:812 src/runciter/ui/detail_pane.py:818
+msgid "Open CPU and memory settings"
+msgstr "Ygori settyansow CPU ha kov"
+
+#: src/runciter/ui/detail_pane.py:821
+msgid "no disk"
+msgstr "disk vyth"
+
+#: src/runciter/ui/detail_pane.py:824
+msgid "Open drive settings"
+msgstr "Ygori settyansow an disk"
+
+#: src/runciter/ui/detail_pane.py:830
+msgid "Open display settings"
+msgstr "Ygori settyansow an displetyans"
+
+#: src/runciter/ui/detail_pane.py:836
+msgid "Open firmware settings"
+msgstr "Ygori settyansow firmware"
+
+#: src/runciter/ui/detail_pane.py:842
+msgid "Open network settings"
+msgstr "Ygori settyansow an rosweyth"
+
+#: src/runciter/ui/detail_pane.py:848 src/runciter/ui/wizard.py:930
+msgid "folder"
+msgstr "folder"
+
+#: src/runciter/ui/detail_pane.py:848 src/runciter/ui/wizard.py:930
+msgid "folders"
+msgstr "folderys"
+
+#: src/runciter/ui/detail_pane.py:850
+msgid "Open shared folder settings"
+msgstr "Ygori settyansow an folderys kesrannys"
+
+#: src/runciter/ui/detail_pane.py:885 src/runciter/ui/widgets/vm_row.py:145
+#, python-brace-format
+msgid "Tag: {}"
+msgstr "Tag: {}"
+
+#: src/runciter/ui/detail_pane.py:895 src/runciter/ui/settings_pages.py:317
+msgid "Notes"
+msgstr "Notennow"
+
+#: src/runciter/ui/detail_pane.py:901 src/runciter/ui/detail_pane.py:1130
+#: src/runciter/ui/detail_pane.py:1158 src/runciter/ui/main_window.py:408
+#: src/runciter/ui/main_window.py:477 src/runciter/ui/main_window.py:514
+#: src/runciter/ui/main_window.py:890 src/runciter/ui/main_window.py:999
+#: src/runciter/ui/main_window.py:1341 src/runciter/ui/settings_pages.py:649
+#: src/runciter/ui/settings_pages.py:1125
+#: src/runciter/ui/settings_pages.py:1323
+#: src/runciter/ui/settings_pages.py:1380
+#: src/runciter/ui/settings_pages.py:1463
+#: src/runciter/ui/settings_pages.py:1973
+#: src/runciter/ui/settings_pages.py:2240
+msgid "Cancel"
+msgstr "Hedhi"
+
+#: src/runciter/ui/detail_pane.py:903
+msgid "Save"
+msgstr "Gwitha"
+
+#: src/runciter/ui/detail_pane.py:928
+msgid "Notes saved"
+msgstr "Notennow gwithys"
+
+#: src/runciter/ui/detail_pane.py:935
+msgid "Edit notes"
+msgstr "Golegi notennow"
+
+#: src/runciter/ui/detail_pane.py:935
+msgid "Add notes"
+msgstr "Keworra notennow"
+
+#: src/runciter/ui/detail_pane.py:949
+msgid "No notes yet. Click edit to jot down credentials or setup details."
+msgstr "Nyns eus notennow hwath. Klikya golegi dhe skrifa manylyon a gredenses po settyans."
+
+#: src/runciter/ui/detail_pane.py:965
+msgid "QEMU output"
+msgstr "Ynworrans QEMU"
+
+#: src/runciter/ui/detail_pane.py:969
+msgid "Copy recent output"
+msgstr "Kopia diwettha ynworrans"
+
+#: src/runciter/ui/detail_pane.py:972
+msgid "Open log folder"
+msgstr "Ygori folder an log"
+
+#: src/runciter/ui/detail_pane.py:1007
+msgid "No output yet. Run the VM to see QEMU's log here."
+msgstr "Nyns eus ynworrans hwath. Dalleth an VM dhe weles log QEMU omma."
+
+#: src/runciter/ui/detail_pane.py:1017
+msgid "No QEMU output to copy"
+msgstr "Nyns eus ynworrans QEMU dhe gopia"
+
+#: src/runciter/ui/detail_pane.py:1022
+msgid "Copied QEMU output"
+msgstr "Ynworrans QEMU kopiys"
+
+#: src/runciter/ui/detail_pane.py:1029 src/runciter/ui/settings_pages.py:63
+#: src/runciter/ui/settings_pages.py:2145
+msgid "Snapshots"
+msgstr "Snapshotys"
+
+#: src/runciter/ui/detail_pane.py:1033
+msgid "New Snapshot"
+msgstr "Snapshot nowydh"
+
+#: src/runciter/ui/detail_pane.py:1044
+msgid "Restore or discard the saved state to manage snapshots."
+msgstr "Daskor po tewlel an studh gwithys dhe-ves dhe venystra snapshotys."
+
+#: src/runciter/ui/detail_pane.py:1046
+msgid "Shut down the VM to create or restore snapshots."
+msgstr "Difygya an VM dhe wruthyl po daskor snapshotys."
+
+#: src/runciter/ui/detail_pane.py:1054 src/runciter/ui/settings_pages.py:2159
+msgid "Loading…"
+msgstr "Ow karga…"
+
+#: src/runciter/ui/detail_pane.py:1057 src/runciter/ui/detail_pane.py:1080
+#: src/runciter/ui/settings_pages.py:2174
+msgid "No snapshots yet"
+msgstr "Nyns eus snapshotys hwath"
+
+#: src/runciter/ui/detail_pane.py:1062
+msgid "Disk image not available (unmounted?)"
+msgstr "Imach disk ny yw kavadow (anmownys?)"
+
+#: src/runciter/ui/detail_pane.py:1096
+msgid "snapshot"
+msgstr "snapshot"
+
+#: src/runciter/ui/detail_pane.py:1100
+#, python-brace-format
+msgid "Restore “{}”"
+msgstr "Daskor “{}”"
+
+#: src/runciter/ui/detail_pane.py:1108
+#, python-brace-format
+msgid "Delete “{}”"
+msgstr "Dilea “{}”"
+
+#: src/runciter/ui/detail_pane.py:1122
+#, python-brace-format
+msgid "Restore snapshot “{}”?"
+msgstr "Daskor an snapshot “{}”?"
+
+#: src/runciter/ui/detail_pane.py:1125
+msgid ""
+"The VM disk will revert to this snapshot. Unsaved changes since then will be "
+"lost."
+msgstr "An disk VM a dhehwel dhe'n snapshot ma. Chanjyow heb aga gwitha a-dhia henna a vydh kellys."
+
+#: src/runciter/ui/detail_pane.py:1131
+msgid "Restore"
+msgstr "Daskor"
+
+#: src/runciter/ui/detail_pane.py:1140
+#, python-brace-format
+msgid "Restored “{}”"
+msgstr "“{}” daskorrys"
+
+#: src/runciter/ui/detail_pane.py:1142 src/runciter/ui/settings_pages.py:2231
+#, python-brace-format
+msgid "Restore failed: {}"
+msgstr "Daskor a fyllis: {}"
+
+#: src/runciter/ui/detail_pane.py:1155
+#, python-brace-format
+msgid "Delete snapshot “{}”?"
+msgstr "Dilea an snapshot “{}”?"
+
+#: src/runciter/ui/detail_pane.py:1156
+msgid "This snapshot will be permanently removed from the disk image."
+msgstr "An snapshot ma a vydh removys bys vykken dhyworth an imach disk."
+
+#: src/runciter/ui/detail_pane.py:1159 src/runciter/ui/main_window.py:891
+#: src/runciter/ui/settings_pages.py:2241
+msgid "Delete"
+msgstr "Dilea"
+
+#: src/runciter/ui/detail_pane.py:1168
+#, python-brace-format
+msgid "Deleted “{}”"
+msgstr "“{}” dileys"
+
+#: src/runciter/ui/detail_pane.py:1170 src/runciter/ui/settings_pages.py:2262
+#, python-brace-format
+msgid "Delete failed: {}"
+msgstr "Dilea a fyllis: {}"
+
+#: src/runciter/ui/detail_pane.py:1197
+msgid "Removed unattended install media"
+msgstr "Media ynstallya heb attendans dileys"
+
+#: src/runciter/ui/main_window.py:81 src/runciter/ui/main_window.py:134
+#: src/runciter/ui/main_window.py:1145
+msgid "Runciter"
+msgstr "Runciter"
+
+#: src/runciter/ui/main_window.py:142
+msgid "Main menu"
+msgstr "Menu chyf"
+
+#: src/runciter/ui/main_window.py:146
+#, fuzzy
+msgid "Keyboard Shortcuts"
+msgstr "Berrfordhow an Glaviwor"
+
+#: src/runciter/ui/main_window.py:147
+msgid "About Runciter"
+msgstr "A-dro dhe Runciter"
+
+#: src/runciter/ui/main_window.py:166
+msgid "Search VMs"
+msgstr "Hwilas VMow"
+
+#: src/runciter/ui/main_window.py:179
+msgid "VIRTUAL MACHINES"
+msgstr "VMOW"
+
+#: src/runciter/ui/main_window.py:188
+msgid "Sort virtual machines"
+msgstr "Sortya VMow"
+
+#: src/runciter/ui/main_window.py:191
+msgid "Running first"
+msgstr "Ow resek kynsa"
+
+#: src/runciter/ui/main_window.py:192 src/runciter/ui/settings_pages.py:310
+#: src/runciter/ui/wizard.py:376 src/runciter/ui/wizard.py:508
+msgid "Name"
+msgstr "Hanow"
+
+#: src/runciter/ui/main_window.py:193
+msgid "Recently used"
+msgstr "Devnydhys yn-mysk termyn"
+
+#: src/runciter/ui/main_window.py:210
+msgid "No matching VMs"
+msgstr "Nyns eus VMow a glottyas"
+
+#: src/runciter/ui/main_window.py:243
+msgid "Toggle sidebar"
+msgstr "Treylya an panel a-dal"
+
+#: src/runciter/ui/main_window.py:249
+msgid "Back to overview"
+msgstr "War-dhelergh dhe'n golok"
+
+#: src/runciter/ui/main_window.py:266
+msgid "Edit"
+msgstr "Golegi"
+
+#: src/runciter/ui/main_window.py:375
+msgid "Resume the VM from disk, or discard its saved state"
+msgstr "Dihuna an VM dhyworth disk, po tewlel an studh gwithys dhe-ves"
+
+#: src/runciter/ui/main_window.py:380 src/runciter/ui/wizard.py:1212
+#, python-brace-format
+msgid "Could not start {}: {}"
+msgstr "Ny yllis dalleth {}: {}"
+
+#: src/runciter/ui/main_window.py:391
+#, python-brace-format
+msgid "Could not stop {}: {}"
+msgstr "Ny yllis hedhi {}: {}"
+
+#: src/runciter/ui/main_window.py:400
+#, python-brace-format
+msgid "Force stop “{}”?"
+msgstr "Hedhi “{}” der nerth?"
+
+#: src/runciter/ui/main_window.py:403
+msgid ""
+"This terminates QEMU immediately, like pulling the power cord. Unsaved data "
+"in the guest may be lost."
+msgstr "Hemma a worfenna QEMU a-dhistowgh, kepar ha tenna an gorden nerth. Data heb y witha y'n gwester a yll bos kellys."
+
+#: src/runciter/ui/main_window.py:419
+#, python-brace-format
+msgid "Could not force stop {}: {}"
+msgstr "Ny yllis hedhi {} der nerth: {}"
+
+#: src/runciter/ui/main_window.py:433
+#, python-brace-format
+msgid "Could not pause {}: {}"
+msgstr "Ny yllis powes {}: {}"
+
+#: src/runciter/ui/main_window.py:444 src/runciter/ui/main_window.py:502
+#, python-brace-format
+msgid "Could not resume {}: {}"
+msgstr "Ny yllis dihuna {}: {}"
+
+#: src/runciter/ui/main_window.py:465
+msgid "Hibernate needs a running VM"
+msgstr "Koskhe a wodh res VM ow resek"
+
+#: src/runciter/ui/main_window.py:468
+msgid "Hibernate needs 3D acceleration off; restart the VM with GL off"
+msgstr "Koskhe a wodh res buannhe 3D difygys; dastalleth an VM gans GL difygys"
+
+#: src/runciter/ui/main_window.py:471
+#, python-brace-format
+msgid "Hibernate “{}”?"
+msgstr "Koskhe “{}”?"
+
+#: src/runciter/ui/main_window.py:473
+msgid ""
+"The VM will be paused, its memory written to disk, and QEMU will exit. The "
+"saved state contains guest memory, so protect it like a disk image."
+msgstr "An VM a vydh powesys, hy kov skrifys war an disk, ha QEMU a dhenna. An studh gwithys a gomprehend kov an gwester, ytho gwithewgh ev kepar ha imach disk."
+
+#: src/runciter/ui/main_window.py:488
+#, python-brace-format
+msgid "Could not hibernate {}: {}"
+msgstr "Ny yllis koskhe {}: {}"
+
+#: src/runciter/ui/main_window.py:511
+#, python-brace-format
+msgid "Discard the saved state of “{}”?"
+msgstr "Tewlel studh gwithys “{}” dhe-ves?"
+
+#: src/runciter/ui/main_window.py:512
+msgid "The VM will boot normally afterwards. This cannot be undone."
+msgstr "An VM a dhalleth yn kettomm wosa henna. Ny yllir hemma daskwul."
+
+#: src/runciter/ui/main_window.py:515
+msgid "Discard"
+msgstr "Tewlel dhe-ves"
+
+#: src/runciter/ui/main_window.py:525
+#, python-brace-format
+msgid "Could not discard the saved state: {}"
+msgstr "Ny yllis tewlel an studh gwithys dhe-ves: {}"
+
+#: src/runciter/ui/main_window.py:695 src/runciter/ui/main_window.py:1305
+msgid "Overview"
+msgstr "Golok"
+
+#: src/runciter/ui/main_window.py:787
+msgid "Resume the VM from disk to open its console"
+msgstr "Dihuna an VM dhyworth disk dhe ygori an gonsol"
+
+#: src/runciter/ui/main_window.py:790
+msgid "Run the VM to open its console"
+msgstr "Dalleth an VM dhe ygori an gonsol"
+
+#: src/runciter/ui/main_window.py:796
+msgid "embedded console needs qemu-ui-dbus"
+msgstr "konsol ynwrys a wodh res qemu-ui-dbus"
+
+#: src/runciter/ui/main_window.py:798
+msgid "embedded console needs libmks >= 1.0 (or use the Flatpak)"
+msgstr "konsol ynwrys a wodh res libmks >= 1.0 (po devnydhya an Flatpak)"
+
+#: src/runciter/ui/main_window.py:800
+msgid "VM was started with native display"
+msgstr "An VM a dhallathas gans displetyans genesik"
+
+#: src/runciter/ui/main_window.py:802
+#, python-brace-format
+msgid "Using QEMU's native {} window ({})"
+msgstr "Ow devnydhya fenester genesik QEMU {} ({})"
+
+#: src/runciter/ui/main_window.py:869
+msgid "Stop the VM before deleting it"
+msgstr "Hedhi an VM kyns y dilea"
+
+#: src/runciter/ui/main_window.py:872
+msgid ""
+"The VM configuration, internal disks and snapshots will be permanently "
+"deleted."
+msgstr "Kesweyth an VM, an diskys a-ji ha'n snapshotys a vydh dileys bys vykken."
+
+#: src/runciter/ui/main_window.py:874
+msgid "Its saved hibernation state will also be deleted."
+msgstr "An studh koskhe gwithys a vydh dileys ynwedh."
+
+#: src/runciter/ui/main_window.py:877
+#, python-brace-format
+msgid ""
+"External disk images:\n"
+"{}"
+msgstr ""
+"Imajys disk a-ves:\n"
+"{}"
+
+#: src/runciter/ui/main_window.py:878
+#, python-brace-format
+msgid "Delete “{}”?"
+msgstr "Dilea “{}”?"
+
+#: src/runciter/ui/main_window.py:883
+#, python-brace-format
+msgid "Also delete the external disk image"
+msgid_plural "Also delete {} external disk images"
+msgstr[0] "Dilea an imach disk a-ves ynwedh"
+msgstr[1] "Dilea {} imach disk a-ves ynwedh"
+
+#: src/runciter/ui/main_window.py:926 src/runciter/ui/main_window.py:950
+#, python-brace-format
+msgid "Deleted {}"
+msgstr "{} dileys"
+
+#: src/runciter/ui/main_window.py:932 src/runciter/ui/main_window.py:941
+#: src/runciter/ui/main_window.py:974
+#, python-brace-format
+msgid "Could not delete {}: {}"
+msgstr "Ny yllis dilea {}: {}"
+
+#: src/runciter/ui/main_window.py:951
+msgid "Undo"
+msgstr "Daskwul"
+
+#: src/runciter/ui/main_window.py:962
+#, python-brace-format
+msgid "Could not restore {}: {}"
+msgstr "Ny yllis daskor {}: {}"
+
+#: src/runciter/ui/main_window.py:987
+msgid "Shut down the VM to create a snapshot"
+msgstr "Difygya an VM dhe wruthyl snapshot"
+
+#: src/runciter/ui/main_window.py:990
+msgid "Restore or discard the saved state before creating a snapshot"
+msgstr "Daskor po tewlel an studh gwithys dhe-ves kyns gwruthyl snapshot"
+
+#: src/runciter/ui/main_window.py:994
+msgid "New snapshot"
+msgstr "Snapshot nowydh"
+
+#: src/runciter/ui/main_window.py:994
+msgid "Name for this snapshot:"
+msgstr "Hanow an snapshot ma:"
+
+#: src/runciter/ui/main_window.py:996
+msgid "e.g. Before upgrade"
+msgstr "r.e. Kyns ugradya"
+
+#: src/runciter/ui/main_window.py:1000 src/runciter/ui/settings_pages.py:1126
+#: src/runciter/ui/settings_pages.py:2139 src/runciter/ui/wizard.py:877
+msgid "Create"
+msgstr "Gwruthyl"
+
+#: src/runciter/ui/main_window.py:1013 src/runciter/ui/settings_pages.py:2216
+#, python-brace-format
+msgid "Snapshot failed: {}"
+msgstr "Snapshot a fyllis: {}"
+
+#: src/runciter/ui/main_window.py:1021
+msgid "Snapshot created"
+msgstr "Snapshot gwruthys"
+
+#: src/runciter/ui/main_window.py:1036
+#, python-brace-format
+msgid "VM folder: {}"
+msgstr "Folder an VM: {}"
+
+#: src/runciter/ui/main_window.py:1051
+#, python-brace-format
+msgid "Could not restore running VMs: {}"
+msgstr "Ny yllis daskor an VMow ow resek: {}"
+
+#: src/runciter/ui/main_window.py:1061
+#, python-brace-format
+msgid "Re-attached to {} running VM"
+msgid_plural "Re-attached to {} running VMs"
+msgstr[0] "Dasstagys dhe {} VM ow resek"
+msgstr[1] "Dasstagys dhe {} VMow ow resek"
+
+#: src/runciter/ui/main_window.py:1072 src/runciter/ui/main_window.py:1394
+msgid "VM"
+msgstr "VM"
+
+#: src/runciter/ui/main_window.py:1073
+msgid "error"
+msgstr "gwall"
+
+#: src/runciter/ui/main_window.py:1146
+msgid "No virtual machines"
+msgstr "Nyns eus VMow"
+
+#: src/runciter/ui/main_window.py:1189
+#, python-brace-format
+msgid "Last used {}"
+msgstr "Devnydhys diwettha {}"
+
+#: src/runciter/ui/main_window.py:1190
+#, python-brace-format
+msgid "Modified {}"
+msgstr "Chanjyys {}"
+
+#: src/runciter/ui/main_window.py:1202
+msgid "RUNNING"
+msgstr "OW RESEK"
+
+#: src/runciter/ui/main_window.py:1202 src/runciter/ui/main_window.py:1205
+msgid "STOPPED"
+msgstr "HEDHYS"
+
+#: src/runciter/ui/main_window.py:1212
+#, python-brace-format
+msgid "No VMs match “{}”"
+msgstr "Nyns eus VMow a glottyas “{}”"
+
+#: src/runciter/ui/main_window.py:1214
+msgid "No VMs yet"
+msgstr "Nyns eus VMow hwath"
+
+#: src/runciter/ui/main_window.py:1310
+msgid "Select a VM first"
+msgstr "Dewis VM kynsa"
+
+#: src/runciter/ui/main_window.py:1334
+msgid "Stop running VMs?"
+msgstr "Hedhi an VMow ow resek?"
+
+#: src/runciter/ui/main_window.py:1336
+#, python-brace-format
+msgid "{} VM is running. Quitting shuts it down gracefully."
+msgid_plural "{} VMs are running. Quitting shuts them down gracefully."
+msgstr[0] "Yma {} VM ow resek. Kwitta a hedh an VM yn hweg."
+msgstr[1] "Yma {} VMow ow resek. Kwitta a hedh an VMow yn hweg."
+
+#: src/runciter/ui/main_window.py:1379
+msgid "Copy details"
+msgstr "Kopia manylyon"
+
+#: src/runciter/ui/main_window.py:1396
+msgid "QEMU exited unexpectedly"
+msgstr "QEMU a dhennas heb waytyas"
+
+#: src/runciter/ui/main_window.py:1400
+#, python-brace-format
+msgid "“{}” stopped unexpectedly"
+msgstr "“{}” a hedhis heb waytyas"
+
+#: src/runciter/ui/main_window.py:1409
+msgid "Last QEMU output"
+msgstr "Diwettha ynworrans QEMU"
+
+#: src/runciter/ui/main_window.py:1413
+msgid "Copy"
+msgstr "Kopia"
+
+#: src/runciter/ui/main_window.py:1443
+msgid "Copied"
+msgstr "Kopiys"
+
+#: src/runciter/ui/onboarding.py:55 src/runciter/ui/welcome_pane.py:88
+msgid "Welcome to Runciter"
+msgstr "Dynnargh dhe Runciter"
+
+#: src/runciter/ui/onboarding.py:65
+msgid "Let's check this machine"
+msgstr "Gwren hwilas an jynn ma"
+
+#: src/runciter/ui/onboarding.py:67
+msgid ""
+"Runciter runs VMs locally with QEMU. These checks make sure this computer is "
+"ready."
+msgstr "Runciter a res VMow yn leel gans QEMU. An hwiladow ma a surha bos an komptyer ma parys."
+
+#: src/runciter/ui/onboarding.py:107
+msgid "Checking this machine…"
+msgstr "Ow hwilas an jynn ma…"
+
+#: src/runciter/ui/onboarding.py:115
+msgid "Host check"
+msgstr "Hwilas an ost"
+
+#: src/runciter/ui/onboarding.py:115
+msgid "Could not inspect this machine"
+msgstr "Ny yllis hwilas an jynn ma"
+
+#: src/runciter/ui/onboarding.py:126
+msgid "KVM acceleration"
+msgstr "Buannhe KVM"
+
+#: src/runciter/ui/onboarding.py:127
+msgid "/dev/kvm is available"
+msgstr "/dev/kvm yw kavadow"
+
+#: src/runciter/ui/onboarding.py:130
+msgid ""
+"Not available: VMs will run in slow TCG mode. Enable virtualization in your "
+"firmware settings."
+msgstr "Ny yw kavadow: VMow a res yn modh TCG lent. Bywhe gwrianse y'n settyansow firmware."
+
+#: src/runciter/ui/onboarding.py:139
+msgid "qemu-system-x86_64 not found (install QEMU)"
+msgstr "qemu-system-x86_64 ny veu kavys (ynstallya QEMU)"
+
+#: src/runciter/ui/onboarding.py:145
+msgid "Embedded console (libmks + D-Bus) is supported"
+msgstr "Konsol ynwrys (libmks + D-Bus) yw skodhys"
+
+#: src/runciter/ui/onboarding.py:147
+msgid "qemu-ui-dbus not installed; VMs will open in QEMU's native window"
+msgstr "qemu-ui-dbus ny yw ynstallys; VMow a ygor yn fenester genesik QEMU"
+
+#: src/runciter/ui/onboarding.py:149
+msgid "libmks >= 1.0 not installed; VMs will open in QEMU's native window"
+msgstr "libmks >= 1.0 ny yw ynstallys; VMow a ygor yn fenester genesik QEMU"
+
+#: src/runciter/ui/onboarding.py:150
+msgid "Embedded console"
+msgstr "Konsol ynwrys"
+
+#: src/runciter/ui/onboarding.py:153
+msgid "OpenGL / DRM render node"
+msgstr "OpenGL / DRM render node"
+
+#: src/runciter/ui/onboarding.py:154
+msgid "Console can use GL scanout"
+msgstr "An gonsol a yll devnydhya scanout GL"
+
+#: src/runciter/ui/onboarding.py:156
+msgid "No render node: the console uses CPU scanout (check your GPU driver)"
+msgstr "Nyns eus render node: an gonsol a dhevnydh scanout CPU (hwilewgh agas driwer GPU)"
+
+#: src/runciter/ui/onboarding.py:162
+msgid "UEFI firmware"
+msgstr "Firmware UEFI"
+
+#: src/runciter/ui/onboarding.py:165
+msgid "edk2 not found (install edk2-ovmf for UEFI VMs)"
+msgstr "edk2 ny veu kavys (ynstallya edk2-ovmf rag VMow UEFI)"
+
+#: src/runciter/ui/preferences_dialog.py:25
+msgid "Follow system"
+msgstr "Siwya an kevreyth"
+
+#: src/runciter/ui/preferences_dialog.py:25
+msgid "Light"
+msgstr "Golow"
+
+#: src/runciter/ui/preferences_dialog.py:25
+msgid "Dark"
+msgstr "Tewl"
+
+#: src/runciter/ui/preferences_dialog.py:32
+#, python-brace-format
+msgid "{} free"
+msgstr "{} rydh"
+
+#: src/runciter/ui/preferences_dialog.py:47
+msgid "Appearance"
+msgstr "Apparans"
+
+#: src/runciter/ui/preferences_dialog.py:49
+msgid "Color scheme"
+msgstr "Schema liwa"
+
+#: src/runciter/ui/preferences_dialog.py:58
+msgid "New VM disks are placed here by default. Existing VMs are not moved."
+msgstr "Diskys VM nowydh a worrir omma dre dhefowt. Nyns yw VMow a-lemmyn removys."
+
+#: src/runciter/ui/preferences_dialog.py:60
+msgid "Default disk image location"
+msgstr "Desedhans imajys disk dre dhefowt"
+
+#: src/runciter/ui/preferences_dialog.py:65
+#: src/runciter/ui/settings_pages.py:1104 src/runciter/ui/wizard.py:295
+#: src/runciter/ui/wizard.py:455 src/runciter/ui/wizard.py:473
+msgid "Choose…"
+msgstr "Dewis…"
+
+#: src/runciter/ui/preferences_dialog.py:93
+msgid "Default (inside each VM folder)"
+msgstr "Dre dhefowt (yn folder pub VM)"
+
+#: src/runciter/ui/preferences_dialog.py:99
+msgid "Choose default disk image folder"
+msgstr "Dewis an folder imajys disk dre dhefowt"
+
+#: src/runciter/ui/settings_pages.py:58 src/runciter/ui/wizard.py:160
+msgid "System"
+msgstr "Kevreyth"
+
+#: src/runciter/ui/settings_pages.py:59
+msgid "Drives"
+msgstr "Diskys"
+
+#: src/runciter/ui/settings_pages.py:60
+msgid "Sharing"
+msgstr "Kesranna"
+
+#: src/runciter/ui/settings_pages.py:62
+msgid "Display & Audio"
+msgstr "Displetyans ha Son"
+
+#: src/runciter/ui/settings_pages.py:64
+msgid "Logs"
+msgstr "Logow"
+
+#: src/runciter/ui/settings_pages.py:96
+msgid "Restore or discard the saved state to edit these settings"
+msgstr "Daskor po tewlel an studh gwithys dhe-ves dhe olegi an settyansow ma"
+
+#: src/runciter/ui/settings_pages.py:98
+msgid "Shut down the VM to edit these settings"
+msgstr "Difygya an VM dhe olegi an settyansow ma"
+
+#: src/runciter/ui/settings_pages.py:100
+msgid "Changes are saved instantly; some apply on the next start"
+msgstr "Chanjyow a withir a-dhistowgh; re anedha a dheu yn fyw orth an nessa dalleth"
+
+#: src/runciter/ui/settings_pages.py:148 src/runciter/ui/settings_pages.py:149
+msgid "Reset to default"
+msgstr "Dastorra dhe dhefowt"
+
+#: src/runciter/ui/settings_pages.py:307
+msgid "Identity"
+msgstr "Honanieth"
+
+#: src/runciter/ui/settings_pages.py:313
+msgid "Name must not be empty"
+msgstr "Ny yll an hanow bos gwag"
+
+#: src/runciter/ui/settings_pages.py:323
+msgid "OS badge"
+msgstr "Badge OS"
+
+#: src/runciter/ui/settings_pages.py:325 src/runciter/ui/settings_pages.py:367
+#: src/runciter/ui/settings_pages.py:380 src/runciter/ui/settings_pages.py:418
+#, python-brace-format
+msgid "Selected: {}"
+msgstr "Dewisys: {}"
+
+#: src/runciter/ui/settings_pages.py:378
+msgid "Color tag"
+msgstr "Tag liwa"
+
+#: src/runciter/ui/settings_pages.py:382 src/runciter/ui/settings_pages.py:418
+msgid "Selected: None"
+msgstr "Dewisys: Nyns eus"
+
+#: src/runciter/ui/settings_pages.py:393
+msgid "No color tag"
+msgstr "Tag liwa vyth"
+
+#: src/runciter/ui/settings_pages.py:430
+msgid "About"
+msgstr "A-dro"
+
+#: src/runciter/ui/settings_pages.py:431
+msgid "ID"
+msgstr "ID"
+
+#: src/runciter/ui/settings_pages.py:433
+msgid "Copy VM ID"
+msgstr "Kopia ID an VM"
+
+#: src/runciter/ui/settings_pages.py:434
+msgid "Copied VM ID"
+msgstr "ID an VM kopiys"
+
+#: src/runciter/ui/settings_pages.py:437
+msgid "Created"
+msgstr "Gwruthys"
+
+#: src/runciter/ui/settings_pages.py:438 src/runciter/ui/settings_pages.py:1096
+msgid "Location"
+msgstr "Desedhans"
+
+#: src/runciter/ui/settings_pages.py:439
+msgid "Open"
+msgstr "Ygori"
+
+#: src/runciter/ui/settings_pages.py:461 src/runciter/ui/settings_pages.py:464
+msgid "Firmware"
+msgstr "Firmware"
+
+#: src/runciter/ui/settings_pages.py:468
+msgid "UEFI is required for Secure Boot and vTPM"
+msgstr "UEFI a wodh res rag Secure Boot ha vTPM"
+
+#: src/runciter/ui/settings_pages.py:476
+msgid "Requires UEFI firmware"
+msgstr "Res yw firmware UEFI"
+
+#: src/runciter/ui/settings_pages.py:482
+msgid "Virtual TPM (vTPM)"
+msgstr "TPM mentek (vTPM)"
+
+#: src/runciter/ui/settings_pages.py:483
+msgid "TPM 2.0 via swtpm; Windows 11 needs it (experimental)"
+msgstr "TPM 2.0 dre swtpm; Windows 11 a wodh y res (arbrovansel)"
+
+#: src/runciter/ui/settings_pages.py:488
+#, fuzzy
+msgid "Compute"
+msgstr "Komptyans"
+
+#: src/runciter/ui/settings_pages.py:491 src/runciter/ui/wizard.py:395
+msgid "vCPUs"
+msgstr "vCPUow"
+
+#: src/runciter/ui/settings_pages.py:502 src/runciter/ui/wizard.py:402
+msgid "Memory (MB)"
+msgstr "Kov (MB)"
+
+#: src/runciter/ui/settings_pages.py:509
+msgid "Applies to the running guest via the memory balloon"
+msgstr "A worr dhe'n gwester ow resek dre'n balloon kov"
+
+#: src/runciter/ui/settings_pages.py:517
+msgid "Preallocate memory"
+msgstr "Ragordenna kov"
+
+#: src/runciter/ui/settings_pages.py:518
+msgid "Reserve guest RAM up front for steadier performance"
+msgstr "Gwitha RAM an gwester kyns rag oberi moy sad"
+
+#: src/runciter/ui/settings_pages.py:524
+msgid "Use huge pages"
+msgstr "Devnydhya folennow bras"
+
+#: src/runciter/ui/settings_pages.py:525
+msgid "Requires HugePages reserved on the host"
+msgstr "Res yw HugePages gwithys war an ost"
+
+#: src/runciter/ui/settings_pages.py:533
+msgid "CPU model"
+msgstr "Model CPU"
+
+#: src/runciter/ui/settings_pages.py:537
+msgid "host passes through the CPU features (KVM)"
+msgstr "an ost a dremen nasyow an CPU (KVM)"
+
+#: src/runciter/ui/settings_pages.py:541
+msgid "Power"
+msgstr "Nerth"
+
+#: src/runciter/ui/settings_pages.py:544
+msgid "Shutdown timeout"
+msgstr "Termyn hedhi"
+
+#: src/runciter/ui/settings_pages.py:550
+msgid "Seconds to wait for a graceful guest shutdown"
+msgstr "Segondys dhe wortos hedhi gwester yn hweg"
+
+#: src/runciter/ui/settings_pages.py:554
+msgid "Extras"
+msgstr "Keworransow"
+
+#: src/runciter/ui/settings_pages.py:557
+msgid "Random number generator"
+msgstr "Jeneryas niverow heb orden"
+
+#: src/runciter/ui/settings_pages.py:558
+msgid "virtio-rng backed by the host"
+msgstr "virtio-rng skodhys gans an ost"
+
+#: src/runciter/ui/settings_pages.py:564
+msgid "Memory balloon"
+msgstr "Balloon kov"
+
+#: src/runciter/ui/settings_pages.py:565
+msgid "Lets the guest return unused memory"
+msgstr "A alow an gwester dhe dhelivra kov na dhevnydhir"
+
+#: src/runciter/ui/settings_pages.py:570 src/runciter/ui/settings_pages.py:800
+msgid "Advanced"
+msgstr "Avonsyes"
+
+#: src/runciter/ui/settings_pages.py:571 src/runciter/ui/wizard.py:386
+msgid "Architecture"
+msgstr "Arkitektour"
+
+#: src/runciter/ui/settings_pages.py:572
+msgid "Machine type"
+msgstr "Sort jynn"
+
+#: src/runciter/ui/settings_pages.py:573
+msgid "Config schema"
+msgstr "Schema kesweyth"
+
+#: src/runciter/ui/settings_pages.py:575
+msgid "USB passthrough"
+msgstr "Tremen USB"
+
+#: src/runciter/ui/settings_pages.py:589
+#, python-brace-format
+msgid "Guest memory target: {} MB"
+msgstr "Medras kov an gwester: {} MB"
+
+#: src/runciter/ui/settings_pages.py:591
+#, python-brace-format
+msgid "Could not change guest memory: {}"
+msgstr "Ny yllis chanjya kov an gwester: {}"
+
+#: src/runciter/ui/settings_pages.py:604
+msgid "Remove this USB device"
+msgstr "Dilea an toul USB ma"
+
+#: src/runciter/ui/settings_pages.py:610
+msgid "Add USB device…"
+msgstr "Keworra toul USB…"
+
+#: src/runciter/ui/settings_pages.py:611
+msgid "Pass a host USB device through (needs /dev/bus/usb access)"
+msgstr "Tremen toul USB an ost (res yw hedhes /dev/bus/usb)"
+
+#: src/runciter/ui/settings_pages.py:635
+msgid "No new USB devices found"
+msgstr "Ny veu kavys toulys USB nowydh"
+
+#: src/runciter/ui/settings_pages.py:638
+msgid "Add USB device"
+msgstr "Keworra toul USB"
+
+#: src/runciter/ui/settings_pages.py:639
+msgid "Choose a host USB device to pass through to this VM:"
+msgstr "Dewis toul USB an ost dhe dremen dhe'n VM ma:"
+
+#: src/runciter/ui/settings_pages.py:650 src/runciter/ui/settings_pages.py:1974
+msgid "Add"
+msgstr "Keworra"
+
+#: src/runciter/ui/settings_pages.py:706
+msgid "USB device attached"
+msgstr "Toul USB stagys"
+
+#: src/runciter/ui/settings_pages.py:706
+msgid "USB device detached"
+msgstr "Toul USB distagys"
+
+#: src/runciter/ui/settings_pages.py:711
+#, python-format
+msgid "USB operation failed: %s"
+msgstr "Oberyans USB a fyllis: %s"
+
+#: src/runciter/ui/settings_pages.py:747
+#, python-brace-format
+msgid "Moving to {}…"
+msgstr "Ow remova dhe {}…"
+
+#: src/runciter/ui/settings_pages.py:749
+#, python-brace-format
+msgid "Moving to {} · 100% · Finalizing…"
+msgstr "Ow remova dhe {} · 100% · Ow gorfenna…"
+
+#: src/runciter/ui/settings_pages.py:752
+#, python-brace-format
+msgid "Moving to {} · {}% ({} / {})"
+msgstr "Ow remova dhe {} · {}% ({} / {})"
+
+#: src/runciter/ui/settings_pages.py:762
+msgid "Compacting · 100% · Finalizing…"
+msgstr "Ow kwashe · 100% · Ow gorfenna…"
+
+#: src/runciter/ui/settings_pages.py:763
+#, python-brace-format
+msgid "Compacting · {}%"
+msgstr "Ow kwashe · {}%"
+
+#: src/runciter/ui/settings_pages.py:777
+msgid "Disks"
+msgstr "Diskys"
+
+#: src/runciter/ui/settings_pages.py:779
+msgid "Attach…"
+msgstr "Staga…"
+
+#: src/runciter/ui/settings_pages.py:780
+msgid "Attach an existing qcow2 or raw disk image"
+msgstr "Staga imach disk qcow2 po raw a-lemmyn"
+
+#: src/runciter/ui/settings_pages.py:783
+msgid "Create a new disk"
+msgstr "Gwruthyl disk nowydh"
+
+#: src/runciter/ui/settings_pages.py:791
+msgid "Trim disks"
+msgstr "Trimma diskys"
+
+#: src/runciter/ui/settings_pages.py:792
+msgid "Ask the guest agent to discard unused blocks (fstrim)"
+msgstr "Govyn orth ajent an gwester dhe dewlel dhe-ves blocks na dhevnydhir (fstrim)"
+
+#: src/runciter/ui/settings_pages.py:794
+msgid "Trim"
+msgstr "Trimma"
+
+#: src/runciter/ui/settings_pages.py:802
+msgid "Disk bus and details"
+msgstr "Bus an disk ha manylyon"
+
+#: src/runciter/ui/settings_pages.py:803
+msgid "Use NVMe or SATA for Windows guests without VirtIO drivers"
+msgstr "Devnydhya NVMe po SATA rag gwestoryon Windows heb driwers VirtIO"
+
+#: src/runciter/ui/settings_pages.py:808
+msgid "Installer media"
+msgstr "Media ynstallyer"
+
+#: src/runciter/ui/settings_pages.py:819
+msgid "Default (writeback)"
+msgstr "Dre dhefowt (writeback)"
+
+#: src/runciter/ui/settings_pages.py:820
+msgid "Writeback — fastest"
+msgstr "Writeback — an moy uskis"
+
+#: src/runciter/ui/settings_pages.py:821
+msgid "None — O_DIRECT, safe"
+msgstr "Nyns eus — O_DIRECT, salow"
+
+#: src/runciter/ui/settings_pages.py:822
+msgid "Direct sync — safe, slower"
+msgstr "Direct sync — salow, lentta"
+
+#: src/runciter/ui/settings_pages.py:823
+msgid "Write through — slowest"
+msgstr "Write through — an moy lent"
+
+#: src/runciter/ui/settings_pages.py:828
+#, python-brace-format
+msgid "{} bus"
+msgstr "bus {}"
+
+#: src/runciter/ui/settings_pages.py:829
+#, python-brace-format
+msgid "boot index {} · {} · {}"
+msgstr "meneger dalleth {} · {} · {}"
+
+#: src/runciter/ui/settings_pages.py:846
+#, python-brace-format
+msgid "{} cache"
+msgstr "cache {}"
+
+#: src/runciter/ui/settings_pages.py:847
+msgid "Host page cache and flush policy for this disk"
+msgstr "Cache folen an ost ha polisi flush rag an disk ma"
+
+#: src/runciter/ui/settings_pages.py:883
+msgid "Disks trimmed"
+msgstr "Diskys trimmys"
+
+#: src/runciter/ui/settings_pages.py:883
+msgid "Guest agent unavailable; nothing trimmed"
+msgstr "Ajent gwester ny yw kavadow; travyth trimmys"
+
+#: src/runciter/ui/settings_pages.py:888
+#, python-format
+msgid "Trim failed: %s"
+msgstr "Trimma a fyllis: %s"
+
+#: src/runciter/ui/settings_pages.py:896
+msgid "Encrypted disks cannot be exported yet"
+msgstr "Ny yllir eksportya diskys kryptys hwath"
+
+#: src/runciter/ui/settings_pages.py:899
+msgid "Export disk image"
+msgstr "Eksportya imach disk"
+
+#: src/runciter/ui/settings_pages.py:903
+msgid "Disk images (*.qcow2, *.raw, *.vmdk, *.vdi, *.vhd)"
+msgstr "Imajys disk (*.qcow2, *.raw, *.vmdk, *.vdi, *.vhd)"
+
+#: src/runciter/ui/settings_pages.py:924
+#, python-format
+msgid "Exporting %s…"
+msgstr "Owth eksportya %s…"
+
+#: src/runciter/ui/settings_pages.py:927
+#, python-format
+msgid "Exported to %s"
+msgstr "Eksportys dhe %s"
+
+#: src/runciter/ui/settings_pages.py:928
+#, python-format
+msgid "Export failed: %s"
+msgstr "Eksportya a fyllis: %s"
+
+#: src/runciter/ui/settings_pages.py:980
+msgid "Measuring…"
+msgstr "Ow musura…"
+
+#: src/runciter/ui/settings_pages.py:984
+msgid "Move disk to another folder"
+msgstr "Remova an disk dhe folder arall"
+
+#: src/runciter/ui/settings_pages.py:990
+msgid "Grow this disk"
+msgstr "Brashe an disk ma"
+
+#: src/runciter/ui/settings_pages.py:996
+msgid "Export this disk to another file"
+msgstr "Eksportya an disk ma dhe restren arall"
+
+#: src/runciter/ui/settings_pages.py:1003
+msgid "Compact disk to reclaim unused space"
+msgstr "Kwashe an disk dhe dhasgemeres spas na dhevnydhir"
+
+#: src/runciter/ui/settings_pages.py:1010
+msgid "Remove this disk"
+msgstr "Dilea an disk ma"
+
+#: src/runciter/ui/settings_pages.py:1049
+#: src/runciter/ui/settings_pages.py:1071
+#, python-brace-format
+msgid "Disk missing (drive unmounted?) · {}"
+msgstr "Disk dhe goll (disk anmownys?) · {}"
+
+#: src/runciter/ui/settings_pages.py:1084
+msgid "Add disk"
+msgstr "Keworra disk"
+
+#: src/runciter/ui/settings_pages.py:1084
+msgid "Create a new qcow2 disk image:"
+msgstr "Gwruthyl imach disk qcow2 nowydh:"
+
+#: src/runciter/ui/settings_pages.py:1087
+#: src/runciter/ui/settings_pages.py:1320
+msgid "Size (GB)"
+msgstr "Myns (GB)"
+
+#: src/runciter/ui/settings_pages.py:1091 src/runciter/ui/wizard.py:464
+msgid "Encrypt disk (LUKS)"
+msgstr "Kryptya an disk (LUKS)"
+
+#: src/runciter/ui/settings_pages.py:1092 src/runciter/ui/wizard.py:465
+msgid "The key is stored in the VM folder with 0600 permissions"
+msgstr "An alhwedh yw gwithys yn folder an VM gans kummyasow 0600"
+
+#: src/runciter/ui/settings_pages.py:1100 src/runciter/ui/wizard.py:715
+msgid "Default (VM folder)"
+msgstr "Dre dhefowt (folder an VM)"
+
+#: src/runciter/ui/settings_pages.py:1107
+msgid "Choose disk folder"
+msgstr "Dewis folder an disk"
+
+#: src/runciter/ui/settings_pages.py:1166 src/runciter/ui/wizard.py:1203
+#, python-brace-format
+msgid "Created {}"
+msgstr "{} gwruthys"
+
+#: src/runciter/ui/settings_pages.py:1170
+#, python-brace-format
+msgid "Could not create the disk: {}"
+msgstr "Ny yllis gwruthyl an disk: {}"
+
+#: src/runciter/ui/settings_pages.py:1183
+msgid "Attach an existing disk image"
+msgstr "Staga imach disk a-lemmyn"
+
+#: src/runciter/ui/settings_pages.py:1186
+msgid "Disk images (*.qcow2, *.raw, *.img)"
+msgstr "Imajys disk (*.qcow2, *.raw, *.img)"
+
+#: src/runciter/ui/settings_pages.py:1205
+msgid "That disk image is already attached to this VM"
+msgstr "An imach disk na yw stagys dhe'n VM ma kale"
+
+#: src/runciter/ui/settings_pages.py:1217
+#, python-brace-format
+msgid "Attached {} ({})"
+msgstr "{} stagys ({})"
+
+#: src/runciter/ui/settings_pages.py:1227
+msgid "Disk file is missing and cannot be moved"
+msgstr "Restren an disk dhe goll yw ha ny yllir y remova"
+
+#: src/runciter/ui/settings_pages.py:1229
+#, python-brace-format
+msgid "Move {} to folder"
+msgstr "Remova {} dhe folder"
+
+#: src/runciter/ui/settings_pages.py:1238
+#, python-brace-format
+msgid "Could not choose folder: {}"
+msgstr "Ny yllis dewis folder: {}"
+
+#: src/runciter/ui/settings_pages.py:1242
+msgid "Selected folder is not a local path"
+msgstr "An folder dewisys nyns yw hyns leel"
+
+#: src/runciter/ui/settings_pages.py:1250
+msgid "Disk is already in that location"
+msgstr "An disk yw kale yn y desedhans na"
+
+#: src/runciter/ui/settings_pages.py:1263
+#, python-brace-format
+msgid "Moving {}…"
+msgstr "Ow remova {}…"
+
+#: src/runciter/ui/settings_pages.py:1298
+#, python-brace-format
+msgid "Moved {} to {}"
+msgstr "{} removys dhe {}"
+
+#: src/runciter/ui/settings_pages.py:1303
+#, python-brace-format
+msgid "Move failed: {}"
+msgstr "Remova a fyllis: {}"
+
+#: src/runciter/ui/settings_pages.py:1318
+msgid "Grow disk"
+msgstr "Brashe disk"
+
+#: src/runciter/ui/settings_pages.py:1318
+msgid "New virtual size (GB):"
+msgstr "Myns mentek nowydh (GB):"
+
+#: src/runciter/ui/settings_pages.py:1324
+msgid "Grow"
+msgstr "Brashe"
+
+#: src/runciter/ui/settings_pages.py:1339
+#, python-brace-format
+msgid "{} is now {} GB"
+msgstr "{} yw lemmyn {} GB"
+
+#: src/runciter/ui/settings_pages.py:1343
+#, python-brace-format
+msgid "Could not grow the disk: {}"
+msgstr "Ny yllis brashe an disk: {}"
+
+#: src/runciter/ui/settings_pages.py:1353
+msgid "Encrypted disks cannot be compacted yet"
+msgstr "Ny yllir kwashe diskys kryptys hwath"
+
+#: src/runciter/ui/settings_pages.py:1357
+msgid "Disk file is missing and cannot be compacted"
+msgstr "Restren an disk dhe goll yw ha ny yllir y gwashe"
+
+#: src/runciter/ui/settings_pages.py:1366
+#, python-brace-format
+msgid "Not enough free space to compact {} (need ~{})"
+msgstr "Nyns eus spas rydh lowr dhe gwashe {} (res ~{})"
+
+#: src/runciter/ui/settings_pages.py:1373
+#, python-brace-format
+msgid "Compact {}?"
+msgstr "Kwashe {}?"
+
+#: src/runciter/ui/settings_pages.py:1375
+msgid ""
+"Rewrites the qcow2 image to reclaim unused space. Requires temporary free "
+"space equal to the current file size and is not supported while internal "
+"snapshots exist."
+msgstr "A daskrif an imach qcow2 dhe dhasgemeres spas na dhevnydhir. Res yw spas rydh provisiel a gorr dhe vyns an restren a-lemmyn ha ny yllir y skoodhya pan vo snapshotys a-ji."
+
+#: src/runciter/ui/settings_pages.py:1381
+msgid "Compact"
+msgstr "Kwashe"
+
+#: src/runciter/ui/settings_pages.py:1395
+#, python-brace-format
+msgid "Compacting {}…"
+msgstr "Ow kwashe {}…"
+
+#: src/runciter/ui/settings_pages.py:1429
+#, python-brace-format
+msgid "Compacted {} (saved {})"
+msgstr "{} kwashys ({} gwithys)"
+
+#: src/runciter/ui/settings_pages.py:1432
+#, python-brace-format
+msgid "{} is already compact"
+msgstr "{} yw kale kwashys"
+
+#: src/runciter/ui/settings_pages.py:1440
+#, python-brace-format
+msgid "Compact failed: {}"
+msgstr "Kwashe a fyllis: {}"
+
+#: src/runciter/ui/settings_pages.py:1454
+#, python-brace-format
+msgid ""
+"Detach {} from this VM. Location:\n"
+"{}"
+msgstr ""
+"Distaga {} dhyworth an VM ma. Desedhans:\n"
+"{}"
+
+#: src/runciter/ui/settings_pages.py:1456
+msgid "The disk file and its snapshots will be deleted permanently."
+msgstr "Restren an disk ha'y snapshotys a vydh dileys bys vykken."
+
+#: src/runciter/ui/settings_pages.py:1457
+#, python-brace-format
+msgid "Remove {}?"
+msgstr "Dilea {}?"
+
+#: src/runciter/ui/settings_pages.py:1460
+msgid "Also delete disk image file from disk"
+msgstr "Dilea restren an imach disk dhyworth an disk ynwedh"
+
+#: src/runciter/ui/settings_pages.py:1506
+msgid "Change"
+msgstr "Chanjya"
+
+#: src/runciter/ui/settings_pages.py:1508
+#: src/runciter/ui/settings_pages.py:1528
+msgid "Detach"
+msgstr "Distaga"
+
+#: src/runciter/ui/settings_pages.py:1514
+msgid "No installer attached"
+msgstr "Nyns eus ynstallyer stagys"
+
+#: src/runciter/ui/settings_pages.py:1515
+msgid "Attach an ISO to boot from it"
+msgstr "Staga ISO dhe dhalleth dhyworto"
+
+#: src/runciter/ui/settings_pages.py:1516
+msgid "Attach ISO"
+msgstr "Staga ISO"
+
+#: src/runciter/ui/settings_pages.py:1526
+#: src/runciter/ui/settings_pages.py:1534 src/runciter/ui/wizard.py:918
+msgid "VirtIO drivers ISO"
+msgstr "ISO driwers VirtIO"
+
+#: src/runciter/ui/settings_pages.py:1536
+msgid "Cached virtio-win.iso ready for Windows guests"
+msgstr "virtio-win.iso gwithys yn cache, parys rag gwestoryon Windows"
+
+#: src/runciter/ui/settings_pages.py:1537
+msgid "Attach"
+msgstr "Staga"
+
+#: src/runciter/ui/settings_pages.py:1539
+msgid "Download virtio-win.iso from Fedora for Windows guests"
+msgstr "Iskarga virtio-win.iso dhyworth Fedora rag gwestoryon Windows"
+
+#: src/runciter/ui/settings_pages.py:1540
+msgid "Download & attach"
+msgstr "Iskarga ha staga"
+
+#: src/runciter/ui/settings_pages.py:1557
+msgid "Downloading…"
+msgstr "Owth iskarga…"
+
+#: src/runciter/ui/settings_pages.py:1562
+#, python-format
+msgid "Downloading… %d%%"
+msgstr "Owth iskarga… %d%%"
+
+#: src/runciter/ui/settings_pages.py:1564
+#, python-format
+msgid "Downloading… %s"
+msgstr "Owth iskarga… %s"
+
+#: src/runciter/ui/settings_pages.py:1573
+#, python-brace-format
+msgid "Could not download VirtIO drivers: {}"
+msgstr "Ny yllis iskarga driwers VirtIO: {}"
+
+#: src/runciter/ui/settings_pages.py:1588 src/runciter/ui/wizard.py:805
+msgid "Choose an installer ISO"
+msgstr "Dewis ISO ynstallyer"
+
+#: src/runciter/ui/settings_pages.py:1591 src/runciter/ui/wizard.py:808
+msgid "Disk images"
+msgstr "Imajys disk"
+
+#: src/runciter/ui/settings_pages.py:1634 src/runciter/ui/wizard.py:1075
+msgid "virtiofsd is not installed"
+msgstr "virtiofsd ny yw ynstallys"
+
+#: src/runciter/ui/settings_pages.py:1636
+msgid ""
+"Install virtiofsd (or set RUNCITER_VIRTIOFSD) to share folders with guests."
+msgstr "Ynstallya virtiofsd (po settya RUNCITER_VIRTIOFSD) dhe gesranna folderys gans gwestoryon."
+
+#: src/runciter/ui/settings_pages.py:1642 src/runciter/ui/wizard.py:484
+#: src/runciter/ui/wizard.py:521
+msgid "Shared folders"
+msgstr "Folderys kesrannys"
+
+#: src/runciter/ui/settings_pages.py:1644
+msgid "Expose host directories to the guest using virtiofs (no root required)."
+msgstr "Diskwedhes restrenvayow an ost dhe'n gwester gans virtiofs (ny res gwreydh)."
+
+#: src/runciter/ui/settings_pages.py:1646 src/runciter/ui/wizard.py:487
+msgid "Add Folder…"
+msgstr "Keworra folder…"
+
+#: src/runciter/ui/settings_pages.py:1653
+#, fuzzy
+msgid "Mounting in guest"
+msgstr "Mownya y'n gwester"
+
+#: src/runciter/ui/settings_pages.py:1669 src/runciter/ui/wizard.py:1084
+msgid "No shared folders"
+msgstr "Nyns eus folderys kesrannys"
+
+#: src/runciter/ui/settings_pages.py:1670
+msgid "Click Add Folder… to share a host directory with this VM."
+msgstr "Klikya Keworra folder… dhe gesranna restrenva an ost gans an VM ma."
+
+#: src/runciter/ui/settings_pages.py:1681
+#: src/runciter/ui/settings_pages.py:1703 src/runciter/ui/wizard.py:1096
+msgid "Read-only"
+msgstr "Lenn hepken"
+
+#: src/runciter/ui/settings_pages.py:1681
+msgid "Read & write"
+msgstr "Lenn ha skrifa"
+
+#: src/runciter/ui/settings_pages.py:1683
+msgid "folder missing"
+msgstr "folder dhe goll"
+
+#: src/runciter/ui/settings_pages.py:1690
+msgid "Enable or disable this shared folder"
+msgstr "Bywhe po difygya an folder kesrannys ma"
+
+#: src/runciter/ui/settings_pages.py:1695
+msgid "Mount tag"
+msgstr "Tag mownya"
+
+#: src/runciter/ui/settings_pages.py:1704
+msgid "Prevent the guest from modifying files in this folder"
+msgstr "Mir orth an gwester a janjya restrennow y'n folder ma"
+
+#: src/runciter/ui/settings_pages.py:1711 src/runciter/ui/wizard.py:1110
+msgid "Remove shared folder"
+msgstr "Dilea an folder kesrannys"
+
+#: src/runciter/ui/settings_pages.py:1728
+#, python-brace-format
+msgid "Linux · {}"
+msgstr "Linux · {}"
+
+#: src/runciter/ui/settings_pages.py:1735
+msgid "Copy mount command"
+msgstr "Kopia gorhemmyn mownya"
+
+#: src/runciter/ui/settings_pages.py:1744
+msgid "Windows guests"
+msgstr "Gwestoryon Windows"
+
+#: src/runciter/ui/settings_pages.py:1746
+msgid ""
+"Install WinFsp and the VirtIO-FS driver from virtio-win.iso (Drives tab), "
+"then start the VirtIO-FS Service."
+msgstr "Ynstallya WinFsp ha'n driwer VirtIO-FS dhyworth virtio-win.iso (tab Diskys), ena dalleth an Gwesva VirtIO-FS."
+
+#: src/runciter/ui/settings_pages.py:1761
+msgid "Copied mount command"
+msgstr "Gorhemmyn mownya kopiys"
+
+#: src/runciter/ui/settings_pages.py:1808 src/runciter/ui/wizard.py:1055
+msgid "Choose a folder to share"
+msgstr "Dewis folder dhe gesranna"
+
+#: src/runciter/ui/settings_pages.py:1829
+msgid "Adapter"
+msgstr "Adapter"
+
+#: src/runciter/ui/settings_pages.py:1831
+msgid "No network adapter"
+msgstr "Nyns eus adapter rosweyth"
+
+#: src/runciter/ui/settings_pages.py:1831
+msgid "Re-create the VM to add one"
+msgstr "Dhaswul an VM dhe geworra onan"
+
+#: src/runciter/ui/settings_pages.py:1838
+msgid "Mode"
+msgstr "Modh"
+
+#: src/runciter/ui/settings_pages.py:1839
+msgid "User (NAT)"
+msgstr "Devnydhyer (NAT)"
+
+#: src/runciter/ui/settings_pages.py:1839
+msgid "None"
+msgstr "Nyns eus"
+
+#: src/runciter/ui/settings_pages.py:1846
+msgid "Bridge interface (e.g. virbr0)"
+msgstr "Ynterfas pons (r.e. virbr0)"
+
+#: src/runciter/ui/settings_pages.py:1852
+msgid "Bridge mode needs a bridge interface"
+msgstr "Modh pons a wodh res ynterfas pons"
+
+#: src/runciter/ui/settings_pages.py:1858
+msgid "MAC address"
+msgstr "Adres MAC"
+
+#: src/runciter/ui/settings_pages.py:1860
+msgid "Copy MAC address"
+msgstr "Kopia adres MAC"
+
+#: src/runciter/ui/settings_pages.py:1863
+msgid "Generate a new MAC address"
+msgstr "Jenera adres MAC nowydh"
+
+#: src/runciter/ui/settings_pages.py:1873
+msgid "VirtIO (virtio-net-pci)"
+msgstr "VirtIO (virtio-net-pci)"
+
+#: src/runciter/ui/settings_pages.py:1874
+msgid "Intel e1000e (Windows-compatible)"
+msgstr "Intel e1000e (kesson gans Windows)"
+
+#: src/runciter/ui/settings_pages.py:1878
+msgid "Model"
+msgstr "Model"
+
+#: src/runciter/ui/settings_pages.py:1884
+msgid "Port forwarding"
+msgstr "Treusworra porth"
+
+#: src/runciter/ui/settings_pages.py:1886
+msgid "Add a port forward"
+msgstr "Keworra treusworra porth"
+
+#: src/runciter/ui/settings_pages.py:1917
+msgid "Copied MAC address"
+msgstr "Adres MAC kopiys"
+
+#: src/runciter/ui/settings_pages.py:1933
+msgid "No port forwards"
+msgstr "Nyns eus treusworrans porth"
+
+#: src/runciter/ui/settings_pages.py:1933
+msgid "The guest is reachable at its NAT address"
+msgstr "Yllir drehedhes an gwester orth y adres NAT"
+
+#: src/runciter/ui/settings_pages.py:1942
+#, python-brace-format
+msgid "127.0.0.1:{} forwards to guest port {}"
+msgstr "127.0.0.1:{} a dreusworr dhe borth an gwester {}"
+
+#: src/runciter/ui/settings_pages.py:1947
+msgid "Remove this forward"
+msgstr "Dilea an treusworrans ma"
+
+#: src/runciter/ui/settings_pages.py:1958
+msgid "Add port forward"
+msgstr "Keworra treusworra porth"
+
+#: src/runciter/ui/settings_pages.py:1961
+msgid "Protocol"
+msgstr "Protocol"
+
+#: src/runciter/ui/settings_pages.py:1964
+msgid "Host port"
+msgstr "Porth an ost"
+
+#: src/runciter/ui/settings_pages.py:1967
+msgid "Guest port"
+msgstr "Porth an gwester"
+
+#: src/runciter/ui/settings_pages.py:2023
+msgid "Graphics"
+msgstr "Grafek"
+
+#: src/runciter/ui/settings_pages.py:2026
+msgid "OpenGL acceleration"
+msgstr "Buannhe OpenGL"
+
+#: src/runciter/ui/settings_pages.py:2027
+msgid "Automatic"
+msgstr "Awtomatek"
+
+#: src/runciter/ui/settings_pages.py:2027
+msgid "Always on"
+msgstr "Pupprys yn fyw"
+
+#: src/runciter/ui/settings_pages.py:2027
+msgid "Off"
+msgstr "Difygys"
+
+#: src/runciter/ui/settings_pages.py:2030
+msgid "Uses the GPU when a DRM render node is available"
+msgstr "A dhevnydh an GPU pan vo render node DRM kavadow"
+
+#: src/runciter/ui/settings_pages.py:2035
+msgid "Console width"
+msgstr "Les an gonsol"
+
+#: src/runciter/ui/settings_pages.py:2041
+msgid "Initial guest resolution hint"
+msgstr "Kynsa profyans resolusyon an gwester"
+
+#: src/runciter/ui/settings_pages.py:2046
+msgid "Console height"
+msgstr "Ughelder an gonsol"
+
+#: src/runciter/ui/settings_pages.py:2061
+msgid "Resolution presets"
+msgstr "Resolusyonow ragordenys"
+
+#: src/runciter/ui/settings_pages.py:2066
+msgid "Audio"
+msgstr "Son"
+
+#: src/runciter/ui/settings_pages.py:2069
+msgid "Enable audio"
+msgstr "Bywhe son"
+
+#: src/runciter/ui/settings_pages.py:2070
+msgid "Route guest sound output to the host audio server"
+msgstr "Treusworra son an gwester dhe servyer son an ost"
+
+#: src/runciter/ui/settings_pages.py:2076
+msgid "Audio device"
+msgstr "Toul son"
+
+#: src/runciter/ui/settings_pages.py:2077
+msgid "Intel HDA (recommended)"
+msgstr "Intel HDA (kummyes)"
+
+#: src/runciter/ui/settings_pages.py:2077
+msgid "VirtIO Sound"
+msgstr "Son VirtIO"
+
+#: src/runciter/ui/settings_pages.py:2080
+msgid "Intel HDA works out of the box on Linux, Windows and FreeBSD"
+msgstr "Intel HDA a ober heb konfigurans war Linux, Windows ha FreeBSD"
+
+#: src/runciter/ui/settings_pages.py:2085
+msgid "Microphone input"
+msgstr "Ynworrans mikrofon"
+
+#: src/runciter/ui/settings_pages.py:2086
+msgid "Allow guest access to the host microphone (Intel HDA duplex)"
+msgstr "Alowa hedhes an gwester dhe vikrofon an ost (Intel HDA duplex)"
+
+#: src/runciter/ui/settings_pages.py:2092
+msgid "Details"
+msgstr "Manylyon"
+
+#: src/runciter/ui/settings_pages.py:2094
+msgid "Display device"
+msgstr "Toul displetyans"
+
+#: src/runciter/ui/settings_pages.py:2095
+msgid "Console connection"
+msgstr "Kelm konsol"
+
+#: src/runciter/ui/settings_pages.py:2095
+msgid "QEMU D-Bus display + libmks"
+msgstr "QEMU D-Bus display + libmks"
+
+#: src/runciter/ui/settings_pages.py:2099
+msgid "PipeWire"
+msgstr "PipeWire"
+
+#: src/runciter/ui/settings_pages.py:2100
+msgid "PulseAudio"
+msgstr "PulseAudio"
+
+#: src/runciter/ui/settings_pages.py:2101
+msgid "Unavailable (no host audio backend)"
+msgstr "Ny yw kavadow (nyns eus kilweyth son dhe'n ost)"
+
+#: src/runciter/ui/settings_pages.py:2104
+msgid "Host audio backend"
+msgstr "Kilweyth son an ost"
+
+#: src/runciter/ui/settings_pages.py:2106
+msgid "Changes apply"
+msgstr "Chanjyow a wra oberi"
+
+#: src/runciter/ui/settings_pages.py:2106
+msgid "On the next VM start"
+msgstr "Orth nessa dalleth an VM"
+
+#: src/runciter/ui/settings_pages.py:2137
+msgid "Create snapshot"
+msgstr "Gwruthyl snapshot"
+
+#: src/runciter/ui/settings_pages.py:2138
+msgid "Snapshot name"
+msgstr "Hanow an snapshot"
+
+#: src/runciter/ui/settings_pages.py:2147
+msgid "Refresh"
+msgstr "Nowedhi"
+
+#: src/runciter/ui/settings_pages.py:2165
+msgid "No disk"
+msgstr "Disk vyth"
+
+#: src/runciter/ui/settings_pages.py:2165
+msgid "This VM has no disk to snapshot"
+msgstr "Nyns eus disk dhe'n VM ma dhe wruthyl snapshot"
+
+#: src/runciter/ui/settings_pages.py:2175
+msgid "Snapshots capture the disk while the VM is stopped"
+msgstr "Snapshotys a dhalghenn an disk pan vo an VM hedhys"
+
+#: src/runciter/ui/settings_pages.py:2182
+msgid "Restore this snapshot"
+msgstr "Daskor an snapshot ma"
+
+#: src/runciter/ui/settings_pages.py:2185
+msgid "Delete this snapshot"
+msgstr "Dilea an snapshot ma"
+
+#: src/runciter/ui/settings_pages.py:2196
+msgid "Could not list snapshots"
+msgstr "Ny yllis rol snapshotys"
+
+#: src/runciter/ui/settings_pages.py:2206
+msgid "Enter a snapshot name first"
+msgstr "Entra hanow snapshot kynsa"
+
+#: src/runciter/ui/settings_pages.py:2210
+msgid "Created snapshot {!r}"
+msgstr "Snapshot {!r} gwruthys"
+
+#: src/runciter/ui/settings_pages.py:2226
+msgid "Restored snapshot {!r}"
+msgstr "Snapshot {!r} daskorrys"
+
+#: src/runciter/ui/settings_pages.py:2239
+msgid "Delete snapshot {!r}?"
+msgstr "Dilea an snapshot {!r}?"
+
+#: src/runciter/ui/settings_pages.py:2258
+msgid "Deleted snapshot {!r}"
+msgstr "Snapshot {!r} dileys"
+
+#: src/runciter/ui/settings_pages.py:2273
+msgid "QEMU log"
+msgstr "Log QEMU"
+
+#: src/runciter/ui/settings_pages.py:2274
+msgid "qemu.log"
+msgstr "qemu.log"
+
+#: src/runciter/ui/settings_pages.py:2275
+msgid "View"
+msgstr "Gweles"
+
+#: src/runciter/ui/settings_pages.py:2278
+msgid "Copy the log to the clipboard"
+msgstr "Kopia an log dhe'n glipbord"
+
+#: src/runciter/ui/settings_pages.py:2281
+msgid "Open the log folder"
+msgstr "Ygori folder an log"
+
+#: src/runciter/ui/settings_pages.py:2290
+msgid "Runtime"
+msgstr "Resegva"
+
+#: src/runciter/ui/settings_pages.py:2292
+msgid "Monitor socket"
+msgstr "Socket monitor"
+
+#: src/runciter/ui/settings_pages.py:2295
+msgid "Serial socket"
+msgstr "Socket serial"
+
+#: src/runciter/ui/settings_pages.py:2297
+msgid "VM directory"
+msgstr "Restrenva an VM"
+
+#: src/runciter/ui/settings_pages.py:2307
+#, python-brace-format
+msgid "QEMU log · {}"
+msgstr "Log QEMU · {}"
+
+#: src/runciter/ui/settings_pages.py:2328
+msgid "Refresh log"
+msgstr "Nowedhi an log"
+
+#: src/runciter/ui/settings_pages.py:2331
+msgid "Copy log"
+msgstr "Kopia an log"
+
+#: src/runciter/ui/settings_pages.py:2347
+msgid "Log copied to the clipboard"
+msgstr "Log kopiys dhe'n glipbord"
+
+#: src/runciter/ui/settings_window.py:60
+#, python-brace-format
+msgid "Settings · {}"
+msgstr "Settyansow · {}"
+
+#: src/runciter/ui/settings_window.py:93
+#, python-brace-format
+msgid "Could not save: {}"
+msgstr "Ny yllis gwitha: {}"
+
+#: src/runciter/ui/welcome_pane.py:95
+msgid ""
+"Run Linux, Windows, and other operating systems locally with QEMU and KVM."
+msgstr "Resek Linux, Windows ha systemow oberi erel yn leel gans QEMU ha KVM."
+
+#: src/runciter/ui/welcome_pane.py:109
+msgid "Create Virtual Machine"
+msgstr "Gwruthyl VM"
+
+#: src/runciter/ui/welcome_pane.py:112
+msgid "Create a new virtual machine (Ctrl+N)"
+msgstr "Gwruthyl VM nowydh (Ctrl+N)"
+
+#: src/runciter/ui/welcome_pane.py:118
+msgid "Import Disk…"
+msgstr "Ymportya disk…"
+
+#: src/runciter/ui/welcome_pane.py:121
+msgid "Create a VM from an existing .qcow2 or .raw disk image"
+msgstr "Gwruthyl VM dhyworth imach disk .qcow2 po .raw a-lemmyn"
+
+#: src/runciter/ui/welcome_pane.py:135
+msgid "QUICK START"
+msgstr "DALLETH SKON"
+
+#: src/runciter/ui/welcome_pane.py:139
+msgid "Pick a template to start"
+msgstr "Dewis skantlyn dhe dhalleth"
+
+#: src/runciter/ui/welcome_pane.py:196
+msgid "Click to choose an ISO or disk image, or drag and drop one here"
+msgstr "Klikya dhe dhewis ISO po imach disk, po drawnya ha gorra onan omma"
+
+#: src/runciter/ui/welcome_pane.py:222
+msgid "Drop an ISO or disk image to get started"
+msgstr "Gorra ISO po imach disk omma dhe dhalleth"
+
+#: src/runciter/ui/welcome_pane.py:224
+msgid "Supports .iso, .img, .qcow2, and .raw files — or click to browse"
+msgstr "A skoodh restrennow .iso, .img, .qcow2 ha .raw — po klikya dhe hwilas"
+
+#: src/runciter/ui/welcome_pane.py:228
+msgid "Browse…"
+msgstr "Hwilas…"
+
+#: src/runciter/ui/welcome_pane.py:239
+msgid "Checking host…"
+msgstr "Ow hwilas an ost…"
+
+#: src/runciter/ui/welcome_pane.py:260
+msgid "Host check unavailable"
+msgstr "Hwilas an ost ny yw kavadow"
+
+#: src/runciter/ui/welcome_pane.py:272
+msgid "QEMU Not Found"
+msgstr "QEMU ny veu kavys"
+
+#: src/runciter/ui/welcome_pane.py:273
+msgid "Install qemu-system to run virtual machines"
+msgstr "Ynstallya qemu-system dhe resek VMow"
+
+#: src/runciter/ui/welcome_pane.py:276
+msgid "KVM Ready"
+msgstr "KVM parys"
+
+#: src/runciter/ui/welcome_pane.py:277
+msgid "Hardware virtualization (/dev/kvm) is available"
+msgstr "Gwrianse kalesweyth (/dev/kvm) yw kavadow"
+
+#: src/runciter/ui/welcome_pane.py:280
+msgid "TCG Software Mode"
+msgstr "Modh medhelweyth TCG"
+
+#: src/runciter/ui/welcome_pane.py:282
+msgid "KVM is not available; VMs will run using slower software emulation"
+msgstr "KVM ny yw kavadow; VMow a res gans emulyans medhelweyth lentta"
+
+#: src/runciter/ui/welcome_pane.py:287
+msgid "UEFI"
+msgstr "UEFI"
+
+#: src/runciter/ui/welcome_pane.py:287
+msgid "BIOS Only"
+msgstr "BIOS hepken"
+
+#: src/runciter/ui/welcome_pane.py:291
+msgid "Install edk2-ovmf for UEFI support"
+msgstr "Ynstallya edk2-ovmf rag skoodhyans UEFI"
+
+#: src/runciter/ui/welcome_pane.py:295
+msgid "3D GL"
+msgstr "3D GL"
+
+#: src/runciter/ui/welcome_pane.py:295
+msgid "CPU Scanout"
+msgstr "Scanout CPU"
+
+#: src/runciter/ui/welcome_pane.py:297
+msgid "DRM render node available for accelerated console scanout"
+msgstr "Render node DRM kavadow rag scanout konsol buannhes"
+
+#: src/runciter/ui/welcome_pane.py:299
+msgid "No DRM render node found; console uses CPU scanout"
+msgstr "Ny veu kavys render node DRM; an gonsol a dhevnydh scanout CPU"
+
+#: src/runciter/ui/welcome_pane.py:304
+#, python-brace-format
+msgid "{} · {} CPUs · {:g} GB"
+msgstr "{} · {} CPU · {:g} GB"
+
+#: src/runciter/ui/welcome_pane.py:306
+msgid "Host system resources"
+msgstr "Asnodhow an ost"
+
+#: src/runciter/ui/welcome_pane.py:335
+msgid "Unsupported file type — drop an .iso, .img, .qcow2, or .raw file"
+msgstr "Sort restren heb skoodhyans — gorra restren .iso, .img, .qcow2 po .raw"
+
+#: src/runciter/ui/welcome_pane.py:339
+msgid "Choose an ISO or disk image"
+msgstr "Dewis ISO po imach disk"
+
+#: src/runciter/ui/welcome_pane.py:342
+msgid "VM images (*.iso, *.img, *.qcow2, *.raw)"
+msgstr "Imajys VM (*.iso, *.img, *.qcow2, *.raw)"
+
+#: src/runciter/ui/widgets/console_controls.py:48
+#: src/runciter/ui/widgets/console_controls.py:50
+#: src/runciter/ui/widgets/console_controls.py:145
+msgid "Share clipboard with guest"
+msgstr "Kesranna klipbord gans an gwester"
+
+#: src/runciter/ui/widgets/console_controls.py:58
+#: src/runciter/ui/widgets/console_controls.py:60
+#: src/runciter/ui/widgets/console_controls.py:135
+msgid "Resize guest resolution to window"
+msgstr "Dasmyns resolusyon an gwester dhe'n fenester"
+
+#: src/runciter/ui/widgets/console_controls.py:74
+msgid "Take screenshot & refresh preview"
+msgstr "Dalghenna skeusen skrin ha nowedhi an ragwel"
+
+#: src/runciter/ui/widgets/console_controls.py:81
+#: src/runciter/ui/widgets/console_controls.py:157
+msgid "Pause guest"
+msgstr "Powes an gwester"
+
+#: src/runciter/ui/widgets/console_controls.py:85
+msgid "Reset guest"
+msgstr "Dastorra an gwester"
+
+#: src/runciter/ui/widgets/console_controls.py:91
+msgid "Toggle fullscreen (F11 or Ctrl+Alt+F)"
+msgstr "Treylya leunskrin (F11 po Ctrl+Alt+F)"
+
+#: src/runciter/ui/widgets/console_controls.py:98
+msgid "Pop out console to separate window"
+msgstr "Dyllo an gonsol dhe fenester dhe honan"
+
+#: src/runciter/ui/widgets/console_controls.py:105
+msgid "Attach console back to main window"
+msgstr "Staga an gonsol arta dhe'n fenester chyf"
+
+#: src/runciter/ui/widgets/console_controls.py:113
+msgid "Shut down guest (graceful)"
+msgstr "Difygya an gwester (yn hweg)"
+
+#: src/runciter/ui/widgets/console_controls.py:137
+msgid "This guest can't follow window resizes"
+msgstr "Ny yll an gwester ma siwya dasmyns an fenester"
+
+#: src/runciter/ui/widgets/console_controls.py:143
+msgid "Clipboard shared with guest (click to stop)"
+msgstr "Klipbord kesrannys gans an gwester (klikya dhe hedhi)"
+
+#: src/runciter/ui/widgets/console_controls.py:157
+msgid "Resume guest"
+msgstr "Dihuna an gwester"
+
+#: src/runciter/ui/widgets/console_controls.py:203
+msgid ""
+"This guest can't follow window resizes while running. Set the console "
+"resolution in the VM settings and restart it."
+msgstr "Ny yll an gwester ma siwya dasmyns an fenester pan vo ow resek. Settya resolusyon an gonsol yn settyansow an VM ha'y dastalleth."
+
+#: src/runciter/ui/widgets/console_controls.py:218
+#: src/runciter/ui/widgets/console_controls.py:219
+msgid "Guest media & VirtIO drivers"
+msgstr "Media an gwester ha driwers VirtIO"
+
+#: src/runciter/ui/widgets/console_controls.py:221
+msgid "Insert VirtIO Drivers CD"
+msgstr "Gorra CD Driwers VirtIO a-ji"
+
+#: src/runciter/ui/widgets/console_controls.py:222
+msgid "Eject VirtIO Drivers CD"
+msgstr "Tenna CD Driwers VirtIO yn-mes"
+
+#: src/runciter/ui/widgets/vm_menu.py:41
+msgid "Discard Saved State…"
+msgstr "Tewlel an Studh Gwithys dhe-ves…"
+
+#: src/runciter/ui/widgets/vm_menu.py:52
+msgid "Edit Settings…"
+msgstr "Golegi Settyansow…"
+
+#: src/runciter/ui/widgets/vm_menu.py:58
+msgid "Delete VM…"
+msgstr "Dilea an VM…"
+
+#: src/runciter/ui/widgets/vm_row.py:107 src/runciter/ui/widgets/vm_row.py:108
+#: src/runciter/ui/widgets/vm_row.py:220
+msgid "Run VM"
+msgstr "Resek an VM"
+
+#: src/runciter/ui/widgets/vm_row.py:285
+#, python-brace-format
+msgid "saved · {}"
+msgstr "gwithys · {}"
+
+#: src/runciter/ui/wizard.py:32
+msgid "UEFI · VirtIO · 3D GL"
+msgstr "UEFI · VirtIO · 3D GL"
+
+#: src/runciter/ui/wizard.py:33
+msgid "UEFI · VirtIO · 2D display"
+msgstr "UEFI · VirtIO · displetyans 2D"
+
+#: src/runciter/ui/wizard.py:34
+msgid "UEFI · Secure Boot · vTPM · NVMe"
+msgstr "UEFI · Secure Boot · vTPM · NVMe"
+
+#: src/runciter/ui/wizard.py:35
+msgid "UEFI · Standard hardware"
+msgstr "UEFI · Kalesweyth standart"
+
+#: src/runciter/ui/wizard.py:122 src/runciter/ui/wizard.py:138
+msgid "New Virtual Machine"
+msgstr "VM nowydh"
+
+#: src/runciter/ui/wizard.py:138
+msgid "Step 1 of 3"
+msgstr "Kamm 1 a 3"
+
+#: src/runciter/ui/wizard.py:141
+msgid "Back"
+msgstr "War-dhelergh"
+
+#: src/runciter/ui/wizard.py:144 src/runciter/ui/wizard.py:877
+msgid "Next"
+msgstr "Nessa"
+
+#: src/runciter/ui/wizard.py:160 src/runciter/ui/wizard.py:503
+msgid "Summary"
+msgstr "Berrderivas"
+
+#: src/runciter/ui/wizard.py:250
+msgid "What are you installing?"
+msgstr "Pyth a wreth ow ynstallya?"
+
+#: src/runciter/ui/wizard.py:253
+msgid "Pick a template; you can fine-tune hardware on the next page."
+msgstr "Dewis skantlyn; hwi a yll finya an galesweyth war an folen nessa."
+
+#: src/runciter/ui/wizard.py:275 src/runciter/ui/wizard.py:516
+msgid "Installer"
+msgstr "Ynstallyer"
+
+#: src/runciter/ui/wizard.py:278 src/runciter/ui/wizard.py:916
+msgid "No ISO selected"
+msgstr "Nyns eus ISO dewisys"
+
+#: src/runciter/ui/wizard.py:279 src/runciter/ui/wizard.py:701
+msgid "Choose or drop an ISO/IMG file here, or install later."
+msgstr "Dewis po gorra restren ISO/IMG omma, po ynstallya diwettha."
+
+#: src/runciter/ui/wizard.py:303
+msgid "Install later"
+msgstr "Ynstallya diwettha"
+
+#: src/runciter/ui/wizard.py:304
+msgid "Create the VM with an empty disk."
+msgstr "Gwruthyl an VM gans disk gwag."
+
+#: src/runciter/ui/wizard.py:309
+msgid "Attach VirtIO drivers ISO"
+msgstr "Staga ISO driwers VirtIO"
+
+#: src/runciter/ui/wizard.py:314 src/runciter/ui/wizard.py:518
+msgid "Unattended install"
+msgstr "Ynstallya heb attendans"
+
+#: src/runciter/ui/wizard.py:316
+msgid "Automatically configure Windows Setup, local account, and OOBE."
+msgstr "Keffrys settya Windows Setup, akont leel hag OOBE yn awtomatek."
+
+#: src/runciter/ui/wizard.py:321
+msgid "Username"
+msgstr "Hanow devnydhyer"
+
+#: src/runciter/ui/wizard.py:325
+msgid "Password (optional)"
+msgstr "Ger tremen (dewisyek)"
+
+#: src/runciter/ui/wizard.py:329
+msgid "Automatic sign-in"
+msgstr "Omgelmi awtomatek"
+
+#: src/runciter/ui/wizard.py:330
+msgid "Sign in to the local account automatically on boot"
+msgstr "Omgelmi dhe'n akont leel yn awtomatek orth dalleth"
+
+#: src/runciter/ui/wizard.py:335
+msgid "Language & keyboard"
+msgstr "Yeth ha klaviwor"
+
+#: src/runciter/ui/wizard.py:347
+msgid "Product key (optional)"
+msgstr "Alhwedh an askorras (dewisyek)"
+
+#: src/runciter/ui/wizard.py:365
+msgid "You can change all of this later in the VM settings."
+msgstr "Hwi a yll chanjya oll an dra ma diwettha yn settyansow an VM."
+
+#: src/runciter/ui/wizard.py:396
+#, python-brace-format
+msgid "Host has {} logical CPUs"
+msgstr "Yma {} CPU logek dhe'n ost"
+
+#: src/runciter/ui/wizard.py:403
+#, python-brace-format
+msgid "Host has {:g} GB RAM"
+msgstr "Yma {:g} GB RAM dhe'n ost"
+
+#: src/runciter/ui/wizard.py:411
+msgid "Hardware profile"
+msgstr "Profil kalesweyth"
+
+#: src/runciter/ui/wizard.py:412
+msgid "Quick presets sized for this host"
+msgstr "Ragordenansow skon mynsys rag an ost ma"
+
+#: src/runciter/ui/wizard.py:414
+msgid "Custom"
+msgstr "Arbennek"
+
+#: src/runciter/ui/wizard.py:425
+#, python-brace-format
+msgid "{} GB"
+msgstr "{} GB"
+
+#: src/runciter/ui/wizard.py:430
+msgid "Quick memory presets"
+msgstr "Ragordenansow kov skon"
+
+#: src/runciter/ui/wizard.py:435
+msgid "Disk size (GB)"
+msgstr "Myns an disk (GB)"
+
+#: src/runciter/ui/wizard.py:442
+msgid "Use existing disk image"
+msgstr "Devnydhya imach disk a-lemmyn"
+
+#: src/runciter/ui/wizard.py:443
+msgid "Attach an existing qcow2 or raw image instead of creating one"
+msgstr "Staga imach qcow2 po raw a-lemmyn yn le gwruthyl onan"
+
+#: src/runciter/ui/wizard.py:450
+msgid "Disk location"
+msgstr "Desedhans an disk"
+
+#: src/runciter/ui/wizard.py:451
+msgid "Default"
+msgstr "Dre dhefowt"
+
+#: src/runciter/ui/wizard.py:470 src/runciter/ui/wizard.py:906
+msgid "No disk image selected"
+msgstr "Nyns eus imach disk dewisys"
+
+#: src/runciter/ui/wizard.py:471
+msgid "Choose an existing .qcow2, .raw, or .img file"
+msgstr "Dewis restren .qcow2, .raw po .img a-lemmyn"
+
+#: src/runciter/ui/wizard.py:485
+msgid "Optional host folders exposed to the guest via virtiofs."
+msgstr "Folderys an ost (dewisyek) diskwedhys dhe'n gwester dre virtiofs."
+
+#: src/runciter/ui/wizard.py:504
+msgid "Review and create the VM."
+msgstr "Hwilewgh ha gwruthyl an VM."
+
+#: src/runciter/ui/wizard.py:510
+msgid "Template"
+msgstr "Skantlyn"
+
+#: src/runciter/ui/wizard.py:512
+msgid "CPU / memory"
+msgstr "CPU / kov"
+
+#: src/runciter/ui/wizard.py:514
+msgid "Disk"
+msgstr "Disk"
+
+#: src/runciter/ui/wizard.py:538
+msgid "Start the VM after creating it"
+msgstr "Dalleth an VM wosa hy gwruthyl"
+
+#: src/runciter/ui/wizard.py:543
+msgid "QEMU command preview"
+msgstr "Ragwel gorhemmyn QEMU"
+
+#: src/runciter/ui/wizard.py:586
+msgid "Low"
+msgstr "Isel"
+
+#: src/runciter/ui/wizard.py:587
+msgid "Medium"
+msgstr "Kres"
+
+#: src/runciter/ui/wizard.py:588
+msgid "High"
+msgstr "Ughel"
+
+#: src/runciter/ui/wizard.py:667
+msgid ""
+"Attaches cached virtio-win.iso for Windows display, network, and guest tools."
+msgstr "A staga virtio-win.iso yn cache rag displetyans, rosweyth ha toulys gwester Windows."
+
+#: src/runciter/ui/wizard.py:671
+msgid "Downloads virtio-win.iso from Fedora and attaches it as a second CD."
+msgstr "A iskarga virtio-win.iso dhyworth Fedora ha'y staga avel nessa CD."
+
+#: src/runciter/ui/wizard.py:697
+msgid "Install later: the VM boots from its disk."
+msgstr "Ynstallya diwettha: an VM a dhalleth dhyworth hy disk."
+
+#: src/runciter/ui/wizard.py:719
+msgid " · low free space"
+msgstr " · spas rydh isel"
+
+#: src/runciter/ui/wizard.py:721
+#, python-brace-format
+msgid "{} · {} free{}"
+msgstr "{} · {} rydh{}"
+
+#: src/runciter/ui/wizard.py:732
+#, python-brace-format
+msgid "{} · will be imported as qcow2 · {}"
+msgstr "{} · a vydh ymportys avel qcow2 · {}"
+
+#: src/runciter/ui/wizard.py:744
+msgid "Choose disk image folder"
+msgstr "Dewis folder an imach disk"
+
+#: src/runciter/ui/wizard.py:757
+msgid "Choose an existing disk image"
+msgstr "Dewis imach disk a-lemmyn"
+
+#: src/runciter/ui/wizard.py:760
+msgid "Disk images (*.qcow2, *.raw, *.img, *.vmdk, *.vdi, *.vhd, *.ova)"
+msgstr "Imajys disk (*.qcow2, *.raw, *.img, *.vmdk, *.vdi, *.vhd, *.ova)"
+
+#: src/runciter/ui/wizard.py:855
+msgid "Give the VM a name first"
+msgstr "Ro dhe'n VM hanow kynsa"
+
+#: src/runciter/ui/wizard.py:859 src/runciter/ui/wizard.py:1122
+msgid "Choose an existing disk image first"
+msgstr "Dewis imach disk a-lemmyn kynsa"
+
+#: src/runciter/ui/wizard.py:878
+#, python-brace-format
+msgid "Step {} of {}"
+msgstr "Kamm {} a {}"
+
+#: src/runciter/ui/wizard.py:895
+#, python-brace-format
+msgid "{} vCPU · {} MB RAM"
+msgstr "{} vCPU · {} MB RAM"
+
+#: src/runciter/ui/wizard.py:903
+#, python-brace-format
+msgid "Existing ({}) · {}"
+msgstr "A-lemmyn ({}) · {}"
+
+#: src/runciter/ui/wizard.py:908
+msgid "Default VM folder"
+msgstr "Folder an VM dre dhefowt"
+
+#: src/runciter/ui/wizard.py:911
+#, python-brace-format
+msgid "{} GB qcow2{} · {}"
+msgstr "{} GB qcow2{} · {}"
+
+#: src/runciter/ui/wizard.py:914
+msgid "Install later (no ISO)"
+msgstr "Ynstallya diwettha (ISO vyth)"
+
+#: src/runciter/ui/wizard.py:938
+msgid ""
+"Windows 11 support is experimental: Secure Boot and a virtual TPM are "
+"configured, but the install flow is not fully verified yet."
+msgstr "Skoodhyans Windows 11 yw arbrovansel: Secure Boot ha TPM mentek yw keffrysys, mes an proses ynstallya ny veu hwath hwiles yn leun."
+
+#: src/runciter/ui/wizard.py:956
+#, python-format
+msgid "%s is not installed; install it to run this guest"
+msgstr "%s ny yw ynstallys; y ynstallya dhe resek an gwester ma"
+
+#: src/runciter/ui/wizard.py:960
+msgid "Cross-architecture guest: runs in TCG software mode (slower)"
+msgstr "Gwester treus-arkitektour: a res yn modh medhelweyth TCG (lentta)"
+
+#: src/runciter/ui/wizard.py:963
+msgid "Native: hardware acceleration (KVM) when available"
+msgstr "Genesik: buannhe kalesweyth (KVM) pan vo kavadow"
+
+#: src/runciter/ui/wizard.py:1076
+msgid "Install virtiofsd to use shared folders when starting this VM."
+msgstr "Ynstallya virtiofsd dhe dhevnydhya folderys kesrannys pan dalleth an VM ma."
+
+#: src/runciter/ui/wizard.py:1085
+msgid "You can also add or change shared folders later in VM settings."
+msgstr "Hwi a yll ynwedh keworra po chanjya folderys kesrannys diwettha yn settyansow an VM."
+
+#: src/runciter/ui/wizard.py:1139 src/runciter/ui/wizard.py:1220
+#, python-brace-format
+msgid "Could not create the VM: {}"
+msgstr "Ny yllis gwruthyl an VM: {}"
+
+#: src/runciter/ui/wizard.py:1227
+#, python-brace-format
+msgid "Could not save the VM: {}"
+msgstr "Ny yllis gwitha an VM: {}"
+
+#: src/runciter/ui/wizard.py:1236 src/runciter/ui/wizard.py:1255
+msgid "Creating…"
+msgstr "Ow kruthyl…"
+
+#: src/runciter/ui/wizard.py:1272
+msgid "Importing disk image…"
+msgstr "Owth ymportya imach disk…"

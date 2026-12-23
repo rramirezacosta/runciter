@@ -1,0 +1,2875 @@
+# Oriya translations for runciter package.
+# Copyright (C) 2026 THE runciter'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the runciter package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: runciter\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 15:17-0700\n"
+"PO-Revision-Date: 2026-12-22 15:17-0700\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: or\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/runciter/app.py:179
+msgid "Show Runciter"
+msgstr "Runciter ଦେଖାନ୍ତୁ"
+
+#: src/runciter/app.py:189
+msgid "Stop All VMs"
+msgstr "ସମସ୍ତ VM ବନ୍ଦ କରନ୍ତୁ"
+
+#: src/runciter/app.py:191 src/runciter/app.py:305
+#: src/runciter/ui/main_window.py:148 src/runciter/ui/main_window.py:1342
+msgid "Quit"
+msgstr "ବାହାରକୁ ଯାଆନ୍ତୁ"
+
+#: src/runciter/app.py:227
+#, python-brace-format
+msgid "{} stopped"
+msgstr "{} ବନ୍ଦ ହୋଇଗଲା"
+
+#: src/runciter/app.py:227
+msgid "The guest shut down."
+msgstr "ଗେଷ୍ଟ ବନ୍ଦ ହୋଇଗଲା।"
+
+#: src/runciter/app.py:231
+#, python-brace-format
+msgid "{} error"
+msgstr "{} ତ୍ରୁଟି"
+
+#: src/runciter/app.py:275
+msgid ""
+"A clean, modern virtual machine manager for Linux.\n"
+"\n"
+"Runciter drives QEMU directly, without libvirt or a background daemon, and "
+"keeps every VM in its own folder with a readable vm.toml."
+msgstr ""
+"Linux ପାଇଁ ଏକ ପରିଷ୍କାର, ଆଧୁନିକ ଭର୍ଚୁଆଲ ମେସିନ ମ୍ୟାନେଜର।\n"
+"\n"
+"Runciter libvirt କିମ୍ବା ବ୍ୟାକଗ୍ରାଉଣ୍ଡ ଡେମନ ବିନା QEMU କୁ ସିଧାସଳଖ ଚଲାଏ ଏବଂ ପ୍ରତ୍ୟେକ VM କୁ ଏକ ପଠନଯୋଗ୍ୟ vm.toml ସହିତ ଏହାର ନିଜ ଫୋଲଡରରେ ରଖେ।"
+
+#: src/runciter/app.py:297 src/runciter/ui/preferences_dialog.py:45
+#: src/runciter/ui/settings_pages.py:57
+msgid "General"
+msgstr "ସାଧାରଣ"
+
+#: src/runciter/app.py:299 src/runciter/ui/main_window.py:144
+#: src/runciter/ui/main_window.py:226 src/runciter/ui/wizard.py:207
+#: src/runciter/ui/wizard.py:237 src/runciter/ui/wizard.py:377
+#: src/runciter/ui/wizard.py:690 src/runciter/ui/wizard.py:892
+#: src/runciter/ui/wizard.py:970 src/runciter/ui/wizard.py:1125
+msgid "New VM"
+msgstr "ନୂଆ VM"
+
+#: src/runciter/app.py:300
+msgid "Run / stop the selected VM"
+msgstr "ଚୟନିତ VM ଚଲାନ୍ତୁ / ବନ୍ଦ କରନ୍ତୁ"
+
+#: src/runciter/app.py:301
+msgid "Open the console"
+msgstr "କନସୋଲ ଖୋଲନ୍ତୁ"
+
+#: src/runciter/app.py:302
+msgid "Search"
+msgstr "ଖୋଜନ୍ତୁ"
+
+#: src/runciter/app.py:303
+msgid "Delete the selected VM"
+msgstr "ଚୟନିତ VM ଡିଲିଟ କରନ୍ତୁ"
+
+#: src/runciter/app.py:304 src/runciter/ui/main_window.py:145
+#: src/runciter/ui/preferences_dialog.py:43
+msgid "Preferences"
+msgstr "ପସନ୍ଦଗୁଡ଼ିକ"
+
+#: src/runciter/app.py:311 src/runciter/ui/console_window.py:56
+msgid "Console"
+msgstr "କନସୋଲ"
+
+#: src/runciter/app.py:313
+msgid "Release keyboard and pointer grab"
+msgstr "କୀବୋର୍ଡ ଓ ପଏଣ୍ଟର ଗ୍ରାବ ମୁକୁଳାନ୍ତୁ"
+
+#: src/runciter/app.py:314
+msgid "Move focus between console and toolbar"
+msgstr "କନସୋଲ ଓ ଟୁଲବାର ମଧ୍ୟରେ ଫୋକସ ଘୁଞ୍ଚାନ୍ତୁ"
+
+#: src/runciter/app.py:315 src/runciter/app.py:316
+msgid "Toggle fullscreen console"
+msgstr "ଫୁଲସ୍କ୍ରିନ କନସୋଲ ଟୋଗଲ କରନ୍ତୁ"
+
+#: src/runciter/ui/console_view.py:62
+msgid "Press Ctrl+Alt+G to release input"
+msgstr "ଇନପୁଟ ମୁକୁଳାଇବା ପାଇଁ Ctrl+Alt+G ଦବାନ୍ତୁ"
+
+#: src/runciter/ui/console_view.py:68
+msgid "Ctrl+Alt+Delete"
+msgstr "Ctrl+Alt+Delete"
+
+#: src/runciter/ui/console_view.py:69
+msgid "Ctrl+Alt+Backspace"
+msgstr "Ctrl+Alt+Backspace"
+
+#: src/runciter/ui/console_view.py:70
+msgid "Ctrl+Alt+F1"
+msgstr "Ctrl+Alt+F1"
+
+#: src/runciter/ui/console_view.py:71
+msgid "Ctrl+Alt+F2"
+msgstr "Ctrl+Alt+F2"
+
+#: src/runciter/ui/console_view.py:72
+msgid "Ctrl+Alt+F3"
+msgstr "Ctrl+Alt+F3"
+
+#: src/runciter/ui/console_view.py:73
+msgid "F11"
+msgstr "F11"
+
+#: src/runciter/ui/console_view.py:74
+msgid "Print Screen"
+msgstr "Print Screen"
+
+#: src/runciter/ui/console_view.py:105 src/runciter/ui/console_view.py:106
+msgid "Send key combination"
+msgstr "କୀ କମ୍ବିନେସନ ପଠାନ୍ତୁ"
+
+#: src/runciter/ui/console_view.py:142 src/runciter/ui/main_window.py:817
+msgid "Back to Overview"
+msgstr "ସାରାଂଶକୁ ଫେରନ୍ତୁ"
+
+#: src/runciter/ui/console_view.py:235
+msgid "Console support is not available"
+msgstr "କନସୋଲ ସମର୍ଥନ ଉପଲବ୍ଧ ନାହିଁ"
+
+#: src/runciter/ui/console_view.py:236
+#, python-brace-format
+msgid "libmks could not be loaded ({}). Install libmks or use the Flatpak."
+msgstr "libmks ଲୋଡ ହୋଇପାରିଲା ନାହିଁ ({}). libmks ସ୍ଥାପନ କରନ୍ତୁ କିମ୍ବା Flatpak ବ୍ୟବହାର କରନ୍ତୁ।"
+
+#: src/runciter/ui/console_view.py:284
+msgid "Clipboard shared with guest"
+msgstr "କ୍ଲିପବୋର୍ଡ ଗେଷ୍ଟ ସହିତ ସେୟାର ହୋଇଛି"
+
+#: src/runciter/ui/console_view.py:284
+msgid "Clipboard sharing off"
+msgstr "କ୍ଲିପବୋର୍ଡ ସେୟାରିଂ ବନ୍ଦ"
+
+#: src/runciter/ui/console_view.py:335
+msgid "The VM is not running"
+msgstr "VM ଚାଲୁ ନାହିଁ"
+
+#: src/runciter/ui/console_view.py:336
+msgid "Start the VM and the console will connect automatically."
+msgstr "VM ଆରମ୍ଭ କରନ୍ତୁ, କନସୋଲ ସ୍ୱଚାଲିତ ଭାବରେ ସଂଯୁକ୍ତ ହେବ।"
+
+#: src/runciter/ui/console_view.py:357
+msgid "Could not reach the VM display"
+msgstr "VM ଡିସ୍ପ୍ଲେ ପାଖରେ ପହଞ୍ଚି ପାରିଲୁ ନାହିଁ"
+
+#: src/runciter/ui/console_view.py:370
+msgid "Could not connect to the VM display"
+msgstr "VM ଡିସ୍ପ୍ଲେ ସହିତ ସଂଯୋଗ ହୋଇପାରିଲା ନାହିଁ"
+
+#: src/runciter/ui/console_view.py:375
+msgid "The VM exposed no screen"
+msgstr "VM କୌଣସି ସ୍କ୍ରିନ ପ୍ରଦାନ କରିନାହିଁ"
+
+#: src/runciter/ui/console_view.py:376
+msgid "QEMU's display has no primary screen."
+msgstr "QEMU ଡିସ୍ପ୍ଲେର କୌଣସି ପ୍ରାଥମିକ ସ୍କ୍ରିନ ନାହିଁ।"
+
+#: src/runciter/ui/console_view.py:437
+msgid "Start Again"
+msgstr "ପୁଣି ଆରମ୍ଭ କରନ୍ତୁ"
+
+#: src/runciter/ui/console_view.py:454
+msgid "Starting the VM…"
+msgstr "VM ଆରମ୍ଭ ହେଉଛି…"
+
+#: src/runciter/ui/console_view.py:454
+msgid "The console reconnects when the VM is up."
+msgstr "VM ଚାଲିଲେ କନସୋଲ ପୁଣି ସଂଯୁକ୍ତ ହେବ।"
+
+#: src/runciter/ui/console_view.py:459
+msgid "Could not start the VM"
+msgstr "VM ଆରମ୍ଭ ହୋଇପାରିଲା ନାହିଁ"
+
+#: src/runciter/ui/console_view.py:480
+msgid "Clipboard shared"
+msgstr "କ୍ଲିପବୋର୍ଡ ସେୟାର ହୋଇଛି"
+
+#: src/runciter/ui/console_view.py:572
+msgid "Exit Fullscreen"
+msgstr "ଫୁଲସ୍କ୍ରିନରୁ ବାହାରନ୍ତୁ"
+
+#: src/runciter/ui/console_view.py:574
+msgid "Exit fullscreen (F11 or Ctrl+Alt+F)"
+msgstr "ଫୁଲସ୍କ୍ରିନରୁ ବାହାରନ୍ତୁ (F11 କିମ୍ବା Ctrl+Alt+F)"
+
+#: src/runciter/ui/console_view.py:586 src/runciter/ui/console_view.py:587
+msgid "Save guest screenshot"
+msgstr "ଗେଷ୍ଟ ସ୍କ୍ରିନସଟ ସେଭ କରନ୍ତୁ"
+
+#: src/runciter/ui/console_view.py:598 src/runciter/ui/console_view.py:599
+msgid "Minimize to host desktop"
+msgstr "ହୋଷ୍ଟ ଡେସ୍କଟପକୁ ମିନିମାଇଜ କରନ୍ତୁ"
+
+#: src/runciter/ui/console_view.py:806
+msgid "No console frame available to capture"
+msgstr "କ୍ୟାପଚର ପାଇଁ କୌଣସି କନସୋଲ ଫ୍ରେମ ଉପଲବ୍ଧ ନାହିଁ"
+
+#: src/runciter/ui/console_view.py:823
+#, python-brace-format
+msgid "Could not save screenshot: {}"
+msgstr "ସ୍କ୍ରିନସଟ ସେଭ ହୋଇପାରିଲା ନାହିଁ: {}"
+
+#: src/runciter/ui/console_view.py:838
+#, python-brace-format
+msgid "Screenshot saved to {} (also copied)"
+msgstr "ସ୍କ୍ରିନସଟ {} ରେ ସେଭ ହୋଇଛି (କପି ମଧ୍ୟ ହୋଇଛି)"
+
+#: src/runciter/ui/console_view.py:842
+#, python-brace-format
+msgid "Screenshot saved to {}"
+msgstr "ସ୍କ୍ରିନସଟ {} ରେ ସେଭ ହୋଇଛି"
+
+#: src/runciter/ui/console_view.py:859 src/runciter/ui/console_view.py:979
+#: src/runciter/ui/detail_pane.py:44 src/runciter/ui/widgets/vm_row.py:25
+msgid "Paused"
+msgstr "ବିରାମିତ"
+
+#: src/runciter/ui/console_view.py:930 src/runciter/ui/wizard.py:1244
+#, python-format
+msgid "Downloading VirtIO drivers… %d%%"
+msgstr "VirtIO ଡ୍ରାଇଭର ଡାଉନଲୋଡ ହେଉଛି… %d%%"
+
+#: src/runciter/ui/console_view.py:932 src/runciter/ui/wizard.py:1246
+#, python-format
+msgid "Downloading VirtIO drivers… %s"
+msgstr "VirtIO ଡ୍ରାଇଭର ଡାଉନଲୋଡ ହେଉଛି… %s"
+
+#: src/runciter/ui/console_view.py:936 src/runciter/ui/wizard.py:1236
+msgid "Downloading VirtIO drivers…"
+msgstr "VirtIO ଡ୍ରାଇଭର ଡାଉନଲୋଡ ହେଉଛି…"
+
+#: src/runciter/ui/console_view.py:945
+msgid "VirtIO drivers CD inserted — run virtio-win-guest-tools.exe in Windows"
+msgstr "VirtIO ଡ୍ରାଇଭର CD ଭର୍ତ୍ତି ହୋଇଛି — Windows ରେ virtio-win-guest-tools.exe ଚଲାନ୍ତୁ"
+
+#: src/runciter/ui/console_view.py:949
+#, python-format
+msgid "Could not insert VirtIO drivers: %s"
+msgstr "VirtIO ଡ୍ରାଇଭର ଭର୍ତ୍ତି ହୋଇପାରିଲା ନାହିଁ: %s"
+
+#: src/runciter/ui/console_view.py:961
+msgid "VirtIO drivers CD ejected"
+msgstr "VirtIO ଡ୍ରାଇଭର CD ବାହାର କରାଗଲା"
+
+#: src/runciter/ui/console_view.py:963
+#, python-format
+msgid "Could not eject VirtIO drivers CD: %s"
+msgstr "VirtIO ଡ୍ରାଇଭର CD ବାହାର କରିପାରିଲୁ ନାହିଁ: %s"
+
+#: src/runciter/ui/console_view.py:982 src/runciter/ui/detail_pane.py:43
+#: src/runciter/ui/widgets/vm_row.py:24
+msgid "Running"
+msgstr "ଚାଲୁଛି"
+
+#: src/runciter/ui/console_view.py:986 src/runciter/ui/detail_pane.py:49
+#: src/runciter/ui/widgets/vm_row.py:30
+msgid "Stopped"
+msgstr "ବନ୍ଦ"
+
+#: src/runciter/ui/console_view.py:989
+msgid "The VM has stopped"
+msgstr "VM ବନ୍ଦ ହୋଇଗଲା"
+
+#: src/runciter/ui/console_view.py:990
+msgid "You can start it again or return to the overview."
+msgstr "ଆପଣ ଏହାକୁ ପୁଣି ଆରମ୍ଭ କରିପାରିବେ କିମ୍ବା ସାରାଂଶକୁ ଫେରିପାରିବେ।"
+
+#: src/runciter/ui/console_view.py:995 src/runciter/ui/detail_pane.py:47
+#: src/runciter/ui/detail_pane.py:585 src/runciter/ui/widgets/vm_row.py:28
+msgid "Hibernated"
+msgstr "ହାଇବର୍ନେଟେଡ"
+
+#: src/runciter/ui/console_view.py:998
+msgid "The VM was hibernated"
+msgstr "VM ହାଇବର୍ନେଟ ହୋଇଥିଲା"
+
+#: src/runciter/ui/console_view.py:999
+msgid "Resume it from the overview to continue."
+msgstr "ଜାରି ରଖିବା ପାଇଁ ସାରାଂଶରୁ ଏହାକୁ ପୁନଃଆରମ୍ଭ କରନ୍ତୁ।"
+
+#: src/runciter/ui/console_view.py:1003 src/runciter/ui/detail_pane.py:48
+#: src/runciter/ui/widgets/vm_row.py:29
+msgid "Error"
+msgstr "ତ୍ରୁଟି"
+
+#: src/runciter/ui/console_view.py:1006
+msgid "The VM reported an error"
+msgstr "VM ଏକ ତ୍ରୁଟି ଜଣାଇଛି"
+
+#: src/runciter/ui/console_view.py:1007
+msgid "Unknown error"
+msgstr "ଅଜ୍ଞାତ ତ୍ରୁଟି"
+
+#: src/runciter/ui/console_window.py:49
+#, python-brace-format
+msgid "{} — Console"
+msgstr "{} — କନସୋଲ"
+
+#: src/runciter/ui/console_window.py:62 src/runciter/ui/main_window.py:1403
+msgid "Close"
+msgstr "ବନ୍ଦ କରନ୍ତୁ"
+
+#: src/runciter/ui/console_window.py:128 src/runciter/ui/main_window.py:624
+msgid "Fullscreen — move pointer to top edge or press F11 / Ctrl+Alt+F to exit"
+msgstr "ଫୁଲସ୍କ୍ରିନ — ବାହାରିବା ପାଇଁ ପଏଣ୍ଟରକୁ ଉପର ଧାରକୁ ଘୁଞ୍ଚାନ୍ତୁ କିମ୍ବା F11 / Ctrl+Alt+F ଦବାନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:45
+msgid "Starting"
+msgstr "ଆରମ୍ଭ ହେଉଛି"
+
+#: src/runciter/ui/detail_pane.py:46
+msgid "Stopping"
+msgstr "ବନ୍ଦ ହେଉଛି"
+
+#: src/runciter/ui/detail_pane.py:150
+msgid ""
+"Unattended install media is attached. Remove it once Windows setup finishes."
+msgstr "ଅନାଟେଣ୍ଡେଡ ଇନଷ୍ଟଲ ମିଡିଆ ସଂଯୁକ୍ତ ହୋଇଛି। Windows ସେଟଅପ ସମାପ୍ତ ହେଲେ ଏହାକୁ ଅପସାରଣ କରନ୍ତୁ।"
+
+#: src/runciter/ui/detail_pane.py:155 src/runciter/ui/settings_pages.py:1464
+#: src/runciter/ui/settings_pages.py:1712
+msgid "Remove"
+msgstr "ଅପସାରଣ କରନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:167
+msgid "Memory"
+msgstr "ମେମୋରୀ"
+
+#: src/runciter/ui/detail_pane.py:168 src/runciter/ui/preferences_dialog.py:57
+#: src/runciter/ui/wizard.py:440
+msgid "Storage"
+msgstr "ଷ୍ଟୋରେଜ"
+
+#: src/runciter/ui/detail_pane.py:169 src/runciter/ui/settings_pages.py:61
+msgid "Network"
+msgstr "ନେଟୱର୍କ"
+
+#: src/runciter/ui/detail_pane.py:170
+msgid "Copy SSH command"
+msgstr "SSH କମାଣ୍ଡ କପି କରନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:363
+msgid "Last console preview — click to open console"
+msgstr "ଶେଷ କନସୋଲ ପ୍ରିଭ୍ୟୁ — କନସୋଲ ଖୋଲିବା ପାଇଁ କ୍ଲିକ କରନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:396 src/runciter/ui/settings_pages.py:475
+msgid "Secure Boot"
+msgstr "ସିକ୍ୟୁର ବୁଟ"
+
+#: src/runciter/ui/detail_pane.py:398
+msgid "vTPM"
+msgstr "vTPM"
+
+#: src/runciter/ui/detail_pane.py:400 src/runciter/ui/welcome_pane.py:175
+#: src/runciter/ui/wizard.py:72
+msgid "Experimental"
+msgstr "ପରୀକ୍ଷାମୂଳକ"
+
+#: src/runciter/ui/detail_pane.py:402
+msgid "Agent"
+msgstr "ଏଜେଣ୍ଟ"
+
+#: src/runciter/ui/detail_pane.py:403
+msgid "QEMU guest agent is connected"
+msgstr "QEMU ଗେଷ୍ଟ ଏଜେଣ୍ଟ ସଂଯୁକ୍ତ ଅଛି"
+
+#: src/runciter/ui/detail_pane.py:404
+msgid "Guest agent"
+msgstr "ଗେଷ୍ଟ ଏଜେଣ୍ଟ"
+
+#: src/runciter/ui/detail_pane.py:437
+msgid "More actions"
+msgstr "ଅଧିକ କ୍ରିୟା"
+
+#: src/runciter/ui/detail_pane.py:449 src/runciter/ui/detail_pane.py:482
+#: src/runciter/ui/widgets/vm_menu.py:36 src/runciter/ui/widgets/vm_row.py:214
+msgid "Open Console"
+msgstr "କନସୋଲ ଖୋଲନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:453
+msgid "Pause"
+msgstr "ବିରାମ ଦିଅନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:457 src/runciter/ui/detail_pane.py:487
+#: src/runciter/ui/main_window.py:478
+msgid "Hibernate"
+msgstr "ହାଇବର୍ନେଟ"
+
+#: src/runciter/ui/detail_pane.py:461 src/runciter/ui/detail_pane.py:491
+msgid "Save the VM's memory to disk and stop it"
+msgstr "VM ର ମେମୋରୀକୁ ଡିସ୍କରେ ସେଭ କରି ଏହାକୁ ବନ୍ଦ କରନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:466 src/runciter/ui/detail_pane.py:495
+#: src/runciter/ui/widgets/vm_menu.py:37
+msgid "Stop"
+msgstr "ବନ୍ଦ କରନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:470
+msgid "Shut down the guest (graceful)"
+msgstr "ଗେଷ୍ଟକୁ ବନ୍ଦ କରନ୍ତୁ (ସୌମ୍ୟ ଭାବରେ)"
+
+#: src/runciter/ui/detail_pane.py:477
+msgid "Resume"
+msgstr "ପୁନଃଆରମ୍ଭ"
+
+#: src/runciter/ui/detail_pane.py:501 src/runciter/ui/widgets/vm_menu.py:40
+#: src/runciter/ui/widgets/vm_row.py:217
+msgid "Resume from Disk"
+msgstr "ଡିସ୍କରୁ ପୁନଃଆରମ୍ଭ କରନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:505
+msgid "Load the saved memory state and continue"
+msgstr "ସେଭ ହୋଇଥିବା ମେମୋରୀ ସ୍ଥିତି ଲୋଡ କରି ଜାରି ରଖନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:510
+msgid "Discard Saved State"
+msgstr "ସେଭ ହୋଇଥିବା ସ୍ଥିତି ବାତିଲ କରନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:514
+msgid "Delete the saved state; the VM boots normally afterwards"
+msgstr "ସେଭ ହୋଇଥିବା ସ୍ଥିତି ଡିଲିଟ କରନ୍ତୁ; ପରେ VM ସାଧାରଣ ଭାବରେ ବୁଟ ହେବ"
+
+#: src/runciter/ui/detail_pane.py:526 src/runciter/ui/detail_pane.py:587
+#: src/runciter/ui/widgets/vm_row.py:26
+msgid "Starting…"
+msgstr "ଆରମ୍ଭ ହେଉଛି…"
+
+#: src/runciter/ui/detail_pane.py:526 src/runciter/ui/detail_pane.py:589
+#: src/runciter/ui/widgets/vm_row.py:27
+msgid "Stopping…"
+msgstr "ବନ୍ଦ ହେଉଛି…"
+
+#: src/runciter/ui/detail_pane.py:533 src/runciter/ui/main_window.py:409
+#: src/runciter/ui/widgets/vm_menu.py:38 src/runciter/ui/widgets/vm_menu.py:43
+#: src/runciter/ui/widgets/vm_menu.py:47
+msgid "Force Stop"
+msgstr "ଜୋରପୂର୍ବକ ବନ୍ଦ"
+
+#: src/runciter/ui/detail_pane.py:537
+msgid "Terminate QEMU immediately"
+msgstr "QEMU କୁ ତୁରନ୍ତ ସମାପ୍ତ କରନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:542 src/runciter/ui/widgets/vm_menu.py:45
+msgid "Run"
+msgstr "ଚଲାନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:545 src/runciter/ui/widgets/vm_menu.py:53
+msgid "Show in Files"
+msgstr "ଫାଇଲଗୁଡ଼ିକରେ ଦେଖାନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:583
+msgid "Could not start"
+msgstr "ଆରମ୍ଭ ହୋଇପାରିଲା ନାହିଁ"
+
+#: src/runciter/ui/detail_pane.py:591
+msgid "Not running"
+msgstr "ଚାଲୁ ନାହିଁ"
+
+#: src/runciter/ui/detail_pane.py:603
+msgid "QEMU exited before the VM could start."
+msgstr "VM ଆରମ୍ଭ ହେବା ପୂର୍ବରୁ QEMU ବନ୍ଦ ହୋଇଗଲା।"
+
+#: src/runciter/ui/detail_pane.py:605
+msgid "Memory state saved to disk. Resume to continue where it left off."
+msgstr "ମେମୋରୀ ସ୍ଥିତି ଡିସ୍କରେ ସେଭ ହୋଇଛି। ଯେଠାରୁ ଛାଡ଼ିଥିଲା ସେଠାରୁ ଜାରି ରଖିବା ପାଇଁ ପୁନଃଆରମ୍ଭ କରନ୍ତୁ।"
+
+#: src/runciter/ui/detail_pane.py:607
+msgid "Waiting for QEMU to boot…"
+msgstr "QEMU ବୁଟ ହେବା ପାଇଁ ଅପେକ୍ଷା…"
+
+#: src/runciter/ui/detail_pane.py:609
+msgid "Waiting for QEMU to exit…"
+msgstr "QEMU ବନ୍ଦ ହେବା ପାଇଁ ଅପେକ୍ଷା…"
+
+#: src/runciter/ui/detail_pane.py:611
+msgid "Run the VM to see live CPU, memory and network stats."
+msgstr "ଲାଇଭ CPU, ମେମୋରୀ ଓ ନେଟୱର୍କ ପରିସଂଖ୍ୟାନ ଦେଖିବା ପାଇଁ VM ଚଲାନ୍ତୁ।"
+
+#: src/runciter/ui/detail_pane.py:629
+msgid "measuring"
+msgstr "ମାପ ହେଉଛି"
+
+#: src/runciter/ui/detail_pane.py:634 src/runciter/ui/detail_pane.py:637
+#: src/runciter/ui/detail_pane.py:640
+msgid "paused"
+msgstr "ବିରାମିତ"
+
+#: src/runciter/ui/detail_pane.py:721 src/runciter/ui/settings_pages.py:1839
+msgid "Bridge"
+msgstr "ବ୍ରିଜ"
+
+#: src/runciter/ui/detail_pane.py:736
+msgid "bridged network"
+msgstr "ବ୍ରିଜ୍ଡ ନେଟୱର୍କ"
+
+#: src/runciter/ui/detail_pane.py:786
+#, python-brace-format
+msgid "Copy SSH command ({})"
+msgstr "SSH କମାଣ୍ଡ କପି କରନ୍ତୁ ({})"
+
+#: src/runciter/ui/detail_pane.py:796
+#, python-brace-format
+msgid "Copied: {}"
+msgstr "କପି ହୋଇଛି: {}"
+
+#: src/runciter/ui/detail_pane.py:802 src/runciter/ui/wizard.py:160
+#: src/runciter/ui/wizard.py:363
+msgid "Hardware"
+msgstr "ହାର୍ଡୱେର"
+
+#: src/runciter/ui/detail_pane.py:812 src/runciter/ui/detail_pane.py:818
+msgid "Open CPU and memory settings"
+msgstr "CPU ଓ ମେମୋରୀ ସେଟିଂସ ଖୋଲନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:821
+msgid "no disk"
+msgstr "ଡିସ୍କ ନାହିଁ"
+
+#: src/runciter/ui/detail_pane.py:824
+msgid "Open drive settings"
+msgstr "ଡ୍ରାଇଭ ସେଟିଂସ ଖୋଲନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:830
+msgid "Open display settings"
+msgstr "ଡିସ୍ପ୍ଲେ ସେଟିଂସ ଖୋଲନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:836
+msgid "Open firmware settings"
+msgstr "ଫାର୍ମୱେର ସେଟିଂସ ଖୋଲନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:842
+msgid "Open network settings"
+msgstr "ନେଟୱର୍କ ସେଟିଂସ ଖୋଲନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:848 src/runciter/ui/wizard.py:930
+msgid "folder"
+msgstr "ଫୋଲଡର"
+
+#: src/runciter/ui/detail_pane.py:848 src/runciter/ui/wizard.py:930
+msgid "folders"
+msgstr "ଫୋଲଡରଗୁଡ଼ିକ"
+
+#: src/runciter/ui/detail_pane.py:850
+msgid "Open shared folder settings"
+msgstr "ସେୟାର୍ଡ ଫୋଲଡର ସେଟିଂସ ଖୋଲନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:885 src/runciter/ui/widgets/vm_row.py:145
+#, python-brace-format
+msgid "Tag: {}"
+msgstr "ଟ୍ୟାଗ: {}"
+
+#: src/runciter/ui/detail_pane.py:895 src/runciter/ui/settings_pages.py:317
+msgid "Notes"
+msgstr "ଟିପ୍ପଣୀ"
+
+#: src/runciter/ui/detail_pane.py:901 src/runciter/ui/detail_pane.py:1130
+#: src/runciter/ui/detail_pane.py:1158 src/runciter/ui/main_window.py:408
+#: src/runciter/ui/main_window.py:477 src/runciter/ui/main_window.py:514
+#: src/runciter/ui/main_window.py:890 src/runciter/ui/main_window.py:999
+#: src/runciter/ui/main_window.py:1341 src/runciter/ui/settings_pages.py:649
+#: src/runciter/ui/settings_pages.py:1125
+#: src/runciter/ui/settings_pages.py:1323
+#: src/runciter/ui/settings_pages.py:1380
+#: src/runciter/ui/settings_pages.py:1463
+#: src/runciter/ui/settings_pages.py:1973
+#: src/runciter/ui/settings_pages.py:2240
+msgid "Cancel"
+msgstr "ବାତିଲ"
+
+#: src/runciter/ui/detail_pane.py:903
+msgid "Save"
+msgstr "ସେଭ"
+
+#: src/runciter/ui/detail_pane.py:928
+msgid "Notes saved"
+msgstr "ଟିପ୍ପଣୀ ସେଭ ହୋଇଛି"
+
+#: src/runciter/ui/detail_pane.py:935
+msgid "Edit notes"
+msgstr "ଟିପ୍ପଣୀ ସମ୍ପାଦନ କରନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:935
+msgid "Add notes"
+msgstr "ଟିପ୍ପଣୀ ଯୋଡ଼ନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:949
+msgid "No notes yet. Click edit to jot down credentials or setup details."
+msgstr "ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଟିପ୍ପଣୀ ନାହିଁ। କ୍ରେଡେନସିଆଲ କିମ୍ବା ସେଟଅପ ବିବରଣୀ ଲେଖିବା ପାଇଁ ସମ୍ପାଦନ କ୍ଲିକ କରନ୍ତୁ।"
+
+#: src/runciter/ui/detail_pane.py:965
+msgid "QEMU output"
+msgstr "QEMU ଆଉଟପୁଟ"
+
+#: src/runciter/ui/detail_pane.py:969
+msgid "Copy recent output"
+msgstr "ସାମ୍ପ୍ରତିକ ଆଉଟପୁଟ କପି କରନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:972
+msgid "Open log folder"
+msgstr "ଲଗ ଫୋଲଡର ଖୋଲନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:1007
+msgid "No output yet. Run the VM to see QEMU's log here."
+msgstr "ଏପର୍ଯ୍ୟନ୍ତ ଆଉଟପୁଟ ନାହିଁ। QEMU ର ଲଗ ଦେଖିବା ପାଇଁ VM ଚଲାନ୍ତୁ।"
+
+#: src/runciter/ui/detail_pane.py:1017
+msgid "No QEMU output to copy"
+msgstr "କପି କରିବା ପାଇଁ QEMU ଆଉଟପୁଟ ନାହିଁ"
+
+#: src/runciter/ui/detail_pane.py:1022
+msgid "Copied QEMU output"
+msgstr "QEMU ଆଉଟପୁଟ କପି ହୋଇଛି"
+
+#: src/runciter/ui/detail_pane.py:1029 src/runciter/ui/settings_pages.py:63
+#: src/runciter/ui/settings_pages.py:2145
+msgid "Snapshots"
+msgstr "ସ୍ନାପସଟ"
+
+#: src/runciter/ui/detail_pane.py:1033
+msgid "New Snapshot"
+msgstr "ନୂଆ ସ୍ନାପସଟ"
+
+#: src/runciter/ui/detail_pane.py:1044
+msgid "Restore or discard the saved state to manage snapshots."
+msgstr "ସ୍ନାପସଟ ପରିଚାଳନା କରିବା ପାଇଁ ସେଭ ହୋଇଥିବା ସ୍ଥିତି ପୁନଃସ୍ଥାପିତ କରନ୍ତୁ କିମ୍ବା ବାତିଲ କରନ୍ତୁ।"
+
+#: src/runciter/ui/detail_pane.py:1046
+msgid "Shut down the VM to create or restore snapshots."
+msgstr "ସ୍ନାପସଟ ତିଆରି କିମ୍ବା ପୁନଃସ୍ଥାପନ କରିବା ପାଇଁ VM ବନ୍ଦ କରନ୍ତୁ।"
+
+#: src/runciter/ui/detail_pane.py:1054 src/runciter/ui/settings_pages.py:2159
+msgid "Loading…"
+msgstr "ଲୋଡ ହେଉଛି…"
+
+#: src/runciter/ui/detail_pane.py:1057 src/runciter/ui/detail_pane.py:1080
+#: src/runciter/ui/settings_pages.py:2174
+msgid "No snapshots yet"
+msgstr "ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ସ୍ନାପସଟ ନାହିଁ"
+
+#: src/runciter/ui/detail_pane.py:1062
+msgid "Disk image not available (unmounted?)"
+msgstr "ଡିସ୍କ ଇମେଜ ଉପଲବ୍ଧ ନାହିଁ (ଅନମାଉଣ୍ଟ ହୋଇଛି?)"
+
+#: src/runciter/ui/detail_pane.py:1096
+msgid "snapshot"
+msgstr "ସ୍ନାପସଟ"
+
+#: src/runciter/ui/detail_pane.py:1100
+#, python-brace-format
+msgid "Restore “{}”"
+msgstr "“{}” ପୁନଃସ୍ଥାପିତ କରନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:1108
+#, python-brace-format
+msgid "Delete “{}”"
+msgstr "“{}” ଡିଲିଟ କରନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:1122
+#, python-brace-format
+msgid "Restore snapshot “{}”?"
+msgstr "ସ୍ନାପସଟ “{}” ପୁନଃସ୍ଥାପିତ କରିବେ?"
+
+#: src/runciter/ui/detail_pane.py:1125
+msgid ""
+"The VM disk will revert to this snapshot. Unsaved changes since then will be "
+"lost."
+msgstr "VM ଡିସ୍କ ଏହି ସ୍ନାପସଟକୁ ଫେରିଯିବ। ସେବେଠାରୁ ଅସେଭ ହୋଇଥିବା ପରିବର୍ତ୍ତନ ହଜିଯିବ।"
+
+#: src/runciter/ui/detail_pane.py:1131
+msgid "Restore"
+msgstr "ପୁନଃସ୍ଥାପିତ କରନ୍ତୁ"
+
+#: src/runciter/ui/detail_pane.py:1140
+#, python-brace-format
+msgid "Restored “{}”"
+msgstr "“{}” ପୁନଃସ୍ଥାପିତ ହୋଇଛି"
+
+#: src/runciter/ui/detail_pane.py:1142 src/runciter/ui/settings_pages.py:2231
+#, python-brace-format
+msgid "Restore failed: {}"
+msgstr "ପୁନଃସ୍ଥାପନ ବିଫଳ: {}"
+
+#: src/runciter/ui/detail_pane.py:1155
+#, python-brace-format
+msgid "Delete snapshot “{}”?"
+msgstr "ସ୍ନାପସଟ “{}” ଡିଲିଟ କରିବେ?"
+
+#: src/runciter/ui/detail_pane.py:1156
+msgid "This snapshot will be permanently removed from the disk image."
+msgstr "ଏହି ସ୍ନାପସଟ ଡିସ୍କ ଇମେଜରୁ ସ୍ଥାୟୀ ଭାବରେ ଅପସାରିତ ହେବ।"
+
+#: src/runciter/ui/detail_pane.py:1159 src/runciter/ui/main_window.py:891
+#: src/runciter/ui/settings_pages.py:2241
+msgid "Delete"
+msgstr "ଡିଲିଟ"
+
+#: src/runciter/ui/detail_pane.py:1168
+#, python-brace-format
+msgid "Deleted “{}”"
+msgstr "“{}” ଡିଲିଟ ହୋଇଛି"
+
+#: src/runciter/ui/detail_pane.py:1170 src/runciter/ui/settings_pages.py:2262
+#, python-brace-format
+msgid "Delete failed: {}"
+msgstr "ଡିଲିଟ ବିଫଳ: {}"
+
+#: src/runciter/ui/detail_pane.py:1197
+msgid "Removed unattended install media"
+msgstr "ଅନାଟେଣ୍ଡେଡ ଇନଷ୍ଟଲ ମିଡିଆ ଅପସାରିତ ହୋଇଛି"
+
+#: src/runciter/ui/main_window.py:81 src/runciter/ui/main_window.py:134
+#: src/runciter/ui/main_window.py:1145
+msgid "Runciter"
+msgstr "Runciter"
+
+#: src/runciter/ui/main_window.py:142
+msgid "Main menu"
+msgstr "ମୁଖ୍ୟ ମେନୁ"
+
+#: src/runciter/ui/main_window.py:146
+msgid "Keyboard Shortcuts"
+msgstr "କୀବୋର୍ଡ ସର୍ଟକଟ"
+
+#: src/runciter/ui/main_window.py:147
+msgid "About Runciter"
+msgstr "Runciter ବିଷୟରେ"
+
+#: src/runciter/ui/main_window.py:166
+msgid "Search VMs"
+msgstr "VM ଖୋଜନ୍ତୁ"
+
+#: src/runciter/ui/main_window.py:179
+msgid "VIRTUAL MACHINES"
+msgstr "ଭର୍ଚୁଆଲ ମେସିନ"
+
+#: src/runciter/ui/main_window.py:188
+msgid "Sort virtual machines"
+msgstr "ଭର୍ଚୁଆଲ ମେସିନ ସର୍ଟ କରନ୍ତୁ"
+
+#: src/runciter/ui/main_window.py:191
+msgid "Running first"
+msgstr "ପ୍ରଥମେ ଚାଲୁଥିବା"
+
+#: src/runciter/ui/main_window.py:192 src/runciter/ui/settings_pages.py:310
+#: src/runciter/ui/wizard.py:376 src/runciter/ui/wizard.py:508
+msgid "Name"
+msgstr "ନାମ"
+
+#: src/runciter/ui/main_window.py:193
+msgid "Recently used"
+msgstr "ସମ୍ପ୍ରତି ବ୍ୟବହୃତ"
+
+#: src/runciter/ui/main_window.py:210
+msgid "No matching VMs"
+msgstr "ମେଳ ଖାଉଥିବା VM ନାହିଁ"
+
+#: src/runciter/ui/main_window.py:243
+msgid "Toggle sidebar"
+msgstr "ସାଇଡବାର ଟୋଗଲ କରନ୍ତୁ"
+
+#: src/runciter/ui/main_window.py:249
+msgid "Back to overview"
+msgstr "ସାରାଂଶକୁ ଫେରନ୍ତୁ"
+
+#: src/runciter/ui/main_window.py:266
+msgid "Edit"
+msgstr "ସମ୍ପାଦନ"
+
+#: src/runciter/ui/main_window.py:375
+msgid "Resume the VM from disk, or discard its saved state"
+msgstr "VM କୁ ଡିସ୍କରୁ ପୁନଃଆରମ୍ଭ କରନ୍ତୁ, କିମ୍ବା ଏହାର ସେଭ ହୋଇଥିବା ସ୍ଥିତି ବାତିଲ କରନ୍ତୁ"
+
+#: src/runciter/ui/main_window.py:380 src/runciter/ui/wizard.py:1212
+#, python-brace-format
+msgid "Could not start {}: {}"
+msgstr "{} ଆରମ୍ଭ ହୋଇପାରିଲା ନାହିଁ: {}"
+
+#: src/runciter/ui/main_window.py:391
+#, python-brace-format
+msgid "Could not stop {}: {}"
+msgstr "{} ବନ୍ଦ ହୋଇପାରିଲା ନାହିଁ: {}"
+
+#: src/runciter/ui/main_window.py:400
+#, python-brace-format
+msgid "Force stop “{}”?"
+msgstr "“{}” ଜୋରପୂର୍ବକ ବନ୍ଦ କରିବେ?"
+
+#: src/runciter/ui/main_window.py:403
+msgid ""
+"This terminates QEMU immediately, like pulling the power cord. Unsaved data "
+"in the guest may be lost."
+msgstr "ଏହା ପାୱାର କର୍ଡ ଟାଣିବା ପରି QEMU କୁ ତୁରନ୍ତ ସମାପ୍ତ କରେ। ଗେଷ୍ଟରେ ଥିବା ଅସେଭ ତଥ୍ୟ ହଜିପାରେ।"
+
+#: src/runciter/ui/main_window.py:419
+#, python-brace-format
+msgid "Could not force stop {}: {}"
+msgstr "{} ଜୋରପୂର୍ବକ ବନ୍ଦ ହୋଇପାରିଲା ନାହିଁ: {}"
+
+#: src/runciter/ui/main_window.py:433
+#, python-brace-format
+msgid "Could not pause {}: {}"
+msgstr "{} ବିରାମିତ ହୋଇପାରିଲା ନାହିଁ: {}"
+
+#: src/runciter/ui/main_window.py:444 src/runciter/ui/main_window.py:502
+#, python-brace-format
+msgid "Could not resume {}: {}"
+msgstr "{} ପୁନଃଆରମ୍ଭ ହୋଇପାରିଲା ନାହିଁ: {}"
+
+#: src/runciter/ui/main_window.py:465
+msgid "Hibernate needs a running VM"
+msgstr "ହାଇବର୍ନେଟ ପାଇଁ ଚାଲୁଥିବା VM ଆବଶ୍ୟକ"
+
+#: src/runciter/ui/main_window.py:468
+msgid "Hibernate needs 3D acceleration off; restart the VM with GL off"
+msgstr "ହାଇବର୍ନେଟ ପାଇଁ 3D ଆକ୍ସିଲେରେସନ ବନ୍ଦ ଆବଶ୍ୟକ; GL ବନ୍ଦ କରି VM ପୁନଃଆରମ୍ଭ କରନ୍ତୁ"
+
+#: src/runciter/ui/main_window.py:471
+#, python-brace-format
+msgid "Hibernate “{}”?"
+msgstr "“{}” ହାଇବର୍ନେଟ କରିବେ?"
+
+#: src/runciter/ui/main_window.py:473
+msgid ""
+"The VM will be paused, its memory written to disk, and QEMU will exit. The "
+"saved state contains guest memory, so protect it like a disk image."
+msgstr "VM ବିରାମିତ ହେବ, ଏହାର ମେମୋରୀ ଡିସ୍କରେ ଲେଖାଯିବ ଏବଂ QEMU ବନ୍ଦ ହେବ। ସେଭ ହୋଇଥିବା ସ୍ଥିତିରେ ଗେଷ୍ଟ ମେମୋରୀ ଥାଏ, ତେଣୁ ଏହାକୁ ଡିସ୍କ ଇମେଜ ପରି ସୁରକ୍ଷିତ ରଖନ୍ତୁ।"
+
+#: src/runciter/ui/main_window.py:488
+#, python-brace-format
+msgid "Could not hibernate {}: {}"
+msgstr "{} ହାଇବର୍ନେଟ ହୋଇପାରିଲା ନାହିଁ: {}"
+
+#: src/runciter/ui/main_window.py:511
+#, python-brace-format
+msgid "Discard the saved state of “{}”?"
+msgstr "“{}” ର ସେଭ ହୋଇଥିବା ସ୍ଥିତି ବାତିଲ କରିବେ?"
+
+#: src/runciter/ui/main_window.py:512
+msgid "The VM will boot normally afterwards. This cannot be undone."
+msgstr "ଏହା ପରେ VM ସାଧାରଣ ଭାବରେ ବୁଟ ହେବ। ଏହା ପୂର୍ବାବସ୍ଥାକୁ ଫେରାଇ ହେବ ନାହିଁ।"
+
+#: src/runciter/ui/main_window.py:515
+msgid "Discard"
+msgstr "ବାତିଲ କରନ୍ତୁ"
+
+#: src/runciter/ui/main_window.py:525
+#, python-brace-format
+msgid "Could not discard the saved state: {}"
+msgstr "ସେଭ ହୋଇଥିବା ସ୍ଥିତି ବାତିଲ ହୋଇପାରିଲା ନାହିଁ: {}"
+
+#: src/runciter/ui/main_window.py:695 src/runciter/ui/main_window.py:1305
+msgid "Overview"
+msgstr "ସାରାଂଶ"
+
+#: src/runciter/ui/main_window.py:787
+msgid "Resume the VM from disk to open its console"
+msgstr "କନସୋଲ ଖୋଲିବା ପାଇଁ VM କୁ ଡିସ୍କରୁ ପୁନଃଆରମ୍ଭ କରନ୍ତୁ"
+
+#: src/runciter/ui/main_window.py:790
+msgid "Run the VM to open its console"
+msgstr "କନସୋଲ ଖୋଲିବା ପାଇଁ VM ଚଲାନ୍ତୁ"
+
+#: src/runciter/ui/main_window.py:796
+msgid "embedded console needs qemu-ui-dbus"
+msgstr "ଏମ୍ବେଡେଡ କନସୋଲ ପାଇଁ qemu-ui-dbus ଆବଶ୍ୟକ"
+
+#: src/runciter/ui/main_window.py:798
+msgid "embedded console needs libmks >= 1.0 (or use the Flatpak)"
+msgstr "ଏମ୍ବେଡେଡ କନସୋଲ ପାଇଁ libmks >= 1.0 ଆବଶ୍ୟକ (କିମ୍ବା Flatpak ବ୍ୟବହାର କରନ୍ତୁ)"
+
+#: src/runciter/ui/main_window.py:800
+msgid "VM was started with native display"
+msgstr "VM ନେଟିଭ ଡିସ୍ପ୍ଲେ ସହିତ ଆରମ୍ଭ ହୋଇଥିଲା"
+
+#: src/runciter/ui/main_window.py:802
+#, python-brace-format
+msgid "Using QEMU's native {} window ({})"
+msgstr "QEMU ର ନେଟିଭ {} ୱିଣ୍ଡୋ ବ୍ୟବହାର ହେଉଛି ({})"
+
+#: src/runciter/ui/main_window.py:869
+msgid "Stop the VM before deleting it"
+msgstr "ଡିଲିଟ କରିବା ପୂର୍ବରୁ VM ବନ୍ଦ କରନ୍ତୁ"
+
+#: src/runciter/ui/main_window.py:872
+msgid ""
+"The VM configuration, internal disks and snapshots will be permanently "
+"deleted."
+msgstr "VM ର ବିନ୍ୟାସ, ଆନ୍ତରିକ ଡିସ୍କ ଓ ସ୍ନାପସଟ ସ୍ଥାୟୀ ଭାବରେ ଡିଲିଟ ହେବ।"
+
+#: src/runciter/ui/main_window.py:874
+msgid "Its saved hibernation state will also be deleted."
+msgstr "ଏହାର ସେଭ ହୋଇଥିବା ହାଇବର୍ନେସନ ସ୍ଥିତି ମଧ୍ୟ ଡିଲିଟ ହେବ।"
+
+#: src/runciter/ui/main_window.py:877
+#, python-brace-format
+msgid ""
+"External disk images:\n"
+"{}"
+msgstr ""
+"ବାହ୍ୟ ଡିସ୍କ ଇମେଜ:\n"
+"{}"
+
+#: src/runciter/ui/main_window.py:878
+#, python-brace-format
+msgid "Delete “{}”?"
+msgstr "“{}” ଡିଲିଟ କରିବେ?"
+
+#: src/runciter/ui/main_window.py:883
+#, python-brace-format
+msgid "Also delete the external disk image"
+msgid_plural "Also delete {} external disk images"
+msgstr[0] "ବାହ୍ୟ ଡିସ୍କ ଇମେଜ ମଧ୍ୟ ଡିଲିଟ କରନ୍ତୁ"
+msgstr[1] "{} ଟି ବାହ୍ୟ ଡିସ୍କ ଇମେଜ ମଧ୍ୟ ଡିଲିଟ କରନ୍ତୁ"
+
+#: src/runciter/ui/main_window.py:926 src/runciter/ui/main_window.py:950
+#, python-brace-format
+msgid "Deleted {}"
+msgstr "{} ଡିଲିଟ ହୋଇଛି"
+
+#: src/runciter/ui/main_window.py:932 src/runciter/ui/main_window.py:941
+#: src/runciter/ui/main_window.py:974
+#, python-brace-format
+msgid "Could not delete {}: {}"
+msgstr "{} ଡିଲିଟ ହୋଇପାରିଲା ନାହିଁ: {}"
+
+#: src/runciter/ui/main_window.py:951
+msgid "Undo"
+msgstr "ପୂର୍ବାବସ୍ଥାକୁ ଫେରାଇ ଦିଅନ୍ତୁ"
+
+#: src/runciter/ui/main_window.py:962
+#, python-brace-format
+msgid "Could not restore {}: {}"
+msgstr "{} ପୁନଃସ୍ଥାପିତ ହୋଇପାରିଲା ନାହିଁ: {}"
+
+#: src/runciter/ui/main_window.py:987
+msgid "Shut down the VM to create a snapshot"
+msgstr "ସ୍ନାପସଟ ତିଆରି କରିବା ପାଇଁ VM ବନ୍ଦ କରନ୍ତୁ"
+
+#: src/runciter/ui/main_window.py:990
+msgid "Restore or discard the saved state before creating a snapshot"
+msgstr "ସ୍ନାପସଟ ତିଆରି କରିବା ପୂର୍ବରୁ ସେଭ ହୋଇଥିବା ସ୍ଥିତି ପୁନଃସ୍ଥାପିତ କରନ୍ତୁ କିମ୍ବା ବାତିଲ କରନ୍ତୁ"
+
+#: src/runciter/ui/main_window.py:994
+msgid "New snapshot"
+msgstr "ନୂଆ ସ୍ନାପସଟ"
+
+#: src/runciter/ui/main_window.py:994
+msgid "Name for this snapshot:"
+msgstr "ଏହି ସ୍ନାପସଟ ପାଇଁ ନାମ:"
+
+#: src/runciter/ui/main_window.py:996
+msgid "e.g. Before upgrade"
+msgstr "ଉଦାହରଣ: ଅପଗ୍ରେଡ ପୂର୍ବରୁ"
+
+#: src/runciter/ui/main_window.py:1000 src/runciter/ui/settings_pages.py:1126
+#: src/runciter/ui/settings_pages.py:2139 src/runciter/ui/wizard.py:877
+msgid "Create"
+msgstr "ତିଆରି କରନ୍ତୁ"
+
+#: src/runciter/ui/main_window.py:1013 src/runciter/ui/settings_pages.py:2216
+#, python-brace-format
+msgid "Snapshot failed: {}"
+msgstr "ସ୍ନାପସଟ ବିଫଳ: {}"
+
+#: src/runciter/ui/main_window.py:1021
+msgid "Snapshot created"
+msgstr "ସ୍ନାପସଟ ତିଆରି ହୋଇଛି"
+
+#: src/runciter/ui/main_window.py:1036
+#, python-brace-format
+msgid "VM folder: {}"
+msgstr "VM ଫୋଲଡର: {}"
+
+#: src/runciter/ui/main_window.py:1051
+#, python-brace-format
+msgid "Could not restore running VMs: {}"
+msgstr "ଚାଲୁଥିବା VM ପୁନଃସ୍ଥାପିତ ହୋଇପାରିଲେ ନାହିଁ: {}"
+
+#: src/runciter/ui/main_window.py:1061
+#, python-brace-format
+msgid "Re-attached to {} running VM"
+msgid_plural "Re-attached to {} running VMs"
+msgstr[0] "{} ଚାଲୁଥିବା VM ସହିତ ପୁଣି ସଂଯୁକ୍ତ ହୋଇଛି"
+msgstr[1] "{} ଚାଲୁଥିବା VM ଗୁଡ଼ିକ ସହିତ ପୁଣି ସଂଯୁକ୍ତ ହୋଇଛି"
+
+#: src/runciter/ui/main_window.py:1072 src/runciter/ui/main_window.py:1394
+msgid "VM"
+msgstr "VM"
+
+#: src/runciter/ui/main_window.py:1073
+msgid "error"
+msgstr "ତ୍ରୁଟି"
+
+#: src/runciter/ui/main_window.py:1146
+msgid "No virtual machines"
+msgstr "କୌଣସି ଭର୍ଚୁଆଲ ମେସିନ ନାହିଁ"
+
+#: src/runciter/ui/main_window.py:1189
+#, python-brace-format
+msgid "Last used {}"
+msgstr "ଶେଷ ବ୍ୟବହୃତ {}"
+
+#: src/runciter/ui/main_window.py:1190
+#, python-brace-format
+msgid "Modified {}"
+msgstr "ପରିବର୍ତ୍ତିତ {}"
+
+#: src/runciter/ui/main_window.py:1202
+msgid "RUNNING"
+msgstr "ଚାଲୁଛି"
+
+#: src/runciter/ui/main_window.py:1202 src/runciter/ui/main_window.py:1205
+msgid "STOPPED"
+msgstr "ବନ୍ଦ"
+
+#: src/runciter/ui/main_window.py:1212
+#, python-brace-format
+msgid "No VMs match “{}”"
+msgstr "“{}” ସହିତ ମେଳ ଖାଉଥିବା VM ନାହିଁ"
+
+#: src/runciter/ui/main_window.py:1214
+msgid "No VMs yet"
+msgstr "ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି VM ନାହିଁ"
+
+#: src/runciter/ui/main_window.py:1310
+msgid "Select a VM first"
+msgstr "ପ୍ରଥମେ ଏକ VM ଚୟନ କରନ୍ତୁ"
+
+#: src/runciter/ui/main_window.py:1334
+msgid "Stop running VMs?"
+msgstr "ଚାଲୁଥିବା VM ବନ୍ଦ କରିବେ?"
+
+#: src/runciter/ui/main_window.py:1336
+#, python-brace-format
+msgid "{} VM is running. Quitting shuts it down gracefully."
+msgid_plural "{} VMs are running. Quitting shuts them down gracefully."
+msgstr[0] "{} VM ଚାଲୁଛି। ବାହାରକୁ ଗଲେ ଏହା ସୌମ୍ୟ ଭାବରେ ବନ୍ଦ ହେବ।"
+msgstr[1] "{} VM ଚାଲୁଛନ୍ତି। ବାହାରକୁ ଗଲେ ସେଗୁଡ଼ିକ ସୌମ୍ୟ ଭାବରେ ବନ୍ଦ ହେବ।"
+
+#: src/runciter/ui/main_window.py:1379
+msgid "Copy details"
+msgstr "ବିବରଣୀ କପି କରନ୍ତୁ"
+
+#: src/runciter/ui/main_window.py:1396
+msgid "QEMU exited unexpectedly"
+msgstr "QEMU ଅପ୍ରତ୍ୟାଶିତ ଭାବରେ ବନ୍ଦ ହୋଇଗଲା"
+
+#: src/runciter/ui/main_window.py:1400
+#, python-brace-format
+msgid "“{}” stopped unexpectedly"
+msgstr "“{}” ଅପ୍ରତ୍ୟାଶିତ ଭାବରେ ବନ୍ଦ ହୋଇଗଲା"
+
+#: src/runciter/ui/main_window.py:1409
+msgid "Last QEMU output"
+msgstr "ଶେଷ QEMU ଆଉଟପୁଟ"
+
+#: src/runciter/ui/main_window.py:1413
+msgid "Copy"
+msgstr "କପି କରନ୍ତୁ"
+
+#: src/runciter/ui/main_window.py:1443
+msgid "Copied"
+msgstr "କପି ହୋଇଛି"
+
+#: src/runciter/ui/onboarding.py:55 src/runciter/ui/welcome_pane.py:88
+msgid "Welcome to Runciter"
+msgstr "Runciter କୁ ସ୍ୱାଗତ"
+
+#: src/runciter/ui/onboarding.py:65
+msgid "Let's check this machine"
+msgstr "ଏହି ମେସିନ ଯାଞ୍ଚ କରିବା"
+
+#: src/runciter/ui/onboarding.py:67
+msgid ""
+"Runciter runs VMs locally with QEMU. These checks make sure this computer is "
+"ready."
+msgstr "Runciter QEMU ସହିତ ସ୍ଥାନୀୟ ଭାବରେ VM ଚଲାଏ। ଏହି ଯାଞ୍ଚଗୁଡ଼ିକ ଏହି କମ୍ପ୍ୟୁଟର ପ୍ରସ୍ତୁତ ଥିବା ସୁନିଶ୍ଚିତ କରେ।"
+
+#: src/runciter/ui/onboarding.py:107
+msgid "Checking this machine…"
+msgstr "ଏହି ମେସିନ ଯାଞ୍ଚ ହେଉଛି…"
+
+#: src/runciter/ui/onboarding.py:115
+msgid "Host check"
+msgstr "ହୋଷ୍ଟ ଯାଞ୍ଚ"
+
+#: src/runciter/ui/onboarding.py:115
+msgid "Could not inspect this machine"
+msgstr "ଏହି ମେସିନ ନିରୀକ୍ଷଣ ହୋଇପାରିଲା ନାହିଁ"
+
+#: src/runciter/ui/onboarding.py:126
+msgid "KVM acceleration"
+msgstr "KVM ଆକ୍ସିଲେରେସନ"
+
+#: src/runciter/ui/onboarding.py:127
+msgid "/dev/kvm is available"
+msgstr "/dev/kvm ଉପଲବ୍ଧ ଅଛି"
+
+#: src/runciter/ui/onboarding.py:130
+msgid ""
+"Not available: VMs will run in slow TCG mode. Enable virtualization in your "
+"firmware settings."
+msgstr "ଉପଲବ୍ଧ ନାହିଁ: VM ମାନେ ଧୀମା TCG ମୋଡରେ ଚାଲିବେ। ଆପଣଙ୍କ ଫାର୍ମୱେର ସେଟିଂସରେ ଭର୍ଚୁଆଲାଇଜେସନ ସକ୍ଷମ କରନ୍ତୁ।"
+
+#: src/runciter/ui/onboarding.py:139
+msgid "qemu-system-x86_64 not found (install QEMU)"
+msgstr "qemu-system-x86_64 ମିଳିଲା ନାହିଁ (QEMU ସ୍ଥାପନ କରନ୍ତୁ)"
+
+#: src/runciter/ui/onboarding.py:145
+msgid "Embedded console (libmks + D-Bus) is supported"
+msgstr "ଏମ୍ବେଡେଡ କନସୋଲ (libmks + D-Bus) ସମର୍ଥିତ"
+
+#: src/runciter/ui/onboarding.py:147
+msgid "qemu-ui-dbus not installed; VMs will open in QEMU's native window"
+msgstr "qemu-ui-dbus ସ୍ଥାପିତ ନାହିଁ; VM ମାନେ QEMU ର ନେଟିଭ ୱିଣ୍ଡୋରେ ଖୋଲିବେ"
+
+#: src/runciter/ui/onboarding.py:149
+msgid "libmks >= 1.0 not installed; VMs will open in QEMU's native window"
+msgstr "libmks >= 1.0 ସ୍ଥାପିତ ନାହିଁ; VM ମାନେ QEMU ର ନେଟିଭ ୱିଣ୍ଡୋରେ ଖୋଲିବେ"
+
+#: src/runciter/ui/onboarding.py:150
+msgid "Embedded console"
+msgstr "ଏମ୍ବେଡେଡ କନସୋଲ"
+
+#: src/runciter/ui/onboarding.py:153
+msgid "OpenGL / DRM render node"
+msgstr "OpenGL / DRM ରେଣ୍ଡର ନୋଡ"
+
+#: src/runciter/ui/onboarding.py:154
+msgid "Console can use GL scanout"
+msgstr "କନସୋଲ GL ସ୍କାନଆଉଟ ବ୍ୟବହାର କରିପାରିବ"
+
+#: src/runciter/ui/onboarding.py:156
+msgid "No render node: the console uses CPU scanout (check your GPU driver)"
+msgstr "ରେଣ୍ଡର ନୋଡ ନାହିଁ: କନସୋଲ CPU ସ୍କାନଆଉଟ ବ୍ୟବହାର କରେ (ଆପଣଙ୍କ GPU ଡ୍ରାଇଭର ଯାଞ୍ଚ କରନ୍ତୁ)"
+
+#: src/runciter/ui/onboarding.py:162
+msgid "UEFI firmware"
+msgstr "UEFI ଫାର୍ମୱେର"
+
+#: src/runciter/ui/onboarding.py:165
+msgid "edk2 not found (install edk2-ovmf for UEFI VMs)"
+msgstr "edk2 ମିଳିଲା ନାହିଁ (UEFI VM ପାଇଁ edk2-ovmf ସ୍ଥାପନ କରନ୍ତୁ)"
+
+#: src/runciter/ui/preferences_dialog.py:25
+msgid "Follow system"
+msgstr "ସିଷ୍ଟମ ଅନୁସରଣ କରନ୍ତୁ"
+
+#: src/runciter/ui/preferences_dialog.py:25
+msgid "Light"
+msgstr "ହାଲୁକା"
+
+#: src/runciter/ui/preferences_dialog.py:25
+msgid "Dark"
+msgstr "ଗାଢ଼"
+
+#: src/runciter/ui/preferences_dialog.py:32
+#, python-brace-format
+msgid "{} free"
+msgstr "{} ମୁକ୍ତ"
+
+#: src/runciter/ui/preferences_dialog.py:47
+msgid "Appearance"
+msgstr "ରୂପ"
+
+#: src/runciter/ui/preferences_dialog.py:49
+msgid "Color scheme"
+msgstr "ରଙ୍ଗ ଯୋଜନା"
+
+#: src/runciter/ui/preferences_dialog.py:58
+msgid "New VM disks are placed here by default. Existing VMs are not moved."
+msgstr "ନୂଆ VM ଡିସ୍କ ଡିଫଲ୍ଟ ଭାବରେ ଏଠାରେ ରଖାଯାଏ। ବିଦ୍ୟମାନ VM ଘୁଞ୍ଚାଯାଏ ନାହିଁ।"
+
+#: src/runciter/ui/preferences_dialog.py:60
+msgid "Default disk image location"
+msgstr "ଡିଫଲ୍ଟ ଡିସ୍କ ଇମେଜ ସ୍ଥାନ"
+
+#: src/runciter/ui/preferences_dialog.py:65
+#: src/runciter/ui/settings_pages.py:1104 src/runciter/ui/wizard.py:295
+#: src/runciter/ui/wizard.py:455 src/runciter/ui/wizard.py:473
+msgid "Choose…"
+msgstr "ଚୟନ କରନ୍ତୁ…"
+
+#: src/runciter/ui/preferences_dialog.py:93
+msgid "Default (inside each VM folder)"
+msgstr "ଡିଫଲ୍ଟ (ପ୍ରତ୍ୟେକ VM ଫୋଲଡର ଭିତରେ)"
+
+#: src/runciter/ui/preferences_dialog.py:99
+msgid "Choose default disk image folder"
+msgstr "ଡିଫଲ୍ଟ ଡିସ୍କ ଇମେଜ ଫୋଲଡର ଚୟନ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:58 src/runciter/ui/wizard.py:160
+msgid "System"
+msgstr "ସିଷ୍ଟମ"
+
+#: src/runciter/ui/settings_pages.py:59
+msgid "Drives"
+msgstr "ଡ୍ରାଇଭ"
+
+#: src/runciter/ui/settings_pages.py:60
+msgid "Sharing"
+msgstr "ସେୟାରିଂ"
+
+#: src/runciter/ui/settings_pages.py:62
+msgid "Display & Audio"
+msgstr "ଡିସ୍ପ୍ଲେ ଓ ଅଡିଓ"
+
+#: src/runciter/ui/settings_pages.py:64
+msgid "Logs"
+msgstr "ଲଗ"
+
+#: src/runciter/ui/settings_pages.py:96
+msgid "Restore or discard the saved state to edit these settings"
+msgstr "ଏହି ସେଟିଂସ ସମ୍ପାଦନ କରିବା ପାଇଁ ସେଭ ହୋଇଥିବା ସ୍ଥିତି ପୁନଃସ୍ଥାପିତ କରନ୍ତୁ କିମ୍ବା ବାତିଲ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:98
+msgid "Shut down the VM to edit these settings"
+msgstr "ଏହି ସେଟିଂସ ସମ୍ପାଦନ କରିବା ପାଇଁ VM ବନ୍ଦ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:100
+msgid "Changes are saved instantly; some apply on the next start"
+msgstr "ପରିବର୍ତ୍ତନ ସଙ୍ଗେ ସଙ୍ଗେ ସେଭ ହୁଏ; କେତେକ ପରବର୍ତ୍ତୀ ଆରମ୍ଭରେ ଲାଗୁ ହୁଏ"
+
+#: src/runciter/ui/settings_pages.py:148 src/runciter/ui/settings_pages.py:149
+msgid "Reset to default"
+msgstr "ଡିଫଲ୍ଟକୁ ରିସେଟ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:307
+msgid "Identity"
+msgstr "ପରିଚୟ"
+
+#: src/runciter/ui/settings_pages.py:313
+msgid "Name must not be empty"
+msgstr "ନାମ ଖାଲି ରହିପାରିବ ନାହିଁ"
+
+#: src/runciter/ui/settings_pages.py:323
+msgid "OS badge"
+msgstr "OS ବ୍ୟାଜ"
+
+#: src/runciter/ui/settings_pages.py:325 src/runciter/ui/settings_pages.py:367
+#: src/runciter/ui/settings_pages.py:380 src/runciter/ui/settings_pages.py:418
+#, python-brace-format
+msgid "Selected: {}"
+msgstr "ଚୟନିତ: {}"
+
+#: src/runciter/ui/settings_pages.py:378
+msgid "Color tag"
+msgstr "ରଙ୍ଗ ଟ୍ୟାଗ"
+
+#: src/runciter/ui/settings_pages.py:382 src/runciter/ui/settings_pages.py:418
+msgid "Selected: None"
+msgstr "ଚୟନିତ: କିଛି ନାହିଁ"
+
+#: src/runciter/ui/settings_pages.py:393
+msgid "No color tag"
+msgstr "କୌଣସି ରଙ୍ଗ ଟ୍ୟାଗ ନାହିଁ"
+
+#: src/runciter/ui/settings_pages.py:430
+msgid "About"
+msgstr "ବିଷୟରେ"
+
+#: src/runciter/ui/settings_pages.py:431
+msgid "ID"
+msgstr "ID"
+
+#: src/runciter/ui/settings_pages.py:433
+msgid "Copy VM ID"
+msgstr "VM ID କପି କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:434
+msgid "Copied VM ID"
+msgstr "VM ID କପି ହୋଇଛି"
+
+#: src/runciter/ui/settings_pages.py:437
+msgid "Created"
+msgstr "ତିଆରି ହୋଇଛି"
+
+#: src/runciter/ui/settings_pages.py:438 src/runciter/ui/settings_pages.py:1096
+msgid "Location"
+msgstr "ସ୍ଥାନ"
+
+#: src/runciter/ui/settings_pages.py:439
+msgid "Open"
+msgstr "ଖୋଲନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:461 src/runciter/ui/settings_pages.py:464
+msgid "Firmware"
+msgstr "ଫାର୍ମୱେର"
+
+#: src/runciter/ui/settings_pages.py:468
+msgid "UEFI is required for Secure Boot and vTPM"
+msgstr "ସିକ୍ୟୁର ବୁଟ ଓ vTPM ପାଇଁ UEFI ଆବଶ୍ୟକ"
+
+#: src/runciter/ui/settings_pages.py:476
+msgid "Requires UEFI firmware"
+msgstr "UEFI ଫାର୍ମୱେର ଆବଶ୍ୟକ"
+
+#: src/runciter/ui/settings_pages.py:482
+msgid "Virtual TPM (vTPM)"
+msgstr "ଭର୍ଚୁଆଲ TPM (vTPM)"
+
+#: src/runciter/ui/settings_pages.py:483
+msgid "TPM 2.0 via swtpm; Windows 11 needs it (experimental)"
+msgstr "swtpm ମାଧ୍ୟମରେ TPM 2.0; Windows 11 କୁ ଏହା ଆବଶ୍ୟକ (ପରୀକ୍ଷାମୂଳକ)"
+
+#: src/runciter/ui/settings_pages.py:488
+msgid "Compute"
+msgstr "କମ୍ପ୍ୟୁଟ"
+
+#: src/runciter/ui/settings_pages.py:491 src/runciter/ui/wizard.py:395
+msgid "vCPUs"
+msgstr "vCPU"
+
+#: src/runciter/ui/settings_pages.py:502 src/runciter/ui/wizard.py:402
+msgid "Memory (MB)"
+msgstr "ମେମୋରୀ (MB)"
+
+#: src/runciter/ui/settings_pages.py:509
+msgid "Applies to the running guest via the memory balloon"
+msgstr "ମେମୋରୀ ବାଲୁନ ମାଧ୍ୟମରେ ଚାଲୁଥିବା ଗେଷ୍ଟ ଉପରେ ଲାଗୁ ହୁଏ"
+
+#: src/runciter/ui/settings_pages.py:517
+msgid "Preallocate memory"
+msgstr "ମେମୋରୀ ପୂର୍ବରୁ ଆବଣ୍ଟନ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:518
+msgid "Reserve guest RAM up front for steadier performance"
+msgstr "ସ୍ଥିର ପ୍ରଦର୍ଶନ ପାଇଁ ଗେଷ୍ଟ RAM ପୂର୍ବରୁ ସଂରକ୍ଷିତ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:524
+msgid "Use huge pages"
+msgstr "ହ୍ୟୁଜ ପେଜ ବ୍ୟବହାର କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:525
+msgid "Requires HugePages reserved on the host"
+msgstr "ହୋଷ୍ଟରେ HugePages ସଂରକ୍ଷିତ ଆବଶ୍ୟକ"
+
+#: src/runciter/ui/settings_pages.py:533
+msgid "CPU model"
+msgstr "CPU ମଡେଲ"
+
+#: src/runciter/ui/settings_pages.py:537
+msgid "host passes through the CPU features (KVM)"
+msgstr "host CPU ଫିଚରଗୁଡ଼ିକ ପାସଥ୍ରୁ କରେ (KVM)"
+
+#: src/runciter/ui/settings_pages.py:541
+msgid "Power"
+msgstr "ପାୱାର"
+
+#: src/runciter/ui/settings_pages.py:544
+msgid "Shutdown timeout"
+msgstr "ବନ୍ଦ କରିବା ସମୟସୀମା"
+
+#: src/runciter/ui/settings_pages.py:550
+msgid "Seconds to wait for a graceful guest shutdown"
+msgstr "ସୌମ୍ୟ ଗେଷ୍ଟ ବନ୍ଦ ପାଇଁ ଅପେକ୍ଷା ସେକେଣ୍ଡ"
+
+#: src/runciter/ui/settings_pages.py:554
+msgid "Extras"
+msgstr "ଅତିରିକ୍ତ"
+
+#: src/runciter/ui/settings_pages.py:557
+msgid "Random number generator"
+msgstr "ରାଣ୍ଡମ ନମ୍ବର ଜେନେରେଟର"
+
+#: src/runciter/ui/settings_pages.py:558
+msgid "virtio-rng backed by the host"
+msgstr "ହୋଷ୍ଟ ଦ୍ୱାରା ସମର୍ଥିତ virtio-rng"
+
+#: src/runciter/ui/settings_pages.py:564
+msgid "Memory balloon"
+msgstr "ମେମୋରୀ ବାଲୁନ"
+
+#: src/runciter/ui/settings_pages.py:565
+msgid "Lets the guest return unused memory"
+msgstr "ଗେଷ୍ଟକୁ ଅବ୍ୟବହୃତ ମେମୋରୀ ଫେରାଇବାକୁ ଦିଏ"
+
+#: src/runciter/ui/settings_pages.py:570 src/runciter/ui/settings_pages.py:800
+msgid "Advanced"
+msgstr "ଉନ୍ନତ"
+
+#: src/runciter/ui/settings_pages.py:571 src/runciter/ui/wizard.py:386
+msgid "Architecture"
+msgstr "ଆର୍କିଟେକ୍ଚର"
+
+#: src/runciter/ui/settings_pages.py:572
+msgid "Machine type"
+msgstr "ମେସିନ ପ୍ରକାର"
+
+#: src/runciter/ui/settings_pages.py:573
+msgid "Config schema"
+msgstr "କନଫିଗ ସ୍କିମା"
+
+#: src/runciter/ui/settings_pages.py:575
+msgid "USB passthrough"
+msgstr "USB ପାସଥ୍ରୁ"
+
+#: src/runciter/ui/settings_pages.py:589
+#, python-brace-format
+msgid "Guest memory target: {} MB"
+msgstr "ଗେଷ୍ଟ ମେମୋରୀ ଲକ୍ଷ୍ୟ: {} MB"
+
+#: src/runciter/ui/settings_pages.py:591
+#, python-brace-format
+msgid "Could not change guest memory: {}"
+msgstr "ଗେଷ୍ଟ ମେମୋରୀ ପରିବର୍ତ୍ତନ ହୋଇପାରିଲା ନାହିଁ: {}"
+
+#: src/runciter/ui/settings_pages.py:604
+msgid "Remove this USB device"
+msgstr "ଏହି USB ଡିଭାଇସ ଅପସାରଣ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:610
+msgid "Add USB device…"
+msgstr "USB ଡିଭାଇସ ଯୋଡ଼ନ୍ତୁ…"
+
+#: src/runciter/ui/settings_pages.py:611
+msgid "Pass a host USB device through (needs /dev/bus/usb access)"
+msgstr "ଏକ ହୋଷ୍ଟ USB ଡିଭାଇସ ପାସଥ୍ରୁ କରନ୍ତୁ (/dev/bus/usb ଆକ୍ସେସ ଆବଶ୍ୟକ)"
+
+#: src/runciter/ui/settings_pages.py:635
+msgid "No new USB devices found"
+msgstr "କୌଣସି ନୂଆ USB ଡିଭାଇସ ମିଳିଲା ନାହିଁ"
+
+#: src/runciter/ui/settings_pages.py:638
+msgid "Add USB device"
+msgstr "USB ଡିଭାଇସ ଯୋଡ଼ନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:639
+msgid "Choose a host USB device to pass through to this VM:"
+msgstr "ଏହି VM କୁ ପାସଥ୍ରୁ କରିବା ପାଇଁ ଏକ ହୋଷ୍ଟ USB ଡିଭାଇସ ଚୟନ କରନ୍ତୁ:"
+
+#: src/runciter/ui/settings_pages.py:650 src/runciter/ui/settings_pages.py:1974
+msgid "Add"
+msgstr "ଯୋଡ଼ନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:706
+msgid "USB device attached"
+msgstr "USB ଡିଭାଇସ ସଂଯୁକ୍ତ ହୋଇଛି"
+
+#: src/runciter/ui/settings_pages.py:706
+msgid "USB device detached"
+msgstr "USB ଡିଭାଇସ ବିଚ୍ଛିନ୍ନ ହୋଇଛି"
+
+#: src/runciter/ui/settings_pages.py:711
+#, python-format
+msgid "USB operation failed: %s"
+msgstr "USB କାର୍ଯ୍ୟ ବିଫଳ ହେଲା: %s"
+
+#: src/runciter/ui/settings_pages.py:747
+#, python-brace-format
+msgid "Moving to {}…"
+msgstr "{} କୁ ଘୁଞ୍ଚାଯାଉଛି…"
+
+#: src/runciter/ui/settings_pages.py:749
+#, python-brace-format
+msgid "Moving to {} · 100% · Finalizing…"
+msgstr "{} କୁ ଘୁଞ୍ଚାଯାଉଛି · 100% · ସମାପ୍ତ କରାଯାଉଛି…"
+
+#: src/runciter/ui/settings_pages.py:752
+#, python-brace-format
+msgid "Moving to {} · {}% ({} / {})"
+msgstr "{} କୁ ଘୁଞ୍ଚାଯାଉଛି · {}% ({} / {})"
+
+#: src/runciter/ui/settings_pages.py:762
+msgid "Compacting · 100% · Finalizing…"
+msgstr "କମ୍ପାକ୍ଟ ହେଉଛି · 100% · ସମାପ୍ତ କରାଯାଉଛି…"
+
+#: src/runciter/ui/settings_pages.py:763
+#, python-brace-format
+msgid "Compacting · {}%"
+msgstr "କମ୍ପାକ୍ଟ ହେଉଛି · {}%"
+
+#: src/runciter/ui/settings_pages.py:777
+msgid "Disks"
+msgstr "ଡିସ୍କ"
+
+#: src/runciter/ui/settings_pages.py:779
+msgid "Attach…"
+msgstr "ସଂଯୁକ୍ତ କରନ୍ତୁ…"
+
+#: src/runciter/ui/settings_pages.py:780
+msgid "Attach an existing qcow2 or raw disk image"
+msgstr "ଏକ ବିଦ୍ୟମାନ qcow2 କିମ୍ବା raw ଡିସ୍କ ଇମେଜ ସଂଯୁକ୍ତ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:783
+msgid "Create a new disk"
+msgstr "ନୂଆ ଡିସ୍କ ତିଆରି କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:791
+msgid "Trim disks"
+msgstr "ଡିସ୍କ ଟ୍ରିମ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:792
+msgid "Ask the guest agent to discard unused blocks (fstrim)"
+msgstr "ଅବ୍ୟବହୃତ ବ୍ଲକ ବାତିଲ କରିବା ପାଇଁ ଗେଷ୍ଟ ଏଜେଣ୍ଟକୁ କୁହନ୍ତୁ (fstrim)"
+
+#: src/runciter/ui/settings_pages.py:794
+msgid "Trim"
+msgstr "ଟ୍ରିମ"
+
+#: src/runciter/ui/settings_pages.py:802
+msgid "Disk bus and details"
+msgstr "ଡିସ୍କ ବସ ଓ ବିବରଣୀ"
+
+#: src/runciter/ui/settings_pages.py:803
+msgid "Use NVMe or SATA for Windows guests without VirtIO drivers"
+msgstr "VirtIO ଡ୍ରାଇଭର ନଥିବା Windows ଗେଷ୍ଟ ପାଇଁ NVMe କିମ୍ବା SATA ବ୍ୟବହାର କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:808
+msgid "Installer media"
+msgstr "ଇନଷ୍ଟଲର ମିଡିଆ"
+
+#: src/runciter/ui/settings_pages.py:819
+msgid "Default (writeback)"
+msgstr "ଡିଫଲ୍ଟ (writeback)"
+
+#: src/runciter/ui/settings_pages.py:820
+msgid "Writeback — fastest"
+msgstr "Writeback — ସବୁଠାରୁ ଦ୍ରୁତ"
+
+#: src/runciter/ui/settings_pages.py:821
+msgid "None — O_DIRECT, safe"
+msgstr "କିଛି ନାହିଁ — O_DIRECT, ସୁରକ୍ଷିତ"
+
+#: src/runciter/ui/settings_pages.py:822
+msgid "Direct sync — safe, slower"
+msgstr "Direct sync — ସୁରକ୍ଷିତ, ଧୀମା"
+
+#: src/runciter/ui/settings_pages.py:823
+msgid "Write through — slowest"
+msgstr "Write through — ସବୁଠାରୁ ଧୀମା"
+
+#: src/runciter/ui/settings_pages.py:828
+#, python-brace-format
+msgid "{} bus"
+msgstr "{} ବସ"
+
+#: src/runciter/ui/settings_pages.py:829
+#, python-brace-format
+msgid "boot index {} · {} · {}"
+msgstr "ବୁଟ ଇଣ୍ଡେକ୍ସ {} · {} · {}"
+
+#: src/runciter/ui/settings_pages.py:846
+#, python-brace-format
+msgid "{} cache"
+msgstr "{} କ୍ୟାଚ"
+
+#: src/runciter/ui/settings_pages.py:847
+msgid "Host page cache and flush policy for this disk"
+msgstr "ଏହି ଡିସ୍କ ପାଇଁ ହୋଷ୍ଟ ପେଜ କ୍ୟାଚ ଓ ଫ୍ଲଶ ନୀତି"
+
+#: src/runciter/ui/settings_pages.py:883
+msgid "Disks trimmed"
+msgstr "ଡିସ୍କ ଟ୍ରିମ ହୋଇଛି"
+
+#: src/runciter/ui/settings_pages.py:883
+msgid "Guest agent unavailable; nothing trimmed"
+msgstr "ଗେଷ୍ଟ ଏଜେଣ୍ଟ ଉପଲବ୍ଧ ନାହିଁ; କିଛି ଟ୍ରିମ ହୋଇନାହିଁ"
+
+#: src/runciter/ui/settings_pages.py:888
+#, python-format
+msgid "Trim failed: %s"
+msgstr "ଟ୍ରିମ ବିଫଳ: %s"
+
+#: src/runciter/ui/settings_pages.py:896
+msgid "Encrypted disks cannot be exported yet"
+msgstr "ଏନକ୍ରିପ୍ଟେଡ ଡିସ୍କ ଏପର୍ଯ୍ୟନ୍ତ ଏକ୍ସପୋର୍ଟ ହୋଇପାରିବ ନାହିଁ"
+
+#: src/runciter/ui/settings_pages.py:899
+msgid "Export disk image"
+msgstr "ଡିସ୍କ ଇମେଜ ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:903
+msgid "Disk images (*.qcow2, *.raw, *.vmdk, *.vdi, *.vhd)"
+msgstr "ଡିସ୍କ ଇମେଜ (*.qcow2, *.raw, *.vmdk, *.vdi, *.vhd)"
+
+#: src/runciter/ui/settings_pages.py:924
+#, python-format
+msgid "Exporting %s…"
+msgstr "%s ଏକ୍ସପୋର୍ଟ ହେଉଛି…"
+
+#: src/runciter/ui/settings_pages.py:927
+#, python-format
+msgid "Exported to %s"
+msgstr "%s କୁ ଏକ୍ସପୋର୍ଟ ହୋଇଛି"
+
+#: src/runciter/ui/settings_pages.py:928
+#, python-format
+msgid "Export failed: %s"
+msgstr "ଏକ୍ସପୋର୍ଟ ବିଫଳ: %s"
+
+#: src/runciter/ui/settings_pages.py:980
+msgid "Measuring…"
+msgstr "ମାପ ହେଉଛି…"
+
+#: src/runciter/ui/settings_pages.py:984
+msgid "Move disk to another folder"
+msgstr "ଡିସ୍କକୁ ଅନ୍ୟ ଫୋଲଡରକୁ ଘୁଞ୍ଚାନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:990
+msgid "Grow this disk"
+msgstr "ଏହି ଡିସ୍କ ବଢ଼ାନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:996
+msgid "Export this disk to another file"
+msgstr "ଏହି ଡିସ୍କକୁ ଅନ୍ୟ ଫାଇଲକୁ ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1003
+msgid "Compact disk to reclaim unused space"
+msgstr "ଅବ୍ୟବହୃତ ସ୍ଥାନ ପୁନଃପ୍ରାପ୍ତ କରିବା ପାଇଁ ଡିସ୍କ କମ୍ପାକ୍ଟ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1010
+msgid "Remove this disk"
+msgstr "ଏହି ଡିସ୍କ ଅପସାରଣ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1049
+#: src/runciter/ui/settings_pages.py:1071
+#, python-brace-format
+msgid "Disk missing (drive unmounted?) · {}"
+msgstr "ଡିସ୍କ ଅନୁପସ୍ଥିତ (ଡ୍ରାଇଭ ଅନମାଉଣ୍ଟ ହୋଇଛି?) · {}"
+
+#: src/runciter/ui/settings_pages.py:1084
+msgid "Add disk"
+msgstr "ଡିସ୍କ ଯୋଡ଼ନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1084
+msgid "Create a new qcow2 disk image:"
+msgstr "ନୂଆ qcow2 ଡିସ୍କ ଇମେଜ ତିଆରି କରନ୍ତୁ:"
+
+#: src/runciter/ui/settings_pages.py:1087
+#: src/runciter/ui/settings_pages.py:1320
+msgid "Size (GB)"
+msgstr "ଆକାର (GB)"
+
+#: src/runciter/ui/settings_pages.py:1091 src/runciter/ui/wizard.py:464
+msgid "Encrypt disk (LUKS)"
+msgstr "ଡିସ୍କ ଏନକ୍ରିପ୍ଟ କରନ୍ତୁ (LUKS)"
+
+#: src/runciter/ui/settings_pages.py:1092 src/runciter/ui/wizard.py:465
+msgid "The key is stored in the VM folder with 0600 permissions"
+msgstr "କୀ 0600 ଅନୁମତି ସହିତ VM ଫୋଲଡରରେ ସଂରକ୍ଷିତ ଥାଏ"
+
+#: src/runciter/ui/settings_pages.py:1100 src/runciter/ui/wizard.py:715
+msgid "Default (VM folder)"
+msgstr "ଡିଫଲ୍ଟ (VM ଫୋଲଡର)"
+
+#: src/runciter/ui/settings_pages.py:1107
+msgid "Choose disk folder"
+msgstr "ଡିସ୍କ ଫୋଲଡର ଚୟନ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1166 src/runciter/ui/wizard.py:1203
+#, python-brace-format
+msgid "Created {}"
+msgstr "{} ତିଆରି ହୋଇଛି"
+
+#: src/runciter/ui/settings_pages.py:1170
+#, python-brace-format
+msgid "Could not create the disk: {}"
+msgstr "ଡିସ୍କ ତିଆରି ହୋଇପାରିଲା ନାହିଁ: {}"
+
+#: src/runciter/ui/settings_pages.py:1183
+msgid "Attach an existing disk image"
+msgstr "ଏକ ବିଦ୍ୟମାନ ଡିସ୍କ ଇମେଜ ସଂଯୁକ୍ତ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1186
+msgid "Disk images (*.qcow2, *.raw, *.img)"
+msgstr "ଡିସ୍କ ଇମେଜ (*.qcow2, *.raw, *.img)"
+
+#: src/runciter/ui/settings_pages.py:1205
+msgid "That disk image is already attached to this VM"
+msgstr "ସେହି ଡିସ୍କ ଇମେଜ ପୂର୍ବରୁ ଏହି VM ସହିତ ସଂଯୁକ୍ତ ଅଛି"
+
+#: src/runciter/ui/settings_pages.py:1217
+#, python-brace-format
+msgid "Attached {} ({})"
+msgstr "{} ସଂଯୁକ୍ତ ହୋଇଛି ({})"
+
+#: src/runciter/ui/settings_pages.py:1227
+msgid "Disk file is missing and cannot be moved"
+msgstr "ଡିସ୍କ ଫାଇଲ ଅନୁପସ୍ଥିତ ଏବଂ ଘୁଞ୍ଚାଯାଇପାରିବ ନାହିଁ"
+
+#: src/runciter/ui/settings_pages.py:1229
+#, python-brace-format
+msgid "Move {} to folder"
+msgstr "{} କୁ ଫୋଲଡରକୁ ଘୁଞ୍ଚାନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1238
+#, python-brace-format
+msgid "Could not choose folder: {}"
+msgstr "ଫୋଲଡର ଚୟନ ହୋଇପାରିଲା ନାହିଁ: {}"
+
+#: src/runciter/ui/settings_pages.py:1242
+msgid "Selected folder is not a local path"
+msgstr "ଚୟନିତ ଫୋଲଡର ଏକ ସ୍ଥାନୀୟ ପଥ ନୁହେଁ"
+
+#: src/runciter/ui/settings_pages.py:1250
+msgid "Disk is already in that location"
+msgstr "ଡିସ୍କ ପୂର୍ବରୁ ସେହି ସ୍ଥାନରେ ଅଛି"
+
+#: src/runciter/ui/settings_pages.py:1263
+#, python-brace-format
+msgid "Moving {}…"
+msgstr "{} ଘୁଞ୍ଚାଯାଉଛି…"
+
+#: src/runciter/ui/settings_pages.py:1298
+#, python-brace-format
+msgid "Moved {} to {}"
+msgstr "{} କୁ {} କୁ ଘୁଞ୍ଚାଇ ଦିଆଗଲା"
+
+#: src/runciter/ui/settings_pages.py:1303
+#, python-brace-format
+msgid "Move failed: {}"
+msgstr "ଘୁଞ୍ଚାଇବା ବିଫଳ: {}"
+
+#: src/runciter/ui/settings_pages.py:1318
+msgid "Grow disk"
+msgstr "ଡିସ୍କ ବଢ଼ାନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1318
+msgid "New virtual size (GB):"
+msgstr "ନୂଆ ଭର୍ଚୁଆଲ ଆକାର (GB):"
+
+#: src/runciter/ui/settings_pages.py:1324
+msgid "Grow"
+msgstr "ବଢ଼ାନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1339
+#, python-brace-format
+msgid "{} is now {} GB"
+msgstr "{} ବର୍ତ୍ତମାନ {} GB"
+
+#: src/runciter/ui/settings_pages.py:1343
+#, python-brace-format
+msgid "Could not grow the disk: {}"
+msgstr "ଡିସ୍କ ବଢ଼ାଇ ହୋଇପାରିଲା ନାହିଁ: {}"
+
+#: src/runciter/ui/settings_pages.py:1353
+msgid "Encrypted disks cannot be compacted yet"
+msgstr "ଏନକ୍ରିପ୍ଟେଡ ଡିସ୍କ ଏପର୍ଯ୍ୟନ୍ତ କମ୍ପାକ୍ଟ ହୋଇପାରିବ ନାହିଁ"
+
+#: src/runciter/ui/settings_pages.py:1357
+msgid "Disk file is missing and cannot be compacted"
+msgstr "ଡିସ୍କ ଫାଇଲ ଅନୁପସ୍ଥିତ ଏବଂ କମ୍ପାକ୍ଟ ହୋଇପାରିବ ନାହିଁ"
+
+#: src/runciter/ui/settings_pages.py:1366
+#, python-brace-format
+msgid "Not enough free space to compact {} (need ~{})"
+msgstr "{} କମ୍ପାକ୍ଟ କରିବା ପାଇଁ ପର୍ଯ୍ୟାପ୍ତ ମୁକ୍ତ ସ୍ଥାନ ନାହିଁ (~{} ଆବଶ୍ୟକ)"
+
+#: src/runciter/ui/settings_pages.py:1373
+#, python-brace-format
+msgid "Compact {}?"
+msgstr "{} କମ୍ପାକ୍ଟ କରିବେ?"
+
+#: src/runciter/ui/settings_pages.py:1375
+msgid ""
+"Rewrites the qcow2 image to reclaim unused space. Requires temporary free "
+"space equal to the current file size and is not supported while internal "
+"snapshots exist."
+msgstr "ଅବ୍ୟବହୃତ ସ୍ଥାନ ପୁନଃପ୍ରାପ୍ତ କରିବା ପାଇଁ qcow2 ଇମେଜ ପୁନଃଲେଖେ। ବର୍ତ୍ତମାନ ଫାଇଲ ଆକାର ସମାନ ଅସ୍ଥାୟୀ ମୁକ୍ତ ସ୍ଥାନ ଆବଶ୍ୟକ ଏବଂ ଆନ୍ତରିକ ସ୍ନାପସଟ ଥିବା ସମୟରେ ସମର୍ଥିତ ନୁହେଁ।"
+
+#: src/runciter/ui/settings_pages.py:1381
+msgid "Compact"
+msgstr "କମ୍ପାକ୍ଟ"
+
+#: src/runciter/ui/settings_pages.py:1395
+#, python-brace-format
+msgid "Compacting {}…"
+msgstr "{} କମ୍ପାକ୍ଟ ହେଉଛି…"
+
+#: src/runciter/ui/settings_pages.py:1429
+#, python-brace-format
+msgid "Compacted {} (saved {})"
+msgstr "{} କମ୍ପାକ୍ଟ ହୋଇଛି ({} ସଞ୍ଚୟ ହୋଇଛି)"
+
+#: src/runciter/ui/settings_pages.py:1432
+#, python-brace-format
+msgid "{} is already compact"
+msgstr "{} ପୂର୍ବରୁ କମ୍ପାକ୍ଟ ଅଛି"
+
+#: src/runciter/ui/settings_pages.py:1440
+#, python-brace-format
+msgid "Compact failed: {}"
+msgstr "କମ୍ପାକ୍ଟ ବିଫଳ: {}"
+
+#: src/runciter/ui/settings_pages.py:1454
+#, python-brace-format
+msgid ""
+"Detach {} from this VM. Location:\n"
+"{}"
+msgstr ""
+"ଏହି VM ରୁ {} ବିଚ୍ଛିନ୍ନ କରନ୍ତୁ। ସ୍ଥାନ:\n"
+"{}"
+
+#: src/runciter/ui/settings_pages.py:1456
+msgid "The disk file and its snapshots will be deleted permanently."
+msgstr "ଡିସ୍କ ଫାଇଲ ଓ ଏହାର ସ୍ନାପସଟ ସ୍ଥାୟୀ ଭାବରେ ଡିଲିଟ ହେବ।"
+
+#: src/runciter/ui/settings_pages.py:1457
+#, python-brace-format
+msgid "Remove {}?"
+msgstr "{} ଅପସାରଣ କରିବେ?"
+
+#: src/runciter/ui/settings_pages.py:1460
+msgid "Also delete disk image file from disk"
+msgstr "ଡିସ୍କରୁ ଡିସ୍କ ଇମେଜ ଫାଇଲ ମଧ୍ୟ ଡିଲିଟ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1506
+msgid "Change"
+msgstr "ପରିବର୍ତ୍ତନ"
+
+#: src/runciter/ui/settings_pages.py:1508
+#: src/runciter/ui/settings_pages.py:1528
+msgid "Detach"
+msgstr "ବିଚ୍ଛିନ୍ନ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1514
+msgid "No installer attached"
+msgstr "କୌଣସି ଇନଷ୍ଟଲର ସଂଯୁକ୍ତ ନାହିଁ"
+
+#: src/runciter/ui/settings_pages.py:1515
+msgid "Attach an ISO to boot from it"
+msgstr "ଏଥିରୁ ବୁଟ କରିବା ପାଇଁ ଏକ ISO ସଂଯୁକ୍ତ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1516
+msgid "Attach ISO"
+msgstr "ISO ସଂଯୁକ୍ତ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1526
+#: src/runciter/ui/settings_pages.py:1534 src/runciter/ui/wizard.py:918
+msgid "VirtIO drivers ISO"
+msgstr "VirtIO ଡ୍ରାଇଭର ISO"
+
+#: src/runciter/ui/settings_pages.py:1536
+msgid "Cached virtio-win.iso ready for Windows guests"
+msgstr "Windows ଗେଷ୍ଟ ପାଇଁ କ୍ୟାଚ ହୋଇଥିବା virtio-win.iso ପ୍ରସ୍ତୁତ"
+
+#: src/runciter/ui/settings_pages.py:1537
+msgid "Attach"
+msgstr "ସଂଯୁକ୍ତ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1539
+msgid "Download virtio-win.iso from Fedora for Windows guests"
+msgstr "Windows ଗେଷ୍ଟ ପାଇଁ Fedora ରୁ virtio-win.iso ଡାଉନଲୋଡ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1540
+msgid "Download & attach"
+msgstr "ଡାଉନଲୋଡ ଓ ସଂଯୁକ୍ତ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1557
+msgid "Downloading…"
+msgstr "ଡାଉନଲୋଡ ହେଉଛି…"
+
+#: src/runciter/ui/settings_pages.py:1562
+#, python-format
+msgid "Downloading… %d%%"
+msgstr "ଡାଉନଲୋଡ ହେଉଛି… %d%%"
+
+#: src/runciter/ui/settings_pages.py:1564
+#, python-format
+msgid "Downloading… %s"
+msgstr "ଡାଉନଲୋଡ ହେଉଛି… %s"
+
+#: src/runciter/ui/settings_pages.py:1573
+#, python-brace-format
+msgid "Could not download VirtIO drivers: {}"
+msgstr "VirtIO ଡ୍ରାଇଭର ଡାଉନଲୋଡ ହୋଇପାରିଲା ନାହିଁ: {}"
+
+#: src/runciter/ui/settings_pages.py:1588 src/runciter/ui/wizard.py:805
+msgid "Choose an installer ISO"
+msgstr "ଏକ ଇନଷ୍ଟଲର ISO ଚୟନ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1591 src/runciter/ui/wizard.py:808
+msgid "Disk images"
+msgstr "ଡିସ୍କ ଇମେଜ"
+
+#: src/runciter/ui/settings_pages.py:1634 src/runciter/ui/wizard.py:1075
+msgid "virtiofsd is not installed"
+msgstr "virtiofsd ସ୍ଥାପିତ ନାହିଁ"
+
+#: src/runciter/ui/settings_pages.py:1636
+msgid ""
+"Install virtiofsd (or set RUNCITER_VIRTIOFSD) to share folders with guests."
+msgstr "ଗେଷ୍ଟ ସହିତ ଫୋଲଡର ସେୟାର କରିବା ପାଇଁ virtiofsd ସ୍ଥାପନ କରନ୍ତୁ (କିମ୍ବା RUNCITER_VIRTIOFSD ସେଟ କରନ୍ତୁ)।"
+
+#: src/runciter/ui/settings_pages.py:1642 src/runciter/ui/wizard.py:484
+#: src/runciter/ui/wizard.py:521
+msgid "Shared folders"
+msgstr "ସେୟାର୍ଡ ଫୋଲଡର"
+
+#: src/runciter/ui/settings_pages.py:1644
+msgid "Expose host directories to the guest using virtiofs (no root required)."
+msgstr "virtiofs ବ୍ୟବହାର କରି ଗେଷ୍ଟକୁ ହୋଷ୍ଟ ଡିରେକ୍ଟୋରୀ ଦେଖାନ୍ତୁ (ରୁଟ ଆବଶ୍ୟକ ନାହିଁ)।"
+
+#: src/runciter/ui/settings_pages.py:1646 src/runciter/ui/wizard.py:487
+msgid "Add Folder…"
+msgstr "ଫୋଲଡର ଯୋଡ଼ନ୍ତୁ…"
+
+#: src/runciter/ui/settings_pages.py:1653
+msgid "Mounting in guest"
+msgstr "ଗେଷ୍ଟରେ ମାଉଣ୍ଟ ହେଉଛି"
+
+#: src/runciter/ui/settings_pages.py:1669 src/runciter/ui/wizard.py:1084
+msgid "No shared folders"
+msgstr "କୌଣସି ସେୟାର୍ଡ ଫୋଲଡର ନାହିଁ"
+
+#: src/runciter/ui/settings_pages.py:1670
+msgid "Click Add Folder… to share a host directory with this VM."
+msgstr "ଏହି VM ସହିତ ଏକ ହୋଷ୍ଟ ଡିରେକ୍ଟୋରୀ ସେୟାର କରିବା ପାଇଁ ଫୋଲଡର ଯୋଡ଼ନ୍ତୁ… କ୍ଲିକ କରନ୍ତୁ।"
+
+#: src/runciter/ui/settings_pages.py:1681
+#: src/runciter/ui/settings_pages.py:1703 src/runciter/ui/wizard.py:1096
+msgid "Read-only"
+msgstr "କେବଳ ପଠନୀୟ"
+
+#: src/runciter/ui/settings_pages.py:1681
+msgid "Read & write"
+msgstr "ପଠନ ଓ ଲେଖନ"
+
+#: src/runciter/ui/settings_pages.py:1683
+msgid "folder missing"
+msgstr "ଫୋଲଡର ଅନୁପସ୍ଥିତ"
+
+#: src/runciter/ui/settings_pages.py:1690
+msgid "Enable or disable this shared folder"
+msgstr "ଏହି ସେୟାର୍ଡ ଫୋଲଡର ସକ୍ଷମ କିମ୍ବା ଅସକ୍ଷମ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1695
+msgid "Mount tag"
+msgstr "ମାଉଣ୍ଟ ଟ୍ୟାଗ"
+
+#: src/runciter/ui/settings_pages.py:1704
+msgid "Prevent the guest from modifying files in this folder"
+msgstr "ଏହି ଫୋଲଡରରେ ଗେଷ୍ଟକୁ ଫାଇଲ ପରିବର୍ତ୍ତନ କରିବାକୁ ବାରଣ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1711 src/runciter/ui/wizard.py:1110
+msgid "Remove shared folder"
+msgstr "ସେୟାର୍ଡ ଫୋଲଡର ଅପସାରଣ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1728
+#, python-brace-format
+msgid "Linux · {}"
+msgstr "Linux · {}"
+
+#: src/runciter/ui/settings_pages.py:1735
+msgid "Copy mount command"
+msgstr "ମାଉଣ୍ଟ କମାଣ୍ଡ କପି କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1744
+msgid "Windows guests"
+msgstr "Windows ଗେଷ୍ଟ"
+
+#: src/runciter/ui/settings_pages.py:1746
+msgid ""
+"Install WinFsp and the VirtIO-FS driver from virtio-win.iso (Drives tab), "
+"then start the VirtIO-FS Service."
+msgstr "virtio-win.iso (ଡ୍ରାଇଭ ଟ୍ୟାବ) ରୁ WinFsp ଓ VirtIO-FS ଡ୍ରାଇଭର ସ୍ଥାପନ କରନ୍ତୁ, ତାପରେ VirtIO-FS ସେବା ଆରମ୍ଭ କରନ୍ତୁ।"
+
+#: src/runciter/ui/settings_pages.py:1761
+msgid "Copied mount command"
+msgstr "ମାଉଣ୍ଟ କମାଣ୍ଡ କପି ହୋଇଛି"
+
+#: src/runciter/ui/settings_pages.py:1808 src/runciter/ui/wizard.py:1055
+msgid "Choose a folder to share"
+msgstr "ସେୟାର କରିବା ପାଇଁ ଏକ ଫୋଲଡର ଚୟନ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1829
+msgid "Adapter"
+msgstr "ଆଡାପ୍ଟର"
+
+#: src/runciter/ui/settings_pages.py:1831
+msgid "No network adapter"
+msgstr "କୌଣସି ନେଟୱର୍କ ଆଡାପ୍ଟର ନାହିଁ"
+
+#: src/runciter/ui/settings_pages.py:1831
+msgid "Re-create the VM to add one"
+msgstr "ଗୋଟିଏ ଯୋଡ଼ିବା ପାଇଁ VM ପୁନଃ ତିଆରି କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1838
+msgid "Mode"
+msgstr "ମୋଡ"
+
+#: src/runciter/ui/settings_pages.py:1839
+msgid "User (NAT)"
+msgstr "ୟୁଜର (NAT)"
+
+#: src/runciter/ui/settings_pages.py:1839
+msgid "None"
+msgstr "କିଛି ନାହିଁ"
+
+#: src/runciter/ui/settings_pages.py:1846
+msgid "Bridge interface (e.g. virbr0)"
+msgstr "ବ୍ରିଜ ଇଣ୍ଟରଫେସ (ଉଦାହରଣ: virbr0)"
+
+#: src/runciter/ui/settings_pages.py:1852
+msgid "Bridge mode needs a bridge interface"
+msgstr "ବ୍ରିଜ ମୋଡ ପାଇଁ ଏକ ବ୍ରିଜ ଇଣ୍ଟରଫେସ ଆବଶ୍ୟକ"
+
+#: src/runciter/ui/settings_pages.py:1858
+msgid "MAC address"
+msgstr "MAC ଠିକଣା"
+
+#: src/runciter/ui/settings_pages.py:1860
+msgid "Copy MAC address"
+msgstr "MAC ଠିକଣା କପି କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1863
+msgid "Generate a new MAC address"
+msgstr "ନୂଆ MAC ଠିକଣା ଜେନେରେଟ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1873
+msgid "VirtIO (virtio-net-pci)"
+msgstr "VirtIO (virtio-net-pci)"
+
+#: src/runciter/ui/settings_pages.py:1874
+msgid "Intel e1000e (Windows-compatible)"
+msgstr "Intel e1000e (Windows ସହିତ ସୁସଙ୍ଗତ)"
+
+#: src/runciter/ui/settings_pages.py:1878
+msgid "Model"
+msgstr "ମଡେଲ"
+
+#: src/runciter/ui/settings_pages.py:1884
+msgid "Port forwarding"
+msgstr "ପୋର୍ଟ ଫରୱାର୍ଡିଂ"
+
+#: src/runciter/ui/settings_pages.py:1886
+msgid "Add a port forward"
+msgstr "ଏକ ପୋର୍ଟ ଫରୱାର୍ଡ ଯୋଡ଼ନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1917
+msgid "Copied MAC address"
+msgstr "MAC ଠିକଣା କପି ହୋଇଛି"
+
+#: src/runciter/ui/settings_pages.py:1933
+msgid "No port forwards"
+msgstr "କୌଣସି ପୋର୍ଟ ଫରୱାର୍ଡ ନାହିଁ"
+
+#: src/runciter/ui/settings_pages.py:1933
+msgid "The guest is reachable at its NAT address"
+msgstr "ଗେଷ୍ଟ ଏହାର NAT ଠିକଣାରେ ପହଞ୍ଚଣଯୋଗ୍ୟ"
+
+#: src/runciter/ui/settings_pages.py:1942
+#, python-brace-format
+msgid "127.0.0.1:{} forwards to guest port {}"
+msgstr "127.0.0.1:{} ଗେଷ୍ଟ ପୋର୍ଟ {} କୁ ଫରୱାର୍ଡ କରେ"
+
+#: src/runciter/ui/settings_pages.py:1947
+msgid "Remove this forward"
+msgstr "ଏହି ଫରୱାର୍ଡ ଅପସାରଣ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1958
+msgid "Add port forward"
+msgstr "ପୋର୍ଟ ଫରୱାର୍ଡ ଯୋଡ଼ନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:1961
+msgid "Protocol"
+msgstr "ପ୍ରୋଟୋକଲ"
+
+#: src/runciter/ui/settings_pages.py:1964
+msgid "Host port"
+msgstr "ହୋଷ୍ଟ ପୋର୍ଟ"
+
+#: src/runciter/ui/settings_pages.py:1967
+msgid "Guest port"
+msgstr "ଗେଷ୍ଟ ପୋର୍ଟ"
+
+#: src/runciter/ui/settings_pages.py:2023
+msgid "Graphics"
+msgstr "ଗ୍ରାଫିକ୍ସ"
+
+#: src/runciter/ui/settings_pages.py:2026
+msgid "OpenGL acceleration"
+msgstr "OpenGL ଆକ୍ସିଲେରେସନ"
+
+#: src/runciter/ui/settings_pages.py:2027
+msgid "Automatic"
+msgstr "ସ୍ୱଚାଲିତ"
+
+#: src/runciter/ui/settings_pages.py:2027
+msgid "Always on"
+msgstr "ସର୍ବଦା ଚାଲୁ"
+
+#: src/runciter/ui/settings_pages.py:2027
+msgid "Off"
+msgstr "ବନ୍ଦ"
+
+#: src/runciter/ui/settings_pages.py:2030
+msgid "Uses the GPU when a DRM render node is available"
+msgstr "DRM ରେଣ୍ଡର ନୋଡ ଉପଲବ୍ଧ ହେଲେ GPU ବ୍ୟବହାର କରେ"
+
+#: src/runciter/ui/settings_pages.py:2035
+msgid "Console width"
+msgstr "କନସୋଲ ପ୍ରସ୍ଥ"
+
+#: src/runciter/ui/settings_pages.py:2041
+msgid "Initial guest resolution hint"
+msgstr "ପ୍ରାରମ୍ଭିକ ଗେଷ୍ଟ ରେଜୋଲ୍ୟୁସନ ସୂଚନା"
+
+#: src/runciter/ui/settings_pages.py:2046
+msgid "Console height"
+msgstr "କନସୋଲ ଉଚ୍ଚତା"
+
+#: src/runciter/ui/settings_pages.py:2061
+msgid "Resolution presets"
+msgstr "ରେଜୋଲ୍ୟୁସନ ପ୍ରିସେଟ"
+
+#: src/runciter/ui/settings_pages.py:2066
+msgid "Audio"
+msgstr "ଅଡିଓ"
+
+#: src/runciter/ui/settings_pages.py:2069
+msgid "Enable audio"
+msgstr "ଅଡିଓ ସକ୍ଷମ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:2070
+msgid "Route guest sound output to the host audio server"
+msgstr "ଗେଷ୍ଟ ଧ୍ୱନି ଆଉଟପୁଟକୁ ହୋଷ୍ଟ ଅଡିଓ ସର୍ଭରକୁ ପଠାନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:2076
+msgid "Audio device"
+msgstr "ଅଡିଓ ଡିଭାଇସ"
+
+#: src/runciter/ui/settings_pages.py:2077
+msgid "Intel HDA (recommended)"
+msgstr "Intel HDA (ସୁପାରିଶିତ)"
+
+#: src/runciter/ui/settings_pages.py:2077
+msgid "VirtIO Sound"
+msgstr "VirtIO ସାଉଣ୍ଡ"
+
+#: src/runciter/ui/settings_pages.py:2080
+msgid "Intel HDA works out of the box on Linux, Windows and FreeBSD"
+msgstr "Intel HDA Linux, Windows ଓ FreeBSD ରେ ସିଧାସଳଖ କାମ କରେ"
+
+#: src/runciter/ui/settings_pages.py:2085
+msgid "Microphone input"
+msgstr "ମାଇକ୍ରୋଫୋନ ଇନପୁଟ"
+
+#: src/runciter/ui/settings_pages.py:2086
+msgid "Allow guest access to the host microphone (Intel HDA duplex)"
+msgstr "ଗେଷ୍ଟକୁ ହୋଷ୍ଟ ମାଇକ୍ରୋଫୋନ ଆକ୍ସେସ ଅନୁମତି ଦିଅନ୍ତୁ (Intel HDA ଡୁପ୍ଲେକ୍ସ)"
+
+#: src/runciter/ui/settings_pages.py:2092
+msgid "Details"
+msgstr "ବିବରଣୀ"
+
+#: src/runciter/ui/settings_pages.py:2094
+msgid "Display device"
+msgstr "ଡିସ୍ପ୍ଲେ ଡିଭାଇସ"
+
+#: src/runciter/ui/settings_pages.py:2095
+msgid "Console connection"
+msgstr "କନସୋଲ ସଂଯୋଗ"
+
+#: src/runciter/ui/settings_pages.py:2095
+msgid "QEMU D-Bus display + libmks"
+msgstr "QEMU D-Bus ଡିସ୍ପ୍ଲେ + libmks"
+
+#: src/runciter/ui/settings_pages.py:2099
+msgid "PipeWire"
+msgstr "PipeWire"
+
+#: src/runciter/ui/settings_pages.py:2100
+msgid "PulseAudio"
+msgstr "PulseAudio"
+
+#: src/runciter/ui/settings_pages.py:2101
+msgid "Unavailable (no host audio backend)"
+msgstr "ଉପଲବ୍ଧ ନାହିଁ (କୌଣସି ହୋଷ୍ଟ ଅଡିଓ ବ୍ୟାକଏଣ୍ଡ ନାହିଁ)"
+
+#: src/runciter/ui/settings_pages.py:2104
+msgid "Host audio backend"
+msgstr "ହୋଷ୍ଟ ଅଡିଓ ବ୍ୟାକଏଣ୍ଡ"
+
+#: src/runciter/ui/settings_pages.py:2106
+msgid "Changes apply"
+msgstr "ପରିବର୍ତ୍ତନ ଲାଗୁ ହୁଏ"
+
+#: src/runciter/ui/settings_pages.py:2106
+msgid "On the next VM start"
+msgstr "ପରବର୍ତ୍ତୀ VM ଆରମ୍ଭରେ"
+
+#: src/runciter/ui/settings_pages.py:2137
+msgid "Create snapshot"
+msgstr "ସ୍ନାପସଟ ତିଆରି କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:2138
+msgid "Snapshot name"
+msgstr "ସ୍ନାପସଟ ନାମ"
+
+#: src/runciter/ui/settings_pages.py:2147
+msgid "Refresh"
+msgstr "ରିଫ୍ରେଶ"
+
+#: src/runciter/ui/settings_pages.py:2165
+msgid "No disk"
+msgstr "ଡିସ୍କ ନାହିଁ"
+
+#: src/runciter/ui/settings_pages.py:2165
+msgid "This VM has no disk to snapshot"
+msgstr "ଏହି VM ରେ ସ୍ନାପସଟ ପାଇଁ କୌଣସି ଡିସ୍କ ନାହିଁ"
+
+#: src/runciter/ui/settings_pages.py:2175
+msgid "Snapshots capture the disk while the VM is stopped"
+msgstr "VM ବନ୍ଦ ଥିବା ସମୟରେ ସ୍ନାପସଟ ଡିସ୍କ କ୍ୟାପଚର କରେ"
+
+#: src/runciter/ui/settings_pages.py:2182
+msgid "Restore this snapshot"
+msgstr "ଏହି ସ୍ନାପସଟ ପୁନଃସ୍ଥାପିତ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:2185
+msgid "Delete this snapshot"
+msgstr "ଏହି ସ୍ନାପସଟ ଡିଲିଟ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:2196
+msgid "Could not list snapshots"
+msgstr "ସ୍ନାପସଟ ତାଲିକାଭୁକ୍ତ ହୋଇପାରିଲା ନାହିଁ"
+
+#: src/runciter/ui/settings_pages.py:2206
+msgid "Enter a snapshot name first"
+msgstr "ପ୍ରଥମେ ସ୍ନାପସଟ ନାମ ଦିଅନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:2210
+msgid "Created snapshot {!r}"
+msgstr "ସ୍ନାପସଟ {!r} ତିଆରି ହୋଇଛି"
+
+#: src/runciter/ui/settings_pages.py:2226
+msgid "Restored snapshot {!r}"
+msgstr "ସ୍ନାପସଟ {!r} ପୁନଃସ୍ଥାପିତ ହୋଇଛି"
+
+#: src/runciter/ui/settings_pages.py:2239
+msgid "Delete snapshot {!r}?"
+msgstr "ସ୍ନାପସଟ {!r} ଡିଲିଟ କରିବେ?"
+
+#: src/runciter/ui/settings_pages.py:2258
+msgid "Deleted snapshot {!r}"
+msgstr "ସ୍ନାପସଟ {!r} ଡିଲିଟ ହୋଇଛି"
+
+#: src/runciter/ui/settings_pages.py:2273
+msgid "QEMU log"
+msgstr "QEMU ଲଗ"
+
+#: src/runciter/ui/settings_pages.py:2274
+msgid "qemu.log"
+msgstr "qemu.log"
+
+#: src/runciter/ui/settings_pages.py:2275
+msgid "View"
+msgstr "ଦେଖନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:2278
+msgid "Copy the log to the clipboard"
+msgstr "ଲଗ କ୍ଲିପବୋର୍ଡକୁ କପି କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:2281
+msgid "Open the log folder"
+msgstr "ଲଗ ଫୋଲଡର ଖୋଲନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:2290
+msgid "Runtime"
+msgstr "ରନଟାଇମ"
+
+#: src/runciter/ui/settings_pages.py:2292
+msgid "Monitor socket"
+msgstr "ମନିଟର ସକେଟ"
+
+#: src/runciter/ui/settings_pages.py:2295
+msgid "Serial socket"
+msgstr "ସିରିଆଲ ସକେଟ"
+
+#: src/runciter/ui/settings_pages.py:2297
+msgid "VM directory"
+msgstr "VM ଡିରେକ୍ଟୋରୀ"
+
+#: src/runciter/ui/settings_pages.py:2307
+#, python-brace-format
+msgid "QEMU log · {}"
+msgstr "QEMU ଲଗ · {}"
+
+#: src/runciter/ui/settings_pages.py:2328
+msgid "Refresh log"
+msgstr "ଲଗ ରିଫ୍ରେଶ କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:2331
+msgid "Copy log"
+msgstr "ଲଗ କପି କରନ୍ତୁ"
+
+#: src/runciter/ui/settings_pages.py:2347
+msgid "Log copied to the clipboard"
+msgstr "ଲଗ କ୍ଲିପବୋର୍ଡକୁ କପି ହୋଇଛି"
+
+#: src/runciter/ui/settings_window.py:60
+#, python-brace-format
+msgid "Settings · {}"
+msgstr "ସେଟିଂସ · {}"
+
+#: src/runciter/ui/settings_window.py:93
+#, python-brace-format
+msgid "Could not save: {}"
+msgstr "ସେଭ ହୋଇପାରିଲା ନାହିଁ: {}"
+
+#: src/runciter/ui/welcome_pane.py:95
+msgid ""
+"Run Linux, Windows, and other operating systems locally with QEMU and KVM."
+msgstr "QEMU ଓ KVM ସହିତ Linux, Windows ଓ ଅନ୍ୟାନ୍ୟ ଅପରେଟିଂ ସିଷ୍ଟମ ସ୍ଥାନୀୟ ଭାବରେ ଚଲାନ୍ତୁ।"
+
+#: src/runciter/ui/welcome_pane.py:109
+msgid "Create Virtual Machine"
+msgstr "ଭର୍ଚୁଆଲ ମେସିନ ତିଆରି କରନ୍ତୁ"
+
+#: src/runciter/ui/welcome_pane.py:112
+msgid "Create a new virtual machine (Ctrl+N)"
+msgstr "ନୂଆ ଭର୍ଚୁଆଲ ମେସିନ ତିଆରି କରନ୍ତୁ (Ctrl+N)"
+
+#: src/runciter/ui/welcome_pane.py:118
+msgid "Import Disk…"
+msgstr "ଡିସ୍କ ଇମ୍ପୋର୍ଟ କରନ୍ତୁ…"
+
+#: src/runciter/ui/welcome_pane.py:121
+msgid "Create a VM from an existing .qcow2 or .raw disk image"
+msgstr "ଏକ ବିଦ୍ୟମାନ .qcow2 କିମ୍ବା .raw ଡିସ୍କ ଇମେଜରୁ VM ତିଆରି କରନ୍ତୁ"
+
+#: src/runciter/ui/welcome_pane.py:135
+msgid "QUICK START"
+msgstr "ଶୀଘ୍ର ଆରମ୍ଭ"
+
+#: src/runciter/ui/welcome_pane.py:139
+msgid "Pick a template to start"
+msgstr "ଆରମ୍ଭ କରିବା ପାଇଁ ଏକ ଟେମ୍ପଲେଟ ବାଛନ୍ତୁ"
+
+#: src/runciter/ui/welcome_pane.py:196
+msgid "Click to choose an ISO or disk image, or drag and drop one here"
+msgstr "ଏକ ISO କିମ୍ବା ଡିସ୍କ ଇମେଜ ଚୟନ କରିବା ପାଇଁ କ୍ଲିକ କରନ୍ତୁ, କିମ୍ବା ଏଠାରେ ଗୋଟିଏ ଡ୍ରାଗ ଆଣ୍ଡ ଡ୍ରପ କରନ୍ତୁ"
+
+#: src/runciter/ui/welcome_pane.py:222
+msgid "Drop an ISO or disk image to get started"
+msgstr "ଆରମ୍ଭ କରିବା ପାଇଁ ଏକ ISO କିମ୍ବା ଡିସ୍କ ଇମେଜ ଡ୍ରପ କରନ୍ତୁ"
+
+#: src/runciter/ui/welcome_pane.py:224
+msgid "Supports .iso, .img, .qcow2, and .raw files — or click to browse"
+msgstr ".iso, .img, .qcow2 ଓ .raw ଫାଇଲ ସମର୍ଥିତ — କିମ୍ବା ବ୍ରାଉଜ କରିବା ପାଇଁ କ୍ଲିକ କରନ୍ତୁ"
+
+#: src/runciter/ui/welcome_pane.py:228
+msgid "Browse…"
+msgstr "ବ୍ରାଉଜ କରନ୍ତୁ…"
+
+#: src/runciter/ui/welcome_pane.py:239
+msgid "Checking host…"
+msgstr "ହୋଷ୍ଟ ଯାଞ୍ଚ ହେଉଛି…"
+
+#: src/runciter/ui/welcome_pane.py:260
+msgid "Host check unavailable"
+msgstr "ହୋଷ୍ଟ ଯାଞ୍ଚ ଉପଲବ୍ଧ ନାହିଁ"
+
+#: src/runciter/ui/welcome_pane.py:272
+msgid "QEMU Not Found"
+msgstr "QEMU ମିଳିଲା ନାହିଁ"
+
+#: src/runciter/ui/welcome_pane.py:273
+msgid "Install qemu-system to run virtual machines"
+msgstr "ଭର୍ଚୁଆଲ ମେସିନ ଚଲାଇବା ପାଇଁ qemu-system ସ୍ଥାପନ କରନ୍ତୁ"
+
+#: src/runciter/ui/welcome_pane.py:276
+msgid "KVM Ready"
+msgstr "KVM ପ୍ରସ୍ତୁତ"
+
+#: src/runciter/ui/welcome_pane.py:277
+msgid "Hardware virtualization (/dev/kvm) is available"
+msgstr "ହାର୍ଡୱେର ଭର୍ଚୁଆଲାଇଜେସନ (/dev/kvm) ଉପଲବ୍ଧ ଅଛି"
+
+#: src/runciter/ui/welcome_pane.py:280
+msgid "TCG Software Mode"
+msgstr "TCG ସଫ୍ଟୱେର ମୋଡ"
+
+#: src/runciter/ui/welcome_pane.py:282
+msgid "KVM is not available; VMs will run using slower software emulation"
+msgstr "KVM ଉପଲବ୍ଧ ନାହିଁ; VM ମାନେ ଧୀମା ସଫ୍ଟୱେର ଏମୁଲେସନରେ ଚାଲିବେ"
+
+#: src/runciter/ui/welcome_pane.py:287
+msgid "UEFI"
+msgstr "UEFI"
+
+#: src/runciter/ui/welcome_pane.py:287
+msgid "BIOS Only"
+msgstr "କେବଳ BIOS"
+
+#: src/runciter/ui/welcome_pane.py:291
+msgid "Install edk2-ovmf for UEFI support"
+msgstr "UEFI ସମର୍ଥନ ପାଇଁ edk2-ovmf ସ୍ଥାପନ କରନ୍ତୁ"
+
+#: src/runciter/ui/welcome_pane.py:295
+msgid "3D GL"
+msgstr "3D GL"
+
+#: src/runciter/ui/welcome_pane.py:295
+msgid "CPU Scanout"
+msgstr "CPU ସ୍କାନଆଉଟ"
+
+#: src/runciter/ui/welcome_pane.py:297
+msgid "DRM render node available for accelerated console scanout"
+msgstr "ତ୍ୱରିତ କନସୋଲ ସ୍କାନଆଉଟ ପାଇଁ DRM ରେଣ୍ଡର ନୋଡ ଉପଲବ୍ଧ"
+
+#: src/runciter/ui/welcome_pane.py:299
+msgid "No DRM render node found; console uses CPU scanout"
+msgstr "କୌଣସି DRM ରେଣ୍ଡର ନୋଡ ମିଳିଲା ନାହିଁ; କନସୋଲ CPU ସ୍କାନଆଉଟ ବ୍ୟବହାର କରେ"
+
+#: src/runciter/ui/welcome_pane.py:304
+#, python-brace-format
+msgid "{} · {} CPUs · {:g} GB"
+msgstr "{} · {} CPU · {:g} GB"
+
+#: src/runciter/ui/welcome_pane.py:306
+msgid "Host system resources"
+msgstr "ହୋଷ୍ଟ ସିଷ୍ଟମ ସମ୍ବଳ"
+
+#: src/runciter/ui/welcome_pane.py:335
+msgid "Unsupported file type — drop an .iso, .img, .qcow2, or .raw file"
+msgstr "ଅସମର୍ଥିତ ଫାଇଲ ପ୍ରକାର — ଏକ .iso, .img, .qcow2 କିମ୍ବା .raw ଫାଇଲ ଡ୍ରପ କରନ୍ତୁ"
+
+#: src/runciter/ui/welcome_pane.py:339
+msgid "Choose an ISO or disk image"
+msgstr "ଏକ ISO କିମ୍ବା ଡିସ୍କ ଇମେଜ ଚୟନ କରନ୍ତୁ"
+
+#: src/runciter/ui/welcome_pane.py:342
+msgid "VM images (*.iso, *.img, *.qcow2, *.raw)"
+msgstr "VM ଇମେଜ (*.iso, *.img, *.qcow2, *.raw)"
+
+#: src/runciter/ui/widgets/console_controls.py:48
+#: src/runciter/ui/widgets/console_controls.py:50
+#: src/runciter/ui/widgets/console_controls.py:145
+msgid "Share clipboard with guest"
+msgstr "ଗେଷ୍ଟ ସହିତ କ୍ଲିପବୋର୍ଡ ସେୟାର କରନ୍ତୁ"
+
+#: src/runciter/ui/widgets/console_controls.py:58
+#: src/runciter/ui/widgets/console_controls.py:60
+#: src/runciter/ui/widgets/console_controls.py:135
+msgid "Resize guest resolution to window"
+msgstr "ଗେଷ୍ଟ ରେଜୋଲ୍ୟୁସନକୁ ୱିଣ୍ଡୋ ଅନୁସାରେ ଆକାର ବଦଳାନ୍ତୁ"
+
+#: src/runciter/ui/widgets/console_controls.py:74
+msgid "Take screenshot & refresh preview"
+msgstr "ସ୍କ୍ରିନସଟ ନିଅନ୍ତୁ ଓ ପ୍ରିଭ୍ୟୁ ରିଫ୍ରେଶ କରନ୍ତୁ"
+
+#: src/runciter/ui/widgets/console_controls.py:81
+#: src/runciter/ui/widgets/console_controls.py:157
+msgid "Pause guest"
+msgstr "ଗେଷ୍ଟ ବିରାମିତ କରନ୍ତୁ"
+
+#: src/runciter/ui/widgets/console_controls.py:85
+msgid "Reset guest"
+msgstr "ଗେଷ୍ଟ ରିସେଟ କରନ୍ତୁ"
+
+#: src/runciter/ui/widgets/console_controls.py:91
+msgid "Toggle fullscreen (F11 or Ctrl+Alt+F)"
+msgstr "ଫୁଲସ୍କ୍ରିନ ଟୋଗଲ କରନ୍ତୁ (F11 କିମ୍ବା Ctrl+Alt+F)"
+
+#: src/runciter/ui/widgets/console_controls.py:98
+msgid "Pop out console to separate window"
+msgstr "କନସୋଲକୁ ଅଲଗା ୱିଣ୍ଡୋକୁ ବାହାର କରନ୍ତୁ"
+
+#: src/runciter/ui/widgets/console_controls.py:105
+msgid "Attach console back to main window"
+msgstr "କନସୋଲକୁ ପୁଣି ମୁଖ୍ୟ ୱିଣ୍ଡୋ ସହିତ ସଂଯୁକ୍ତ କରନ୍ତୁ"
+
+#: src/runciter/ui/widgets/console_controls.py:113
+msgid "Shut down guest (graceful)"
+msgstr "ଗେଷ୍ଟ ବନ୍ଦ କରନ୍ତୁ (ସୌମ୍ୟ ଭାବରେ)"
+
+#: src/runciter/ui/widgets/console_controls.py:137
+msgid "This guest can't follow window resizes"
+msgstr "ଏହି ଗେଷ୍ଟ ୱିଣ୍ଡୋ ଆକାର ପରିବର୍ତ୍ତନ ଅନୁସରଣ କରିପାରିବ ନାହିଁ"
+
+#: src/runciter/ui/widgets/console_controls.py:143
+msgid "Clipboard shared with guest (click to stop)"
+msgstr "କ୍ଲିପବୋର୍ଡ ଗେଷ୍ଟ ସହିତ ସେୟାର ହୋଇଛି (ବନ୍ଦ କରିବା ପାଇଁ କ୍ଲିକ କରନ୍ତୁ)"
+
+#: src/runciter/ui/widgets/console_controls.py:157
+msgid "Resume guest"
+msgstr "ଗେଷ୍ଟ ପୁନଃଆରମ୍ଭ କରନ୍ତୁ"
+
+#: src/runciter/ui/widgets/console_controls.py:203
+msgid ""
+"This guest can't follow window resizes while running. Set the console "
+"resolution in the VM settings and restart it."
+msgstr "ଚାଲୁଥିବା ସମୟରେ ଏହି ଗେଷ୍ଟ ୱିଣ୍ଡୋ ଆକାର ପରିବର୍ତ୍ତନ ଅନୁସରଣ କରିପାରିବ ନାହିଁ। VM ସେଟିଂସରେ କନସୋଲ ରେଜୋଲ୍ୟୁସନ ସେଟ କରି ଏହାକୁ ପୁନଃଆରମ୍ଭ କରନ୍ତୁ।"
+
+#: src/runciter/ui/widgets/console_controls.py:218
+#: src/runciter/ui/widgets/console_controls.py:219
+msgid "Guest media & VirtIO drivers"
+msgstr "ଗେଷ୍ଟ ମିଡିଆ ଓ VirtIO ଡ୍ରାଇଭର"
+
+#: src/runciter/ui/widgets/console_controls.py:221
+msgid "Insert VirtIO Drivers CD"
+msgstr "VirtIO ଡ୍ରାଇଭର CD ଭର୍ତ୍ତି କରନ୍ତୁ"
+
+#: src/runciter/ui/widgets/console_controls.py:222
+msgid "Eject VirtIO Drivers CD"
+msgstr "VirtIO ଡ୍ରାଇଭର CD ବାହାର କରନ୍ତୁ"
+
+#: src/runciter/ui/widgets/vm_menu.py:41
+msgid "Discard Saved State…"
+msgstr "ସେଭ ହୋଇଥିବା ସ୍ଥିତି ବାତିଲ କରନ୍ତୁ…"
+
+#: src/runciter/ui/widgets/vm_menu.py:52
+msgid "Edit Settings…"
+msgstr "ସେଟିଂସ ସମ୍ପାଦନ କରନ୍ତୁ…"
+
+#: src/runciter/ui/widgets/vm_menu.py:58
+msgid "Delete VM…"
+msgstr "VM ଡିଲିଟ କରନ୍ତୁ…"
+
+#: src/runciter/ui/widgets/vm_row.py:107 src/runciter/ui/widgets/vm_row.py:108
+#: src/runciter/ui/widgets/vm_row.py:220
+msgid "Run VM"
+msgstr "VM ଚଲାନ୍ତୁ"
+
+#: src/runciter/ui/widgets/vm_row.py:285
+#, python-brace-format
+msgid "saved · {}"
+msgstr "ସେଭ ହୋଇଛି · {}"
+
+#: src/runciter/ui/wizard.py:32
+msgid "UEFI · VirtIO · 3D GL"
+msgstr "UEFI · VirtIO · 3D GL"
+
+#: src/runciter/ui/wizard.py:33
+msgid "UEFI · VirtIO · 2D display"
+msgstr "UEFI · VirtIO · 2D ଡିସ୍ପ୍ଲେ"
+
+#: src/runciter/ui/wizard.py:34
+msgid "UEFI · Secure Boot · vTPM · NVMe"
+msgstr "UEFI · ସିକ୍ୟୁର ବୁଟ · vTPM · NVMe"
+
+#: src/runciter/ui/wizard.py:35
+msgid "UEFI · Standard hardware"
+msgstr "UEFI · ମାନକ ହାର୍ଡୱେର"
+
+#: src/runciter/ui/wizard.py:122 src/runciter/ui/wizard.py:138
+msgid "New Virtual Machine"
+msgstr "ନୂଆ ଭର୍ଚୁଆଲ ମେସିନ"
+
+#: src/runciter/ui/wizard.py:138
+msgid "Step 1 of 3"
+msgstr "3 ରୁ ପଦକ୍ଷେପ 1"
+
+#: src/runciter/ui/wizard.py:141
+msgid "Back"
+msgstr "ପଛକୁ"
+
+#: src/runciter/ui/wizard.py:144 src/runciter/ui/wizard.py:877
+msgid "Next"
+msgstr "ପରବର୍ତ୍ତୀ"
+
+#: src/runciter/ui/wizard.py:160 src/runciter/ui/wizard.py:503
+msgid "Summary"
+msgstr "ସାରାଂଶ"
+
+#: src/runciter/ui/wizard.py:250
+msgid "What are you installing?"
+msgstr "ଆପଣ କଣ ସ୍ଥାପନ କରୁଛନ୍ତି?"
+
+#: src/runciter/ui/wizard.py:253
+msgid "Pick a template; you can fine-tune hardware on the next page."
+msgstr "ଏକ ଟେମ୍ପଲେଟ ବାଛନ୍ତୁ; ପରବର୍ତ୍ତୀ ପୃଷ୍ଠାରେ ହାର୍ଡୱେର ସୂକ୍ଷ୍ମ ଭାବରେ ସମଞ୍ଜସ କରିପାରିବେ।"
+
+#: src/runciter/ui/wizard.py:275 src/runciter/ui/wizard.py:516
+msgid "Installer"
+msgstr "ଇନଷ୍ଟଲର"
+
+#: src/runciter/ui/wizard.py:278 src/runciter/ui/wizard.py:916
+msgid "No ISO selected"
+msgstr "କୌଣସି ISO ଚୟନିତ ନାହିଁ"
+
+#: src/runciter/ui/wizard.py:279 src/runciter/ui/wizard.py:701
+msgid "Choose or drop an ISO/IMG file here, or install later."
+msgstr "ଏଠାରେ ଏକ ISO/IMG ଫାଇଲ ଚୟନ କରନ୍ତୁ କିମ୍ବା ଡ୍ରପ କରନ୍ତୁ, କିମ୍ବା ପରେ ସ୍ଥାପନ କରନ୍ତୁ।"
+
+#: src/runciter/ui/wizard.py:303
+msgid "Install later"
+msgstr "ପରେ ସ୍ଥାପନ କରନ୍ତୁ"
+
+#: src/runciter/ui/wizard.py:304
+msgid "Create the VM with an empty disk."
+msgstr "ଖାଲି ଡିସ୍କ ସହିତ VM ତିଆରି କରନ୍ତୁ।"
+
+#: src/runciter/ui/wizard.py:309
+msgid "Attach VirtIO drivers ISO"
+msgstr "VirtIO ଡ୍ରାଇଭର ISO ସଂଯୁକ୍ତ କରନ୍ତୁ"
+
+#: src/runciter/ui/wizard.py:314 src/runciter/ui/wizard.py:518
+msgid "Unattended install"
+msgstr "ଅନାଟେଣ୍ଡେଡ ଇନଷ୍ଟଲ"
+
+#: src/runciter/ui/wizard.py:316
+msgid "Automatically configure Windows Setup, local account, and OOBE."
+msgstr "Windows ସେଟଅପ, ସ୍ଥାନୀୟ ଖାତା ଓ OOBE ସ୍ୱଚାଲିତ ଭାବରେ ବିନ୍ୟାସ କରନ୍ତୁ।"
+
+#: src/runciter/ui/wizard.py:321
+msgid "Username"
+msgstr "ଉପଯୋଗକର୍ତ୍ତା ନାମ"
+
+#: src/runciter/ui/wizard.py:325
+msgid "Password (optional)"
+msgstr "ପାସୱାର୍ଡ (ଇଚ୍ଛାଧୀନ)"
+
+#: src/runciter/ui/wizard.py:329
+msgid "Automatic sign-in"
+msgstr "ସ୍ୱଚାଲିତ ସାଇନ-ଇନ"
+
+#: src/runciter/ui/wizard.py:330
+msgid "Sign in to the local account automatically on boot"
+msgstr "ବୁଟ ସମୟରେ ସ୍ଥାନୀୟ ଖାତାରେ ସ୍ୱଚାଲିତ ଭାବରେ ସାଇନ ଇନ କରନ୍ତୁ"
+
+#: src/runciter/ui/wizard.py:335
+msgid "Language & keyboard"
+msgstr "ଭାଷା ଓ କୀବୋର୍ଡ"
+
+#: src/runciter/ui/wizard.py:347
+msgid "Product key (optional)"
+msgstr "ପ୍ରୋଡକ୍ଟ କୀ (ଇଚ୍ଛାଧୀନ)"
+
+#: src/runciter/ui/wizard.py:365
+msgid "You can change all of this later in the VM settings."
+msgstr "ଆପଣ ଏହି ସବୁକୁ ପରେ VM ସେଟିଂସରେ ପରିବର୍ତ୍ତନ କରିପାରିବେ।"
+
+#: src/runciter/ui/wizard.py:396
+#, python-brace-format
+msgid "Host has {} logical CPUs"
+msgstr "ହୋଷ୍ଟରେ {} ଲଜିକାଲ CPU ଅଛି"
+
+#: src/runciter/ui/wizard.py:403
+#, python-brace-format
+msgid "Host has {:g} GB RAM"
+msgstr "ହୋଷ୍ଟରେ {:g} GB RAM ଅଛି"
+
+#: src/runciter/ui/wizard.py:411
+msgid "Hardware profile"
+msgstr "ହାର୍ଡୱେର ପ୍ରୋଫାଇଲ"
+
+#: src/runciter/ui/wizard.py:412
+msgid "Quick presets sized for this host"
+msgstr "ଏହି ହୋଷ୍ଟ ପାଇଁ ଆକାର ହୋଇଥିବା ଶୀଘ୍ର ପ୍ରିସେଟ"
+
+#: src/runciter/ui/wizard.py:414
+msgid "Custom"
+msgstr "କଷ୍ଟମ"
+
+#: src/runciter/ui/wizard.py:425
+#, python-brace-format
+msgid "{} GB"
+msgstr "{} GB"
+
+#: src/runciter/ui/wizard.py:430
+msgid "Quick memory presets"
+msgstr "ଶୀଘ୍ର ମେମୋରୀ ପ୍ରିସେଟ"
+
+#: src/runciter/ui/wizard.py:435
+msgid "Disk size (GB)"
+msgstr "ଡିସ୍କ ଆକାର (GB)"
+
+#: src/runciter/ui/wizard.py:442
+msgid "Use existing disk image"
+msgstr "ବିଦ୍ୟମାନ ଡିସ୍କ ଇମେଜ ବ୍ୟବହାର କରନ୍ତୁ"
+
+#: src/runciter/ui/wizard.py:443
+msgid "Attach an existing qcow2 or raw image instead of creating one"
+msgstr "ନୂଆ ତିଆରି କରିବା ପରିବର୍ତ୍ତେ ଏକ ବିଦ୍ୟମାନ qcow2 କିମ୍ବା raw ଇମେଜ ସଂଯୁକ୍ତ କରନ୍ତୁ"
+
+#: src/runciter/ui/wizard.py:450
+msgid "Disk location"
+msgstr "ଡିସ୍କ ସ୍ଥାନ"
+
+#: src/runciter/ui/wizard.py:451
+msgid "Default"
+msgstr "ଡିଫଲ୍ଟ"
+
+#: src/runciter/ui/wizard.py:470 src/runciter/ui/wizard.py:906
+msgid "No disk image selected"
+msgstr "କୌଣସି ଡିସ୍କ ଇମେଜ ଚୟନିତ ନାହିଁ"
+
+#: src/runciter/ui/wizard.py:471
+msgid "Choose an existing .qcow2, .raw, or .img file"
+msgstr "ଏକ ବିଦ୍ୟମାନ .qcow2, .raw କିମ୍ବା .img ଫାଇଲ ଚୟନ କରନ୍ତୁ"
+
+#: src/runciter/ui/wizard.py:485
+msgid "Optional host folders exposed to the guest via virtiofs."
+msgstr "virtiofs ମାଧ୍ୟମରେ ଗେଷ୍ଟକୁ ଦେଖାଯାଉଥିବା ଇଚ୍ଛାଧୀନ ହୋଷ୍ଟ ଫୋଲଡର।"
+
+#: src/runciter/ui/wizard.py:504
+msgid "Review and create the VM."
+msgstr "VM ସମୀକ୍ଷା କରି ତିଆରି କରନ୍ତୁ।"
+
+#: src/runciter/ui/wizard.py:510
+msgid "Template"
+msgstr "ଟେମ୍ପଲେଟ"
+
+#: src/runciter/ui/wizard.py:512
+msgid "CPU / memory"
+msgstr "CPU / ମେମୋରୀ"
+
+#: src/runciter/ui/wizard.py:514
+msgid "Disk"
+msgstr "ଡିସ୍କ"
+
+#: src/runciter/ui/wizard.py:538
+msgid "Start the VM after creating it"
+msgstr "ତିଆରି କରିବା ପରେ VM ଆରମ୍ଭ କରନ୍ତୁ"
+
+#: src/runciter/ui/wizard.py:543
+msgid "QEMU command preview"
+msgstr "QEMU କମାଣ୍ଡ ପ୍ରିଭ୍ୟୁ"
+
+#: src/runciter/ui/wizard.py:586
+msgid "Low"
+msgstr "ନିମ୍ନ"
+
+#: src/runciter/ui/wizard.py:587
+msgid "Medium"
+msgstr "ମଧ୍ୟମ"
+
+#: src/runciter/ui/wizard.py:588
+msgid "High"
+msgstr "ଉଚ୍ଚ"
+
+#: src/runciter/ui/wizard.py:667
+msgid ""
+"Attaches cached virtio-win.iso for Windows display, network, and guest tools."
+msgstr "Windows ଡିସ୍ପ୍ଲେ, ନେଟୱର୍କ ଓ ଗେଷ୍ଟ ଟୁଲ୍ସ ପାଇଁ କ୍ୟାଚ ହୋଇଥିବା virtio-win.iso ସଂଯୁକ୍ତ କରେ।"
+
+#: src/runciter/ui/wizard.py:671
+msgid "Downloads virtio-win.iso from Fedora and attaches it as a second CD."
+msgstr "Fedora ରୁ virtio-win.iso ଡାଉନଲୋଡ କରି ଏହାକୁ ଦ୍ୱିତୀୟ CD ଭାବରେ ସଂଯୁକ୍ତ କରେ।"
+
+#: src/runciter/ui/wizard.py:697
+msgid "Install later: the VM boots from its disk."
+msgstr "ପରେ ସ୍ଥାପନ କରନ୍ତୁ: VM ଏହାର ଡିସ୍କରୁ ବୁଟ ହେବ।"
+
+#: src/runciter/ui/wizard.py:719
+msgid " · low free space"
+msgstr " · କମ ମୁକ୍ତ ସ୍ଥାନ"
+
+#: src/runciter/ui/wizard.py:721
+#, python-brace-format
+msgid "{} · {} free{}"
+msgstr "{} · {} ମୁକ୍ତ{}"
+
+#: src/runciter/ui/wizard.py:732
+#, python-brace-format
+msgid "{} · will be imported as qcow2 · {}"
+msgstr "{} · qcow2 ଭାବରେ ଇମ୍ପୋର୍ଟ ହେବ · {}"
+
+#: src/runciter/ui/wizard.py:744
+msgid "Choose disk image folder"
+msgstr "ଡିସ୍କ ଇମେଜ ଫୋଲଡର ଚୟନ କରନ୍ତୁ"
+
+#: src/runciter/ui/wizard.py:757
+msgid "Choose an existing disk image"
+msgstr "ଏକ ବିଦ୍ୟମାନ ଡିସ୍କ ଇମେଜ ଚୟନ କରନ୍ତୁ"
+
+#: src/runciter/ui/wizard.py:760
+msgid "Disk images (*.qcow2, *.raw, *.img, *.vmdk, *.vdi, *.vhd, *.ova)"
+msgstr "ଡିସ୍କ ଇମେଜ (*.qcow2, *.raw, *.img, *.vmdk, *.vdi, *.vhd, *.ova)"
+
+#: src/runciter/ui/wizard.py:855
+msgid "Give the VM a name first"
+msgstr "ପ୍ରଥମେ VM କୁ ଏକ ନାମ ଦିଅନ୍ତୁ"
+
+#: src/runciter/ui/wizard.py:859 src/runciter/ui/wizard.py:1122
+msgid "Choose an existing disk image first"
+msgstr "ପ୍ରଥମେ ଏକ ବିଦ୍ୟମାନ ଡିସ୍କ ଇମେଜ ଚୟନ କରନ୍ତୁ"
+
+#: src/runciter/ui/wizard.py:878
+#, python-brace-format
+msgid "Step {} of {}"
+msgstr "{} ରୁ ପଦକ୍ଷେପ {}"
+
+#: src/runciter/ui/wizard.py:895
+#, python-brace-format
+msgid "{} vCPU · {} MB RAM"
+msgstr "{} vCPU · {} MB RAM"
+
+#: src/runciter/ui/wizard.py:903
+#, python-brace-format
+msgid "Existing ({}) · {}"
+msgstr "ବିଦ୍ୟମାନ ({}) · {}"
+
+#: src/runciter/ui/wizard.py:908
+msgid "Default VM folder"
+msgstr "ଡିଫଲ୍ଟ VM ଫୋଲଡର"
+
+#: src/runciter/ui/wizard.py:911
+#, python-brace-format
+msgid "{} GB qcow2{} · {}"
+msgstr "{} GB qcow2{} · {}"
+
+#: src/runciter/ui/wizard.py:914
+msgid "Install later (no ISO)"
+msgstr "ପରେ ସ୍ଥାପନ କରନ୍ତୁ (ISO ନାହିଁ)"
+
+#: src/runciter/ui/wizard.py:938
+msgid ""
+"Windows 11 support is experimental: Secure Boot and a virtual TPM are "
+"configured, but the install flow is not fully verified yet."
+msgstr "Windows 11 ସମର୍ଥନ ପରୀକ୍ଷାମୂଳକ: ସିକ୍ୟୁର ବୁଟ ଓ ଭର୍ଚୁଆଲ TPM ବିନ୍ୟାସ ହୋଇଛି, କିନ୍ତୁ ସ୍ଥାପନ ପ୍ରକ୍ରିୟା ଏପର୍ଯ୍ୟନ୍ତ ସମ୍ପୂର୍ଣ୍ଣ ଯାଞ୍ଚ ହୋଇନାହିଁ।"
+
+#: src/runciter/ui/wizard.py:956
+#, python-format
+msgid "%s is not installed; install it to run this guest"
+msgstr "%s ସ୍ଥାପିତ ନାହିଁ; ଏହି ଗେଷ୍ଟ ଚଲାଇବା ପାଇଁ ଏହାକୁ ସ୍ଥାପନ କରନ୍ତୁ"
+
+#: src/runciter/ui/wizard.py:960
+msgid "Cross-architecture guest: runs in TCG software mode (slower)"
+msgstr "କ୍ରସ୍-ଆର୍କିଟେକ୍ଚର ଗେଷ୍ଟ: TCG ସଫ୍ଟୱେର ମୋଡରେ ଚାଲେ (ଧୀମା)"
+
+#: src/runciter/ui/wizard.py:963
+msgid "Native: hardware acceleration (KVM) when available"
+msgstr "ନେଟିଭ: ଉପଲବ୍ଧ ହେଲେ ହାର୍ଡୱେର ଆକ୍ସିଲେରେସନ (KVM)"
+
+#: src/runciter/ui/wizard.py:1076
+msgid "Install virtiofsd to use shared folders when starting this VM."
+msgstr "ଏହି VM ଆରମ୍ଭ କରିବା ସମୟରେ ସେୟାର୍ଡ ଫୋଲଡର ବ୍ୟବହାର କରିବା ପାଇଁ virtiofsd ସ୍ଥାପନ କରନ୍ତୁ।"
+
+#: src/runciter/ui/wizard.py:1085
+msgid "You can also add or change shared folders later in VM settings."
+msgstr "ଆପଣ ପରେ VM ସେଟିଂସରେ ସେୟାର୍ଡ ଫୋଲଡର ଯୋଡ଼ି କିମ୍ବା ପରିବର୍ତ୍ତନ କରିପାରିବେ।"
+
+#: src/runciter/ui/wizard.py:1139 src/runciter/ui/wizard.py:1220
+#, python-brace-format
+msgid "Could not create the VM: {}"
+msgstr "VM ତିଆରି ହୋଇପାରିଲା ନାହିଁ: {}"
+
+#: src/runciter/ui/wizard.py:1227
+#, python-brace-format
+msgid "Could not save the VM: {}"
+msgstr "VM ସେଭ ହୋଇପାରିଲା ନାହିଁ: {}"
+
+#: src/runciter/ui/wizard.py:1236 src/runciter/ui/wizard.py:1255
+msgid "Creating…"
+msgstr "ତିଆରି ହେଉଛି…"
+
+#: src/runciter/ui/wizard.py:1272
+msgid "Importing disk image…"
+msgstr "ଡିସ୍କ ଇମେଜ ଇମ୍ପୋର୍ଟ ହେଉଛି…"

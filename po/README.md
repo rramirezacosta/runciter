@@ -10,7 +10,17 @@ Runciter uses gettext. UI strings are wrapped with `_()` / `ngettext()` from
 | File | Purpose |
 |---|---|
 | `runciter.pot` | Template generated from the sources. Never edit by hand. |
-| `es.po` | Spanish catalog (the first translation). |
+| `<lang>.po` | One catalog per language, named after the gettext language code (`de.po`, `es.po`, `zh.po`, `sr@latin.po`, …). |
+
+There is a catalog for every language team GNOME ships (see
+`l10n.gnome.org/languages`), 152 in total: `ls po/*.po` lists them all.
+English variants (`en_GB`, `en_AU`, …) are not catalogued because English is
+the source language, and `zh.po` is Simplified Chinese (GNOME's `zh_CN`).
+A catalog that is empty or incomplete simply falls back to English.
+
+The language is selected from the environment (`LANGUAGE`, then `LC_ALL` /
+`LANG`), so `LANGUAGE=de .venv/bin/runciter` runs the app in German. Untranslated
+or fuzzy entries fall back to English.
 
 ## Updating a catalog
 
@@ -47,6 +57,8 @@ Additional conventions:
 
 ## Adding a language
 
-1. `cp po/runciter.pot po/xx.po` and fill in the header (`Language`, `Language-Team`, `Plural-Forms`).
+1. `cp po/runciter.pot po/xx.po` and fill in the header (`Language`,
+   `Language-Team`, `Plural-Forms`). Keep the template's first line, which is
+   marked `fuzzy`, out of the new catalog: the header must not be fuzzy.
 2. Translate, then `make translations` and run with `LANGUAGE=xx .venv/bin/runciter`.
 3. `make test` must pass before opening the pull request.

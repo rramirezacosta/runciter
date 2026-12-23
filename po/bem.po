@@ -1,0 +1,2868 @@
+# Bemba translations for runciter package.
+# Copyright (C) 2026 THE runciter'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the runciter package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: runciter\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 15:17-0700\n"
+"PO-Revision-Date: 2026-12-22 15:17-0700\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: bem\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/runciter/app.py:179
+msgid "Show Runciter"
+msgstr "Langa Runciter"
+
+#: src/runciter/app.py:189
+msgid "Stop All VMs"
+msgstr "Leka VM Shonse"
+
+#: src/runciter/app.py:191 src/runciter/app.py:305
+#: src/runciter/ui/main_window.py:148 src/runciter/ui/main_window.py:1342
+msgid "Quit"
+msgstr "Fuma"
+
+#: src/runciter/app.py:227
+#, python-brace-format
+msgid "{} stopped"
+msgstr "{} yaleka"
+
+#: src/runciter/app.py:227
+msgid "The guest shut down."
+msgstr "Umweni wazimwa."
+
+#: src/runciter/app.py:231
+#, python-brace-format
+msgid "{} error"
+msgstr "Umulandu wa {}"
+
+#: src/runciter/app.py:275
+msgid ""
+"A clean, modern virtual machine manager for Linux.\n"
+"\n"
+"Runciter drives QEMU directly, without libvirt or a background daemon, and "
+"keeps every VM in its own folder with a readable vm.toml."
+msgstr "Umulongozhi wa mashini sha virtual uwamwela, mushya wa Linux.\n\nRunciter ilongolola QEMU peka, ukwabula libvirt nelyo daemon ya kunuma, kabili isunga VM yonse mu folda yayo umo na vm.toml iibelengwa."
+
+#: src/runciter/app.py:297 src/runciter/ui/preferences_dialog.py:45
+#: src/runciter/ui/settings_pages.py:57
+msgid "General"
+msgstr "Ifyabonse"
+
+#: src/runciter/app.py:299 src/runciter/ui/main_window.py:144
+#: src/runciter/ui/main_window.py:226 src/runciter/ui/wizard.py:207
+#: src/runciter/ui/wizard.py:237 src/runciter/ui/wizard.py:377
+#: src/runciter/ui/wizard.py:690 src/runciter/ui/wizard.py:892
+#: src/runciter/ui/wizard.py:970 src/runciter/ui/wizard.py:1125
+msgid "New VM"
+msgstr "VM Mushya"
+
+#: src/runciter/app.py:300
+msgid "Run / stop the selected VM"
+msgstr "Tendeka / leka VM isalilwe"
+
+#: src/runciter/app.py:301
+msgid "Open the console"
+msgstr "Fungula konsolo"
+
+#: src/runciter/app.py:302
+msgid "Search"
+msgstr "Fwaya"
+
+#: src/runciter/app.py:303
+msgid "Delete the selected VM"
+msgstr "Futa VM isalilwe"
+
+#: src/runciter/app.py:304 src/runciter/ui/main_window.py:145
+#: src/runciter/ui/preferences_dialog.py:43
+msgid "Preferences"
+msgstr "Ifisakulo"
+
+#: src/runciter/app.py:311 src/runciter/ui/console_window.py:56
+msgid "Console"
+msgstr "Konsolo"
+
+#: src/runciter/app.py:313
+msgid "Release keyboard and pointer grab"
+msgstr "Leka ukukwata kwa kibodi ne pointer"
+
+#: src/runciter/app.py:314
+msgid "Move focus between console and toolbar"
+msgstr "Sendani focus pakati ya konsolo na toolbar"
+
+#: src/runciter/app.py:315 src/runciter/app.py:316
+msgid "Toggle fullscreen console"
+msgstr "Cinjani fullscreen ya konsolo"
+
+#: src/runciter/ui/console_view.py:62
+msgid "Press Ctrl+Alt+G to release input"
+msgstr "Kuma Ctrl+Alt+G ukuleka input"
+
+#: src/runciter/ui/console_view.py:68
+msgid "Ctrl+Alt+Delete"
+msgstr "Ctrl+Alt+Delete"
+
+#: src/runciter/ui/console_view.py:69
+msgid "Ctrl+Alt+Backspace"
+msgstr "Ctrl+Alt+Backspace"
+
+#: src/runciter/ui/console_view.py:70
+msgid "Ctrl+Alt+F1"
+msgstr "Ctrl+Alt+F1"
+
+#: src/runciter/ui/console_view.py:71
+msgid "Ctrl+Alt+F2"
+msgstr "Ctrl+Alt+F2"
+
+#: src/runciter/ui/console_view.py:72
+msgid "Ctrl+Alt+F3"
+msgstr "Ctrl+Alt+F3"
+
+#: src/runciter/ui/console_view.py:73
+msgid "F11"
+msgstr "F11"
+
+#: src/runciter/ui/console_view.py:74
+msgid "Print Screen"
+msgstr "Print Screen"
+
+#: src/runciter/ui/console_view.py:105 src/runciter/ui/console_view.py:106
+msgid "Send key combination"
+msgstr "Tuma ukukumanya kwa mafungulo"
+
+#: src/runciter/ui/console_view.py:142 src/runciter/ui/main_window.py:817
+msgid "Back to Overview"
+msgstr "Bwelela ku Fyonse"
+
+#: src/runciter/ui/console_view.py:235
+msgid "Console support is not available"
+msgstr "Konsolo taiboneka"
+
+#: src/runciter/ui/console_view.py:236
+#, python-brace-format
+msgid "libmks could not be loaded ({}). Install libmks or use the Flatpak."
+msgstr "libmks yakanina ukwingishwa ({}). Ingisha libmks nelyo bomfya Flatpak."
+
+#: src/runciter/ui/console_view.py:284
+msgid "Clipboard shared with guest"
+msgstr "Kilibodo yabelwa umweni"
+
+#: src/runciter/ui/console_view.py:284
+msgid "Clipboard sharing off"
+msgstr "Ukwabela kilibodo kwalekwa"
+
+#: src/runciter/ui/console_view.py:335
+msgid "The VM is not running"
+msgstr "VM taibomba"
+
+#: src/runciter/ui/console_view.py:336
+msgid "Start the VM and the console will connect automatically."
+msgstr "Tendeka VM, konsolo ikakwatisha yeka."
+
+#: src/runciter/ui/console_view.py:357
+msgid "Could not reach the VM display"
+msgstr "Yakanina ukufika ku ciloleko ca VM"
+
+#: src/runciter/ui/console_view.py:370
+msgid "Could not connect to the VM display"
+msgstr "Yakanina ukukwatisha ku ciloleko ca VM"
+
+#: src/runciter/ui/console_view.py:375
+msgid "The VM exposed no screen"
+msgstr "VM tayalanga ciloleko"
+
+#: src/runciter/ui/console_view.py:376
+msgid "QEMU's display has no primary screen."
+msgstr "Iciloleko ca QEMU tacikwete ciloleko ca ntanshi."
+
+#: src/runciter/ui/console_view.py:437
+msgid "Start Again"
+msgstr "Tendeka Kabili"
+
+#: src/runciter/ui/console_view.py:454
+msgid "Starting the VM…"
+msgstr "Tutendeka VM…"
+
+#: src/runciter/ui/console_view.py:454
+msgid "The console reconnects when the VM is up."
+msgstr "Konsolo ikakwatisha kabili nga VM yatendeka."
+
+#: src/runciter/ui/console_view.py:459
+msgid "Could not start the VM"
+msgstr "Yakanina ukutendeka VM"
+
+#: src/runciter/ui/console_view.py:480
+msgid "Clipboard shared"
+msgstr "Kilibodo yabelwa"
+
+#: src/runciter/ui/console_view.py:572
+msgid "Exit Fullscreen"
+msgstr "Fuma mu fullscreen"
+
+#: src/runciter/ui/console_view.py:574
+msgid "Exit fullscreen (F11 or Ctrl+Alt+F)"
+msgstr "Fuma mu fullscreen (F11 nelyo Ctrl+Alt+F)"
+
+#: src/runciter/ui/console_view.py:586 src/runciter/ui/console_view.py:587
+msgid "Save guest screenshot"
+msgstr "Sunga icikope ca mweni"
+
+#: src/runciter/ui/console_view.py:598 src/runciter/ui/console_view.py:599
+msgid "Minimize to host desktop"
+msgstr "Cepesha ku desikopo ya host"
+
+#: src/runciter/ui/console_view.py:806
+msgid "No console frame available to capture"
+msgstr "Takuli ciloleko ca konsolo cakukwatwa"
+
+#: src/runciter/ui/console_view.py:823
+#, python-brace-format
+msgid "Could not save screenshot: {}"
+msgstr "Yakanina ukusunga icikope: {}"
+
+#: src/runciter/ui/console_view.py:838
+#, python-brace-format
+msgid "Screenshot saved to {} (also copied)"
+msgstr "Icikope cisungilwe ku {} (kabili cakopelwa)"
+
+#: src/runciter/ui/console_view.py:842
+#, python-brace-format
+msgid "Screenshot saved to {}"
+msgstr "Icikope cisungilwe ku {}"
+
+#: src/runciter/ui/console_view.py:859 src/runciter/ui/console_view.py:979
+#: src/runciter/ui/detail_pane.py:44 src/runciter/ui/widgets/vm_row.py:25
+msgid "Paused"
+msgstr "Yapuma"
+
+#: src/runciter/ui/console_view.py:930 src/runciter/ui/wizard.py:1244
+#, python-format
+msgid "Downloading VirtIO drivers… %d%%"
+msgstr "Tulepoka ama driver ya VirtIO… %d%%"
+
+#: src/runciter/ui/console_view.py:932 src/runciter/ui/wizard.py:1246
+#, python-format
+msgid "Downloading VirtIO drivers… %s"
+msgstr "Tulepoka ama driver ya VirtIO… %s"
+
+#: src/runciter/ui/console_view.py:936 src/runciter/ui/wizard.py:1236
+msgid "Downloading VirtIO drivers…"
+msgstr "Tulepoka ama driver ya VirtIO…"
+
+#: src/runciter/ui/console_view.py:945
+msgid "VirtIO drivers CD inserted — run virtio-win-guest-tools.exe in Windows"
+msgstr "CD ya ama driver ya VirtIO yaingishwa — bomba virtio-win-guest-tools.exe mu Windows"
+
+#: src/runciter/ui/console_view.py:949
+#, python-format
+msgid "Could not insert VirtIO drivers: %s"
+msgstr "Yakanina ukwingisha ama driver ya VirtIO: %s"
+
+#: src/runciter/ui/console_view.py:961
+msgid "VirtIO drivers CD ejected"
+msgstr "CD ya ama driver ya VirtIO yafumishwa"
+
+#: src/runciter/ui/console_view.py:963
+#, python-format
+msgid "Could not eject VirtIO drivers CD: %s"
+msgstr "Yakanina ukufumya CD ya ama driver ya VirtIO: %s"
+
+#: src/runciter/ui/console_view.py:982 src/runciter/ui/detail_pane.py:43
+#: src/runciter/ui/widgets/vm_row.py:24
+msgid "Running"
+msgstr "Ilabomba"
+
+#: src/runciter/ui/console_view.py:986 src/runciter/ui/detail_pane.py:49
+#: src/runciter/ui/widgets/vm_row.py:30
+msgid "Stopped"
+msgstr "Yaleka"
+
+#: src/runciter/ui/console_view.py:989
+msgid "The VM has stopped"
+msgstr "VM yaleka"
+
+#: src/runciter/ui/console_view.py:990
+msgid "You can start it again or return to the overview."
+msgstr "Kabili kuti watendeka kabili nelyo bwelela ku fyonse."
+
+#: src/runciter/ui/console_view.py:995 src/runciter/ui/detail_pane.py:47
+#: src/runciter/ui/detail_pane.py:585 src/runciter/ui/widgets/vm_row.py:28
+msgid "Hibernated"
+msgstr "Yalala"
+
+#: src/runciter/ui/console_view.py:998
+msgid "The VM was hibernated"
+msgstr "VM yalalile"
+
+#: src/runciter/ui/console_view.py:999
+msgid "Resume it from the overview to continue."
+msgstr "Bwekesha ku fyonse ukutwalilila."
+
+#: src/runciter/ui/console_view.py:1003 src/runciter/ui/detail_pane.py:48
+#: src/runciter/ui/widgets/vm_row.py:29
+msgid "Error"
+msgstr "Umulandu"
+
+#: src/runciter/ui/console_view.py:1006
+msgid "The VM reported an error"
+msgstr "VM yalandile umulandu"
+
+#: src/runciter/ui/console_view.py:1007
+msgid "Unknown error"
+msgstr "Umulandu uushishibikwa"
+
+#: src/runciter/ui/console_window.py:49
+#, python-brace-format
+msgid "{} — Console"
+msgstr "{} — Konsolo"
+
+#: src/runciter/ui/console_window.py:62 src/runciter/ui/main_window.py:1403
+msgid "Close"
+msgstr "Funga"
+
+#: src/runciter/ui/console_window.py:128 src/runciter/ui/main_window.py:624
+msgid "Fullscreen — move pointer to top edge or press F11 / Ctrl+Alt+F to exit"
+msgstr "Fullscreen — senda pointer ku mulongo wa peulu nelyo kuma F11 / Ctrl+Alt+F ukufuma"
+
+#: src/runciter/ui/detail_pane.py:45
+msgid "Starting"
+msgstr "Ilatendeka"
+
+#: src/runciter/ui/detail_pane.py:46
+msgid "Stopping"
+msgstr "Ilaleka"
+
+#: src/runciter/ui/detail_pane.py:150
+msgid ""
+"Unattended install media is attached. Remove it once Windows setup finishes."
+msgstr "Imedi ya kwingisha ukwabula umuntu yakwatiwe. Yifumye nga Windows yapwisha ukwingishwa."
+
+#: src/runciter/ui/detail_pane.py:155 src/runciter/ui/settings_pages.py:1464
+#: src/runciter/ui/settings_pages.py:1712
+msgid "Remove"
+msgstr "Futapo"
+
+#: src/runciter/ui/detail_pane.py:167
+msgid "Memory"
+msgstr "Memori"
+
+#: src/runciter/ui/detail_pane.py:168 src/runciter/ui/preferences_dialog.py:57
+#: src/runciter/ui/wizard.py:440
+msgid "Storage"
+msgstr "Disiki"
+
+#: src/runciter/ui/detail_pane.py:169 src/runciter/ui/settings_pages.py:61
+msgid "Network"
+msgstr "Inetiweki"
+
+#: src/runciter/ui/detail_pane.py:170
+msgid "Copy SSH command"
+msgstr "Kopa komandi ya SSH"
+
+#: src/runciter/ui/detail_pane.py:363
+msgid "Last console preview — click to open console"
+msgstr "Icikope ca kulekelesha ca konsolo — klikeni ukufungula konsolo"
+
+#: src/runciter/ui/detail_pane.py:396 src/runciter/ui/settings_pages.py:475
+msgid "Secure Boot"
+msgstr "Secure Boot"
+
+#: src/runciter/ui/detail_pane.py:398
+msgid "vTPM"
+msgstr "vTPM"
+
+#: src/runciter/ui/detail_pane.py:400 src/runciter/ui/welcome_pane.py:175
+#: src/runciter/ui/wizard.py:72
+msgid "Experimental"
+msgstr "Icakulinga"
+
+#: src/runciter/ui/detail_pane.py:402
+msgid "Agent"
+msgstr "Agenti"
+
+#: src/runciter/ui/detail_pane.py:403
+msgid "QEMU guest agent is connected"
+msgstr "Agenti wa mweni wa QEMU wakwatishiwe"
+
+#: src/runciter/ui/detail_pane.py:404
+msgid "Guest agent"
+msgstr "Agenti wa mweni"
+
+#: src/runciter/ui/detail_pane.py:437
+msgid "More actions"
+msgstr "Imilimo Imbi"
+
+#: src/runciter/ui/detail_pane.py:449 src/runciter/ui/detail_pane.py:482
+#: src/runciter/ui/widgets/vm_menu.py:36 src/runciter/ui/widgets/vm_row.py:214
+msgid "Open Console"
+msgstr "Fungula Konsolo"
+
+#: src/runciter/ui/detail_pane.py:453
+msgid "Pause"
+msgstr "Puma"
+
+#: src/runciter/ui/detail_pane.py:457 src/runciter/ui/detail_pane.py:487
+#: src/runciter/ui/main_window.py:478
+msgid "Hibernate"
+msgstr "Lala"
+
+#: src/runciter/ui/detail_pane.py:461 src/runciter/ui/detail_pane.py:491
+msgid "Save the VM's memory to disk and stop it"
+msgstr "Sunga memori ya VM ku disiki no kuileka"
+
+#: src/runciter/ui/detail_pane.py:466 src/runciter/ui/detail_pane.py:495
+#: src/runciter/ui/widgets/vm_menu.py:37
+msgid "Stop"
+msgstr "Leka"
+
+#: src/runciter/ui/detail_pane.py:470
+msgid "Shut down the guest (graceful)"
+msgstr "Zimya umweni (bwino bwino)"
+
+#: src/runciter/ui/detail_pane.py:477
+msgid "Resume"
+msgstr "Twalilila"
+
+#: src/runciter/ui/detail_pane.py:501 src/runciter/ui/widgets/vm_menu.py:40
+#: src/runciter/ui/widgets/vm_row.py:217
+msgid "Resume from Disk"
+msgstr "Twalilila ukufuma ku Disiki"
+
+#: src/runciter/ui/detail_pane.py:505
+msgid "Load the saved memory state and continue"
+msgstr "Bwekesha memori yasungilwe no kutwalilila"
+
+#: src/runciter/ui/detail_pane.py:510
+msgid "Discard Saved State"
+msgstr "Posa Umwenso Wasungilwe"
+
+#: src/runciter/ui/detail_pane.py:514
+msgid "Delete the saved state; the VM boots normally afterwards"
+msgstr "Futa umwenso wasungilwe; VM ikatendeka bwino bwino e lyo."
+
+#: src/runciter/ui/detail_pane.py:526 src/runciter/ui/detail_pane.py:587
+#: src/runciter/ui/widgets/vm_row.py:26
+msgid "Starting…"
+msgstr "Ilatendeka…"
+
+#: src/runciter/ui/detail_pane.py:526 src/runciter/ui/detail_pane.py:589
+#: src/runciter/ui/widgets/vm_row.py:27
+msgid "Stopping…"
+msgstr "Ilaleka…"
+
+#: src/runciter/ui/detail_pane.py:533 src/runciter/ui/main_window.py:409
+#: src/runciter/ui/widgets/vm_menu.py:38 src/runciter/ui/widgets/vm_menu.py:43
+#: src/runciter/ui/widgets/vm_menu.py:47
+msgid "Force Stop"
+msgstr "Leka ne Maka"
+
+#: src/runciter/ui/detail_pane.py:537
+msgid "Terminate QEMU immediately"
+msgstr "Leka QEMU lyonka"
+
+#: src/runciter/ui/detail_pane.py:542 src/runciter/ui/widgets/vm_menu.py:45
+msgid "Run"
+msgstr "Tendeka"
+
+#: src/runciter/ui/detail_pane.py:545 src/runciter/ui/widgets/vm_menu.py:53
+msgid "Show in Files"
+msgstr "Langa mu Fayilo"
+
+#: src/runciter/ui/detail_pane.py:583
+msgid "Could not start"
+msgstr "Yakanina ukutendeka"
+
+#: src/runciter/ui/detail_pane.py:591
+msgid "Not running"
+msgstr "Taibomba"
+
+#: src/runciter/ui/detail_pane.py:603
+msgid "QEMU exited before the VM could start."
+msgstr "QEMU yafuma kubula VM kutendeka."
+
+#: src/runciter/ui/detail_pane.py:605
+msgid "Memory state saved to disk. Resume to continue where it left off."
+msgstr "Memori yasungilwe ku disiki. Twalilila ukukonka uko yalekele."
+
+#: src/runciter/ui/detail_pane.py:607
+msgid "Waiting for QEMU to boot…"
+msgstr "Tulelolela QEMU itendeke…"
+
+#: src/runciter/ui/detail_pane.py:609
+msgid "Waiting for QEMU to exit…"
+msgstr "Tulelolela QEMU ifume…"
+
+#: src/runciter/ui/detail_pane.py:611
+msgid "Run the VM to see live CPU, memory and network stats."
+msgstr "Tendeka VM ukumona CPU, memori na netiweki mu nshita iyi."
+
+#: src/runciter/ui/detail_pane.py:629
+msgid "measuring"
+msgstr "tulepima"
+
+#: src/runciter/ui/detail_pane.py:634 src/runciter/ui/detail_pane.py:637
+#: src/runciter/ui/detail_pane.py:640
+msgid "paused"
+msgstr "yapuma"
+
+#: src/runciter/ui/detail_pane.py:721 src/runciter/ui/settings_pages.py:1839
+msgid "Bridge"
+msgstr "Bridge"
+
+#: src/runciter/ui/detail_pane.py:736
+msgid "bridged network"
+msgstr "netiweki ya bridge"
+
+#: src/runciter/ui/detail_pane.py:786
+#, python-brace-format
+msgid "Copy SSH command ({})"
+msgstr "Kopa komandi ya SSH ({})"
+
+#: src/runciter/ui/detail_pane.py:796
+#, python-brace-format
+msgid "Copied: {}"
+msgstr "Yakopelwa: {}"
+
+#: src/runciter/ui/detail_pane.py:802 src/runciter/ui/wizard.py:160
+#: src/runciter/ui/wizard.py:363
+msgid "Hardware"
+msgstr "Ifyuma"
+
+#: src/runciter/ui/detail_pane.py:812 src/runciter/ui/detail_pane.py:818
+msgid "Open CPU and memory settings"
+msgstr "Fungula ifipimo fya CPU na memori"
+
+#: src/runciter/ui/detail_pane.py:821
+msgid "no disk"
+msgstr "takuli disiki"
+
+#: src/runciter/ui/detail_pane.py:824
+msgid "Open drive settings"
+msgstr "Fungula ifipimo fya disiki"
+
+#: src/runciter/ui/detail_pane.py:830
+msgid "Open display settings"
+msgstr "Fungula ifipimo fya ciloleko"
+
+#: src/runciter/ui/detail_pane.py:836
+msgid "Open firmware settings"
+msgstr "Fungula ifipimo fya firmware"
+
+#: src/runciter/ui/detail_pane.py:842
+msgid "Open network settings"
+msgstr "Fungula ifipimo fya netiweki"
+
+#: src/runciter/ui/detail_pane.py:848 src/runciter/ui/wizard.py:930
+msgid "folder"
+msgstr "folda"
+
+#: src/runciter/ui/detail_pane.py:848 src/runciter/ui/wizard.py:930
+msgid "folders"
+msgstr "folda"
+
+#: src/runciter/ui/detail_pane.py:850
+msgid "Open shared folder settings"
+msgstr "Fungula ifipimo fya folda yakwabelwa"
+
+#: src/runciter/ui/detail_pane.py:885 src/runciter/ui/widgets/vm_row.py:145
+#, python-brace-format
+msgid "Tag: {}"
+msgstr "Icishibilo: {}"
+
+#: src/runciter/ui/detail_pane.py:895 src/runciter/ui/settings_pages.py:317
+msgid "Notes"
+msgstr "Ifilembo"
+
+#: src/runciter/ui/detail_pane.py:901 src/runciter/ui/detail_pane.py:1130
+#: src/runciter/ui/detail_pane.py:1158 src/runciter/ui/main_window.py:408
+#: src/runciter/ui/main_window.py:477 src/runciter/ui/main_window.py:514
+#: src/runciter/ui/main_window.py:890 src/runciter/ui/main_window.py:999
+#: src/runciter/ui/main_window.py:1341 src/runciter/ui/settings_pages.py:649
+#: src/runciter/ui/settings_pages.py:1125
+#: src/runciter/ui/settings_pages.py:1323
+#: src/runciter/ui/settings_pages.py:1380
+#: src/runciter/ui/settings_pages.py:1463
+#: src/runciter/ui/settings_pages.py:1973
+#: src/runciter/ui/settings_pages.py:2240
+msgid "Cancel"
+msgstr "Leka"
+
+#: src/runciter/ui/detail_pane.py:903
+msgid "Save"
+msgstr "Sunga"
+
+#: src/runciter/ui/detail_pane.py:928
+msgid "Notes saved"
+msgstr "Ifilembo fisungilwe"
+
+#: src/runciter/ui/detail_pane.py:935
+msgid "Edit notes"
+msgstr "Cinja ifilembo"
+
+#: src/runciter/ui/detail_pane.py:935
+msgid "Add notes"
+msgstr "Ongepo ifilembo"
+
+#: src/runciter/ui/detail_pane.py:949
+msgid "No notes yet. Click edit to jot down credentials or setup details."
+msgstr "Takuli ifilembo. Klikeni Cinja ukulemba ifya kwingila nelyo ifya kwimika."
+
+#: src/runciter/ui/detail_pane.py:965
+msgid "QEMU output"
+msgstr "Ifyafuma ku QEMU"
+
+#: src/runciter/ui/detail_pane.py:969
+msgid "Copy recent output"
+msgstr "Kopa ifyafuma papitapo"
+
+#: src/runciter/ui/detail_pane.py:972
+msgid "Open log folder"
+msgstr "Fungula folda ya logi"
+
+#: src/runciter/ui/detail_pane.py:1007
+msgid "No output yet. Run the VM to see QEMU's log here."
+msgstr "Takuli fyafuma. Tendeka VM ukumona logi ya QEMU apa."
+
+#: src/runciter/ui/detail_pane.py:1017
+msgid "No QEMU output to copy"
+msgstr "Takuli fyafuma ku QEMU ifyakukopa"
+
+#: src/runciter/ui/detail_pane.py:1022
+msgid "Copied QEMU output"
+msgstr "Yacopelwa ifyafuma ku QEMU"
+
+#: src/runciter/ui/detail_pane.py:1029 src/runciter/ui/settings_pages.py:63
+#: src/runciter/ui/settings_pages.py:2145
+msgid "Snapshots"
+msgstr "Amakopi"
+
+#: src/runciter/ui/detail_pane.py:1033
+msgid "New Snapshot"
+msgstr "Ikopi Mushya"
+
+#: src/runciter/ui/detail_pane.py:1044
+msgid "Restore or discard the saved state to manage snapshots."
+msgstr "Bwekesha nelyo posa umwenso wasungilwe pakulungika amakopi."
+
+#: src/runciter/ui/detail_pane.py:1046
+msgid "Shut down the VM to create or restore snapshots."
+msgstr "Zimya VM pakupanga nelyo ukubwekesha amakopi."
+
+#: src/runciter/ui/detail_pane.py:1054 src/runciter/ui/settings_pages.py:2159
+msgid "Loading…"
+msgstr "Tulingisha…"
+
+#: src/runciter/ui/detail_pane.py:1057 src/runciter/ui/detail_pane.py:1080
+#: src/runciter/ui/settings_pages.py:2174
+msgid "No snapshots yet"
+msgstr "Takuli makopi"
+
+#: src/runciter/ui/detail_pane.py:1062
+msgid "Disk image not available (unmounted?)"
+msgstr "Imaji ya disiki te ilipo (yafumishwa?)"
+
+#: src/runciter/ui/detail_pane.py:1096
+msgid "snapshot"
+msgstr "ikopi"
+
+#: src/runciter/ui/detail_pane.py:1100
+#, python-brace-format
+msgid "Restore “{}”"
+msgstr "Bwekesha “{}”"
+
+#: src/runciter/ui/detail_pane.py:1108
+#, python-brace-format
+msgid "Delete “{}”"
+msgstr "Futa “{}”"
+
+#: src/runciter/ui/detail_pane.py:1122
+#, python-brace-format
+msgid "Restore snapshot “{}”?"
+msgstr "Bwekesha ikopi “{}”?"
+
+#: src/runciter/ui/detail_pane.py:1125
+msgid ""
+"The VM disk will revert to this snapshot. Unsaved changes since then will be "
+"lost."
+msgstr "Disiki ya VM ikabwelela ku ikopi iyi. Ifyacinjwa ifishasungwa fikonaika."
+
+#: src/runciter/ui/detail_pane.py:1131
+msgid "Restore"
+msgstr "Bwekesha"
+
+#: src/runciter/ui/detail_pane.py:1140
+#, python-brace-format
+msgid "Restored “{}”"
+msgstr "Yabwekeshwa “{}”"
+
+#: src/runciter/ui/detail_pane.py:1142 src/runciter/ui/settings_pages.py:2231
+#, python-brace-format
+msgid "Restore failed: {}"
+msgstr "Ukubwekesha kwakanina: {}"
+
+#: src/runciter/ui/detail_pane.py:1155
+#, python-brace-format
+msgid "Delete snapshot “{}”?"
+msgstr "Futa ikopi “{}”?"
+
+#: src/runciter/ui/detail_pane.py:1156
+msgid "This snapshot will be permanently removed from the disk image."
+msgstr "Iyi kopi ikafutwa lyo lyo ukufuma ku imaji ya disiki."
+
+#: src/runciter/ui/detail_pane.py:1159 src/runciter/ui/main_window.py:891
+#: src/runciter/ui/settings_pages.py:2241
+msgid "Delete"
+msgstr "Futa"
+
+#: src/runciter/ui/detail_pane.py:1168
+#, python-brace-format
+msgid "Deleted “{}”"
+msgstr "Yafutwa “{}”"
+
+#: src/runciter/ui/detail_pane.py:1170 src/runciter/ui/settings_pages.py:2262
+#, python-brace-format
+msgid "Delete failed: {}"
+msgstr "Ukufuta kwakanina: {}"
+
+#: src/runciter/ui/detail_pane.py:1197
+msgid "Removed unattended install media"
+msgstr "Imedi ya kwingisha ukwabula umuntu yafutapo"
+
+#: src/runciter/ui/main_window.py:81 src/runciter/ui/main_window.py:134
+#: src/runciter/ui/main_window.py:1145
+msgid "Runciter"
+msgstr "Runciter"
+
+#: src/runciter/ui/main_window.py:142
+msgid "Main menu"
+msgstr "Menyu ikalamba"
+
+#: src/runciter/ui/main_window.py:146
+msgid "Keyboard Shortcuts"
+msgstr "Ama shortcut ya kibodi"
+
+#: src/runciter/ui/main_window.py:147
+msgid "About Runciter"
+msgstr "Ifyabwa Runciter"
+
+#: src/runciter/ui/main_window.py:166
+msgid "Search VMs"
+msgstr "Fwaya VM"
+
+#: src/runciter/ui/main_window.py:179
+msgid "VIRTUAL MACHINES"
+msgstr "MASHINI SHA VIRTUAL"
+
+#: src/runciter/ui/main_window.py:188
+msgid "Sort virtual machines"
+msgstr "Lungika mashini sha virtual"
+
+#: src/runciter/ui/main_window.py:191
+msgid "Running first"
+msgstr "Shabomba kubalilapo"
+
+#: src/runciter/ui/main_window.py:192 src/runciter/ui/settings_pages.py:310
+#: src/runciter/ui/wizard.py:376 src/runciter/ui/wizard.py:508
+msgid "Name"
+msgstr "Ishina"
+
+#: src/runciter/ui/main_window.py:193
+msgid "Recently used"
+msgstr "Yabomfiwa papitapo"
+
+#: src/runciter/ui/main_window.py:210
+msgid "No matching VMs"
+msgstr "Takuli VM ilingana"
+
+#: src/runciter/ui/main_window.py:243
+msgid "Toggle sidebar"
+msgstr "Cinja ibali lya mbali"
+
+#: src/runciter/ui/main_window.py:249
+msgid "Back to overview"
+msgstr "Bwelela ku fyonse"
+
+#: src/runciter/ui/main_window.py:266
+msgid "Edit"
+msgstr "Cinja"
+
+#: src/runciter/ui/main_window.py:375
+msgid "Resume the VM from disk, or discard its saved state"
+msgstr "Twalilila VM ukufuma ku disiki, nelyo posa umwenso wasungilwe"
+
+#: src/runciter/ui/main_window.py:380 src/runciter/ui/wizard.py:1212
+#, python-brace-format
+msgid "Could not start {}: {}"
+msgstr "Yakanina ukutendeka {}: {}"
+
+#: src/runciter/ui/main_window.py:391
+#, python-brace-format
+msgid "Could not stop {}: {}"
+msgstr "Yakanina ukuleka {}: {}"
+
+#: src/runciter/ui/main_window.py:400
+#, python-brace-format
+msgid "Force stop “{}”?"
+msgstr "Leka ne maka “{}”?"
+
+#: src/runciter/ui/main_window.py:403
+msgid ""
+"This terminates QEMU immediately, like pulling the power cord. Unsaved data "
+"in the guest may be lost."
+msgstr "Ici ileka QEMU lyonka, nga uku koka waya ya maka. Ico mweni ashakwele ukusunga kuti conaika."
+
+#: src/runciter/ui/main_window.py:419
+#, python-brace-format
+msgid "Could not force stop {}: {}"
+msgstr "Yakanina ukuleka ne maka {}: {}"
+
+#: src/runciter/ui/main_window.py:433
+#, python-brace-format
+msgid "Could not pause {}: {}"
+msgstr "Yakanina ukupuma {}: {}"
+
+#: src/runciter/ui/main_window.py:444 src/runciter/ui/main_window.py:502
+#, python-brace-format
+msgid "Could not resume {}: {}"
+msgstr "Yakanina ukutwalilila {}: {}"
+
+#: src/runciter/ui/main_window.py:465
+msgid "Hibernate needs a running VM"
+msgstr "Ukulala kulafwaya VM ibomba"
+
+#: src/runciter/ui/main_window.py:468
+msgid "Hibernate needs 3D acceleration off; restart the VM with GL off"
+msgstr "Ukulala kulafwaya 3D acceleration yazimwa; tendeka VM kabili na GL yazimwa"
+
+#: src/runciter/ui/main_window.py:471
+#, python-brace-format
+msgid "Hibernate “{}”?"
+msgstr "Lala “{}”?"
+
+#: src/runciter/ui/main_window.py:473
+msgid ""
+"The VM will be paused, its memory written to disk, and QEMU will exit. The "
+"saved state contains guest memory, so protect it like a disk image."
+msgstr "VM ikapumwa, memori yayo ikalembwa ku disiki, QEMU ikafuma. Umwenso wasungilwe ukwete memori ya mweni, kanshi uusunge nga imaji ya disiki."
+
+#: src/runciter/ui/main_window.py:488
+#, python-brace-format
+msgid "Could not hibernate {}: {}"
+msgstr "Yakanina ukulala {}: {}"
+
+#: src/runciter/ui/main_window.py:511
+#, python-brace-format
+msgid "Discard the saved state of “{}”?"
+msgstr "Posa umwenso wasungilwe wa “{}”?"
+
+#: src/runciter/ui/main_window.py:512
+msgid "The VM will boot normally afterwards. This cannot be undone."
+msgstr "VM ikatendeka bwino bwino e lyo. Ici tacikabwekeshwa."
+
+#: src/runciter/ui/main_window.py:515
+msgid "Discard"
+msgstr "Posa"
+
+#: src/runciter/ui/main_window.py:525
+#, python-brace-format
+msgid "Could not discard the saved state: {}"
+msgstr "Yakanina ukuposa umwenso wasungilwe: {}"
+
+#: src/runciter/ui/main_window.py:695 src/runciter/ui/main_window.py:1305
+msgid "Overview"
+msgstr "Ifyonse"
+
+#: src/runciter/ui/main_window.py:787
+msgid "Resume the VM from disk to open its console"
+msgstr "Twalilila VM ukufuma ku disiki pakufungula konsolo yayo"
+
+#: src/runciter/ui/main_window.py:790
+msgid "Run the VM to open its console"
+msgstr "Tendeka VM pakufungula konsolo yayo"
+
+#: src/runciter/ui/main_window.py:796
+msgid "embedded console needs qemu-ui-dbus"
+msgstr "Konsolo ya munda ilafwaya qemu-ui-dbus"
+
+#: src/runciter/ui/main_window.py:798
+msgid "embedded console needs libmks >= 1.0 (or use the Flatpak)"
+msgstr "Konsolo ya munda ilafwaya libmks >= 1.0 (nelyo bomfya Flatpak)"
+
+#: src/runciter/ui/main_window.py:800
+msgid "VM was started with native display"
+msgstr "VM yatendekwa na ciloleko ca peka"
+
+#: src/runciter/ui/main_window.py:802
+#, python-brace-format
+msgid "Using QEMU's native {} window ({})"
+msgstr "Tulebomfya iwinishi ya peka ya QEMU {} ({})"
+
+#: src/runciter/ui/main_window.py:869
+msgid "Stop the VM before deleting it"
+msgstr "Leka VM, e lyo uyifute."
+
+#: src/runciter/ui/main_window.py:872
+msgid ""
+"The VM configuration, internal disks and snapshots will be permanently "
+"deleted."
+msgstr "Ifipimo fya VM, disiki sha munda na makopi fikafutwa lyo lyo."
+
+#: src/runciter/ui/main_window.py:874
+msgid "Its saved hibernation state will also be deleted."
+msgstr "Umwenso wa kulala uwasungilwe nawo ukafutwa."
+
+#: src/runciter/ui/main_window.py:877
+#, python-brace-format
+msgid ""
+"External disk images:\n"
+"{}"
+msgstr "Imaji sha disiki sha kunja:\n{}"
+
+#: src/runciter/ui/main_window.py:878
+#, python-brace-format
+msgid "Delete “{}”?"
+msgstr "Futa “{}”?"
+
+#: src/runciter/ui/main_window.py:883
+#, python-brace-format
+msgid "Also delete the external disk image"
+msgid_plural "Also delete {} external disk images"
+msgstr[0] "Futa kabili imaji ya disiki ya kunja"
+msgstr[1] "Futa kabili imaji {} sha disiki sha kunja"
+
+#: src/runciter/ui/main_window.py:926 src/runciter/ui/main_window.py:950
+#, python-brace-format
+msgid "Deleted {}"
+msgstr "Yafutwa {}"
+
+#: src/runciter/ui/main_window.py:932 src/runciter/ui/main_window.py:941
+#: src/runciter/ui/main_window.py:974
+#, python-brace-format
+msgid "Could not delete {}: {}"
+msgstr "Yakanina ukufuta {}: {}"
+
+#: src/runciter/ui/main_window.py:951
+msgid "Undo"
+msgstr "Bwekesha"
+
+#: src/runciter/ui/main_window.py:962
+#, python-brace-format
+msgid "Could not restore {}: {}"
+msgstr "Yakanina ukubwekesha {}: {}"
+
+#: src/runciter/ui/main_window.py:987
+msgid "Shut down the VM to create a snapshot"
+msgstr "Zimya VM pakupanga ikopi"
+
+#: src/runciter/ui/main_window.py:990
+msgid "Restore or discard the saved state before creating a snapshot"
+msgstr "Bwekesha nelyo posa umwenso wasungilwe, e lyo upange ikopi."
+
+#: src/runciter/ui/main_window.py:994
+msgid "New snapshot"
+msgstr "Ikopi Mushya"
+
+#: src/runciter/ui/main_window.py:994
+msgid "Name for this snapshot:"
+msgstr "Ishina lya ikopi iyi:"
+
+#: src/runciter/ui/main_window.py:996
+msgid "e.g. Before upgrade"
+msgstr "icakulanga: Ku ntanshi ya kupya"
+
+#: src/runciter/ui/main_window.py:1000 src/runciter/ui/settings_pages.py:1126
+#: src/runciter/ui/settings_pages.py:2139 src/runciter/ui/wizard.py:877
+msgid "Create"
+msgstr "Panga"
+
+#: src/runciter/ui/main_window.py:1013 src/runciter/ui/settings_pages.py:2216
+#, python-brace-format
+msgid "Snapshot failed: {}"
+msgstr "Ikopi yakanina: {}"
+
+#: src/runciter/ui/main_window.py:1021
+msgid "Snapshot created"
+msgstr "Ikopi yapangwa"
+
+#: src/runciter/ui/main_window.py:1036
+#, python-brace-format
+msgid "VM folder: {}"
+msgstr "Folda ya VM: {}"
+
+#: src/runciter/ui/main_window.py:1051
+#, python-brace-format
+msgid "Could not restore running VMs: {}"
+msgstr "Yakanina ukubwekesha VM shabomba: {}"
+
+#: src/runciter/ui/main_window.py:1061
+#, python-brace-format
+msgid "Re-attached to {} running VM"
+msgid_plural "Re-attached to {} running VMs"
+msgstr[0] "Yakwatishiwa kabili ku VM {} ibomba"
+msgstr[1] "Yakwatishiwa kabili ku VM {} shabomba"
+
+#: src/runciter/ui/main_window.py:1072 src/runciter/ui/main_window.py:1394
+msgid "VM"
+msgstr "VM"
+
+#: src/runciter/ui/main_window.py:1073
+msgid "error"
+msgstr "umulandu"
+
+#: src/runciter/ui/main_window.py:1146
+msgid "No virtual machines"
+msgstr "Takuli mashini sha virtual"
+
+#: src/runciter/ui/main_window.py:1189
+#, python-brace-format
+msgid "Last used {}"
+msgstr "Yabomfiwa ku malilo {}"
+
+#: src/runciter/ui/main_window.py:1190
+#, python-brace-format
+msgid "Modified {}"
+msgstr "Yacinjwa {}"
+
+#: src/runciter/ui/main_window.py:1202
+msgid "RUNNING"
+msgstr "ILABOMBA"
+
+#: src/runciter/ui/main_window.py:1202 src/runciter/ui/main_window.py:1205
+msgid "STOPPED"
+msgstr "YALEKA"
+
+#: src/runciter/ui/main_window.py:1212
+#, python-brace-format
+msgid "No VMs match “{}”"
+msgstr "Takuli VM ilingana na “{}”"
+
+#: src/runciter/ui/main_window.py:1214
+msgid "No VMs yet"
+msgstr "Takuli VM"
+
+#: src/runciter/ui/main_window.py:1310
+msgid "Select a VM first"
+msgstr "Sangula VM kubalilapo"
+
+#: src/runciter/ui/main_window.py:1334
+msgid "Stop running VMs?"
+msgstr "Leka VM shabomba?"
+
+#: src/runciter/ui/main_window.py:1336
+#, python-brace-format
+msgid "{} VM is running. Quitting shuts it down gracefully."
+msgid_plural "{} VMs are running. Quitting shuts them down gracefully."
+msgstr[0] "VM {} ilabomba. Ukufuma kukazimya bwino bwino."
+msgstr[1] "VM {} shabomba. Ukufuma kukazimya bwino bwino."
+
+#: src/runciter/ui/main_window.py:1379
+msgid "Copy details"
+msgstr "Kopa ifyabukwatili"
+
+#: src/runciter/ui/main_window.py:1396
+msgid "QEMU exited unexpectedly"
+msgstr "QEMU yafuma ukwabula ukulolela"
+
+#: src/runciter/ui/main_window.py:1400
+#, python-brace-format
+msgid "“{}” stopped unexpectedly"
+msgstr "“{}” yaleka ukwabula ukulolela"
+
+#: src/runciter/ui/main_window.py:1409
+msgid "Last QEMU output"
+msgstr "Ifyafuma ku QEMU pa malilo"
+
+#: src/runciter/ui/main_window.py:1413
+msgid "Copy"
+msgstr "Kopa"
+
+#: src/runciter/ui/main_window.py:1443
+msgid "Copied"
+msgstr "Yakopelwa"
+
+#: src/runciter/ui/onboarding.py:55 src/runciter/ui/welcome_pane.py:88
+msgid "Welcome to Runciter"
+msgstr "Mwaiseni ku Runciter"
+
+#: src/runciter/ui/onboarding.py:65
+msgid "Let's check this machine"
+msgstr "Tupime kompyuta iyi"
+
+#: src/runciter/ui/onboarding.py:67
+msgid ""
+"Runciter runs VMs locally with QEMU. These checks make sure this computer is "
+"ready."
+msgstr "Runciter ibomba VM apa peka na QEMU. Ukupima uku kulanga ukuti kompyuta iyi yalibikwa."
+
+#: src/runciter/ui/onboarding.py:107
+msgid "Checking this machine…"
+msgstr "Tulepima kompyuta iyi…"
+
+#: src/runciter/ui/onboarding.py:115
+msgid "Host check"
+msgstr "Ukupima host"
+
+#: src/runciter/ui/onboarding.py:115
+msgid "Could not inspect this machine"
+msgstr "Yakanina ukupima kompyuta iyi"
+
+#: src/runciter/ui/onboarding.py:126
+msgid "KVM acceleration"
+msgstr "Acceleration ya KVM"
+
+#: src/runciter/ui/onboarding.py:127
+msgid "/dev/kvm is available"
+msgstr "/dev/kvm ilipo"
+
+#: src/runciter/ui/onboarding.py:130
+msgid ""
+"Not available: VMs will run in slow TCG mode. Enable virtualization in your "
+"firmware settings."
+msgstr "Te ilipo: VM shakabomba mu TCG iyacelela. Tendeka virtualization mu fipimo fya firmware."
+
+#: src/runciter/ui/onboarding.py:139
+msgid "qemu-system-x86_64 not found (install QEMU)"
+msgstr "qemu-system-x86_64 taiboneka (ingisha QEMU)"
+
+#: src/runciter/ui/onboarding.py:145
+msgid "Embedded console (libmks + D-Bus) is supported"
+msgstr "Konsolo ya munda (libmks + D-Bus) ilabomba"
+
+#: src/runciter/ui/onboarding.py:147
+msgid "qemu-ui-dbus not installed; VMs will open in QEMU's native window"
+msgstr "qemu-ui-dbus taingishilwa; VM shikafungula mu iwinishi ya peka ya QEMU"
+
+#: src/runciter/ui/onboarding.py:149
+msgid "libmks >= 1.0 not installed; VMs will open in QEMU's native window"
+msgstr "libmks >= 1.0 taingishilwa; VM shikafungula mu iwinishi ya peka ya QEMU"
+
+#: src/runciter/ui/onboarding.py:150
+msgid "Embedded console"
+msgstr "Konsolo ya munda"
+
+#: src/runciter/ui/onboarding.py:153
+msgid "OpenGL / DRM render node"
+msgstr "Node ya render ya OpenGL / DRM"
+
+#: src/runciter/ui/onboarding.py:154
+msgid "Console can use GL scanout"
+msgstr "Konsolo kuti yabomfya GL scanout"
+
+#: src/runciter/ui/onboarding.py:156
+msgid "No render node: the console uses CPU scanout (check your GPU driver)"
+msgstr "Takuli node ya render: konsolo ibomfya CPU scanout (pima driver ya GPU yobe)"
+
+#: src/runciter/ui/onboarding.py:162
+msgid "UEFI firmware"
+msgstr "Firmware ya UEFI"
+
+#: src/runciter/ui/onboarding.py:165
+msgid "edk2 not found (install edk2-ovmf for UEFI VMs)"
+msgstr "edk2 taiboneka (ingisha edk2-ovmf pa VM sha UEFI)"
+
+#: src/runciter/ui/preferences_dialog.py:25
+msgid "Follow system"
+msgstr "Konka sisitemu"
+
+#: src/runciter/ui/preferences_dialog.py:25
+msgid "Light"
+msgstr "Umuwela"
+
+#: src/runciter/ui/preferences_dialog.py:25
+msgid "Dark"
+msgstr "Umufifi"
+
+#: src/runciter/ui/preferences_dialog.py:32
+#, python-brace-format
+msgid "{} free"
+msgstr "{} ushalapo"
+
+#: src/runciter/ui/preferences_dialog.py:47
+msgid "Appearance"
+msgstr "Ifiloleko"
+
+#: src/runciter/ui/preferences_dialog.py:49
+msgid "Color scheme"
+msgstr "Amalangi"
+
+#: src/runciter/ui/preferences_dialog.py:58
+msgid "New VM disks are placed here by default. Existing VMs are not moved."
+msgstr "Disiki ya VM mushya ibikwa apa nga ca kubalilapo. VM shalipo tashasendwa."
+
+#: src/runciter/ui/preferences_dialog.py:60
+msgid "Default disk image location"
+msgstr "Umwanya wa imaji ya disiki uwa kubalilapo"
+
+#: src/runciter/ui/preferences_dialog.py:65
+#: src/runciter/ui/settings_pages.py:1104 src/runciter/ui/wizard.py:295
+#: src/runciter/ui/wizard.py:455 src/runciter/ui/wizard.py:473
+msgid "Choose…"
+msgstr "Sala…"
+
+#: src/runciter/ui/preferences_dialog.py:93
+msgid "Default (inside each VM folder)"
+msgstr "Uwa kubalilapo (mu folda yonse ya VM)"
+
+#: src/runciter/ui/preferences_dialog.py:99
+msgid "Choose default disk image folder"
+msgstr "Sala folda ya kubalilapo ya imaji ya disiki"
+
+#: src/runciter/ui/settings_pages.py:58 src/runciter/ui/wizard.py:160
+msgid "System"
+msgstr "Sisitemu"
+
+#: src/runciter/ui/settings_pages.py:59
+msgid "Drives"
+msgstr "Disiki"
+
+#: src/runciter/ui/settings_pages.py:60
+msgid "Sharing"
+msgstr "Ukwabela"
+
+#: src/runciter/ui/settings_pages.py:62
+msgid "Display & Audio"
+msgstr "Iciloleko no Musumo"
+
+#: src/runciter/ui/settings_pages.py:64
+msgid "Logs"
+msgstr "Ama logi"
+
+#: src/runciter/ui/settings_pages.py:96
+msgid "Restore or discard the saved state to edit these settings"
+msgstr "Bwekesha nelyo posa umwenso wasungilwe pakucinja ifipimo ifi"
+
+#: src/runciter/ui/settings_pages.py:98
+msgid "Shut down the VM to edit these settings"
+msgstr "Zimya VM pakucinja ifipimo ifi"
+
+#: src/runciter/ui/settings_pages.py:100
+msgid "Changes are saved instantly; some apply on the next start"
+msgstr "Ifyacinjwa fisungwa lyonka; ifimo fibomba pa kutendeka kwa kubili"
+
+#: src/runciter/ui/settings_pages.py:148 src/runciter/ui/settings_pages.py:149
+msgid "Reset to default"
+msgstr "Bwekesha ku wa kubalilapo"
+
+#: src/runciter/ui/settings_pages.py:307
+msgid "Identity"
+msgstr "Ukwishibikwa"
+
+#: src/runciter/ui/settings_pages.py:313
+msgid "Name must not be empty"
+msgstr "Ishina lilafwayika"
+
+#: src/runciter/ui/settings_pages.py:323
+msgid "OS badge"
+msgstr "Icishibilo ca OS"
+
+#: src/runciter/ui/settings_pages.py:325 src/runciter/ui/settings_pages.py:367
+#: src/runciter/ui/settings_pages.py:380 src/runciter/ui/settings_pages.py:418
+#, python-brace-format
+msgid "Selected: {}"
+msgstr "Yasangulwa: {}"
+
+#: src/runciter/ui/settings_pages.py:378
+msgid "Color tag"
+msgstr "Icishibilo ca langi"
+
+#: src/runciter/ui/settings_pages.py:382 src/runciter/ui/settings_pages.py:418
+msgid "Selected: None"
+msgstr "Yasangulwa: Takuli"
+
+#: src/runciter/ui/settings_pages.py:393
+msgid "No color tag"
+msgstr "Takuli cishibilo ca langi"
+
+#: src/runciter/ui/settings_pages.py:430
+msgid "About"
+msgstr "Ifyabwa"
+
+#: src/runciter/ui/settings_pages.py:431
+msgid "ID"
+msgstr "ID"
+
+#: src/runciter/ui/settings_pages.py:433
+msgid "Copy VM ID"
+msgstr "Kopa ID ya VM"
+
+#: src/runciter/ui/settings_pages.py:434
+msgid "Copied VM ID"
+msgstr "ID ya VM yacopelwa"
+
+#: src/runciter/ui/settings_pages.py:437
+msgid "Created"
+msgstr "Yapangwa"
+
+#: src/runciter/ui/settings_pages.py:438 src/runciter/ui/settings_pages.py:1096
+msgid "Location"
+msgstr "Umwanya"
+
+#: src/runciter/ui/settings_pages.py:439
+msgid "Open"
+msgstr "Fungula"
+
+#: src/runciter/ui/settings_pages.py:461 src/runciter/ui/settings_pages.py:464
+msgid "Firmware"
+msgstr "Firmware"
+
+#: src/runciter/ui/settings_pages.py:468
+msgid "UEFI is required for Secure Boot and vTPM"
+msgstr "UEFI ilafwayika pa Secure Boot na vTPM"
+
+#: src/runciter/ui/settings_pages.py:476
+msgid "Requires UEFI firmware"
+msgstr "Ilafwaya firmware ya UEFI"
+
+#: src/runciter/ui/settings_pages.py:482
+msgid "Virtual TPM (vTPM)"
+msgstr "TPM ya virtual (vTPM)"
+
+#: src/runciter/ui/settings_pages.py:483
+msgid "TPM 2.0 via swtpm; Windows 11 needs it (experimental)"
+msgstr "TPM 2.0 ukupitila mu swtpm; Windows 11 ilayifwaya (icakulinga)"
+
+#: src/runciter/ui/settings_pages.py:488
+msgid "Compute"
+msgstr "Ukubala"
+
+#: src/runciter/ui/settings_pages.py:491 src/runciter/ui/wizard.py:395
+msgid "vCPUs"
+msgstr "vCPU"
+
+#: src/runciter/ui/settings_pages.py:502 src/runciter/ui/wizard.py:402
+msgid "Memory (MB)"
+msgstr "Memori (MB)"
+
+#: src/runciter/ui/settings_pages.py:509
+msgid "Applies to the running guest via the memory balloon"
+msgstr "Ibabomba ku mweni uubomba ukupitila mu memori balloon"
+
+#: src/runciter/ui/settings_pages.py:517
+msgid "Preallocate memory"
+msgstr "Bika memori kubalilapo"
+
+#: src/runciter/ui/settings_pages.py:518
+msgid "Reserve guest RAM up front for steadier performance"
+msgstr "Bika RAM ya mweni kubalilapo pa kubomba bwino"
+
+#: src/runciter/ui/settings_pages.py:524
+msgid "Use huge pages"
+msgstr "Bomfya HugePages"
+
+#: src/runciter/ui/settings_pages.py:525
+msgid "Requires HugePages reserved on the host"
+msgstr "Ilafwaya HugePages isungilwe pa host"
+
+#: src/runciter/ui/settings_pages.py:533
+msgid "CPU model"
+msgstr "Umusango wa CPU"
+
+#: src/runciter/ui/settings_pages.py:537
+msgid "host passes through the CPU features (KVM)"
+msgstr "host ipitisha ifya CPU (KVM)"
+
+#: src/runciter/ui/settings_pages.py:541
+msgid "Power"
+msgstr "Amaka"
+
+#: src/runciter/ui/settings_pages.py:544
+msgid "Shutdown timeout"
+msgstr "Inshita ya kuzimya"
+
+#: src/runciter/ui/settings_pages.py:550
+msgid "Seconds to wait for a graceful guest shutdown"
+msgstr "Ama sekondi ya kulolela mweni azimye bwino bwino"
+
+#: src/runciter/ui/settings_pages.py:554
+msgid "Extras"
+msgstr "Ifyongezwa"
+
+#: src/runciter/ui/settings_pages.py:557
+msgid "Random number generator"
+msgstr "Icibapanga inamba shabula mulingo"
+
+#: src/runciter/ui/settings_pages.py:558
+msgid "virtio-rng backed by the host"
+msgstr "virtio-rng ikwatililwa na host"
+
+#: src/runciter/ui/settings_pages.py:564
+msgid "Memory balloon"
+msgstr "Memori balloon"
+
+#: src/runciter/ui/settings_pages.py:565
+msgid "Lets the guest return unused memory"
+msgstr "Ilenga umweni abwekeshe memori ishabomfiwa"
+
+#: src/runciter/ui/settings_pages.py:570 src/runciter/ui/settings_pages.py:800
+msgid "Advanced"
+msgstr "Ifyapatali"
+
+#: src/runciter/ui/settings_pages.py:571 src/runciter/ui/wizard.py:386
+msgid "Architecture"
+msgstr "Achitekiti"
+
+#: src/runciter/ui/settings_pages.py:572
+msgid "Machine type"
+msgstr "Umusango wa mashini"
+
+#: src/runciter/ui/settings_pages.py:573
+msgid "Config schema"
+msgstr "Schema ya config"
+
+#: src/runciter/ui/settings_pages.py:575
+msgid "USB passthrough"
+msgstr "Ukupitisha USB"
+
+#: src/runciter/ui/settings_pages.py:589
+#, python-brace-format
+msgid "Guest memory target: {} MB"
+msgstr "Memori ya mweni iyafwayika: {} MB"
+
+#: src/runciter/ui/settings_pages.py:591
+#, python-brace-format
+msgid "Could not change guest memory: {}"
+msgstr "Yakanina ukucinja memori ya mweni: {}"
+
+#: src/runciter/ui/settings_pages.py:604
+msgid "Remove this USB device"
+msgstr "Futapo USB iyi"
+
+#: src/runciter/ui/settings_pages.py:610
+msgid "Add USB device…"
+msgstr "Ongepo USB…"
+
+#: src/runciter/ui/settings_pages.py:611
+msgid "Pass a host USB device through (needs /dev/bus/usb access)"
+msgstr "Pitisha USB ya host (ilafwaya ukwingila mu /dev/bus/usb)"
+
+#: src/runciter/ui/settings_pages.py:635
+msgid "No new USB devices found"
+msgstr "Tafyasangwa USB shipya"
+
+#: src/runciter/ui/settings_pages.py:638
+msgid "Add USB device"
+msgstr "Ongepo USB"
+
+#: src/runciter/ui/settings_pages.py:639
+msgid "Choose a host USB device to pass through to this VM:"
+msgstr "Sala USB ya host ukupitisha ku VM iyi:"
+
+#: src/runciter/ui/settings_pages.py:650 src/runciter/ui/settings_pages.py:1974
+msgid "Add"
+msgstr "Ongepo"
+
+#: src/runciter/ui/settings_pages.py:706
+msgid "USB device attached"
+msgstr "USB yakwatishwa"
+
+#: src/runciter/ui/settings_pages.py:706
+msgid "USB device detached"
+msgstr "USB yakwatulwa"
+
+#: src/runciter/ui/settings_pages.py:711
+#, python-format
+msgid "USB operation failed: %s"
+msgstr "Ukubomba kwa USB kwakanina: %s"
+
+#: src/runciter/ui/settings_pages.py:747
+#, python-brace-format
+msgid "Moving to {}…"
+msgstr "Tulesenda ku {}…"
+
+#: src/runciter/ui/settings_pages.py:749
+#, python-brace-format
+msgid "Moving to {} · 100% · Finalizing…"
+msgstr "Tulesenda ku {} · 100% · Tulepwaisha…"
+
+#: src/runciter/ui/settings_pages.py:752
+#, python-brace-format
+msgid "Moving to {} · {}% ({} / {})"
+msgstr "Tulesenda ku {} · {}% ({} / {})"
+
+#: src/runciter/ui/settings_pages.py:762
+msgid "Compacting · 100% · Finalizing…"
+msgstr "Tulecepesha · 100% · Tulepwaisha…"
+
+#: src/runciter/ui/settings_pages.py:763
+#, python-brace-format
+msgid "Compacting · {}%"
+msgstr "Tulecepesha · {}%"
+
+#: src/runciter/ui/settings_pages.py:777
+msgid "Disks"
+msgstr "Disiki"
+
+#: src/runciter/ui/settings_pages.py:779
+msgid "Attach…"
+msgstr "Kwatisha…"
+
+#: src/runciter/ui/settings_pages.py:780
+msgid "Attach an existing qcow2 or raw disk image"
+msgstr "Kwatisha imaji ya disiki ya qcow2 nelyo raw ilipo"
+
+#: src/runciter/ui/settings_pages.py:783
+msgid "Create a new disk"
+msgstr "Panga disiki mushya"
+
+#: src/runciter/ui/settings_pages.py:791
+msgid "Trim disks"
+msgstr "Temuna disiki"
+
+#: src/runciter/ui/settings_pages.py:792
+msgid "Ask the guest agent to discard unused blocks (fstrim)"
+msgstr "Lomba agenti wa mweni ukuposa ama block shabomfiwa (fstrim)"
+
+#: src/runciter/ui/settings_pages.py:794
+msgid "Trim"
+msgstr "Temuna"
+
+#: src/runciter/ui/settings_pages.py:802
+msgid "Disk bus and details"
+msgstr "Bus ya disiki na ifyabukwatili"
+
+#: src/runciter/ui/settings_pages.py:803
+msgid "Use NVMe or SATA for Windows guests without VirtIO drivers"
+msgstr "Bomfya NVMe nelyo SATA pa beni ba Windows ababula driver ya VirtIO"
+
+#: src/runciter/ui/settings_pages.py:808
+msgid "Installer media"
+msgstr "Imedi ya kwingisha"
+
+#: src/runciter/ui/settings_pages.py:819
+msgid "Default (writeback)"
+msgstr "Uwa kubalilapo (writeback)"
+
+#: src/runciter/ui/settings_pages.py:820
+msgid "Writeback — fastest"
+msgstr "Writeback — iyakali"
+
+#: src/runciter/ui/settings_pages.py:821
+msgid "None — O_DIRECT, safe"
+msgstr "Takuli — O_DIRECT, icawama"
+
+#: src/runciter/ui/settings_pages.py:822
+msgid "Direct sync — safe, slower"
+msgstr "Direct sync — icawama, iyacelela"
+
+#: src/runciter/ui/settings_pages.py:823
+msgid "Write through — slowest"
+msgstr "Write through — iyacelela ukucila"
+
+#: src/runciter/ui/settings_pages.py:828
+#, python-brace-format
+msgid "{} bus"
+msgstr "bus ya {}"
+
+#: src/runciter/ui/settings_pages.py:829
+#, python-brace-format
+msgid "boot index {} · {} · {}"
+msgstr "indeksi ya kutendeka {} · {} · {}"
+
+#: src/runciter/ui/settings_pages.py:846
+#, python-brace-format
+msgid "{} cache"
+msgstr "cache ya {}"
+
+#: src/runciter/ui/settings_pages.py:847
+msgid "Host page cache and flush policy for this disk"
+msgstr "Cache ya page ya host na policy ya flush pa disiki iyi"
+
+#: src/runciter/ui/settings_pages.py:883
+msgid "Disks trimmed"
+msgstr "Disiki shatemunwe"
+
+#: src/runciter/ui/settings_pages.py:883
+msgid "Guest agent unavailable; nothing trimmed"
+msgstr "Agenti wa mweni te alipo; takuli catemunwa"
+
+#: src/runciter/ui/settings_pages.py:888
+#, python-format
+msgid "Trim failed: %s"
+msgstr "Ukutemuna kwakanina: %s"
+
+#: src/runciter/ui/settings_pages.py:896
+msgid "Encrypted disks cannot be exported yet"
+msgstr "Disiki shacificha tashifumishwa"
+
+#: src/runciter/ui/settings_pages.py:899
+msgid "Export disk image"
+msgstr "Fumya imaji ya disiki"
+
+#: src/runciter/ui/settings_pages.py:903
+msgid "Disk images (*.qcow2, *.raw, *.vmdk, *.vdi, *.vhd)"
+msgstr "Imaji ya disiki (*.qcow2, *.raw, *.vmdk, *.vdi, *.vhd)"
+
+#: src/runciter/ui/settings_pages.py:924
+#, python-format
+msgid "Exporting %s…"
+msgstr "Tulefumya %s…"
+
+#: src/runciter/ui/settings_pages.py:927
+#, python-format
+msgid "Exported to %s"
+msgstr "Yafumishwa ku %s"
+
+#: src/runciter/ui/settings_pages.py:928
+#, python-format
+msgid "Export failed: %s"
+msgstr "Ukufumya kwakanina: %s"
+
+#: src/runciter/ui/settings_pages.py:980
+msgid "Measuring…"
+msgstr "Tulepima…"
+
+#: src/runciter/ui/settings_pages.py:984
+msgid "Move disk to another folder"
+msgstr "Senda disiki ku folda imbi"
+
+#: src/runciter/ui/settings_pages.py:990
+msgid "Grow this disk"
+msgstr "Kula disiki iyi"
+
+#: src/runciter/ui/settings_pages.py:996
+msgid "Export this disk to another file"
+msgstr "Fumya disiki iyi ku fayilo imbi"
+
+#: src/runciter/ui/settings_pages.py:1003
+msgid "Compact disk to reclaim unused space"
+msgstr "Cepesha disiki ukubwekesha umwanya ubabomfiwa"
+
+#: src/runciter/ui/settings_pages.py:1010
+msgid "Remove this disk"
+msgstr "Futapo disiki iyi"
+
+#: src/runciter/ui/settings_pages.py:1049
+#: src/runciter/ui/settings_pages.py:1071
+#, python-brace-format
+msgid "Disk missing (drive unmounted?) · {}"
+msgstr "Disiki taiboneka (yafumishwa?) · {}"
+
+#: src/runciter/ui/settings_pages.py:1084
+msgid "Add disk"
+msgstr "Ongepo disiki"
+
+#: src/runciter/ui/settings_pages.py:1084
+msgid "Create a new qcow2 disk image:"
+msgstr "Panga imaji ya disiki ya qcow2:"
+
+#: src/runciter/ui/settings_pages.py:1087
+#: src/runciter/ui/settings_pages.py:1320
+msgid "Size (GB)"
+msgstr "Ubunene (GB)"
+
+#: src/runciter/ui/settings_pages.py:1091 src/runciter/ui/wizard.py:464
+msgid "Encrypt disk (LUKS)"
+msgstr "Ficha disiki (LUKS)"
+
+#: src/runciter/ui/settings_pages.py:1092 src/runciter/ui/wizard.py:465
+msgid "The key is stored in the VM folder with 0600 permissions"
+msgstr "Mfungulo usungwa mu folda ya VM na permishoni 0600"
+
+#: src/runciter/ui/settings_pages.py:1100 src/runciter/ui/wizard.py:715
+msgid "Default (VM folder)"
+msgstr "Uwa kubalilapo (folda ya VM)"
+
+#: src/runciter/ui/settings_pages.py:1107
+msgid "Choose disk folder"
+msgstr "Sala folda ya disiki"
+
+#: src/runciter/ui/settings_pages.py:1166 src/runciter/ui/wizard.py:1203
+#, python-brace-format
+msgid "Created {}"
+msgstr "Yapangwa {}"
+
+#: src/runciter/ui/settings_pages.py:1170
+#, python-brace-format
+msgid "Could not create the disk: {}"
+msgstr "Yakanina ukupanga disiki: {}"
+
+#: src/runciter/ui/settings_pages.py:1183
+msgid "Attach an existing disk image"
+msgstr "Kwatisha imaji ya disiki ilipo"
+
+#: src/runciter/ui/settings_pages.py:1186
+msgid "Disk images (*.qcow2, *.raw, *.img)"
+msgstr "Imaji ya disiki (*.qcow2, *.raw, *.img)"
+
+#: src/runciter/ui/settings_pages.py:1205
+msgid "That disk image is already attached to this VM"
+msgstr "Imaji ya disiki iyo yakwatishiwa kale ku VM iyi"
+
+#: src/runciter/ui/settings_pages.py:1217
+#, python-brace-format
+msgid "Attached {} ({})"
+msgstr "Yakwatishwa {} ({})"
+
+#: src/runciter/ui/settings_pages.py:1227
+msgid "Disk file is missing and cannot be moved"
+msgstr "Fayilo ya disiki taiboneka kabili taisendwa"
+
+#: src/runciter/ui/settings_pages.py:1229
+#, python-brace-format
+msgid "Move {} to folder"
+msgstr "Senda {} ku folda"
+
+#: src/runciter/ui/settings_pages.py:1238
+#, python-brace-format
+msgid "Could not choose folder: {}"
+msgstr "Yakanina ukusala folda: {}"
+
+#: src/runciter/ui/settings_pages.py:1242
+msgid "Selected folder is not a local path"
+msgstr "Folda yasalwa te musebo wa pano"
+
+#: src/runciter/ui/settings_pages.py:1250
+msgid "Disk is already in that location"
+msgstr "Disiki iliko kale ku mwanya uwo"
+
+#: src/runciter/ui/settings_pages.py:1263
+#, python-brace-format
+msgid "Moving {}…"
+msgstr "Tulesenda {}…"
+
+#: src/runciter/ui/settings_pages.py:1298
+#, python-brace-format
+msgid "Moved {} to {}"
+msgstr "Yasendwa {} ku {}"
+
+#: src/runciter/ui/settings_pages.py:1303
+#, python-brace-format
+msgid "Move failed: {}"
+msgstr "Ukusenda kwakanina: {}"
+
+#: src/runciter/ui/settings_pages.py:1318
+msgid "Grow disk"
+msgstr "Kula disiki"
+
+#: src/runciter/ui/settings_pages.py:1318
+msgid "New virtual size (GB):"
+msgstr "Ubunene bushya bwa virtual (GB):"
+
+#: src/runciter/ui/settings_pages.py:1324
+msgid "Grow"
+msgstr "Kula"
+
+#: src/runciter/ui/settings_pages.py:1339
+#, python-brace-format
+msgid "{} is now {} GB"
+msgstr "{} ili no {} GB"
+
+#: src/runciter/ui/settings_pages.py:1343
+#, python-brace-format
+msgid "Could not grow the disk: {}"
+msgstr "Yakanina ukukula disiki: {}"
+
+#: src/runciter/ui/settings_pages.py:1353
+msgid "Encrypted disks cannot be compacted yet"
+msgstr "Disiki shacificha tashacepeshwa"
+
+#: src/runciter/ui/settings_pages.py:1357
+msgid "Disk file is missing and cannot be compacted"
+msgstr "Fayilo ya disiki taiboneka kabili taicepeshwa"
+
+#: src/runciter/ui/settings_pages.py:1366
+#, python-brace-format
+msgid "Not enough free space to compact {} (need ~{})"
+msgstr "Umwanya ushalapo taulingana ukucepesha {} (kufwaya ~{})"
+
+#: src/runciter/ui/settings_pages.py:1373
+#, python-brace-format
+msgid "Compact {}?"
+msgstr "Cepesha {}?"
+
+#: src/runciter/ui/settings_pages.py:1375
+msgid ""
+"Rewrites the qcow2 image to reclaim unused space. Requires temporary free "
+"space equal to the current file size and is not supported while internal "
+"snapshots exist."
+msgstr "Ilemba kabili imaji ya qcow2 ukubwekesha umwanya ubabomfiwa. Ilafwaya umwanya ushalapo wa nshita umulinga no bunene bwa fayilo, kabili taibomba nga muliko amakopi ya munda."
+
+#: src/runciter/ui/settings_pages.py:1381
+msgid "Compact"
+msgstr "Cepesha"
+
+#: src/runciter/ui/settings_pages.py:1395
+#, python-brace-format
+msgid "Compacting {}…"
+msgstr "Tulecepesha {}…"
+
+#: src/runciter/ui/settings_pages.py:1429
+#, python-brace-format
+msgid "Compacted {} (saved {})"
+msgstr "Yacepeshwa {} (yasungwa {})"
+
+#: src/runciter/ui/settings_pages.py:1432
+#, python-brace-format
+msgid "{} is already compact"
+msgstr "{} yacepeshwa kale"
+
+#: src/runciter/ui/settings_pages.py:1440
+#, python-brace-format
+msgid "Compact failed: {}"
+msgstr "Ukucepesha kwakanina: {}"
+
+#: src/runciter/ui/settings_pages.py:1454
+#, python-brace-format
+msgid ""
+"Detach {} from this VM. Location:\n"
+"{}"
+msgstr "Kwatula {} ku VM iyi. Umwanya:\n{}"
+
+#: src/runciter/ui/settings_pages.py:1456
+msgid "The disk file and its snapshots will be deleted permanently."
+msgstr "Fayilo ya disiki na amakopi yayo fikafutwa lyo lyo."
+
+#: src/runciter/ui/settings_pages.py:1457
+#, python-brace-format
+msgid "Remove {}?"
+msgstr "Futapo {}?"
+
+#: src/runciter/ui/settings_pages.py:1460
+msgid "Also delete disk image file from disk"
+msgstr "Futa kabili fayilo ya imaji ya disiki"
+
+#: src/runciter/ui/settings_pages.py:1506
+msgid "Change"
+msgstr "Cinja"
+
+#: src/runciter/ui/settings_pages.py:1508
+#: src/runciter/ui/settings_pages.py:1528
+msgid "Detach"
+msgstr "Kwatula"
+
+#: src/runciter/ui/settings_pages.py:1514
+msgid "No installer attached"
+msgstr "Takuli imedi ya kwingisha yakwatiwe"
+
+#: src/runciter/ui/settings_pages.py:1515
+msgid "Attach an ISO to boot from it"
+msgstr "Kwatisha ISO ukutendeka ukufuma muli yo"
+
+#: src/runciter/ui/settings_pages.py:1516
+msgid "Attach ISO"
+msgstr "Kwatisha ISO"
+
+#: src/runciter/ui/settings_pages.py:1526
+#: src/runciter/ui/settings_pages.py:1534 src/runciter/ui/wizard.py:918
+msgid "VirtIO drivers ISO"
+msgstr "ISO ya driver ya VirtIO"
+
+#: src/runciter/ui/settings_pages.py:1536
+msgid "Cached virtio-win.iso ready for Windows guests"
+msgstr "virtio-win.iso mu cache, yalibikwa pa beni ba Windows"
+
+#: src/runciter/ui/settings_pages.py:1537
+msgid "Attach"
+msgstr "Kwatisha"
+
+#: src/runciter/ui/settings_pages.py:1539
+msgid "Download virtio-win.iso from Fedora for Windows guests"
+msgstr "Poka virtio-win.iso ukufuma ku Fedora pa beni ba Windows"
+
+#: src/runciter/ui/settings_pages.py:1540
+msgid "Download & attach"
+msgstr "Poka no Kwatisha"
+
+#: src/runciter/ui/settings_pages.py:1557
+msgid "Downloading…"
+msgstr "Tulepoka…"
+
+#: src/runciter/ui/settings_pages.py:1562
+#, python-format
+msgid "Downloading… %d%%"
+msgstr "Tulepoka… %d%%"
+
+#: src/runciter/ui/settings_pages.py:1564
+#, python-format
+msgid "Downloading… %s"
+msgstr "Tulepoka… %s"
+
+#: src/runciter/ui/settings_pages.py:1573
+#, python-brace-format
+msgid "Could not download VirtIO drivers: {}"
+msgstr "Yakanina ukupoka driver ya VirtIO: {}"
+
+#: src/runciter/ui/settings_pages.py:1588 src/runciter/ui/wizard.py:805
+msgid "Choose an installer ISO"
+msgstr "Sala ISO ya kwingisha"
+
+#: src/runciter/ui/settings_pages.py:1591 src/runciter/ui/wizard.py:808
+msgid "Disk images"
+msgstr "Imaji ya disiki"
+
+#: src/runciter/ui/settings_pages.py:1634 src/runciter/ui/wizard.py:1075
+msgid "virtiofsd is not installed"
+msgstr "virtiofsd taingishilwa"
+
+#: src/runciter/ui/settings_pages.py:1636
+msgid ""
+"Install virtiofsd (or set RUNCITER_VIRTIOFSD) to share folders with guests."
+msgstr "Ingisha virtiofsd (nelyo bika RUNCITER_VIRTIOFSD) pakwabela folda na beni."
+
+#: src/runciter/ui/settings_pages.py:1642 src/runciter/ui/wizard.py:484
+#: src/runciter/ui/wizard.py:521
+msgid "Shared folders"
+msgstr "Folda shakwabelwa"
+
+#: src/runciter/ui/settings_pages.py:1644
+msgid "Expose host directories to the guest using virtiofs (no root required)."
+msgstr "Langa folda sha host ku mweni ukupitila mu virtiofs (takufwaya root)."
+
+#: src/runciter/ui/settings_pages.py:1646 src/runciter/ui/wizard.py:487
+msgid "Add Folder…"
+msgstr "Ongepo Folda…"
+
+#: src/runciter/ui/settings_pages.py:1653
+msgid "Mounting in guest"
+msgstr "Ukutula mu mweni"
+
+#: src/runciter/ui/settings_pages.py:1669 src/runciter/ui/wizard.py:1084
+msgid "No shared folders"
+msgstr "Takuli folda shakwabelwa"
+
+#: src/runciter/ui/settings_pages.py:1670
+msgid "Click Add Folder… to share a host directory with this VM."
+msgstr "Klikeni Ongepo Folda… pakwabela folda ya host na VM iyi."
+
+#: src/runciter/ui/settings_pages.py:1681
+#: src/runciter/ui/settings_pages.py:1703 src/runciter/ui/wizard.py:1096
+msgid "Read-only"
+msgstr "Belenga fye"
+
+#: src/runciter/ui/settings_pages.py:1681
+msgid "Read & write"
+msgstr "Belenga no Kulemba"
+
+#: src/runciter/ui/settings_pages.py:1683
+msgid "folder missing"
+msgstr "folda taiboneka"
+
+#: src/runciter/ui/settings_pages.py:1690
+msgid "Enable or disable this shared folder"
+msgstr "Tendeka nelyo leka iyi folda yakwabelwa"
+
+#: src/runciter/ui/settings_pages.py:1695
+msgid "Mount tag"
+msgstr "Icishibilo ca mount"
+
+#: src/runciter/ui/settings_pages.py:1704
+msgid "Prevent the guest from modifying files in this folder"
+msgstr "Kanya umweni ukucinja amafayilo mu folda iyi"
+
+#: src/runciter/ui/settings_pages.py:1711 src/runciter/ui/wizard.py:1110
+msgid "Remove shared folder"
+msgstr "Futapo folda yakwabelwa"
+
+#: src/runciter/ui/settings_pages.py:1728
+#, python-brace-format
+msgid "Linux · {}"
+msgstr "Linux · {}"
+
+#: src/runciter/ui/settings_pages.py:1735
+msgid "Copy mount command"
+msgstr "Kopa komandi ya mount"
+
+#: src/runciter/ui/settings_pages.py:1744
+msgid "Windows guests"
+msgstr "Abeni ba Windows"
+
+#: src/runciter/ui/settings_pages.py:1746
+msgid ""
+"Install WinFsp and the VirtIO-FS driver from virtio-win.iso (Drives tab), "
+"then start the VirtIO-FS Service."
+msgstr "Ingisha WinFsp na driver ya VirtIO-FS ukufuma mu virtio-win.iso (ibali lya Disiki), e lyo utendeke VirtIO-FS Service."
+
+#: src/runciter/ui/settings_pages.py:1761
+msgid "Copied mount command"
+msgstr "Komandi ya mount yacopelwa"
+
+#: src/runciter/ui/settings_pages.py:1808 src/runciter/ui/wizard.py:1055
+msgid "Choose a folder to share"
+msgstr "Sala folda yakwabelwa"
+
+#: src/runciter/ui/settings_pages.py:1829
+msgid "Adapter"
+msgstr "Adaputa"
+
+#: src/runciter/ui/settings_pages.py:1831
+msgid "No network adapter"
+msgstr "Takuli adaputa ya netiweki"
+
+#: src/runciter/ui/settings_pages.py:1831
+msgid "Re-create the VM to add one"
+msgstr "Panga VM kabili ukwongepo umo"
+
+#: src/runciter/ui/settings_pages.py:1838
+msgid "Mode"
+msgstr "Umulinga"
+
+#: src/runciter/ui/settings_pages.py:1839
+msgid "User (NAT)"
+msgstr "User (NAT)"
+
+#: src/runciter/ui/settings_pages.py:1839
+msgid "None"
+msgstr "Takuli"
+
+#: src/runciter/ui/settings_pages.py:1846
+msgid "Bridge interface (e.g. virbr0)"
+msgstr "Interface ya bridge (icakulanga virbr0)"
+
+#: src/runciter/ui/settings_pages.py:1852
+msgid "Bridge mode needs a bridge interface"
+msgstr "Umulinga wa bridge ulafwaya interface ya bridge"
+
+#: src/runciter/ui/settings_pages.py:1858
+msgid "MAC address"
+msgstr "Adresi ya MAC"
+
+#: src/runciter/ui/settings_pages.py:1860
+msgid "Copy MAC address"
+msgstr "Kopa adresi ya MAC"
+
+#: src/runciter/ui/settings_pages.py:1863
+msgid "Generate a new MAC address"
+msgstr "Panga adresi ya MAC mushya"
+
+#: src/runciter/ui/settings_pages.py:1873
+msgid "VirtIO (virtio-net-pci)"
+msgstr "VirtIO (virtio-net-pci)"
+
+#: src/runciter/ui/settings_pages.py:1874
+msgid "Intel e1000e (Windows-compatible)"
+msgstr "Intel e1000e (ilabomba na Windows)"
+
+#: src/runciter/ui/settings_pages.py:1878
+msgid "Model"
+msgstr "Umusango"
+
+#: src/runciter/ui/settings_pages.py:1884
+msgid "Port forwarding"
+msgstr "Ukupitisha porti"
+
+#: src/runciter/ui/settings_pages.py:1886
+msgid "Add a port forward"
+msgstr "Ongepo ukupitisha porti"
+
+#: src/runciter/ui/settings_pages.py:1917
+msgid "Copied MAC address"
+msgstr "Adresi ya MAC yacopelwa"
+
+#: src/runciter/ui/settings_pages.py:1933
+msgid "No port forwards"
+msgstr "Takuli kupitisha porti"
+
+#: src/runciter/ui/settings_pages.py:1933
+msgid "The guest is reachable at its NAT address"
+msgstr "Umweni afikwa ku adresi yayo ya NAT"
+
+#: src/runciter/ui/settings_pages.py:1942
+#, python-brace-format
+msgid "127.0.0.1:{} forwards to guest port {}"
+msgstr "127.0.0.1:{} ipitisha ku porti ya mweni {}"
+
+#: src/runciter/ui/settings_pages.py:1947
+msgid "Remove this forward"
+msgstr "Futapo uku kupitisha"
+
+#: src/runciter/ui/settings_pages.py:1958
+msgid "Add port forward"
+msgstr "Ongepo ukupitisha porti"
+
+#: src/runciter/ui/settings_pages.py:1961
+msgid "Protocol"
+msgstr "Porotokolo"
+
+#: src/runciter/ui/settings_pages.py:1964
+msgid "Host port"
+msgstr "Porti ya host"
+
+#: src/runciter/ui/settings_pages.py:1967
+msgid "Guest port"
+msgstr "Porti ya mweni"
+
+#: src/runciter/ui/settings_pages.py:2023
+msgid "Graphics"
+msgstr "Ifya kumona"
+
+#: src/runciter/ui/settings_pages.py:2026
+msgid "OpenGL acceleration"
+msgstr "Acceleration ya OpenGL"
+
+#: src/runciter/ui/settings_pages.py:2027
+msgid "Automatic"
+msgstr "Yeka"
+
+#: src/runciter/ui/settings_pages.py:2027
+msgid "Always on"
+msgstr "Nshita yonse"
+
+#: src/runciter/ui/settings_pages.py:2027
+msgid "Off"
+msgstr "Yazimwa"
+
+#: src/runciter/ui/settings_pages.py:2030
+msgid "Uses the GPU when a DRM render node is available"
+msgstr "Ibomfya GPU nga node ya render ya DRM ilipo"
+
+#: src/runciter/ui/settings_pages.py:2035
+msgid "Console width"
+msgstr "Ubunene bwa konsolo"
+
+#: src/runciter/ui/settings_pages.py:2041
+msgid "Initial guest resolution hint"
+msgstr "Icishibilo ca resolution ya mweni ku kubalilapo"
+
+#: src/runciter/ui/settings_pages.py:2046
+msgid "Console height"
+msgstr "Ubulambe bwa konsolo"
+
+#: src/runciter/ui/settings_pages.py:2061
+msgid "Resolution presets"
+msgstr "Ama preseti ya resolution"
+
+#: src/runciter/ui/settings_pages.py:2066
+msgid "Audio"
+msgstr "Umusumo"
+
+#: src/runciter/ui/settings_pages.py:2069
+msgid "Enable audio"
+msgstr "Tendeka umusumo"
+
+#: src/runciter/ui/settings_pages.py:2070
+msgid "Route guest sound output to the host audio server"
+msgstr "Tuma umusumo wa mweni ku server ya umusumo ya host"
+
+#: src/runciter/ui/settings_pages.py:2076
+msgid "Audio device"
+msgstr "Icibombo ca umusumo"
+
+#: src/runciter/ui/settings_pages.py:2077
+msgid "Intel HDA (recommended)"
+msgstr "Intel HDA (icakusungwila)"
+
+#: src/runciter/ui/settings_pages.py:2077
+msgid "VirtIO Sound"
+msgstr "VirtIO Sound"
+
+#: src/runciter/ui/settings_pages.py:2080
+msgid "Intel HDA works out of the box on Linux, Windows and FreeBSD"
+msgstr "Intel HDA ilabomba ukwabula ukulungika pa Linux, Windows na FreeBSD"
+
+#: src/runciter/ui/settings_pages.py:2085
+msgid "Microphone input"
+msgstr "Ukwingisha kwa maikrofoni"
+
+#: src/runciter/ui/settings_pages.py:2086
+msgid "Allow guest access to the host microphone (Intel HDA duplex)"
+msgstr "Leka umweni ukwingila mu maikrofoni ya host (Intel HDA duplex)"
+
+#: src/runciter/ui/settings_pages.py:2092
+msgid "Details"
+msgstr "Ifyabukwatili"
+
+#: src/runciter/ui/settings_pages.py:2094
+msgid "Display device"
+msgstr "Icibombo ca ciloleko"
+
+#: src/runciter/ui/settings_pages.py:2095
+msgid "Console connection"
+msgstr "Ukukwatisha kwa konsolo"
+
+#: src/runciter/ui/settings_pages.py:2095
+msgid "QEMU D-Bus display + libmks"
+msgstr "Iciloleko ca QEMU D-Bus + libmks"
+
+#: src/runciter/ui/settings_pages.py:2099
+msgid "PipeWire"
+msgstr "PipeWire"
+
+#: src/runciter/ui/settings_pages.py:2100
+msgid "PulseAudio"
+msgstr "PulseAudio"
+
+#: src/runciter/ui/settings_pages.py:2101
+msgid "Unavailable (no host audio backend)"
+msgstr "Te cilipo (takuli backend ya umusumo ya host)"
+
+#: src/runciter/ui/settings_pages.py:2104
+msgid "Host audio backend"
+msgstr "Backend ya umusumo ya host"
+
+#: src/runciter/ui/settings_pages.py:2106
+msgid "Changes apply"
+msgstr "Ifyacinjwa fibomba"
+
+#: src/runciter/ui/settings_pages.py:2106
+msgid "On the next VM start"
+msgstr "Pa kutendeka kwa VM kubili"
+
+#: src/runciter/ui/settings_pages.py:2137
+msgid "Create snapshot"
+msgstr "Panga ikopi"
+
+#: src/runciter/ui/settings_pages.py:2138
+msgid "Snapshot name"
+msgstr "Ishina lya ikopi"
+
+#: src/runciter/ui/settings_pages.py:2147
+msgid "Refresh"
+msgstr "Kabusha"
+
+#: src/runciter/ui/settings_pages.py:2165
+msgid "No disk"
+msgstr "Takuli disiki"
+
+#: src/runciter/ui/settings_pages.py:2165
+msgid "This VM has no disk to snapshot"
+msgstr "VM iyi tayikwete disiki ya kupanga ikopi"
+
+#: src/runciter/ui/settings_pages.py:2175
+msgid "Snapshots capture the disk while the VM is stopped"
+msgstr "Amakopi yakwata disiki nga VM yaleka"
+
+#: src/runciter/ui/settings_pages.py:2182
+msgid "Restore this snapshot"
+msgstr "Bwekesha ikopi iyi"
+
+#: src/runciter/ui/settings_pages.py:2185
+msgid "Delete this snapshot"
+msgstr "Futa ikopi iyi"
+
+#: src/runciter/ui/settings_pages.py:2196
+msgid "Could not list snapshots"
+msgstr "Yakanina ukulanga amakopi"
+
+#: src/runciter/ui/settings_pages.py:2206
+msgid "Enter a snapshot name first"
+msgstr "Bika ishina lya ikopi kubalilapo"
+
+#: src/runciter/ui/settings_pages.py:2210
+msgid "Created snapshot {!r}"
+msgstr "Yapangwa ikopi {!r}"
+
+#: src/runciter/ui/settings_pages.py:2226
+msgid "Restored snapshot {!r}"
+msgstr "Yabwekeshwa ikopi {!r}"
+
+#: src/runciter/ui/settings_pages.py:2239
+msgid "Delete snapshot {!r}?"
+msgstr "Futa ikopi {!r}?"
+
+#: src/runciter/ui/settings_pages.py:2258
+msgid "Deleted snapshot {!r}"
+msgstr "Yafutwa ikopi {!r}"
+
+#: src/runciter/ui/settings_pages.py:2273
+msgid "QEMU log"
+msgstr "Logi ya QEMU"
+
+#: src/runciter/ui/settings_pages.py:2274
+msgid "qemu.log"
+msgstr "qemu.log"
+
+#: src/runciter/ui/settings_pages.py:2275
+msgid "View"
+msgstr "Lola"
+
+#: src/runciter/ui/settings_pages.py:2278
+msgid "Copy the log to the clipboard"
+msgstr "Kopa logi ku kilibodo"
+
+#: src/runciter/ui/settings_pages.py:2281
+msgid "Open the log folder"
+msgstr "Fungula folda ya logi"
+
+#: src/runciter/ui/settings_pages.py:2290
+msgid "Runtime"
+msgstr "Ukubomba"
+
+#: src/runciter/ui/settings_pages.py:2292
+msgid "Monitor socket"
+msgstr "Soketi ya monitor"
+
+#: src/runciter/ui/settings_pages.py:2295
+msgid "Serial socket"
+msgstr "Soketi ya serial"
+
+#: src/runciter/ui/settings_pages.py:2297
+msgid "VM directory"
+msgstr "Folda ya VM"
+
+#: src/runciter/ui/settings_pages.py:2307
+#, python-brace-format
+msgid "QEMU log · {}"
+msgstr "Logi ya QEMU · {}"
+
+#: src/runciter/ui/settings_pages.py:2328
+msgid "Refresh log"
+msgstr "Kabusha logi"
+
+#: src/runciter/ui/settings_pages.py:2331
+msgid "Copy log"
+msgstr "Kopa logi"
+
+#: src/runciter/ui/settings_pages.py:2347
+msgid "Log copied to the clipboard"
+msgstr "Logi yacopelwa ku kilibodo"
+
+#: src/runciter/ui/settings_window.py:60
+#, python-brace-format
+msgid "Settings · {}"
+msgstr "Ifipimo · {}"
+
+#: src/runciter/ui/settings_window.py:93
+#, python-brace-format
+msgid "Could not save: {}"
+msgstr "Yakanina ukusunga: {}"
+
+#: src/runciter/ui/welcome_pane.py:95
+msgid ""
+"Run Linux, Windows, and other operating systems locally with QEMU and KVM."
+msgstr "Bomba Linux, Windows na ma sisitemu imbi apa peka na QEMU na KVM."
+
+#: src/runciter/ui/welcome_pane.py:109
+msgid "Create Virtual Machine"
+msgstr "Panga Mashini ya Virtual"
+
+#: src/runciter/ui/welcome_pane.py:112
+msgid "Create a new virtual machine (Ctrl+N)"
+msgstr "Panga mashini ya virtual mushya (Ctrl+N)"
+
+#: src/runciter/ui/welcome_pane.py:118
+msgid "Import Disk…"
+msgstr "Ingisha Disiki…"
+
+#: src/runciter/ui/welcome_pane.py:121
+msgid "Create a VM from an existing .qcow2 or .raw disk image"
+msgstr "Panga VM ukufuma ku imaji ya disiki ya .qcow2 nelyo .raw ilipo"
+
+#: src/runciter/ui/welcome_pane.py:135
+msgid "QUICK START"
+msgstr "UKUTENDEKA LYONKA"
+
+#: src/runciter/ui/welcome_pane.py:139
+msgid "Pick a template to start"
+msgstr "Sala itempule ukutendeka"
+
+#: src/runciter/ui/welcome_pane.py:196
+msgid "Click to choose an ISO or disk image, or drag and drop one here"
+msgstr "Klikeni ukusala ISO nelyo imaji ya disiki, nelyo kokeni no kutula umo apa"
+
+#: src/runciter/ui/welcome_pane.py:222
+msgid "Drop an ISO or disk image to get started"
+msgstr "Tuleni ISO nelyo imaji ya disiki ukutendeka"
+
+#: src/runciter/ui/welcome_pane.py:224
+msgid "Supports .iso, .img, .qcow2, and .raw files — or click to browse"
+msgstr "Ilabomba na .iso, .img, .qcow2 na .raw — nelyo klikeni ukulolesha"
+
+#: src/runciter/ui/welcome_pane.py:228
+msgid "Browse…"
+msgstr "Lolesha…"
+
+#: src/runciter/ui/welcome_pane.py:239
+msgid "Checking host…"
+msgstr "Tulepima host…"
+
+#: src/runciter/ui/welcome_pane.py:260
+msgid "Host check unavailable"
+msgstr "Ukupima host takulipo"
+
+#: src/runciter/ui/welcome_pane.py:272
+msgid "QEMU Not Found"
+msgstr "QEMU Taiboneka"
+
+#: src/runciter/ui/welcome_pane.py:273
+msgid "Install qemu-system to run virtual machines"
+msgstr "Ingisha qemu-system ukubomba mashini sha virtual"
+
+#: src/runciter/ui/welcome_pane.py:276
+msgid "KVM Ready"
+msgstr "KVM Yalibikwa"
+
+#: src/runciter/ui/welcome_pane.py:277
+msgid "Hardware virtualization (/dev/kvm) is available"
+msgstr "Virtualization ya hardware (/dev/kvm) ilipo"
+
+#: src/runciter/ui/welcome_pane.py:280
+msgid "TCG Software Mode"
+msgstr "Umulinga wa software wa TCG"
+
+#: src/runciter/ui/welcome_pane.py:282
+msgid "KVM is not available; VMs will run using slower software emulation"
+msgstr "KVM te ilipo; VM shakabomba na emulation ya software iyacelela"
+
+#: src/runciter/ui/welcome_pane.py:287
+msgid "UEFI"
+msgstr "UEFI"
+
+#: src/runciter/ui/welcome_pane.py:287
+msgid "BIOS Only"
+msgstr "BIOS Fye"
+
+#: src/runciter/ui/welcome_pane.py:291
+msgid "Install edk2-ovmf for UEFI support"
+msgstr "Ingisha edk2-ovmf pa kwatilila UEFI"
+
+#: src/runciter/ui/welcome_pane.py:295
+msgid "3D GL"
+msgstr "3D GL"
+
+#: src/runciter/ui/welcome_pane.py:295
+msgid "CPU Scanout"
+msgstr "CPU Scanout"
+
+#: src/runciter/ui/welcome_pane.py:297
+msgid "DRM render node available for accelerated console scanout"
+msgstr "Node ya render ya DRM ilipo pa scanout ya konsolo iyafwaya ukubomba"
+
+#: src/runciter/ui/welcome_pane.py:299
+msgid "No DRM render node found; console uses CPU scanout"
+msgstr "Taiboneka node ya render ya DRM; konsolo ibomfya CPU scanout"
+
+#: src/runciter/ui/welcome_pane.py:304
+#, python-brace-format
+msgid "{} · {} CPUs · {:g} GB"
+msgstr "{} · CPU {} · {:g} GB"
+
+#: src/runciter/ui/welcome_pane.py:306
+msgid "Host system resources"
+msgstr "Ifyabomfiwa fya sisitemu ya host"
+
+#: src/runciter/ui/welcome_pane.py:335
+msgid "Unsupported file type — drop an .iso, .img, .qcow2, or .raw file"
+msgstr "Umusango wa fayilo taukwatililwa — tula fayilo ya .iso, .img, .qcow2 nelyo .raw"
+
+#: src/runciter/ui/welcome_pane.py:339
+msgid "Choose an ISO or disk image"
+msgstr "Sala ISO nelyo imaji ya disiki"
+
+#: src/runciter/ui/welcome_pane.py:342
+msgid "VM images (*.iso, *.img, *.qcow2, *.raw)"
+msgstr "Imaji za VM (*.iso, *.img, *.qcow2, *.raw)"
+
+#: src/runciter/ui/widgets/console_controls.py:48
+#: src/runciter/ui/widgets/console_controls.py:50
+#: src/runciter/ui/widgets/console_controls.py:145
+msgid "Share clipboard with guest"
+msgstr "Abela umweni kilibodo"
+
+#: src/runciter/ui/widgets/console_controls.py:58
+#: src/runciter/ui/widgets/console_controls.py:60
+#: src/runciter/ui/widgets/console_controls.py:135
+msgid "Resize guest resolution to window"
+msgstr "Linganya resolution ya mweni ku iwinishi"
+
+#: src/runciter/ui/widgets/console_controls.py:74
+msgid "Take screenshot & refresh preview"
+msgstr "Kopa icikope no kubusha preview"
+
+#: src/runciter/ui/widgets/console_controls.py:81
+#: src/runciter/ui/widgets/console_controls.py:157
+msgid "Pause guest"
+msgstr "Puma umweni"
+
+#: src/runciter/ui/widgets/console_controls.py:85
+msgid "Reset guest"
+msgstr "Tendeka umweni kabili"
+
+#: src/runciter/ui/widgets/console_controls.py:91
+msgid "Toggle fullscreen (F11 or Ctrl+Alt+F)"
+msgstr "Cinja fullscreen (F11 nelyo Ctrl+Alt+F)"
+
+#: src/runciter/ui/widgets/console_controls.py:98
+msgid "Pop out console to separate window"
+msgstr "Fumya konsolo mu iwinishi yeka"
+
+#: src/runciter/ui/widgets/console_controls.py:105
+msgid "Attach console back to main window"
+msgstr "Kwatisha konsolo ku iwinishi ikalamba"
+
+#: src/runciter/ui/widgets/console_controls.py:113
+msgid "Shut down guest (graceful)"
+msgstr "Zimya umweni (bwino bwino)"
+
+#: src/runciter/ui/widgets/console_controls.py:137
+msgid "This guest can't follow window resizes"
+msgstr "Umweni uyu takonka ukucinja kwa iwinishi"
+
+#: src/runciter/ui/widgets/console_controls.py:143
+msgid "Clipboard shared with guest (click to stop)"
+msgstr "Kilibodo yabelwa umweni (klikeni ukuleka)"
+
+#: src/runciter/ui/widgets/console_controls.py:157
+msgid "Resume guest"
+msgstr "Twalilila umweni"
+
+#: src/runciter/ui/widgets/console_controls.py:203
+msgid ""
+"This guest can't follow window resizes while running. Set the console "
+"resolution in the VM settings and restart it."
+msgstr "Umweni uyu takonka ukucinja kwa iwinishi nga abomba. Bika resolution ya konsolo mu fipimo fya VM, e lyo utendeke kabili."
+
+#: src/runciter/ui/widgets/console_controls.py:218
+#: src/runciter/ui/widgets/console_controls.py:219
+msgid "Guest media & VirtIO drivers"
+msgstr "Imedi ya mweni na driver ya VirtIO"
+
+#: src/runciter/ui/widgets/console_controls.py:221
+msgid "Insert VirtIO Drivers CD"
+msgstr "Ingisha CD ya driver ya VirtIO"
+
+#: src/runciter/ui/widgets/console_controls.py:222
+msgid "Eject VirtIO Drivers CD"
+msgstr "Fumya CD ya driver ya VirtIO"
+
+#: src/runciter/ui/widgets/vm_menu.py:41
+msgid "Discard Saved State…"
+msgstr "Posa umwenso wasungilwe…"
+
+#: src/runciter/ui/widgets/vm_menu.py:52
+msgid "Edit Settings…"
+msgstr "Cinja Ifipimo…"
+
+#: src/runciter/ui/widgets/vm_menu.py:58
+msgid "Delete VM…"
+msgstr "Futa VM…"
+
+#: src/runciter/ui/widgets/vm_row.py:107 src/runciter/ui/widgets/vm_row.py:108
+#: src/runciter/ui/widgets/vm_row.py:220
+msgid "Run VM"
+msgstr "Tendeka VM"
+
+#: src/runciter/ui/widgets/vm_row.py:285
+#, python-brace-format
+msgid "saved · {}"
+msgstr "yasungwa · {}"
+
+#: src/runciter/ui/wizard.py:32
+msgid "UEFI · VirtIO · 3D GL"
+msgstr "UEFI · VirtIO · 3D GL"
+
+#: src/runciter/ui/wizard.py:33
+msgid "UEFI · VirtIO · 2D display"
+msgstr "UEFI · VirtIO · Iciloleko 2D"
+
+#: src/runciter/ui/wizard.py:34
+msgid "UEFI · Secure Boot · vTPM · NVMe"
+msgstr "UEFI · Secure Boot · vTPM · NVMe"
+
+#: src/runciter/ui/wizard.py:35
+msgid "UEFI · Standard hardware"
+msgstr "UEFI · Ifyuma fya mulandu"
+
+#: src/runciter/ui/wizard.py:122 src/runciter/ui/wizard.py:138
+msgid "New Virtual Machine"
+msgstr "Mashini ya Virtual Mushya"
+
+#: src/runciter/ui/wizard.py:138
+msgid "Step 1 of 3"
+msgstr "Isitepu 1 pa 3"
+
+#: src/runciter/ui/wizard.py:141
+msgid "Back"
+msgstr "Bwelela"
+
+#: src/runciter/ui/wizard.py:144 src/runciter/ui/wizard.py:877
+msgid "Next"
+msgstr "Pita"
+
+#: src/runciter/ui/wizard.py:160 src/runciter/ui/wizard.py:503
+msgid "Summary"
+msgstr "Umukunkulo"
+
+#: src/runciter/ui/wizard.py:250
+msgid "What are you installing?"
+msgstr "Uleingisha cinshi?"
+
+#: src/runciter/ui/wizard.py:253
+msgid "Pick a template; you can fine-tune hardware on the next page."
+msgstr "Sala itempule; kuti walungika ifyuma ku ibali likonka."
+
+#: src/runciter/ui/wizard.py:275 src/runciter/ui/wizard.py:516
+msgid "Installer"
+msgstr "Icingisha"
+
+#: src/runciter/ui/wizard.py:278 src/runciter/ui/wizard.py:916
+msgid "No ISO selected"
+msgstr "Takuli ISO yasalwa"
+
+#: src/runciter/ui/wizard.py:279 src/runciter/ui/wizard.py:701
+msgid "Choose or drop an ISO/IMG file here, or install later."
+msgstr "Sala nelyo tula fayilo ya ISO/IMG apa, nelyo ingisha mu nshita ikonka."
+
+#: src/runciter/ui/wizard.py:303
+msgid "Install later"
+msgstr "Ingisha mu nshita ikonka"
+
+#: src/runciter/ui/wizard.py:304
+msgid "Create the VM with an empty disk."
+msgstr "Panga VM na disiki ibula."
+
+#: src/runciter/ui/wizard.py:309
+msgid "Attach VirtIO drivers ISO"
+msgstr "Kwatisha ISO ya driver ya VirtIO"
+
+#: src/runciter/ui/wizard.py:314 src/runciter/ui/wizard.py:518
+msgid "Unattended install"
+msgstr "Ukwingisha ukwabula umuntu"
+
+#: src/runciter/ui/wizard.py:316
+msgid "Automatically configure Windows Setup, local account, and OOBE."
+msgstr "Lungika yeka Windows Setup, akawunti ya pano, na OOBE."
+
+#: src/runciter/ui/wizard.py:321
+msgid "Username"
+msgstr "Ishina lya mwine"
+
+#: src/runciter/ui/wizard.py:325
+msgid "Password (optional)"
+msgstr "Password (kuti wabula)"
+
+#: src/runciter/ui/wizard.py:329
+msgid "Automatic sign-in"
+msgstr "Ukwingila yeka"
+
+#: src/runciter/ui/wizard.py:330
+msgid "Sign in to the local account automatically on boot"
+msgstr "Ingila mu kawunti ya pano yeka nga kwatendeka"
+
+#: src/runciter/ui/wizard.py:335
+msgid "Language & keyboard"
+msgstr "Ululimi na kibodi"
+
+#: src/runciter/ui/wizard.py:347
+msgid "Product key (optional)"
+msgstr "Mfungulo wa product (kuti wabula)"
+
+#: src/runciter/ui/wizard.py:365
+msgid "You can change all of this later in the VM settings."
+msgstr "Kuti wacinja fyonse ifi mu nshita ikonka mu fipimo fya VM."
+
+#: src/runciter/ui/wizard.py:396
+#, python-brace-format
+msgid "Host has {} logical CPUs"
+msgstr "Host ilikwete CPU {} sha mulandu"
+
+#: src/runciter/ui/wizard.py:403
+#, python-brace-format
+msgid "Host has {:g} GB RAM"
+msgstr "Host ilikwete RAM {:g} GB"
+
+#: src/runciter/ui/wizard.py:411
+msgid "Hardware profile"
+msgstr "Ipulofaili ya fyuma"
+
+#: src/runciter/ui/wizard.py:412
+msgid "Quick presets sized for this host"
+msgstr "Ama preseti ya bwanga ayalingana na host uyu"
+
+#: src/runciter/ui/wizard.py:414
+msgid "Custom"
+msgstr "Icasala"
+
+#: src/runciter/ui/wizard.py:425
+#, python-brace-format
+msgid "{} GB"
+msgstr "{} GB"
+
+#: src/runciter/ui/wizard.py:430
+msgid "Quick memory presets"
+msgstr "Ama preseti ya bwanga ya memori"
+
+#: src/runciter/ui/wizard.py:435
+msgid "Disk size (GB)"
+msgstr "Ubunene bwa disiki (GB)"
+
+#: src/runciter/ui/wizard.py:442
+msgid "Use existing disk image"
+msgstr "Bomfya imaji ya disiki ilipo"
+
+#: src/runciter/ui/wizard.py:443
+msgid "Attach an existing qcow2 or raw image instead of creating one"
+msgstr "Kwatisha imaji ya qcow2 nelyo raw ilipo mu ca kupanga imo"
+
+#: src/runciter/ui/wizard.py:450
+msgid "Disk location"
+msgstr "Umwanya wa disiki"
+
+#: src/runciter/ui/wizard.py:451
+msgid "Default"
+msgstr "Uwa kubalilapo"
+
+#: src/runciter/ui/wizard.py:470 src/runciter/ui/wizard.py:906
+msgid "No disk image selected"
+msgstr "Takuli imaji ya disiki yasalwa"
+
+#: src/runciter/ui/wizard.py:471
+msgid "Choose an existing .qcow2, .raw, or .img file"
+msgstr "Sala fayilo ya .qcow2, .raw nelyo .img ilipo"
+
+#: src/runciter/ui/wizard.py:485
+msgid "Optional host folders exposed to the guest via virtiofs."
+msgstr "Folda sha host shakusala ukulangwa ku mweni kupitila mu virtiofs."
+
+#: src/runciter/ui/wizard.py:504
+msgid "Review and create the VM."
+msgstr "Lolesha kabili upange VM."
+
+#: src/runciter/ui/wizard.py:510
+msgid "Template"
+msgstr "Itempule"
+
+#: src/runciter/ui/wizard.py:512
+msgid "CPU / memory"
+msgstr "CPU / memori"
+
+#: src/runciter/ui/wizard.py:514
+msgid "Disk"
+msgstr "Disiki"
+
+#: src/runciter/ui/wizard.py:538
+msgid "Start the VM after creating it"
+msgstr "Tendeka VM nga wayipanga"
+
+#: src/runciter/ui/wizard.py:543
+msgid "QEMU command preview"
+msgstr "Preview ya komandi ya QEMU"
+
+#: src/runciter/ui/wizard.py:586
+msgid "Low"
+msgstr "Pansi"
+
+#: src/runciter/ui/wizard.py:587
+msgid "Medium"
+msgstr "Pakati"
+
+#: src/runciter/ui/wizard.py:588
+msgid "High"
+msgstr "Peulu"
+
+#: src/runciter/ui/wizard.py:667
+msgid ""
+"Attaches cached virtio-win.iso for Windows display, network, and guest tools."
+msgstr "Ikwatisha virtio-win.iso ya mu cache pa ciloleko, netiweki na ifibombelo fya mweni fya Windows."
+
+#: src/runciter/ui/wizard.py:671
+msgid "Downloads virtio-win.iso from Fedora and attaches it as a second CD."
+msgstr "Ipoka virtio-win.iso ukufuma ku Fedora no kuyikwatisha nga CD ya kubili."
+
+#: src/runciter/ui/wizard.py:697
+msgid "Install later: the VM boots from its disk."
+msgstr "Ingisha mu nshita ikonka: VM itendeka ukufuma ku disiki yayo."
+
+#: src/runciter/ui/wizard.py:719
+msgid " · low free space"
+msgstr " · umwanya ushalapo uunono"
+
+#: src/runciter/ui/wizard.py:721
+#, python-brace-format
+msgid "{} · {} free{}"
+msgstr "{} · {} ushalapo{}"
+
+#: src/runciter/ui/wizard.py:732
+#, python-brace-format
+msgid "{} · will be imported as qcow2 · {}"
+msgstr "{} · ikengishwa nga qcow2 · {}"
+
+#: src/runciter/ui/wizard.py:744
+msgid "Choose disk image folder"
+msgstr "Sala folda ya imaji ya disiki"
+
+#: src/runciter/ui/wizard.py:757
+msgid "Choose an existing disk image"
+msgstr "Sala imaji ya disiki ilipo"
+
+#: src/runciter/ui/wizard.py:760
+msgid "Disk images (*.qcow2, *.raw, *.img, *.vmdk, *.vdi, *.vhd, *.ova)"
+msgstr "Imaji ya disiki (*.qcow2, *.raw, *.img, *.vmdk, *.vdi, *.vhd, *.ova)"
+
+#: src/runciter/ui/wizard.py:855
+msgid "Give the VM a name first"
+msgstr "Pela VM ishina kubalilapo"
+
+#: src/runciter/ui/wizard.py:859 src/runciter/ui/wizard.py:1122
+msgid "Choose an existing disk image first"
+msgstr "Sala imaji ya disiki ilipo kubalilapo"
+
+#: src/runciter/ui/wizard.py:878
+#, python-brace-format
+msgid "Step {} of {}"
+msgstr "Isitepu {} pa {}"
+
+#: src/runciter/ui/wizard.py:895
+#, python-brace-format
+msgid "{} vCPU · {} MB RAM"
+msgstr "vCPU {} · RAM {} MB"
+
+#: src/runciter/ui/wizard.py:903
+#, python-brace-format
+msgid "Existing ({}) · {}"
+msgstr "Ilipo ({}) · {}"
+
+#: src/runciter/ui/wizard.py:908
+msgid "Default VM folder"
+msgstr "Folda ya kubalilapo ya VM"
+
+#: src/runciter/ui/wizard.py:911
+#, python-brace-format
+msgid "{} GB qcow2{} · {}"
+msgstr "{} GB qcow2{} · {}"
+
+#: src/runciter/ui/wizard.py:914
+msgid "Install later (no ISO)"
+msgstr "Ingisha mu nshita ikonka (ukwabula ISO)"
+
+#: src/runciter/ui/wizard.py:938
+msgid ""
+"Windows 11 support is experimental: Secure Boot and a virtual TPM are "
+"configured, but the install flow is not fully verified yet."
+msgstr "Ukwatilila Windows 11 kwacalingwa: Secure Boot na TPM ya virtual filungikwa, lelo ukuingisha tekwapimwa konse."
+
+#: src/runciter/ui/wizard.py:956
+#, python-format
+msgid "%s is not installed; install it to run this guest"
+msgstr "%s taingishilwa; ingisha yo ukubomba umweni uyu"
+
+#: src/runciter/ui/wizard.py:960
+msgid "Cross-architecture guest: runs in TCG software mode (slower)"
+msgstr "Umweni wa achitekiti imbi: abomba mu mulinga wa software wa TCG (iyacelela)"
+
+#: src/runciter/ui/wizard.py:963
+msgid "Native: hardware acceleration (KVM) when available"
+msgstr "Wa peka: acceleration ya hardware (KVM) nga ilipo"
+
+#: src/runciter/ui/wizard.py:1076
+msgid "Install virtiofsd to use shared folders when starting this VM."
+msgstr "Ingisha virtiofsd ukubomfya folda shakwabelwa pa kutendeka VM iyi."
+
+#: src/runciter/ui/wizard.py:1085
+msgid "You can also add or change shared folders later in VM settings."
+msgstr "Kuti kabili wongepo nelyo wacinja folda shakwabelwa mu nshita ikonka mu fipimo fya VM."
+
+#: src/runciter/ui/wizard.py:1139 src/runciter/ui/wizard.py:1220
+#, python-brace-format
+msgid "Could not create the VM: {}"
+msgstr "Yakanina ukupanga VM: {}"
+
+#: src/runciter/ui/wizard.py:1227
+#, python-brace-format
+msgid "Could not save the VM: {}"
+msgstr "Yakanina ukusunga VM: {}"
+
+#: src/runciter/ui/wizard.py:1236 src/runciter/ui/wizard.py:1255
+msgid "Creating…"
+msgstr "Tulepanga…"
+
+#: src/runciter/ui/wizard.py:1272
+msgid "Importing disk image…"
+msgstr "Tuleingisha imaji ya disiki…"

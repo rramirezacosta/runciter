@@ -47,9 +47,11 @@ def test_start_stop_headless(isolated_env: Path, capsys: pytest.CaptureFixture[s
 
     store = Store()
     vm = next(v for v in store.list_vms() if v.name == "Boot")
+    vm.power.shutdown_timeout_s = 1
     vm.nics[0].hostfwd[0].host_port = free_port()
     store.save(vm)
-    assert main(["start", "Boot", "--headless", "--timeout", "3"]) == 0
+    # TCG keeps the test independent of whether the host's KVM actually works.
+    assert main(["start", "Boot", "--headless", "--tcg", "--timeout", "3"]) == 0
     out = capsys.readouterr().out
     assert "[running]" in out
     assert "[stopped]" in out
