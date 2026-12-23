@@ -321,6 +321,33 @@ def tile_css() -> str:
     return "\n".join(rules)
 
 
+def reduced_motion_css() -> str:
+    """The prefers-reduced-motion block, for GTK versions that can parse it.
+
+    Media queries arrived in GTK 4.20 and prefers-reduced-motion in 4.22.
+    Older releases reject the whole @media rule as unknown, so the block is
+    omitted there instead of breaking the rest of the stylesheet.
+    """
+    if (Gtk.get_major_version(), Gtk.get_minor_version()) < (4, 22):
+        return ""
+    return """@media (prefers-reduced-motion: reduce) {
+  .dot-running,
+  .dot-paused,
+  .dot-busy {
+    animation: none;
+  }
+
+  button,
+  row,
+  .card,
+  searchentry.sidebar-search,
+  .snapshot-row,
+  .step-dot {
+    transition: none;
+  }
+}"""
+
+
 def render_css(dark: bool, high_contrast: bool = False, accent: str | None = None) -> str:
     template_text = (
         resources.files("runciter.resources").joinpath("style.css.in").read_text(encoding="utf-8")
@@ -332,6 +359,7 @@ def render_css(dark: bool, high_contrast: bool = False, accent: str | None = Non
             **METRICS,
             "tile_css": tile_css(),
             "color_tag_css": color_tag_css(dark),
+            "reduced_motion_css": reduced_motion_css(),
         }
     )
 

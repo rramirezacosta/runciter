@@ -79,6 +79,19 @@ def test_every_system_accent_renders_and_parses() -> None:
             assert _parse_errors(css) == [], f"CSS parse error for {accent}"
 
 
+def test_modern_css_is_gated_by_gtk_version(monkeypatch) -> None:
+    """GTK < 4.20 rejects @media and GTK < 4.22 lacks prefers-reduced-motion."""
+    monkeypatch.setattr(Gtk, "get_major_version", lambda: 4)
+    monkeypatch.setattr(Gtk, "get_minor_version", lambda: 16)
+    css = render_css(False)
+    assert "@media" not in css
+    assert "0%," not in css  # keyframe selector lists confuse older parsers
+    assert _parse_errors(css) == []
+
+    monkeypatch.setattr(Gtk, "get_minor_version", lambda: 24)
+    assert "@media (prefers-reduced-motion: reduce)" in render_css(False)
+
+
 def test_system_accent_keeps_the_palette_shape() -> None:
     for accent in ACCENT_COLORS:
         assert set(palette(False, accent=accent)) == set(LIGHT)
