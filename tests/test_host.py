@@ -102,17 +102,21 @@ def test_display_render_node(tmp_path: Path) -> None:
     assert host.display_render_node(tmp_path / "missing") is None
 
 
-def test_gl_render_node_prefers_gtk_context(monkeypatch) -> None:
-    monkeypatch.setattr(host, "process_render_node", lambda _pid: "/dev/dri/renderD128")
+def test_gl_render_node_prefers_gtk_context(monkeypatch, tmp_path: Path) -> None:
+    # gl_render_node only trusts a render node that exists in this namespace,
+    # so point it at a scratch file instead of depending on the host's GPUs.
+    context_node = tmp_path / "renderD128"
+    context_node.touch()
+    monkeypatch.setattr(host, "process_render_node", lambda _pid: str(context_node))
     monkeypatch.setattr(host, "display_render_node", lambda: "/dev/dri/renderD129")
-    assert host.gl_render_node() == "/dev/dri/renderD128"
+    assert host.gl_render_node() == str(context_node)
 
     # No GL context yet (CLI): fall back to the GPU driving the display.
     monkeypatch.setattr(host, "process_render_node", lambda _pid: None)
     assert host.gl_render_node() == "/dev/dri/renderD129"
 
     # A render node that does not exist in this namespace is ignored.
-    monkeypatch.setattr(host, "process_render_node", lambda _pid: "/dev/dri/renderD404")
+    monkeypatch.setattr(host, "process_render_node", lambda _pid: str(tmp_path / "renderD404"))
     assert host.gl_render_node() == "/dev/dri/renderD129"
 
 
