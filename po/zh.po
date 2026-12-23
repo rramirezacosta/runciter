@@ -1,0 +1,2871 @@
+# Chinese (Simplified) translations for the runciter package.
+# Copyright (C) 2026 THE runciter'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the runciter package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: runciter\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 15:17-0700\n"
+"PO-Revision-Date: 2026-12-22 16:00-0700\n"
+"Last-Translator: Runciter contributors\n"
+"Language-Team: Chinese (Simplified)\n"
+"Language: zh\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/runciter/app.py:179
+msgid "Show Runciter"
+msgstr "显示 Runciter"
+
+#: src/runciter/app.py:189
+msgid "Stop All VMs"
+msgstr "停止所有虚拟机"
+
+#: src/runciter/app.py:191 src/runciter/app.py:305
+#: src/runciter/ui/main_window.py:148 src/runciter/ui/main_window.py:1342
+msgid "Quit"
+msgstr "退出"
+
+#: src/runciter/app.py:227
+#, python-brace-format
+msgid "{} stopped"
+msgstr "{} 已停止"
+
+#: src/runciter/app.py:227
+msgid "The guest shut down."
+msgstr "客户机已关机。"
+
+#: src/runciter/app.py:231
+#, python-brace-format
+msgid "{} error"
+msgstr "{} 错误"
+
+#: src/runciter/app.py:275
+msgid ""
+"A clean, modern virtual machine manager for Linux.\n"
+"\n"
+"Runciter drives QEMU directly, without libvirt or a background daemon, and "
+"keeps every VM in its own folder with a readable vm.toml."
+msgstr ""
+"一款简洁、现代的 Linux 虚拟机管理器。\n"
+"\n"
+"Runciter 直接驱动 QEMU，无需 libvirt 或后台守护进程，并将每台虚拟机保存在独立文件夹中，配有可读的 vm.toml。"
+
+#: src/runciter/app.py:297 src/runciter/ui/preferences_dialog.py:45
+#: src/runciter/ui/settings_pages.py:57
+msgid "General"
+msgstr "常规"
+
+#: src/runciter/app.py:299 src/runciter/ui/main_window.py:144
+#: src/runciter/ui/main_window.py:226 src/runciter/ui/wizard.py:207
+#: src/runciter/ui/wizard.py:237 src/runciter/ui/wizard.py:377
+#: src/runciter/ui/wizard.py:690 src/runciter/ui/wizard.py:892
+#: src/runciter/ui/wizard.py:970 src/runciter/ui/wizard.py:1125
+msgid "New VM"
+msgstr "新建虚拟机"
+
+#: src/runciter/app.py:300
+msgid "Run / stop the selected VM"
+msgstr "运行/停止选中的虚拟机"
+
+#: src/runciter/app.py:301
+msgid "Open the console"
+msgstr "打开控制台"
+
+#: src/runciter/app.py:302
+msgid "Search"
+msgstr "搜索"
+
+#: src/runciter/app.py:303
+msgid "Delete the selected VM"
+msgstr "删除选中的虚拟机"
+
+#: src/runciter/app.py:304 src/runciter/ui/main_window.py:145
+#: src/runciter/ui/preferences_dialog.py:43
+msgid "Preferences"
+msgstr "首选项"
+
+#: src/runciter/app.py:311 src/runciter/ui/console_window.py:56
+msgid "Console"
+msgstr "控制台"
+
+#: src/runciter/app.py:313
+msgid "Release keyboard and pointer grab"
+msgstr "释放键盘和指针捕获"
+
+#: src/runciter/app.py:314
+msgid "Move focus between console and toolbar"
+msgstr "在控制台和工具栏之间切换焦点"
+
+#: src/runciter/app.py:315 src/runciter/app.py:316
+msgid "Toggle fullscreen console"
+msgstr "切换控制台全屏"
+
+#: src/runciter/ui/console_view.py:62
+msgid "Press Ctrl+Alt+G to release input"
+msgstr "按 Ctrl+Alt+G 释放输入"
+
+#: src/runciter/ui/console_view.py:68
+msgid "Ctrl+Alt+Delete"
+msgstr "Ctrl+Alt+Delete"
+
+#: src/runciter/ui/console_view.py:69
+msgid "Ctrl+Alt+Backspace"
+msgstr "Ctrl+Alt+Backspace"
+
+#: src/runciter/ui/console_view.py:70
+msgid "Ctrl+Alt+F1"
+msgstr "Ctrl+Alt+F1"
+
+#: src/runciter/ui/console_view.py:71
+msgid "Ctrl+Alt+F2"
+msgstr "Ctrl+Alt+F2"
+
+#: src/runciter/ui/console_view.py:72
+msgid "Ctrl+Alt+F3"
+msgstr "Ctrl+Alt+F3"
+
+#: src/runciter/ui/console_view.py:73
+msgid "F11"
+msgstr "F11"
+
+#: src/runciter/ui/console_view.py:74
+msgid "Print Screen"
+msgstr "Print Screen"
+
+#: src/runciter/ui/console_view.py:105 src/runciter/ui/console_view.py:106
+msgid "Send key combination"
+msgstr "发送组合键"
+
+#: src/runciter/ui/console_view.py:142 src/runciter/ui/main_window.py:817
+msgid "Back to Overview"
+msgstr "返回概览"
+
+#: src/runciter/ui/console_view.py:235
+msgid "Console support is not available"
+msgstr "控制台支持不可用"
+
+#: src/runciter/ui/console_view.py:236
+#, python-brace-format
+msgid "libmks could not be loaded ({}). Install libmks or use the Flatpak."
+msgstr "无法加载 libmks（{}）。请安装 libmks 或使用 Flatpak。"
+
+#: src/runciter/ui/console_view.py:284
+msgid "Clipboard shared with guest"
+msgstr "剪贴板已与客户机共享"
+
+#: src/runciter/ui/console_view.py:284
+msgid "Clipboard sharing off"
+msgstr "剪贴板共享已关闭"
+
+#: src/runciter/ui/console_view.py:335
+msgid "The VM is not running"
+msgstr "虚拟机未运行"
+
+#: src/runciter/ui/console_view.py:336
+msgid "Start the VM and the console will connect automatically."
+msgstr "启动虚拟机后，控制台将自动连接。"
+
+#: src/runciter/ui/console_view.py:357
+msgid "Could not reach the VM display"
+msgstr "无法访问虚拟机显示"
+
+#: src/runciter/ui/console_view.py:370
+msgid "Could not connect to the VM display"
+msgstr "无法连接到虚拟机显示"
+
+#: src/runciter/ui/console_view.py:375
+msgid "The VM exposed no screen"
+msgstr "虚拟机未提供屏幕"
+
+#: src/runciter/ui/console_view.py:376
+msgid "QEMU's display has no primary screen."
+msgstr "QEMU 的显示没有主屏幕。"
+
+#: src/runciter/ui/console_view.py:437
+msgid "Start Again"
+msgstr "重新启动"
+
+#: src/runciter/ui/console_view.py:454
+msgid "Starting the VM…"
+msgstr "正在启动虚拟机…"
+
+#: src/runciter/ui/console_view.py:454
+msgid "The console reconnects when the VM is up."
+msgstr "虚拟机启动后，控制台会重新连接。"
+
+#: src/runciter/ui/console_view.py:459
+msgid "Could not start the VM"
+msgstr "无法启动虚拟机"
+
+#: src/runciter/ui/console_view.py:480
+msgid "Clipboard shared"
+msgstr "剪贴板已共享"
+
+#: src/runciter/ui/console_view.py:572
+msgid "Exit Fullscreen"
+msgstr "退出全屏"
+
+#: src/runciter/ui/console_view.py:574
+msgid "Exit fullscreen (F11 or Ctrl+Alt+F)"
+msgstr "退出全屏（F11 或 Ctrl+Alt+F）"
+
+#: src/runciter/ui/console_view.py:586 src/runciter/ui/console_view.py:587
+msgid "Save guest screenshot"
+msgstr "保存客户机截图"
+
+#: src/runciter/ui/console_view.py:598 src/runciter/ui/console_view.py:599
+msgid "Minimize to host desktop"
+msgstr "最小化到主机桌面"
+
+#: src/runciter/ui/console_view.py:806
+msgid "No console frame available to capture"
+msgstr "没有可捕获的控制台画面"
+
+#: src/runciter/ui/console_view.py:823
+#, python-brace-format
+msgid "Could not save screenshot: {}"
+msgstr "无法保存截图：{}"
+
+#: src/runciter/ui/console_view.py:838
+#, python-brace-format
+msgid "Screenshot saved to {} (also copied)"
+msgstr "截图已保存至 {}（同时已复制）"
+
+#: src/runciter/ui/console_view.py:842
+#, python-brace-format
+msgid "Screenshot saved to {}"
+msgstr "截图已保存至 {}"
+
+#: src/runciter/ui/console_view.py:859 src/runciter/ui/console_view.py:979
+#: src/runciter/ui/detail_pane.py:44 src/runciter/ui/widgets/vm_row.py:25
+msgid "Paused"
+msgstr "已暂停"
+
+#: src/runciter/ui/console_view.py:930 src/runciter/ui/wizard.py:1244
+#, python-format
+msgid "Downloading VirtIO drivers… %d%%"
+msgstr "正在下载 VirtIO 驱动… %d%%"
+
+#: src/runciter/ui/console_view.py:932 src/runciter/ui/wizard.py:1246
+#, python-format
+msgid "Downloading VirtIO drivers… %s"
+msgstr "正在下载 VirtIO 驱动… %s"
+
+#: src/runciter/ui/console_view.py:936 src/runciter/ui/wizard.py:1236
+msgid "Downloading VirtIO drivers…"
+msgstr "正在下载 VirtIO 驱动…"
+
+#: src/runciter/ui/console_view.py:945
+msgid "VirtIO drivers CD inserted — run virtio-win-guest-tools.exe in Windows"
+msgstr "已插入 VirtIO 驱动光盘 — 请在 Windows 中运行 virtio-win-guest-tools.exe"
+
+#: src/runciter/ui/console_view.py:949
+#, python-format
+msgid "Could not insert VirtIO drivers: %s"
+msgstr "无法插入 VirtIO 驱动：%s"
+
+#: src/runciter/ui/console_view.py:961
+msgid "VirtIO drivers CD ejected"
+msgstr "VirtIO 驱动光盘已弹出"
+
+#: src/runciter/ui/console_view.py:963
+#, python-format
+msgid "Could not eject VirtIO drivers CD: %s"
+msgstr "无法弹出 VirtIO 驱动光盘：%s"
+
+#: src/runciter/ui/console_view.py:982 src/runciter/ui/detail_pane.py:43
+#: src/runciter/ui/widgets/vm_row.py:24
+msgid "Running"
+msgstr "运行中"
+
+#: src/runciter/ui/console_view.py:986 src/runciter/ui/detail_pane.py:49
+#: src/runciter/ui/widgets/vm_row.py:30
+msgid "Stopped"
+msgstr "已停止"
+
+#: src/runciter/ui/console_view.py:989
+msgid "The VM has stopped"
+msgstr "虚拟机已停止"
+
+#: src/runciter/ui/console_view.py:990
+msgid "You can start it again or return to the overview."
+msgstr "你可以重新启动它，或返回概览。"
+
+#: src/runciter/ui/console_view.py:995 src/runciter/ui/detail_pane.py:47
+#: src/runciter/ui/detail_pane.py:585 src/runciter/ui/widgets/vm_row.py:28
+msgid "Hibernated"
+msgstr "已休眠"
+
+#: src/runciter/ui/console_view.py:998
+msgid "The VM was hibernated"
+msgstr "虚拟机已休眠"
+
+#: src/runciter/ui/console_view.py:999
+msgid "Resume it from the overview to continue."
+msgstr "从概览中恢复以继续。"
+
+#: src/runciter/ui/console_view.py:1003 src/runciter/ui/detail_pane.py:48
+#: src/runciter/ui/widgets/vm_row.py:29
+msgid "Error"
+msgstr "错误"
+
+#: src/runciter/ui/console_view.py:1006
+msgid "The VM reported an error"
+msgstr "虚拟机报告了错误"
+
+#: src/runciter/ui/console_view.py:1007
+msgid "Unknown error"
+msgstr "未知错误"
+
+#: src/runciter/ui/console_window.py:49
+#, python-brace-format
+msgid "{} — Console"
+msgstr "{} — 控制台"
+
+#: src/runciter/ui/console_window.py:62 src/runciter/ui/main_window.py:1403
+msgid "Close"
+msgstr "关闭"
+
+#: src/runciter/ui/console_window.py:128 src/runciter/ui/main_window.py:624
+msgid "Fullscreen — move pointer to top edge or press F11 / Ctrl+Alt+F to exit"
+msgstr "全屏 — 将指针移至顶部边缘，或按 F11 / Ctrl+Alt+F 退出"
+
+#: src/runciter/ui/detail_pane.py:45
+msgid "Starting"
+msgstr "正在启动"
+
+#: src/runciter/ui/detail_pane.py:46
+msgid "Stopping"
+msgstr "正在停止"
+
+#: src/runciter/ui/detail_pane.py:150
+msgid ""
+"Unattended install media is attached. Remove it once Windows setup finishes."
+msgstr "已挂载无人值守安装介质。Windows 安装完成后请将其移除。"
+
+#: src/runciter/ui/detail_pane.py:155 src/runciter/ui/settings_pages.py:1464
+#: src/runciter/ui/settings_pages.py:1712
+msgid "Remove"
+msgstr "移除"
+
+#: src/runciter/ui/detail_pane.py:167
+msgid "Memory"
+msgstr "内存"
+
+#: src/runciter/ui/detail_pane.py:168 src/runciter/ui/preferences_dialog.py:57
+#: src/runciter/ui/wizard.py:440
+msgid "Storage"
+msgstr "存储"
+
+#: src/runciter/ui/detail_pane.py:169 src/runciter/ui/settings_pages.py:61
+msgid "Network"
+msgstr "网络"
+
+#: src/runciter/ui/detail_pane.py:170
+msgid "Copy SSH command"
+msgstr "复制 SSH 命令"
+
+#: src/runciter/ui/detail_pane.py:363
+msgid "Last console preview — click to open console"
+msgstr "最近的控制台预览 — 点击打开控制台"
+
+#: src/runciter/ui/detail_pane.py:396 src/runciter/ui/settings_pages.py:475
+msgid "Secure Boot"
+msgstr "安全启动"
+
+#: src/runciter/ui/detail_pane.py:398
+msgid "vTPM"
+msgstr "vTPM"
+
+#: src/runciter/ui/detail_pane.py:400 src/runciter/ui/welcome_pane.py:175
+#: src/runciter/ui/wizard.py:72
+msgid "Experimental"
+msgstr "实验性功能"
+
+#: src/runciter/ui/detail_pane.py:402
+msgid "Agent"
+msgstr "代理"
+
+#: src/runciter/ui/detail_pane.py:403
+msgid "QEMU guest agent is connected"
+msgstr "QEMU 客户机代理已连接"
+
+#: src/runciter/ui/detail_pane.py:404
+msgid "Guest agent"
+msgstr "客户机代理"
+
+#: src/runciter/ui/detail_pane.py:437
+msgid "More actions"
+msgstr "更多操作"
+
+#: src/runciter/ui/detail_pane.py:449 src/runciter/ui/detail_pane.py:482
+#: src/runciter/ui/widgets/vm_menu.py:36 src/runciter/ui/widgets/vm_row.py:214
+msgid "Open Console"
+msgstr "打开控制台"
+
+#: src/runciter/ui/detail_pane.py:453
+msgid "Pause"
+msgstr "暂停"
+
+#: src/runciter/ui/detail_pane.py:457 src/runciter/ui/detail_pane.py:487
+#: src/runciter/ui/main_window.py:478
+msgid "Hibernate"
+msgstr "休眠"
+
+#: src/runciter/ui/detail_pane.py:461 src/runciter/ui/detail_pane.py:491
+msgid "Save the VM's memory to disk and stop it"
+msgstr "将虚拟机内存保存到磁盘并停止它"
+
+#: src/runciter/ui/detail_pane.py:466 src/runciter/ui/detail_pane.py:495
+#: src/runciter/ui/widgets/vm_menu.py:37
+msgid "Stop"
+msgstr "停止"
+
+#: src/runciter/ui/detail_pane.py:470
+msgid "Shut down the guest (graceful)"
+msgstr "关闭客户机（正常关机）"
+
+#: src/runciter/ui/detail_pane.py:477
+msgid "Resume"
+msgstr "恢复"
+
+#: src/runciter/ui/detail_pane.py:501 src/runciter/ui/widgets/vm_menu.py:40
+#: src/runciter/ui/widgets/vm_row.py:217
+msgid "Resume from Disk"
+msgstr "从磁盘恢复"
+
+#: src/runciter/ui/detail_pane.py:505
+msgid "Load the saved memory state and continue"
+msgstr "加载已保存的内存状态并继续"
+
+#: src/runciter/ui/detail_pane.py:510
+msgid "Discard Saved State"
+msgstr "丢弃已保存状态"
+
+#: src/runciter/ui/detail_pane.py:514
+msgid "Delete the saved state; the VM boots normally afterwards"
+msgstr "删除已保存状态；之后虚拟机将正常启动"
+
+#: src/runciter/ui/detail_pane.py:526 src/runciter/ui/detail_pane.py:587
+#: src/runciter/ui/widgets/vm_row.py:26
+msgid "Starting…"
+msgstr "正在启动…"
+
+#: src/runciter/ui/detail_pane.py:526 src/runciter/ui/detail_pane.py:589
+#: src/runciter/ui/widgets/vm_row.py:27
+msgid "Stopping…"
+msgstr "正在停止…"
+
+#: src/runciter/ui/detail_pane.py:533 src/runciter/ui/main_window.py:409
+#: src/runciter/ui/widgets/vm_menu.py:38 src/runciter/ui/widgets/vm_menu.py:43
+#: src/runciter/ui/widgets/vm_menu.py:47
+msgid "Force Stop"
+msgstr "强制停止"
+
+#: src/runciter/ui/detail_pane.py:537
+msgid "Terminate QEMU immediately"
+msgstr "立即终止 QEMU"
+
+#: src/runciter/ui/detail_pane.py:542 src/runciter/ui/widgets/vm_menu.py:45
+msgid "Run"
+msgstr "运行"
+
+#: src/runciter/ui/detail_pane.py:545 src/runciter/ui/widgets/vm_menu.py:53
+msgid "Show in Files"
+msgstr "在文件管理器中显示"
+
+#: src/runciter/ui/detail_pane.py:583
+msgid "Could not start"
+msgstr "无法启动"
+
+#: src/runciter/ui/detail_pane.py:591
+msgid "Not running"
+msgstr "未运行"
+
+#: src/runciter/ui/detail_pane.py:603
+msgid "QEMU exited before the VM could start."
+msgstr "QEMU 在虚拟机启动前已退出。"
+
+#: src/runciter/ui/detail_pane.py:605
+msgid "Memory state saved to disk. Resume to continue where it left off."
+msgstr "内存状态已保存到磁盘。恢复后可从上次的位置继续。"
+
+#: src/runciter/ui/detail_pane.py:607
+msgid "Waiting for QEMU to boot…"
+msgstr "正在等待 QEMU 启动…"
+
+#: src/runciter/ui/detail_pane.py:609
+msgid "Waiting for QEMU to exit…"
+msgstr "正在等待 QEMU 退出…"
+
+#: src/runciter/ui/detail_pane.py:611
+msgid "Run the VM to see live CPU, memory and network stats."
+msgstr "运行虚拟机以查看实时的 CPU、内存和网络统计。"
+
+#: src/runciter/ui/detail_pane.py:629
+msgid "measuring"
+msgstr "测量中"
+
+#: src/runciter/ui/detail_pane.py:634 src/runciter/ui/detail_pane.py:637
+#: src/runciter/ui/detail_pane.py:640
+msgid "paused"
+msgstr "已暂停"
+
+#: src/runciter/ui/detail_pane.py:721 src/runciter/ui/settings_pages.py:1839
+msgid "Bridge"
+msgstr "桥接"
+
+#: src/runciter/ui/detail_pane.py:736
+msgid "bridged network"
+msgstr "桥接网络"
+
+#: src/runciter/ui/detail_pane.py:786
+#, python-brace-format
+msgid "Copy SSH command ({})"
+msgstr "复制 SSH 命令（{}）"
+
+#: src/runciter/ui/detail_pane.py:796
+#, python-brace-format
+msgid "Copied: {}"
+msgstr "已复制：{}"
+
+#: src/runciter/ui/detail_pane.py:802 src/runciter/ui/wizard.py:160
+#: src/runciter/ui/wizard.py:363
+msgid "Hardware"
+msgstr "硬件"
+
+#: src/runciter/ui/detail_pane.py:812 src/runciter/ui/detail_pane.py:818
+msgid "Open CPU and memory settings"
+msgstr "打开 CPU 和内存设置"
+
+#: src/runciter/ui/detail_pane.py:821
+msgid "no disk"
+msgstr "无磁盘"
+
+#: src/runciter/ui/detail_pane.py:824
+msgid "Open drive settings"
+msgstr "打开磁盘设置"
+
+#: src/runciter/ui/detail_pane.py:830
+msgid "Open display settings"
+msgstr "打开显示设置"
+
+#: src/runciter/ui/detail_pane.py:836
+msgid "Open firmware settings"
+msgstr "打开固件设置"
+
+#: src/runciter/ui/detail_pane.py:842
+msgid "Open network settings"
+msgstr "打开网络设置"
+
+#: src/runciter/ui/detail_pane.py:848 src/runciter/ui/wizard.py:930
+msgid "folder"
+msgstr "文件夹"
+
+#: src/runciter/ui/detail_pane.py:848 src/runciter/ui/wizard.py:930
+msgid "folders"
+msgstr "文件夹"
+
+#: src/runciter/ui/detail_pane.py:850
+msgid "Open shared folder settings"
+msgstr "打开共享文件夹设置"
+
+#: src/runciter/ui/detail_pane.py:885 src/runciter/ui/widgets/vm_row.py:145
+#, python-brace-format
+msgid "Tag: {}"
+msgstr "标签：{}"
+
+#: src/runciter/ui/detail_pane.py:895 src/runciter/ui/settings_pages.py:317
+msgid "Notes"
+msgstr "备注"
+
+#: src/runciter/ui/detail_pane.py:901 src/runciter/ui/detail_pane.py:1130
+#: src/runciter/ui/detail_pane.py:1158 src/runciter/ui/main_window.py:408
+#: src/runciter/ui/main_window.py:477 src/runciter/ui/main_window.py:514
+#: src/runciter/ui/main_window.py:890 src/runciter/ui/main_window.py:999
+#: src/runciter/ui/main_window.py:1341 src/runciter/ui/settings_pages.py:649
+#: src/runciter/ui/settings_pages.py:1125
+#: src/runciter/ui/settings_pages.py:1323
+#: src/runciter/ui/settings_pages.py:1380
+#: src/runciter/ui/settings_pages.py:1463
+#: src/runciter/ui/settings_pages.py:1973
+#: src/runciter/ui/settings_pages.py:2240
+msgid "Cancel"
+msgstr "取消"
+
+#: src/runciter/ui/detail_pane.py:903
+msgid "Save"
+msgstr "保存"
+
+#: src/runciter/ui/detail_pane.py:928
+msgid "Notes saved"
+msgstr "备注已保存"
+
+#: src/runciter/ui/detail_pane.py:935
+msgid "Edit notes"
+msgstr "编辑备注"
+
+#: src/runciter/ui/detail_pane.py:935
+msgid "Add notes"
+msgstr "添加备注"
+
+#: src/runciter/ui/detail_pane.py:949
+msgid "No notes yet. Click edit to jot down credentials or setup details."
+msgstr "还没有备注。点击编辑，记录凭据或设置细节。"
+
+#: src/runciter/ui/detail_pane.py:965
+msgid "QEMU output"
+msgstr "QEMU 输出"
+
+#: src/runciter/ui/detail_pane.py:969
+msgid "Copy recent output"
+msgstr "复制最近的输出"
+
+#: src/runciter/ui/detail_pane.py:972
+msgid "Open log folder"
+msgstr "打开日志文件夹"
+
+#: src/runciter/ui/detail_pane.py:1007
+msgid "No output yet. Run the VM to see QEMU's log here."
+msgstr "暂无输出。运行虚拟机后，QEMU 的日志将显示在这里。"
+
+#: src/runciter/ui/detail_pane.py:1017
+msgid "No QEMU output to copy"
+msgstr "没有可复制的 QEMU 输出"
+
+#: src/runciter/ui/detail_pane.py:1022
+msgid "Copied QEMU output"
+msgstr "已复制 QEMU 输出"
+
+#: src/runciter/ui/detail_pane.py:1029 src/runciter/ui/settings_pages.py:63
+#: src/runciter/ui/settings_pages.py:2145
+msgid "Snapshots"
+msgstr "快照"
+
+#: src/runciter/ui/detail_pane.py:1033
+msgid "New Snapshot"
+msgstr "新建快照"
+
+#: src/runciter/ui/detail_pane.py:1044
+msgid "Restore or discard the saved state to manage snapshots."
+msgstr "恢复或丢弃已保存状态以管理快照。"
+
+#: src/runciter/ui/detail_pane.py:1046
+msgid "Shut down the VM to create or restore snapshots."
+msgstr "关闭虚拟机以创建或恢复快照。"
+
+#: src/runciter/ui/detail_pane.py:1054 src/runciter/ui/settings_pages.py:2159
+msgid "Loading…"
+msgstr "正在加载…"
+
+#: src/runciter/ui/detail_pane.py:1057 src/runciter/ui/detail_pane.py:1080
+#: src/runciter/ui/settings_pages.py:2174
+msgid "No snapshots yet"
+msgstr "还没有快照"
+
+#: src/runciter/ui/detail_pane.py:1062
+msgid "Disk image not available (unmounted?)"
+msgstr "磁盘映像不可用（未挂载？）"
+
+#: src/runciter/ui/detail_pane.py:1096
+msgid "snapshot"
+msgstr "快照"
+
+#: src/runciter/ui/detail_pane.py:1100
+#, python-brace-format
+msgid "Restore “{}”"
+msgstr "恢复“{}”"
+
+#: src/runciter/ui/detail_pane.py:1108
+#, python-brace-format
+msgid "Delete “{}”"
+msgstr "删除“{}”"
+
+#: src/runciter/ui/detail_pane.py:1122
+#, python-brace-format
+msgid "Restore snapshot “{}”?"
+msgstr "恢复快照“{}”？"
+
+#: src/runciter/ui/detail_pane.py:1125
+msgid ""
+"The VM disk will revert to this snapshot. Unsaved changes since then will be "
+"lost."
+msgstr "虚拟机的磁盘将回滚到此快照。此后未保存的更改将会丢失。"
+
+#: src/runciter/ui/detail_pane.py:1131
+msgid "Restore"
+msgstr "恢复"
+
+#: src/runciter/ui/detail_pane.py:1140
+#, python-brace-format
+msgid "Restored “{}”"
+msgstr "已恢复“{}”"
+
+#: src/runciter/ui/detail_pane.py:1142 src/runciter/ui/settings_pages.py:2231
+#, python-brace-format
+msgid "Restore failed: {}"
+msgstr "恢复失败：{}"
+
+#: src/runciter/ui/detail_pane.py:1155
+#, python-brace-format
+msgid "Delete snapshot “{}”?"
+msgstr "删除快照“{}”？"
+
+#: src/runciter/ui/detail_pane.py:1156
+msgid "This snapshot will be permanently removed from the disk image."
+msgstr "此快照将从磁盘映像中永久删除。"
+
+#: src/runciter/ui/detail_pane.py:1159 src/runciter/ui/main_window.py:891
+#: src/runciter/ui/settings_pages.py:2241
+msgid "Delete"
+msgstr "删除"
+
+#: src/runciter/ui/detail_pane.py:1168
+#, python-brace-format
+msgid "Deleted “{}”"
+msgstr "已删除“{}”"
+
+#: src/runciter/ui/detail_pane.py:1170 src/runciter/ui/settings_pages.py:2262
+#, python-brace-format
+msgid "Delete failed: {}"
+msgstr "删除失败：{}"
+
+#: src/runciter/ui/detail_pane.py:1197
+msgid "Removed unattended install media"
+msgstr "已移除无人值守安装介质"
+
+#: src/runciter/ui/main_window.py:81 src/runciter/ui/main_window.py:134
+#: src/runciter/ui/main_window.py:1145
+msgid "Runciter"
+msgstr "Runciter"
+
+#: src/runciter/ui/main_window.py:142
+msgid "Main menu"
+msgstr "主菜单"
+
+#: src/runciter/ui/main_window.py:146
+msgid "Keyboard Shortcuts"
+msgstr "键盘快捷键"
+
+#: src/runciter/ui/main_window.py:147
+msgid "About Runciter"
+msgstr "关于 Runciter"
+
+#: src/runciter/ui/main_window.py:166
+msgid "Search VMs"
+msgstr "搜索虚拟机"
+
+#: src/runciter/ui/main_window.py:179
+msgid "VIRTUAL MACHINES"
+msgstr "虚拟机"
+
+#: src/runciter/ui/main_window.py:188
+msgid "Sort virtual machines"
+msgstr "排序虚拟机"
+
+#: src/runciter/ui/main_window.py:191
+msgid "Running first"
+msgstr "运行中的优先"
+
+#: src/runciter/ui/main_window.py:192 src/runciter/ui/settings_pages.py:310
+#: src/runciter/ui/wizard.py:376 src/runciter/ui/wizard.py:508
+msgid "Name"
+msgstr "名称"
+
+#: src/runciter/ui/main_window.py:193
+msgid "Recently used"
+msgstr "最近使用"
+
+#: src/runciter/ui/main_window.py:210
+msgid "No matching VMs"
+msgstr "没有匹配的虚拟机"
+
+#: src/runciter/ui/main_window.py:243
+msgid "Toggle sidebar"
+msgstr "切换侧边栏"
+
+#: src/runciter/ui/main_window.py:249
+msgid "Back to overview"
+msgstr "返回概览"
+
+#: src/runciter/ui/main_window.py:266
+msgid "Edit"
+msgstr "编辑"
+
+#: src/runciter/ui/main_window.py:375
+msgid "Resume the VM from disk, or discard its saved state"
+msgstr "从磁盘恢复虚拟机，或丢弃其已保存状态"
+
+#: src/runciter/ui/main_window.py:380 src/runciter/ui/wizard.py:1212
+#, python-brace-format
+msgid "Could not start {}: {}"
+msgstr "无法启动 {}：{}"
+
+#: src/runciter/ui/main_window.py:391
+#, python-brace-format
+msgid "Could not stop {}: {}"
+msgstr "无法停止 {}：{}"
+
+#: src/runciter/ui/main_window.py:400
+#, python-brace-format
+msgid "Force stop “{}”?"
+msgstr "强制停止“{}”？"
+
+#: src/runciter/ui/main_window.py:403
+msgid ""
+"This terminates QEMU immediately, like pulling the power cord. Unsaved data "
+"in the guest may be lost."
+msgstr "这将立即终止 QEMU，如同拔掉电源线。客户机中未保存的数据可能会丢失。"
+
+#: src/runciter/ui/main_window.py:419
+#, python-brace-format
+msgid "Could not force stop {}: {}"
+msgstr "无法强制停止 {}：{}"
+
+#: src/runciter/ui/main_window.py:433
+#, python-brace-format
+msgid "Could not pause {}: {}"
+msgstr "无法暂停 {}：{}"
+
+#: src/runciter/ui/main_window.py:444 src/runciter/ui/main_window.py:502
+#, python-brace-format
+msgid "Could not resume {}: {}"
+msgstr "无法恢复 {}：{}"
+
+#: src/runciter/ui/main_window.py:465
+msgid "Hibernate needs a running VM"
+msgstr "休眠需要虚拟机处于运行状态"
+
+#: src/runciter/ui/main_window.py:468
+msgid "Hibernate needs 3D acceleration off; restart the VM with GL off"
+msgstr "休眠需要关闭 3D 加速；请关闭 GL 后重启虚拟机"
+
+#: src/runciter/ui/main_window.py:471
+#, python-brace-format
+msgid "Hibernate “{}”?"
+msgstr "休眠“{}”？"
+
+#: src/runciter/ui/main_window.py:473
+msgid ""
+"The VM will be paused, its memory written to disk, and QEMU will exit. The "
+"saved state contains guest memory, so protect it like a disk image."
+msgstr "虚拟机将被暂停，其内存写入磁盘，然后 QEMU 退出。保存的状态包含客户机内存，请像保护磁盘映像一样保护它。"
+
+#: src/runciter/ui/main_window.py:488
+#, python-brace-format
+msgid "Could not hibernate {}: {}"
+msgstr "无法休眠 {}：{}"
+
+#: src/runciter/ui/main_window.py:511
+#, python-brace-format
+msgid "Discard the saved state of “{}”?"
+msgstr "丢弃“{}”的已保存状态？"
+
+#: src/runciter/ui/main_window.py:512
+msgid "The VM will boot normally afterwards. This cannot be undone."
+msgstr "之后虚拟机将正常启动。此操作无法撤销。"
+
+#: src/runciter/ui/main_window.py:515
+msgid "Discard"
+msgstr "丢弃"
+
+#: src/runciter/ui/main_window.py:525
+#, python-brace-format
+msgid "Could not discard the saved state: {}"
+msgstr "无法丢弃已保存状态：{}"
+
+#: src/runciter/ui/main_window.py:695 src/runciter/ui/main_window.py:1305
+msgid "Overview"
+msgstr "概览"
+
+#: src/runciter/ui/main_window.py:787
+msgid "Resume the VM from disk to open its console"
+msgstr "从磁盘恢复虚拟机以打开其控制台"
+
+#: src/runciter/ui/main_window.py:790
+msgid "Run the VM to open its console"
+msgstr "运行虚拟机以打开其控制台"
+
+#: src/runciter/ui/main_window.py:796
+msgid "embedded console needs qemu-ui-dbus"
+msgstr "嵌入式控制台需要 qemu-ui-dbus"
+
+#: src/runciter/ui/main_window.py:798
+msgid "embedded console needs libmks >= 1.0 (or use the Flatpak)"
+msgstr "嵌入式控制台需要 libmks >= 1.0（或使用 Flatpak）"
+
+#: src/runciter/ui/main_window.py:800
+msgid "VM was started with native display"
+msgstr "虚拟机是以原生显示启动的"
+
+#: src/runciter/ui/main_window.py:802
+#, python-brace-format
+msgid "Using QEMU's native {} window ({})"
+msgstr "正在使用 QEMU 的原生 {} 窗口（{}）"
+
+#: src/runciter/ui/main_window.py:869
+msgid "Stop the VM before deleting it"
+msgstr "删除前请先停止虚拟机"
+
+#: src/runciter/ui/main_window.py:872
+msgid ""
+"The VM configuration, internal disks and snapshots will be permanently "
+"deleted."
+msgstr "虚拟机配置、内部磁盘和快照将被永久删除。"
+
+#: src/runciter/ui/main_window.py:874
+msgid "Its saved hibernation state will also be deleted."
+msgstr "其保存的休眠状态也将被删除。"
+
+#: src/runciter/ui/main_window.py:877
+#, python-brace-format
+msgid ""
+"External disk images:\n"
+"{}"
+msgstr ""
+"外部磁盘映像：\n"
+"{}"
+
+#: src/runciter/ui/main_window.py:878
+#, python-brace-format
+msgid "Delete “{}”?"
+msgstr "删除“{}”？"
+
+#: src/runciter/ui/main_window.py:883
+#, python-brace-format
+msgid "Also delete the external disk image"
+msgid_plural "Also delete {} external disk images"
+msgstr[0] "同时删除 {} 个外部磁盘映像"
+
+#: src/runciter/ui/main_window.py:926 src/runciter/ui/main_window.py:950
+#, python-brace-format
+msgid "Deleted {}"
+msgstr "已删除 {}"
+
+#: src/runciter/ui/main_window.py:932 src/runciter/ui/main_window.py:941
+#: src/runciter/ui/main_window.py:974
+#, python-brace-format
+msgid "Could not delete {}: {}"
+msgstr "无法删除 {}：{}"
+
+#: src/runciter/ui/main_window.py:951
+msgid "Undo"
+msgstr "撤销"
+
+#: src/runciter/ui/main_window.py:962
+#, python-brace-format
+msgid "Could not restore {}: {}"
+msgstr "无法恢复 {}：{}"
+
+#: src/runciter/ui/main_window.py:987
+msgid "Shut down the VM to create a snapshot"
+msgstr "关闭虚拟机以创建快照"
+
+#: src/runciter/ui/main_window.py:990
+msgid "Restore or discard the saved state before creating a snapshot"
+msgstr "创建快照前请恢复或丢弃已保存状态"
+
+#: src/runciter/ui/main_window.py:994
+msgid "New snapshot"
+msgstr "新建快照"
+
+#: src/runciter/ui/main_window.py:994
+msgid "Name for this snapshot:"
+msgstr "此快照的名称："
+
+#: src/runciter/ui/main_window.py:996
+msgid "e.g. Before upgrade"
+msgstr "例如：升级前"
+
+#: src/runciter/ui/main_window.py:1000 src/runciter/ui/settings_pages.py:1126
+#: src/runciter/ui/settings_pages.py:2139 src/runciter/ui/wizard.py:877
+msgid "Create"
+msgstr "创建"
+
+#: src/runciter/ui/main_window.py:1013 src/runciter/ui/settings_pages.py:2216
+#, python-brace-format
+msgid "Snapshot failed: {}"
+msgstr "快照失败：{}"
+
+#: src/runciter/ui/main_window.py:1021
+msgid "Snapshot created"
+msgstr "快照已创建"
+
+#: src/runciter/ui/main_window.py:1036
+#, python-brace-format
+msgid "VM folder: {}"
+msgstr "虚拟机文件夹：{}"
+
+#: src/runciter/ui/main_window.py:1051
+#, python-brace-format
+msgid "Could not restore running VMs: {}"
+msgstr "无法恢复运行中的虚拟机：{}"
+
+#: src/runciter/ui/main_window.py:1061
+#, python-brace-format
+msgid "Re-attached to {} running VM"
+msgid_plural "Re-attached to {} running VMs"
+msgstr[0] "已重新连接到 {} 台运行中的虚拟机"
+
+#: src/runciter/ui/main_window.py:1072 src/runciter/ui/main_window.py:1394
+msgid "VM"
+msgstr "虚拟机"
+
+#: src/runciter/ui/main_window.py:1073
+msgid "error"
+msgstr "错误"
+
+#: src/runciter/ui/main_window.py:1146
+msgid "No virtual machines"
+msgstr "没有虚拟机"
+
+#: src/runciter/ui/main_window.py:1189
+#, python-brace-format
+msgid "Last used {}"
+msgstr "上次使用：{}"
+
+#: src/runciter/ui/main_window.py:1190
+#, python-brace-format
+msgid "Modified {}"
+msgstr "修改于 {}"
+
+#: src/runciter/ui/main_window.py:1202
+msgid "RUNNING"
+msgstr "运行中"
+
+#: src/runciter/ui/main_window.py:1202 src/runciter/ui/main_window.py:1205
+msgid "STOPPED"
+msgstr "已停止"
+
+#: src/runciter/ui/main_window.py:1212
+#, python-brace-format
+msgid "No VMs match “{}”"
+msgstr "没有匹配“{}”的虚拟机"
+
+#: src/runciter/ui/main_window.py:1214
+msgid "No VMs yet"
+msgstr "还没有虚拟机"
+
+#: src/runciter/ui/main_window.py:1310
+msgid "Select a VM first"
+msgstr "请先选择一台虚拟机"
+
+#: src/runciter/ui/main_window.py:1334
+msgid "Stop running VMs?"
+msgstr "停止运行中的虚拟机？"
+
+#: src/runciter/ui/main_window.py:1336
+#, python-brace-format
+msgid "{} VM is running. Quitting shuts it down gracefully."
+msgid_plural "{} VMs are running. Quitting shuts them down gracefully."
+msgstr[0] "{} 台虚拟机正在运行。退出将正常关闭它们。"
+
+#: src/runciter/ui/main_window.py:1379
+msgid "Copy details"
+msgstr "复制详细信息"
+
+#: src/runciter/ui/main_window.py:1396
+msgid "QEMU exited unexpectedly"
+msgstr "QEMU 意外退出"
+
+#: src/runciter/ui/main_window.py:1400
+#, python-brace-format
+msgid "“{}” stopped unexpectedly"
+msgstr "“{}”意外停止"
+
+#: src/runciter/ui/main_window.py:1409
+msgid "Last QEMU output"
+msgstr "最近的 QEMU 输出"
+
+#: src/runciter/ui/main_window.py:1413
+msgid "Copy"
+msgstr "复制"
+
+#: src/runciter/ui/main_window.py:1443
+msgid "Copied"
+msgstr "已复制"
+
+#: src/runciter/ui/onboarding.py:55 src/runciter/ui/welcome_pane.py:88
+msgid "Welcome to Runciter"
+msgstr "欢迎使用 Runciter"
+
+#: src/runciter/ui/onboarding.py:65
+msgid "Let's check this machine"
+msgstr "检查这台计算机"
+
+#: src/runciter/ui/onboarding.py:67
+msgid ""
+"Runciter runs VMs locally with QEMU. These checks make sure this computer is "
+"ready."
+msgstr "Runciter 使用 QEMU 在本地运行虚拟机。这些检查可确保这台计算机已准备就绪。"
+
+#: src/runciter/ui/onboarding.py:107
+msgid "Checking this machine…"
+msgstr "正在检查这台计算机…"
+
+#: src/runciter/ui/onboarding.py:115
+msgid "Host check"
+msgstr "主机检查"
+
+#: src/runciter/ui/onboarding.py:115
+msgid "Could not inspect this machine"
+msgstr "无法检查这台计算机"
+
+#: src/runciter/ui/onboarding.py:126
+msgid "KVM acceleration"
+msgstr "KVM 加速"
+
+#: src/runciter/ui/onboarding.py:127
+msgid "/dev/kvm is available"
+msgstr "/dev/kvm 可用"
+
+#: src/runciter/ui/onboarding.py:130
+msgid ""
+"Not available: VMs will run in slow TCG mode. Enable virtualization in your "
+"firmware settings."
+msgstr "不可用：虚拟机将以较慢的 TCG 模式运行。请在固件设置中启用虚拟化。"
+
+#: src/runciter/ui/onboarding.py:139
+msgid "qemu-system-x86_64 not found (install QEMU)"
+msgstr "未找到 qemu-system-x86_64（请安装 QEMU）"
+
+#: src/runciter/ui/onboarding.py:145
+msgid "Embedded console (libmks + D-Bus) is supported"
+msgstr "支持嵌入式控制台（libmks + D-Bus）"
+
+#: src/runciter/ui/onboarding.py:147
+msgid "qemu-ui-dbus not installed; VMs will open in QEMU's native window"
+msgstr "未安装 qemu-ui-dbus；虚拟机将在 QEMU 的原生窗口中打开"
+
+#: src/runciter/ui/onboarding.py:149
+msgid "libmks >= 1.0 not installed; VMs will open in QEMU's native window"
+msgstr "未安装 libmks >= 1.0；虚拟机将在 QEMU 的原生窗口中打开"
+
+#: src/runciter/ui/onboarding.py:150
+msgid "Embedded console"
+msgstr "嵌入式控制台"
+
+#: src/runciter/ui/onboarding.py:153
+msgid "OpenGL / DRM render node"
+msgstr "OpenGL / DRM 渲染节点"
+
+#: src/runciter/ui/onboarding.py:154
+msgid "Console can use GL scanout"
+msgstr "控制台可使用 GL 扫描输出"
+
+#: src/runciter/ui/onboarding.py:156
+msgid "No render node: the console uses CPU scanout (check your GPU driver)"
+msgstr "无渲染节点：控制台将使用 CPU 扫描输出（请检查 GPU 驱动）"
+
+#: src/runciter/ui/onboarding.py:162
+msgid "UEFI firmware"
+msgstr "UEFI 固件"
+
+#: src/runciter/ui/onboarding.py:165
+msgid "edk2 not found (install edk2-ovmf for UEFI VMs)"
+msgstr "未找到 edk2（UEFI 虚拟机请安装 edk2-ovmf）"
+
+#: src/runciter/ui/preferences_dialog.py:25
+msgid "Follow system"
+msgstr "跟随系统"
+
+#: src/runciter/ui/preferences_dialog.py:25
+msgid "Light"
+msgstr "浅色"
+
+#: src/runciter/ui/preferences_dialog.py:25
+msgid "Dark"
+msgstr "深色"
+
+#: src/runciter/ui/preferences_dialog.py:32
+#, python-brace-format
+msgid "{} free"
+msgstr "可用 {}"
+
+#: src/runciter/ui/preferences_dialog.py:47
+msgid "Appearance"
+msgstr "外观"
+
+#: src/runciter/ui/preferences_dialog.py:49
+msgid "Color scheme"
+msgstr "配色方案"
+
+#: src/runciter/ui/preferences_dialog.py:58
+msgid "New VM disks are placed here by default. Existing VMs are not moved."
+msgstr "新建虚拟机的磁盘默认存放于此。现有虚拟机不会被移动。"
+
+#: src/runciter/ui/preferences_dialog.py:60
+msgid "Default disk image location"
+msgstr "默认磁盘映像位置"
+
+#: src/runciter/ui/preferences_dialog.py:65
+#: src/runciter/ui/settings_pages.py:1104 src/runciter/ui/wizard.py:295
+#: src/runciter/ui/wizard.py:455 src/runciter/ui/wizard.py:473
+msgid "Choose…"
+msgstr "选择…"
+
+#: src/runciter/ui/preferences_dialog.py:93
+msgid "Default (inside each VM folder)"
+msgstr "默认（位于各虚拟机文件夹内）"
+
+#: src/runciter/ui/preferences_dialog.py:99
+msgid "Choose default disk image folder"
+msgstr "选择默认磁盘映像文件夹"
+
+#: src/runciter/ui/settings_pages.py:58 src/runciter/ui/wizard.py:160
+msgid "System"
+msgstr "系统"
+
+#: src/runciter/ui/settings_pages.py:59
+msgid "Drives"
+msgstr "驱动器"
+
+#: src/runciter/ui/settings_pages.py:60
+msgid "Sharing"
+msgstr "共享"
+
+#: src/runciter/ui/settings_pages.py:62
+msgid "Display & Audio"
+msgstr "显示与音频"
+
+#: src/runciter/ui/settings_pages.py:64
+msgid "Logs"
+msgstr "日志"
+
+#: src/runciter/ui/settings_pages.py:96
+msgid "Restore or discard the saved state to edit these settings"
+msgstr "恢复或丢弃已保存状态以编辑这些设置"
+
+#: src/runciter/ui/settings_pages.py:98
+msgid "Shut down the VM to edit these settings"
+msgstr "关闭虚拟机以编辑这些设置"
+
+#: src/runciter/ui/settings_pages.py:100
+msgid "Changes are saved instantly; some apply on the next start"
+msgstr "更改会立即保存；部分更改在下次启动时生效"
+
+#: src/runciter/ui/settings_pages.py:148 src/runciter/ui/settings_pages.py:149
+msgid "Reset to default"
+msgstr "重置为默认值"
+
+#: src/runciter/ui/settings_pages.py:307
+msgid "Identity"
+msgstr "标识"
+
+#: src/runciter/ui/settings_pages.py:313
+msgid "Name must not be empty"
+msgstr "名称不能为空"
+
+#: src/runciter/ui/settings_pages.py:323
+msgid "OS badge"
+msgstr "操作系统徽标"
+
+#: src/runciter/ui/settings_pages.py:325 src/runciter/ui/settings_pages.py:367
+#: src/runciter/ui/settings_pages.py:380 src/runciter/ui/settings_pages.py:418
+#, python-brace-format
+msgid "Selected: {}"
+msgstr "已选择：{}"
+
+#: src/runciter/ui/settings_pages.py:378
+msgid "Color tag"
+msgstr "颜色标签"
+
+#: src/runciter/ui/settings_pages.py:382 src/runciter/ui/settings_pages.py:418
+msgid "Selected: None"
+msgstr "已选择：无"
+
+#: src/runciter/ui/settings_pages.py:393
+msgid "No color tag"
+msgstr "无颜色标签"
+
+#: src/runciter/ui/settings_pages.py:430
+msgid "About"
+msgstr "关于"
+
+#: src/runciter/ui/settings_pages.py:431
+msgid "ID"
+msgstr "ID"
+
+#: src/runciter/ui/settings_pages.py:433
+msgid "Copy VM ID"
+msgstr "复制虚拟机 ID"
+
+#: src/runciter/ui/settings_pages.py:434
+msgid "Copied VM ID"
+msgstr "已复制虚拟机 ID"
+
+#: src/runciter/ui/settings_pages.py:437
+msgid "Created"
+msgstr "创建时间"
+
+#: src/runciter/ui/settings_pages.py:438 src/runciter/ui/settings_pages.py:1096
+msgid "Location"
+msgstr "位置"
+
+#: src/runciter/ui/settings_pages.py:439
+msgid "Open"
+msgstr "打开"
+
+#: src/runciter/ui/settings_pages.py:461 src/runciter/ui/settings_pages.py:464
+msgid "Firmware"
+msgstr "固件"
+
+#: src/runciter/ui/settings_pages.py:468
+msgid "UEFI is required for Secure Boot and vTPM"
+msgstr "安全启动和 vTPM 需要 UEFI"
+
+#: src/runciter/ui/settings_pages.py:476
+msgid "Requires UEFI firmware"
+msgstr "需要 UEFI 固件"
+
+#: src/runciter/ui/settings_pages.py:482
+msgid "Virtual TPM (vTPM)"
+msgstr "虚拟 TPM（vTPM）"
+
+#: src/runciter/ui/settings_pages.py:483
+msgid "TPM 2.0 via swtpm; Windows 11 needs it (experimental)"
+msgstr "通过 swtpm 提供 TPM 2.0；Windows 11 需要它（实验性）"
+
+#: src/runciter/ui/settings_pages.py:488
+msgid "Compute"
+msgstr "计算"
+
+#: src/runciter/ui/settings_pages.py:491 src/runciter/ui/wizard.py:395
+msgid "vCPUs"
+msgstr "vCPU"
+
+#: src/runciter/ui/settings_pages.py:502 src/runciter/ui/wizard.py:402
+msgid "Memory (MB)"
+msgstr "内存（MB）"
+
+#: src/runciter/ui/settings_pages.py:509
+msgid "Applies to the running guest via the memory balloon"
+msgstr "通过内存气球应用于运行中的客户机"
+
+#: src/runciter/ui/settings_pages.py:517
+msgid "Preallocate memory"
+msgstr "预分配内存"
+
+#: src/runciter/ui/settings_pages.py:518
+msgid "Reserve guest RAM up front for steadier performance"
+msgstr "预先保留客户机内存，以获得更稳定的性能"
+
+#: src/runciter/ui/settings_pages.py:524
+msgid "Use huge pages"
+msgstr "使用大页"
+
+#: src/runciter/ui/settings_pages.py:525
+msgid "Requires HugePages reserved on the host"
+msgstr "需要主机已保留 HugePages"
+
+#: src/runciter/ui/settings_pages.py:533
+msgid "CPU model"
+msgstr "CPU 型号"
+
+#: src/runciter/ui/settings_pages.py:537
+msgid "host passes through the CPU features (KVM)"
+msgstr "host 透传 CPU 特性（KVM）"
+
+#: src/runciter/ui/settings_pages.py:541
+msgid "Power"
+msgstr "电源"
+
+#: src/runciter/ui/settings_pages.py:544
+msgid "Shutdown timeout"
+msgstr "关机超时"
+
+#: src/runciter/ui/settings_pages.py:550
+msgid "Seconds to wait for a graceful guest shutdown"
+msgstr "等待客户机正常关机的秒数"
+
+#: src/runciter/ui/settings_pages.py:554
+msgid "Extras"
+msgstr "其他"
+
+#: src/runciter/ui/settings_pages.py:557
+msgid "Random number generator"
+msgstr "随机数生成器"
+
+#: src/runciter/ui/settings_pages.py:558
+msgid "virtio-rng backed by the host"
+msgstr "由主机提供的 virtio-rng"
+
+#: src/runciter/ui/settings_pages.py:564
+msgid "Memory balloon"
+msgstr "内存气球"
+
+#: src/runciter/ui/settings_pages.py:565
+msgid "Lets the guest return unused memory"
+msgstr "允许客户机归还未使用的内存"
+
+#: src/runciter/ui/settings_pages.py:570 src/runciter/ui/settings_pages.py:800
+msgid "Advanced"
+msgstr "高级"
+
+#: src/runciter/ui/settings_pages.py:571 src/runciter/ui/wizard.py:386
+msgid "Architecture"
+msgstr "架构"
+
+#: src/runciter/ui/settings_pages.py:572
+msgid "Machine type"
+msgstr "机器类型"
+
+#: src/runciter/ui/settings_pages.py:573
+msgid "Config schema"
+msgstr "配置架构"
+
+#: src/runciter/ui/settings_pages.py:575
+msgid "USB passthrough"
+msgstr "USB 直通"
+
+#: src/runciter/ui/settings_pages.py:589
+#, python-brace-format
+msgid "Guest memory target: {} MB"
+msgstr "客户机内存目标：{} MB"
+
+#: src/runciter/ui/settings_pages.py:591
+#, python-brace-format
+msgid "Could not change guest memory: {}"
+msgstr "无法更改客户机内存：{}"
+
+#: src/runciter/ui/settings_pages.py:604
+msgid "Remove this USB device"
+msgstr "移除此 USB 设备"
+
+#: src/runciter/ui/settings_pages.py:610
+msgid "Add USB device…"
+msgstr "添加 USB 设备…"
+
+#: src/runciter/ui/settings_pages.py:611
+msgid "Pass a host USB device through (needs /dev/bus/usb access)"
+msgstr "直通主机 USB 设备（需要 /dev/bus/usb 访问权限）"
+
+#: src/runciter/ui/settings_pages.py:635
+msgid "No new USB devices found"
+msgstr "未发现新的 USB 设备"
+
+#: src/runciter/ui/settings_pages.py:638
+msgid "Add USB device"
+msgstr "添加 USB 设备"
+
+#: src/runciter/ui/settings_pages.py:639
+msgid "Choose a host USB device to pass through to this VM:"
+msgstr "选择要直通到此虚拟机的主机 USB 设备："
+
+#: src/runciter/ui/settings_pages.py:650 src/runciter/ui/settings_pages.py:1974
+msgid "Add"
+msgstr "添加"
+
+#: src/runciter/ui/settings_pages.py:706
+msgid "USB device attached"
+msgstr "USB 设备已附加"
+
+#: src/runciter/ui/settings_pages.py:706
+msgid "USB device detached"
+msgstr "USB 设备已分离"
+
+#: src/runciter/ui/settings_pages.py:711
+#, python-format
+msgid "USB operation failed: %s"
+msgstr "USB 操作失败：%s"
+
+#: src/runciter/ui/settings_pages.py:747
+#, python-brace-format
+msgid "Moving to {}…"
+msgstr "正在移动到 {}…"
+
+#: src/runciter/ui/settings_pages.py:749
+#, python-brace-format
+msgid "Moving to {} · 100% · Finalizing…"
+msgstr "正在移动到 {} · 100% · 正在完成…"
+
+#: src/runciter/ui/settings_pages.py:752
+#, python-brace-format
+msgid "Moving to {} · {}% ({} / {})"
+msgstr "正在移动到 {} · {}%（{} / {}）"
+
+#: src/runciter/ui/settings_pages.py:762
+msgid "Compacting · 100% · Finalizing…"
+msgstr "正在压缩 · 100% · 正在完成…"
+
+#: src/runciter/ui/settings_pages.py:763
+#, python-brace-format
+msgid "Compacting · {}%"
+msgstr "正在压缩 · {}%"
+
+#: src/runciter/ui/settings_pages.py:777
+msgid "Disks"
+msgstr "磁盘"
+
+#: src/runciter/ui/settings_pages.py:779
+msgid "Attach…"
+msgstr "附加…"
+
+#: src/runciter/ui/settings_pages.py:780
+msgid "Attach an existing qcow2 or raw disk image"
+msgstr "附加现有的 qcow2 或 raw 磁盘映像"
+
+#: src/runciter/ui/settings_pages.py:783
+msgid "Create a new disk"
+msgstr "创建新磁盘"
+
+#: src/runciter/ui/settings_pages.py:791
+msgid "Trim disks"
+msgstr "精简磁盘"
+
+#: src/runciter/ui/settings_pages.py:792
+msgid "Ask the guest agent to discard unused blocks (fstrim)"
+msgstr "请求客户机代理丢弃未使用的块（fstrim）"
+
+#: src/runciter/ui/settings_pages.py:794
+msgid "Trim"
+msgstr "精简"
+
+#: src/runciter/ui/settings_pages.py:802
+msgid "Disk bus and details"
+msgstr "磁盘总线与详细信息"
+
+#: src/runciter/ui/settings_pages.py:803
+msgid "Use NVMe or SATA for Windows guests without VirtIO drivers"
+msgstr "对于没有 VirtIO 驱动的 Windows 客户机，请使用 NVMe 或 SATA"
+
+#: src/runciter/ui/settings_pages.py:808
+msgid "Installer media"
+msgstr "安装介质"
+
+#: src/runciter/ui/settings_pages.py:819
+msgid "Default (writeback)"
+msgstr "默认（回写）"
+
+#: src/runciter/ui/settings_pages.py:820
+msgid "Writeback — fastest"
+msgstr "回写 — 最快"
+
+#: src/runciter/ui/settings_pages.py:821
+msgid "None — O_DIRECT, safe"
+msgstr "无 — O_DIRECT，安全"
+
+#: src/runciter/ui/settings_pages.py:822
+msgid "Direct sync — safe, slower"
+msgstr "直接同步 — 安全，较慢"
+
+#: src/runciter/ui/settings_pages.py:823
+msgid "Write through — slowest"
+msgstr "直写 — 最慢"
+
+#: src/runciter/ui/settings_pages.py:828
+#, python-brace-format
+msgid "{} bus"
+msgstr "{} 总线"
+
+#: src/runciter/ui/settings_pages.py:829
+#, python-brace-format
+msgid "boot index {} · {} · {}"
+msgstr "启动索引 {} · {} · {}"
+
+#: src/runciter/ui/settings_pages.py:846
+#, python-brace-format
+msgid "{} cache"
+msgstr "{} 缓存"
+
+#: src/runciter/ui/settings_pages.py:847
+msgid "Host page cache and flush policy for this disk"
+msgstr "此磁盘的主机页缓存和刷新策略"
+
+#: src/runciter/ui/settings_pages.py:883
+msgid "Disks trimmed"
+msgstr "磁盘已精简"
+
+#: src/runciter/ui/settings_pages.py:883
+msgid "Guest agent unavailable; nothing trimmed"
+msgstr "客户机代理不可用；未精简任何内容"
+
+#: src/runciter/ui/settings_pages.py:888
+#, python-format
+msgid "Trim failed: %s"
+msgstr "精简失败：%s"
+
+#: src/runciter/ui/settings_pages.py:896
+msgid "Encrypted disks cannot be exported yet"
+msgstr "加密磁盘暂时无法导出"
+
+#: src/runciter/ui/settings_pages.py:899
+msgid "Export disk image"
+msgstr "导出磁盘映像"
+
+#: src/runciter/ui/settings_pages.py:903
+msgid "Disk images (*.qcow2, *.raw, *.vmdk, *.vdi, *.vhd)"
+msgstr "磁盘映像（*.qcow2、*.raw、*.vmdk、*.vdi、*.vhd）"
+
+#: src/runciter/ui/settings_pages.py:924
+#, python-format
+msgid "Exporting %s…"
+msgstr "正在导出 %s…"
+
+#: src/runciter/ui/settings_pages.py:927
+#, python-format
+msgid "Exported to %s"
+msgstr "已导出至 %s"
+
+#: src/runciter/ui/settings_pages.py:928
+#, python-format
+msgid "Export failed: %s"
+msgstr "导出失败：%s"
+
+#: src/runciter/ui/settings_pages.py:980
+msgid "Measuring…"
+msgstr "正在测量…"
+
+#: src/runciter/ui/settings_pages.py:984
+msgid "Move disk to another folder"
+msgstr "将磁盘移动到其他文件夹"
+
+#: src/runciter/ui/settings_pages.py:990
+msgid "Grow this disk"
+msgstr "扩展此磁盘"
+
+#: src/runciter/ui/settings_pages.py:996
+msgid "Export this disk to another file"
+msgstr "将此磁盘导出到其他文件"
+
+#: src/runciter/ui/settings_pages.py:1003
+msgid "Compact disk to reclaim unused space"
+msgstr "压缩磁盘以回收未使用空间"
+
+#: src/runciter/ui/settings_pages.py:1010
+msgid "Remove this disk"
+msgstr "移除此磁盘"
+
+#: src/runciter/ui/settings_pages.py:1049
+#: src/runciter/ui/settings_pages.py:1071
+#, python-brace-format
+msgid "Disk missing (drive unmounted?) · {}"
+msgstr "磁盘缺失（驱动器未挂载？）· {}"
+
+#: src/runciter/ui/settings_pages.py:1084
+msgid "Add disk"
+msgstr "添加磁盘"
+
+#: src/runciter/ui/settings_pages.py:1084
+msgid "Create a new qcow2 disk image:"
+msgstr "创建新的 qcow2 磁盘映像："
+
+#: src/runciter/ui/settings_pages.py:1087
+#: src/runciter/ui/settings_pages.py:1320
+msgid "Size (GB)"
+msgstr "大小（GB）"
+
+#: src/runciter/ui/settings_pages.py:1091 src/runciter/ui/wizard.py:464
+msgid "Encrypt disk (LUKS)"
+msgstr "加密磁盘（LUKS）"
+
+#: src/runciter/ui/settings_pages.py:1092 src/runciter/ui/wizard.py:465
+msgid "The key is stored in the VM folder with 0600 permissions"
+msgstr "密钥存储在虚拟机文件夹中，权限为 0600"
+
+#: src/runciter/ui/settings_pages.py:1100 src/runciter/ui/wizard.py:715
+msgid "Default (VM folder)"
+msgstr "默认（虚拟机文件夹）"
+
+#: src/runciter/ui/settings_pages.py:1107
+msgid "Choose disk folder"
+msgstr "选择磁盘文件夹"
+
+#: src/runciter/ui/settings_pages.py:1166 src/runciter/ui/wizard.py:1203
+#, python-brace-format
+msgid "Created {}"
+msgstr "已创建 {}"
+
+#: src/runciter/ui/settings_pages.py:1170
+#, python-brace-format
+msgid "Could not create the disk: {}"
+msgstr "无法创建磁盘：{}"
+
+#: src/runciter/ui/settings_pages.py:1183
+msgid "Attach an existing disk image"
+msgstr "附加现有磁盘映像"
+
+#: src/runciter/ui/settings_pages.py:1186
+msgid "Disk images (*.qcow2, *.raw, *.img)"
+msgstr "磁盘映像（*.qcow2、*.raw、*.img）"
+
+#: src/runciter/ui/settings_pages.py:1205
+msgid "That disk image is already attached to this VM"
+msgstr "该磁盘映像已附加到此虚拟机"
+
+#: src/runciter/ui/settings_pages.py:1217
+#, python-brace-format
+msgid "Attached {} ({})"
+msgstr "已附加 {}（{}）"
+
+#: src/runciter/ui/settings_pages.py:1227
+msgid "Disk file is missing and cannot be moved"
+msgstr "磁盘文件缺失，无法移动"
+
+#: src/runciter/ui/settings_pages.py:1229
+#, python-brace-format
+msgid "Move {} to folder"
+msgstr "将 {} 移动到文件夹"
+
+#: src/runciter/ui/settings_pages.py:1238
+#, python-brace-format
+msgid "Could not choose folder: {}"
+msgstr "无法选择文件夹：{}"
+
+#: src/runciter/ui/settings_pages.py:1242
+msgid "Selected folder is not a local path"
+msgstr "所选文件夹不是本地路径"
+
+#: src/runciter/ui/settings_pages.py:1250
+msgid "Disk is already in that location"
+msgstr "磁盘已位于该位置"
+
+#: src/runciter/ui/settings_pages.py:1263
+#, python-brace-format
+msgid "Moving {}…"
+msgstr "正在移动 {}…"
+
+#: src/runciter/ui/settings_pages.py:1298
+#, python-brace-format
+msgid "Moved {} to {}"
+msgstr "已将 {} 移动到 {}"
+
+#: src/runciter/ui/settings_pages.py:1303
+#, python-brace-format
+msgid "Move failed: {}"
+msgstr "移动失败：{}"
+
+#: src/runciter/ui/settings_pages.py:1318
+msgid "Grow disk"
+msgstr "扩展磁盘"
+
+#: src/runciter/ui/settings_pages.py:1318
+msgid "New virtual size (GB):"
+msgstr "新的虚拟大小（GB）："
+
+#: src/runciter/ui/settings_pages.py:1324
+msgid "Grow"
+msgstr "扩展"
+
+#: src/runciter/ui/settings_pages.py:1339
+#, python-brace-format
+msgid "{} is now {} GB"
+msgstr "{} 现在为 {} GB"
+
+#: src/runciter/ui/settings_pages.py:1343
+#, python-brace-format
+msgid "Could not grow the disk: {}"
+msgstr "无法扩展磁盘：{}"
+
+#: src/runciter/ui/settings_pages.py:1353
+msgid "Encrypted disks cannot be compacted yet"
+msgstr "加密磁盘暂时无法压缩"
+
+#: src/runciter/ui/settings_pages.py:1357
+msgid "Disk file is missing and cannot be compacted"
+msgstr "磁盘文件缺失，无法压缩"
+
+#: src/runciter/ui/settings_pages.py:1366
+#, python-brace-format
+msgid "Not enough free space to compact {} (need ~{})"
+msgstr "可用空间不足，无法压缩 {}（需要约 {}）"
+
+#: src/runciter/ui/settings_pages.py:1373
+#, python-brace-format
+msgid "Compact {}?"
+msgstr "压缩 {}？"
+
+#: src/runciter/ui/settings_pages.py:1375
+msgid ""
+"Rewrites the qcow2 image to reclaim unused space. Requires temporary free "
+"space equal to the current file size and is not supported while internal "
+"snapshots exist."
+msgstr "重写 qcow2 映像以回收未使用空间。需要与当前文件大小相等的临时可用空间，且在存在内部快照时不支持此操作。"
+
+#: src/runciter/ui/settings_pages.py:1381
+msgid "Compact"
+msgstr "压缩"
+
+#: src/runciter/ui/settings_pages.py:1395
+#, python-brace-format
+msgid "Compacting {}…"
+msgstr "正在压缩 {}…"
+
+#: src/runciter/ui/settings_pages.py:1429
+#, python-brace-format
+msgid "Compacted {} (saved {})"
+msgstr "已压缩 {}（节省 {}）"
+
+#: src/runciter/ui/settings_pages.py:1432
+#, python-brace-format
+msgid "{} is already compact"
+msgstr "{} 已是紧凑状态"
+
+#: src/runciter/ui/settings_pages.py:1440
+#, python-brace-format
+msgid "Compact failed: {}"
+msgstr "压缩失败：{}"
+
+#: src/runciter/ui/settings_pages.py:1454
+#, python-brace-format
+msgid ""
+"Detach {} from this VM. Location:\n"
+"{}"
+msgstr ""
+"从此虚拟机分离 {}。位置：\n"
+"{}"
+
+#: src/runciter/ui/settings_pages.py:1456
+msgid "The disk file and its snapshots will be deleted permanently."
+msgstr "磁盘文件及其快照将被永久删除。"
+
+#: src/runciter/ui/settings_pages.py:1457
+#, python-brace-format
+msgid "Remove {}?"
+msgstr "移除 {}？"
+
+#: src/runciter/ui/settings_pages.py:1460
+msgid "Also delete disk image file from disk"
+msgstr "同时从磁盘删除磁盘映像文件"
+
+#: src/runciter/ui/settings_pages.py:1506
+msgid "Change"
+msgstr "更改"
+
+#: src/runciter/ui/settings_pages.py:1508
+#: src/runciter/ui/settings_pages.py:1528
+msgid "Detach"
+msgstr "分离"
+
+#: src/runciter/ui/settings_pages.py:1514
+msgid "No installer attached"
+msgstr "未挂载安装程序"
+
+#: src/runciter/ui/settings_pages.py:1515
+msgid "Attach an ISO to boot from it"
+msgstr "挂载 ISO 以从中启动"
+
+#: src/runciter/ui/settings_pages.py:1516
+msgid "Attach ISO"
+msgstr "挂载 ISO"
+
+#: src/runciter/ui/settings_pages.py:1526
+#: src/runciter/ui/settings_pages.py:1534 src/runciter/ui/wizard.py:918
+msgid "VirtIO drivers ISO"
+msgstr "VirtIO 驱动 ISO"
+
+#: src/runciter/ui/settings_pages.py:1536
+msgid "Cached virtio-win.iso ready for Windows guests"
+msgstr "已缓存的 virtio-win.iso，可用于 Windows 客户机"
+
+#: src/runciter/ui/settings_pages.py:1537
+msgid "Attach"
+msgstr "挂载"
+
+#: src/runciter/ui/settings_pages.py:1539
+msgid "Download virtio-win.iso from Fedora for Windows guests"
+msgstr "从 Fedora 下载适用于 Windows 客户机的 virtio-win.iso"
+
+#: src/runciter/ui/settings_pages.py:1540
+msgid "Download & attach"
+msgstr "下载并挂载"
+
+#: src/runciter/ui/settings_pages.py:1557
+msgid "Downloading…"
+msgstr "正在下载…"
+
+#: src/runciter/ui/settings_pages.py:1562
+#, python-format
+msgid "Downloading… %d%%"
+msgstr "正在下载… %d%%"
+
+#: src/runciter/ui/settings_pages.py:1564
+#, python-format
+msgid "Downloading… %s"
+msgstr "正在下载… %s"
+
+#: src/runciter/ui/settings_pages.py:1573
+#, python-brace-format
+msgid "Could not download VirtIO drivers: {}"
+msgstr "无法下载 VirtIO 驱动：{}"
+
+#: src/runciter/ui/settings_pages.py:1588 src/runciter/ui/wizard.py:805
+msgid "Choose an installer ISO"
+msgstr "选择安装程序 ISO"
+
+#: src/runciter/ui/settings_pages.py:1591 src/runciter/ui/wizard.py:808
+msgid "Disk images"
+msgstr "磁盘映像"
+
+#: src/runciter/ui/settings_pages.py:1634 src/runciter/ui/wizard.py:1075
+msgid "virtiofsd is not installed"
+msgstr "未安装 virtiofsd"
+
+#: src/runciter/ui/settings_pages.py:1636
+msgid ""
+"Install virtiofsd (or set RUNCITER_VIRTIOFSD) to share folders with guests."
+msgstr "安装 virtiofsd（或设置 RUNCITER_VIRTIOFSD）以与客户机共享文件夹。"
+
+#: src/runciter/ui/settings_pages.py:1642 src/runciter/ui/wizard.py:484
+#: src/runciter/ui/wizard.py:521
+msgid "Shared folders"
+msgstr "共享文件夹"
+
+#: src/runciter/ui/settings_pages.py:1644
+msgid "Expose host directories to the guest using virtiofs (no root required)."
+msgstr "使用 virtiofs 将主机目录暴露给客户机（无需 root 权限）。"
+
+#: src/runciter/ui/settings_pages.py:1646 src/runciter/ui/wizard.py:487
+msgid "Add Folder…"
+msgstr "添加文件夹…"
+
+#: src/runciter/ui/settings_pages.py:1653
+msgid "Mounting in guest"
+msgstr "在客户机中挂载"
+
+#: src/runciter/ui/settings_pages.py:1669 src/runciter/ui/wizard.py:1084
+msgid "No shared folders"
+msgstr "没有共享文件夹"
+
+#: src/runciter/ui/settings_pages.py:1670
+msgid "Click Add Folder… to share a host directory with this VM."
+msgstr "点击“添加文件夹…”以与此虚拟机共享主机目录。"
+
+#: src/runciter/ui/settings_pages.py:1681
+#: src/runciter/ui/settings_pages.py:1703 src/runciter/ui/wizard.py:1096
+msgid "Read-only"
+msgstr "只读"
+
+#: src/runciter/ui/settings_pages.py:1681
+msgid "Read & write"
+msgstr "读写"
+
+#: src/runciter/ui/settings_pages.py:1683
+msgid "folder missing"
+msgstr "文件夹缺失"
+
+#: src/runciter/ui/settings_pages.py:1690
+msgid "Enable or disable this shared folder"
+msgstr "启用或禁用此共享文件夹"
+
+#: src/runciter/ui/settings_pages.py:1695
+msgid "Mount tag"
+msgstr "挂载标签"
+
+#: src/runciter/ui/settings_pages.py:1704
+msgid "Prevent the guest from modifying files in this folder"
+msgstr "防止客户机修改此文件夹中的文件"
+
+#: src/runciter/ui/settings_pages.py:1711 src/runciter/ui/wizard.py:1110
+msgid "Remove shared folder"
+msgstr "移除共享文件夹"
+
+#: src/runciter/ui/settings_pages.py:1728
+#, python-brace-format
+msgid "Linux · {}"
+msgstr "Linux · {}"
+
+#: src/runciter/ui/settings_pages.py:1735
+msgid "Copy mount command"
+msgstr "复制挂载命令"
+
+#: src/runciter/ui/settings_pages.py:1744
+msgid "Windows guests"
+msgstr "Windows 客户机"
+
+#: src/runciter/ui/settings_pages.py:1746
+msgid ""
+"Install WinFsp and the VirtIO-FS driver from virtio-win.iso (Drives tab), "
+"then start the VirtIO-FS Service."
+msgstr "从 virtio-win.iso 安装 WinFsp 和 VirtIO-FS 驱动（驱动器选项卡），然后启动 VirtIO-FS 服务。"
+
+#: src/runciter/ui/settings_pages.py:1761
+msgid "Copied mount command"
+msgstr "已复制挂载命令"
+
+#: src/runciter/ui/settings_pages.py:1808 src/runciter/ui/wizard.py:1055
+msgid "Choose a folder to share"
+msgstr "选择要共享的文件夹"
+
+#: src/runciter/ui/settings_pages.py:1829
+msgid "Adapter"
+msgstr "适配器"
+
+#: src/runciter/ui/settings_pages.py:1831
+msgid "No network adapter"
+msgstr "无网络适配器"
+
+#: src/runciter/ui/settings_pages.py:1831
+msgid "Re-create the VM to add one"
+msgstr "重新创建虚拟机以添加一个"
+
+#: src/runciter/ui/settings_pages.py:1838
+msgid "Mode"
+msgstr "模式"
+
+#: src/runciter/ui/settings_pages.py:1839
+msgid "User (NAT)"
+msgstr "用户（NAT）"
+
+#: src/runciter/ui/settings_pages.py:1839
+msgid "None"
+msgstr "无"
+
+#: src/runciter/ui/settings_pages.py:1846
+msgid "Bridge interface (e.g. virbr0)"
+msgstr "桥接接口（例如 virbr0）"
+
+#: src/runciter/ui/settings_pages.py:1852
+msgid "Bridge mode needs a bridge interface"
+msgstr "桥接模式需要桥接接口"
+
+#: src/runciter/ui/settings_pages.py:1858
+msgid "MAC address"
+msgstr "MAC 地址"
+
+#: src/runciter/ui/settings_pages.py:1860
+msgid "Copy MAC address"
+msgstr "复制 MAC 地址"
+
+#: src/runciter/ui/settings_pages.py:1863
+msgid "Generate a new MAC address"
+msgstr "生成新的 MAC 地址"
+
+#: src/runciter/ui/settings_pages.py:1873
+msgid "VirtIO (virtio-net-pci)"
+msgstr "VirtIO（virtio-net-pci）"
+
+#: src/runciter/ui/settings_pages.py:1874
+msgid "Intel e1000e (Windows-compatible)"
+msgstr "Intel e1000e（兼容 Windows）"
+
+#: src/runciter/ui/settings_pages.py:1878
+msgid "Model"
+msgstr "型号"
+
+#: src/runciter/ui/settings_pages.py:1884
+msgid "Port forwarding"
+msgstr "端口转发"
+
+#: src/runciter/ui/settings_pages.py:1886
+msgid "Add a port forward"
+msgstr "添加端口转发"
+
+#: src/runciter/ui/settings_pages.py:1917
+msgid "Copied MAC address"
+msgstr "已复制 MAC 地址"
+
+#: src/runciter/ui/settings_pages.py:1933
+msgid "No port forwards"
+msgstr "没有端口转发"
+
+#: src/runciter/ui/settings_pages.py:1933
+msgid "The guest is reachable at its NAT address"
+msgstr "可通过客户机的 NAT 地址访问"
+
+#: src/runciter/ui/settings_pages.py:1942
+#, python-brace-format
+msgid "127.0.0.1:{} forwards to guest port {}"
+msgstr "127.0.0.1:{} 转发到客户机端口 {}"
+
+#: src/runciter/ui/settings_pages.py:1947
+msgid "Remove this forward"
+msgstr "移除此转发"
+
+#: src/runciter/ui/settings_pages.py:1958
+msgid "Add port forward"
+msgstr "添加端口转发"
+
+#: src/runciter/ui/settings_pages.py:1961
+msgid "Protocol"
+msgstr "协议"
+
+#: src/runciter/ui/settings_pages.py:1964
+msgid "Host port"
+msgstr "主机端口"
+
+#: src/runciter/ui/settings_pages.py:1967
+msgid "Guest port"
+msgstr "客户机端口"
+
+#: src/runciter/ui/settings_pages.py:2023
+msgid "Graphics"
+msgstr "图形"
+
+#: src/runciter/ui/settings_pages.py:2026
+msgid "OpenGL acceleration"
+msgstr "OpenGL 加速"
+
+#: src/runciter/ui/settings_pages.py:2027
+msgid "Automatic"
+msgstr "自动"
+
+#: src/runciter/ui/settings_pages.py:2027
+msgid "Always on"
+msgstr "始终开启"
+
+#: src/runciter/ui/settings_pages.py:2027
+msgid "Off"
+msgstr "关闭"
+
+#: src/runciter/ui/settings_pages.py:2030
+msgid "Uses the GPU when a DRM render node is available"
+msgstr "当有可用的 DRM 渲染节点时使用 GPU"
+
+#: src/runciter/ui/settings_pages.py:2035
+msgid "Console width"
+msgstr "控制台宽度"
+
+#: src/runciter/ui/settings_pages.py:2041
+msgid "Initial guest resolution hint"
+msgstr "初始客户机分辨率提示"
+
+#: src/runciter/ui/settings_pages.py:2046
+msgid "Console height"
+msgstr "控制台高度"
+
+#: src/runciter/ui/settings_pages.py:2061
+msgid "Resolution presets"
+msgstr "分辨率预设"
+
+#: src/runciter/ui/settings_pages.py:2066
+msgid "Audio"
+msgstr "音频"
+
+#: src/runciter/ui/settings_pages.py:2069
+msgid "Enable audio"
+msgstr "启用音频"
+
+#: src/runciter/ui/settings_pages.py:2070
+msgid "Route guest sound output to the host audio server"
+msgstr "将客户机声音输出路由到主机音频服务器"
+
+#: src/runciter/ui/settings_pages.py:2076
+msgid "Audio device"
+msgstr "音频设备"
+
+#: src/runciter/ui/settings_pages.py:2077
+msgid "Intel HDA (recommended)"
+msgstr "Intel HDA（推荐）"
+
+#: src/runciter/ui/settings_pages.py:2077
+msgid "VirtIO Sound"
+msgstr "VirtIO 声音"
+
+#: src/runciter/ui/settings_pages.py:2080
+msgid "Intel HDA works out of the box on Linux, Windows and FreeBSD"
+msgstr "Intel HDA 在 Linux、Windows 和 FreeBSD 上开箱即用"
+
+#: src/runciter/ui/settings_pages.py:2085
+msgid "Microphone input"
+msgstr "麦克风输入"
+
+#: src/runciter/ui/settings_pages.py:2086
+msgid "Allow guest access to the host microphone (Intel HDA duplex)"
+msgstr "允许客户机访问主机麦克风（Intel HDA 双工）"
+
+#: src/runciter/ui/settings_pages.py:2092
+msgid "Details"
+msgstr "详细信息"
+
+#: src/runciter/ui/settings_pages.py:2094
+msgid "Display device"
+msgstr "显示设备"
+
+#: src/runciter/ui/settings_pages.py:2095
+msgid "Console connection"
+msgstr "控制台连接"
+
+#: src/runciter/ui/settings_pages.py:2095
+msgid "QEMU D-Bus display + libmks"
+msgstr "QEMU D-Bus 显示 + libmks"
+
+#: src/runciter/ui/settings_pages.py:2099
+msgid "PipeWire"
+msgstr "PipeWire"
+
+#: src/runciter/ui/settings_pages.py:2100
+msgid "PulseAudio"
+msgstr "PulseAudio"
+
+#: src/runciter/ui/settings_pages.py:2101
+msgid "Unavailable (no host audio backend)"
+msgstr "不可用（无主机音频后端）"
+
+#: src/runciter/ui/settings_pages.py:2104
+msgid "Host audio backend"
+msgstr "主机音频后端"
+
+#: src/runciter/ui/settings_pages.py:2106
+msgid "Changes apply"
+msgstr "更改生效时间"
+
+#: src/runciter/ui/settings_pages.py:2106
+msgid "On the next VM start"
+msgstr "虚拟机下次启动时"
+
+#: src/runciter/ui/settings_pages.py:2137
+msgid "Create snapshot"
+msgstr "创建快照"
+
+#: src/runciter/ui/settings_pages.py:2138
+msgid "Snapshot name"
+msgstr "快照名称"
+
+#: src/runciter/ui/settings_pages.py:2147
+msgid "Refresh"
+msgstr "刷新"
+
+#: src/runciter/ui/settings_pages.py:2165
+msgid "No disk"
+msgstr "无磁盘"
+
+#: src/runciter/ui/settings_pages.py:2165
+msgid "This VM has no disk to snapshot"
+msgstr "此虚拟机没有可供快照的磁盘"
+
+#: src/runciter/ui/settings_pages.py:2175
+msgid "Snapshots capture the disk while the VM is stopped"
+msgstr "快照在虚拟机停止时捕获磁盘状态"
+
+#: src/runciter/ui/settings_pages.py:2182
+msgid "Restore this snapshot"
+msgstr "恢复此快照"
+
+#: src/runciter/ui/settings_pages.py:2185
+msgid "Delete this snapshot"
+msgstr "删除此快照"
+
+#: src/runciter/ui/settings_pages.py:2196
+msgid "Could not list snapshots"
+msgstr "无法列出快照"
+
+#: src/runciter/ui/settings_pages.py:2206
+msgid "Enter a snapshot name first"
+msgstr "请先输入快照名称"
+
+#: src/runciter/ui/settings_pages.py:2210
+msgid "Created snapshot {!r}"
+msgstr "已创建快照 {!r}"
+
+#: src/runciter/ui/settings_pages.py:2226
+msgid "Restored snapshot {!r}"
+msgstr "已恢复快照 {!r}"
+
+#: src/runciter/ui/settings_pages.py:2239
+msgid "Delete snapshot {!r}?"
+msgstr "删除快照 {!r}？"
+
+#: src/runciter/ui/settings_pages.py:2258
+msgid "Deleted snapshot {!r}"
+msgstr "已删除快照 {!r}"
+
+#: src/runciter/ui/settings_pages.py:2273
+msgid "QEMU log"
+msgstr "QEMU 日志"
+
+#: src/runciter/ui/settings_pages.py:2274
+msgid "qemu.log"
+msgstr "qemu.log"
+
+#: src/runciter/ui/settings_pages.py:2275
+msgid "View"
+msgstr "查看"
+
+#: src/runciter/ui/settings_pages.py:2278
+msgid "Copy the log to the clipboard"
+msgstr "将日志复制到剪贴板"
+
+#: src/runciter/ui/settings_pages.py:2281
+msgid "Open the log folder"
+msgstr "打开日志文件夹"
+
+#: src/runciter/ui/settings_pages.py:2290
+msgid "Runtime"
+msgstr "运行时"
+
+#: src/runciter/ui/settings_pages.py:2292
+msgid "Monitor socket"
+msgstr "监控套接字"
+
+#: src/runciter/ui/settings_pages.py:2295
+msgid "Serial socket"
+msgstr "串行套接字"
+
+#: src/runciter/ui/settings_pages.py:2297
+msgid "VM directory"
+msgstr "虚拟机目录"
+
+#: src/runciter/ui/settings_pages.py:2307
+#, python-brace-format
+msgid "QEMU log · {}"
+msgstr "QEMU 日志 · {}"
+
+#: src/runciter/ui/settings_pages.py:2328
+msgid "Refresh log"
+msgstr "刷新日志"
+
+#: src/runciter/ui/settings_pages.py:2331
+msgid "Copy log"
+msgstr "复制日志"
+
+#: src/runciter/ui/settings_pages.py:2347
+msgid "Log copied to the clipboard"
+msgstr "日志已复制到剪贴板"
+
+#: src/runciter/ui/settings_window.py:60
+#, python-brace-format
+msgid "Settings · {}"
+msgstr "设置 · {}"
+
+#: src/runciter/ui/settings_window.py:93
+#, python-brace-format
+msgid "Could not save: {}"
+msgstr "无法保存：{}"
+
+#: src/runciter/ui/welcome_pane.py:95
+msgid ""
+"Run Linux, Windows, and other operating systems locally with QEMU and KVM."
+msgstr "使用 QEMU 和 KVM 在本地运行 Linux、Windows 及其他操作系统。"
+
+#: src/runciter/ui/welcome_pane.py:109
+msgid "Create Virtual Machine"
+msgstr "创建虚拟机"
+
+#: src/runciter/ui/welcome_pane.py:112
+msgid "Create a new virtual machine (Ctrl+N)"
+msgstr "创建新的虚拟机（Ctrl+N）"
+
+#: src/runciter/ui/welcome_pane.py:118
+msgid "Import Disk…"
+msgstr "导入磁盘…"
+
+#: src/runciter/ui/welcome_pane.py:121
+msgid "Create a VM from an existing .qcow2 or .raw disk image"
+msgstr "从现有的 .qcow2 或 .raw 磁盘映像创建虚拟机"
+
+#: src/runciter/ui/welcome_pane.py:135
+msgid "QUICK START"
+msgstr "快速开始"
+
+#: src/runciter/ui/welcome_pane.py:139
+msgid "Pick a template to start"
+msgstr "选择一个模板开始"
+
+#: src/runciter/ui/welcome_pane.py:196
+msgid "Click to choose an ISO or disk image, or drag and drop one here"
+msgstr "点击选择 ISO 或磁盘映像，或将其拖放到此处"
+
+#: src/runciter/ui/welcome_pane.py:222
+msgid "Drop an ISO or disk image to get started"
+msgstr "拖放 ISO 或磁盘映像以开始"
+
+#: src/runciter/ui/welcome_pane.py:224
+msgid "Supports .iso, .img, .qcow2, and .raw files — or click to browse"
+msgstr "支持 .iso、.img、.qcow2 和 .raw 文件 — 或点击浏览"
+
+#: src/runciter/ui/welcome_pane.py:228
+msgid "Browse…"
+msgstr "浏览…"
+
+#: src/runciter/ui/welcome_pane.py:239
+msgid "Checking host…"
+msgstr "正在检查主机…"
+
+#: src/runciter/ui/welcome_pane.py:260
+msgid "Host check unavailable"
+msgstr "主机检查不可用"
+
+#: src/runciter/ui/welcome_pane.py:272
+msgid "QEMU Not Found"
+msgstr "未找到 QEMU"
+
+#: src/runciter/ui/welcome_pane.py:273
+msgid "Install qemu-system to run virtual machines"
+msgstr "安装 qemu-system 以运行虚拟机"
+
+#: src/runciter/ui/welcome_pane.py:276
+msgid "KVM Ready"
+msgstr "KVM 已就绪"
+
+#: src/runciter/ui/welcome_pane.py:277
+msgid "Hardware virtualization (/dev/kvm) is available"
+msgstr "硬件虚拟化（/dev/kvm）可用"
+
+#: src/runciter/ui/welcome_pane.py:280
+msgid "TCG Software Mode"
+msgstr "TCG 软件模式"
+
+#: src/runciter/ui/welcome_pane.py:282
+msgid "KVM is not available; VMs will run using slower software emulation"
+msgstr "KVM 不可用；虚拟机将使用较慢的软件模拟运行"
+
+#: src/runciter/ui/welcome_pane.py:287
+msgid "UEFI"
+msgstr "UEFI"
+
+#: src/runciter/ui/welcome_pane.py:287
+msgid "BIOS Only"
+msgstr "仅 BIOS"
+
+#: src/runciter/ui/welcome_pane.py:291
+msgid "Install edk2-ovmf for UEFI support"
+msgstr "安装 edk2-ovmf 以支持 UEFI"
+
+#: src/runciter/ui/welcome_pane.py:295
+msgid "3D GL"
+msgstr "3D GL"
+
+#: src/runciter/ui/welcome_pane.py:295
+msgid "CPU Scanout"
+msgstr "CPU 扫描输出"
+
+#: src/runciter/ui/welcome_pane.py:297
+msgid "DRM render node available for accelerated console scanout"
+msgstr "有可用的 DRM 渲染节点，可加速控制台扫描输出"
+
+#: src/runciter/ui/welcome_pane.py:299
+msgid "No DRM render node found; console uses CPU scanout"
+msgstr "未找到 DRM 渲染节点；控制台使用 CPU 扫描输出"
+
+#: src/runciter/ui/welcome_pane.py:304
+#, python-brace-format
+msgid "{} · {} CPUs · {:g} GB"
+msgstr "{} · {} 个 CPU · {:g} GB"
+
+#: src/runciter/ui/welcome_pane.py:306
+msgid "Host system resources"
+msgstr "主机系统资源"
+
+#: src/runciter/ui/welcome_pane.py:335
+msgid "Unsupported file type — drop an .iso, .img, .qcow2, or .raw file"
+msgstr "不支持的文件类型 — 请拖放 .iso、.img、.qcow2 或 .raw 文件"
+
+#: src/runciter/ui/welcome_pane.py:339
+msgid "Choose an ISO or disk image"
+msgstr "选择 ISO 或磁盘映像"
+
+#: src/runciter/ui/welcome_pane.py:342
+msgid "VM images (*.iso, *.img, *.qcow2, *.raw)"
+msgstr "虚拟机映像（*.iso、*.img、*.qcow2、*.raw）"
+
+#: src/runciter/ui/widgets/console_controls.py:48
+#: src/runciter/ui/widgets/console_controls.py:50
+#: src/runciter/ui/widgets/console_controls.py:145
+msgid "Share clipboard with guest"
+msgstr "与客户机共享剪贴板"
+
+#: src/runciter/ui/widgets/console_controls.py:58
+#: src/runciter/ui/widgets/console_controls.py:60
+#: src/runciter/ui/widgets/console_controls.py:135
+msgid "Resize guest resolution to window"
+msgstr "将客户机分辨率调整为窗口大小"
+
+#: src/runciter/ui/widgets/console_controls.py:74
+msgid "Take screenshot & refresh preview"
+msgstr "截图并刷新预览"
+
+#: src/runciter/ui/widgets/console_controls.py:81
+#: src/runciter/ui/widgets/console_controls.py:157
+msgid "Pause guest"
+msgstr "暂停客户机"
+
+#: src/runciter/ui/widgets/console_controls.py:85
+msgid "Reset guest"
+msgstr "重置客户机"
+
+#: src/runciter/ui/widgets/console_controls.py:91
+msgid "Toggle fullscreen (F11 or Ctrl+Alt+F)"
+msgstr "切换全屏（F11 或 Ctrl+Alt+F）"
+
+#: src/runciter/ui/widgets/console_controls.py:98
+msgid "Pop out console to separate window"
+msgstr "将控制台弹出到独立窗口"
+
+#: src/runciter/ui/widgets/console_controls.py:105
+msgid "Attach console back to main window"
+msgstr "将控制台重新附加到主窗口"
+
+#: src/runciter/ui/widgets/console_controls.py:113
+msgid "Shut down guest (graceful)"
+msgstr "关闭客户机（正常关机）"
+
+#: src/runciter/ui/widgets/console_controls.py:137
+msgid "This guest can't follow window resizes"
+msgstr "此客户机无法跟随窗口大小调整"
+
+#: src/runciter/ui/widgets/console_controls.py:143
+msgid "Clipboard shared with guest (click to stop)"
+msgstr "剪贴板已与客户机共享（点击停止）"
+
+#: src/runciter/ui/widgets/console_controls.py:157
+msgid "Resume guest"
+msgstr "恢复客户机"
+
+#: src/runciter/ui/widgets/console_controls.py:203
+msgid ""
+"This guest can't follow window resizes while running. Set the console "
+"resolution in the VM settings and restart it."
+msgstr "此客户机在运行时无法跟随窗口大小调整。请在虚拟机设置中设置控制台分辨率并重启。"
+
+#: src/runciter/ui/widgets/console_controls.py:218
+#: src/runciter/ui/widgets/console_controls.py:219
+msgid "Guest media & VirtIO drivers"
+msgstr "客户机介质与 VirtIO 驱动"
+
+#: src/runciter/ui/widgets/console_controls.py:221
+msgid "Insert VirtIO Drivers CD"
+msgstr "插入 VirtIO 驱动光盘"
+
+#: src/runciter/ui/widgets/console_controls.py:222
+msgid "Eject VirtIO Drivers CD"
+msgstr "弹出 VirtIO 驱动光盘"
+
+#: src/runciter/ui/widgets/vm_menu.py:41
+msgid "Discard Saved State…"
+msgstr "丢弃已保存状态…"
+
+#: src/runciter/ui/widgets/vm_menu.py:52
+msgid "Edit Settings…"
+msgstr "编辑设置…"
+
+#: src/runciter/ui/widgets/vm_menu.py:58
+msgid "Delete VM…"
+msgstr "删除虚拟机…"
+
+#: src/runciter/ui/widgets/vm_row.py:107 src/runciter/ui/widgets/vm_row.py:108
+#: src/runciter/ui/widgets/vm_row.py:220
+msgid "Run VM"
+msgstr "运行虚拟机"
+
+#: src/runciter/ui/widgets/vm_row.py:285
+#, python-brace-format
+msgid "saved · {}"
+msgstr "已保存 · {}"
+
+#: src/runciter/ui/wizard.py:32
+msgid "UEFI · VirtIO · 3D GL"
+msgstr "UEFI · VirtIO · 3D GL"
+
+#: src/runciter/ui/wizard.py:33
+msgid "UEFI · VirtIO · 2D display"
+msgstr "UEFI · VirtIO · 2D 显示"
+
+#: src/runciter/ui/wizard.py:34
+msgid "UEFI · Secure Boot · vTPM · NVMe"
+msgstr "UEFI · 安全启动 · vTPM · NVMe"
+
+#: src/runciter/ui/wizard.py:35
+msgid "UEFI · Standard hardware"
+msgstr "UEFI · 标准硬件"
+
+#: src/runciter/ui/wizard.py:122 src/runciter/ui/wizard.py:138
+msgid "New Virtual Machine"
+msgstr "新建虚拟机"
+
+#: src/runciter/ui/wizard.py:138
+msgid "Step 1 of 3"
+msgstr "第 1 步，共 3 步"
+
+#: src/runciter/ui/wizard.py:141
+msgid "Back"
+msgstr "返回"
+
+#: src/runciter/ui/wizard.py:144 src/runciter/ui/wizard.py:877
+msgid "Next"
+msgstr "下一步"
+
+#: src/runciter/ui/wizard.py:160 src/runciter/ui/wizard.py:503
+msgid "Summary"
+msgstr "摘要"
+
+#: src/runciter/ui/wizard.py:250
+msgid "What are you installing?"
+msgstr "你要安装什么？"
+
+#: src/runciter/ui/wizard.py:253
+msgid "Pick a template; you can fine-tune hardware on the next page."
+msgstr "选择一个模板；可在下一页微调硬件。"
+
+#: src/runciter/ui/wizard.py:275 src/runciter/ui/wizard.py:516
+msgid "Installer"
+msgstr "安装程序"
+
+#: src/runciter/ui/wizard.py:278 src/runciter/ui/wizard.py:916
+msgid "No ISO selected"
+msgstr "未选择 ISO"
+
+#: src/runciter/ui/wizard.py:279 src/runciter/ui/wizard.py:701
+msgid "Choose or drop an ISO/IMG file here, or install later."
+msgstr "在此选择或拖放 ISO/IMG 文件，或稍后安装。"
+
+#: src/runciter/ui/wizard.py:303
+msgid "Install later"
+msgstr "稍后安装"
+
+#: src/runciter/ui/wizard.py:304
+msgid "Create the VM with an empty disk."
+msgstr "使用空磁盘创建虚拟机。"
+
+#: src/runciter/ui/wizard.py:309
+msgid "Attach VirtIO drivers ISO"
+msgstr "挂载 VirtIO 驱动 ISO"
+
+#: src/runciter/ui/wizard.py:314 src/runciter/ui/wizard.py:518
+msgid "Unattended install"
+msgstr "无人值守安装"
+
+#: src/runciter/ui/wizard.py:316
+msgid "Automatically configure Windows Setup, local account, and OOBE."
+msgstr "自动配置 Windows 安装程序、本地账户和 OOBE。"
+
+#: src/runciter/ui/wizard.py:321
+msgid "Username"
+msgstr "用户名"
+
+#: src/runciter/ui/wizard.py:325
+msgid "Password (optional)"
+msgstr "密码（可选）"
+
+#: src/runciter/ui/wizard.py:329
+msgid "Automatic sign-in"
+msgstr "自动登录"
+
+#: src/runciter/ui/wizard.py:330
+msgid "Sign in to the local account automatically on boot"
+msgstr "启动时自动登录本地账户"
+
+#: src/runciter/ui/wizard.py:335
+msgid "Language & keyboard"
+msgstr "语言和键盘"
+
+#: src/runciter/ui/wizard.py:347
+msgid "Product key (optional)"
+msgstr "产品密钥（可选）"
+
+#: src/runciter/ui/wizard.py:365
+msgid "You can change all of this later in the VM settings."
+msgstr "之后可以在虚拟机设置中更改所有这些内容。"
+
+#: src/runciter/ui/wizard.py:396
+#, python-brace-format
+msgid "Host has {} logical CPUs"
+msgstr "主机有 {} 个逻辑 CPU"
+
+#: src/runciter/ui/wizard.py:403
+#, python-brace-format
+msgid "Host has {:g} GB RAM"
+msgstr "主机有 {:g} GB 内存"
+
+#: src/runciter/ui/wizard.py:411
+msgid "Hardware profile"
+msgstr "硬件配置"
+
+#: src/runciter/ui/wizard.py:412
+msgid "Quick presets sized for this host"
+msgstr "为此主机量身定制的快速预设"
+
+#: src/runciter/ui/wizard.py:414
+msgid "Custom"
+msgstr "自定义"
+
+#: src/runciter/ui/wizard.py:425
+#, python-brace-format
+msgid "{} GB"
+msgstr "{} GB"
+
+#: src/runciter/ui/wizard.py:430
+msgid "Quick memory presets"
+msgstr "快速内存预设"
+
+#: src/runciter/ui/wizard.py:435
+msgid "Disk size (GB)"
+msgstr "磁盘大小（GB）"
+
+#: src/runciter/ui/wizard.py:442
+msgid "Use existing disk image"
+msgstr "使用现有磁盘映像"
+
+#: src/runciter/ui/wizard.py:443
+msgid "Attach an existing qcow2 or raw image instead of creating one"
+msgstr "附加现有的 qcow2 或 raw 映像，而不是创建新映像"
+
+#: src/runciter/ui/wizard.py:450
+msgid "Disk location"
+msgstr "磁盘位置"
+
+#: src/runciter/ui/wizard.py:451
+msgid "Default"
+msgstr "默认"
+
+#: src/runciter/ui/wizard.py:470 src/runciter/ui/wizard.py:906
+msgid "No disk image selected"
+msgstr "未选择磁盘映像"
+
+#: src/runciter/ui/wizard.py:471
+msgid "Choose an existing .qcow2, .raw, or .img file"
+msgstr "选择现有的 .qcow2、.raw 或 .img 文件"
+
+#: src/runciter/ui/wizard.py:485
+msgid "Optional host folders exposed to the guest via virtiofs."
+msgstr "通过 virtiofs 向客户机暴露的可选主机文件夹。"
+
+#: src/runciter/ui/wizard.py:504
+msgid "Review and create the VM."
+msgstr "查看并创建虚拟机。"
+
+#: src/runciter/ui/wizard.py:510
+msgid "Template"
+msgstr "模板"
+
+#: src/runciter/ui/wizard.py:512
+msgid "CPU / memory"
+msgstr "CPU / 内存"
+
+#: src/runciter/ui/wizard.py:514
+msgid "Disk"
+msgstr "磁盘"
+
+#: src/runciter/ui/wizard.py:538
+msgid "Start the VM after creating it"
+msgstr "创建后启动虚拟机"
+
+#: src/runciter/ui/wizard.py:543
+msgid "QEMU command preview"
+msgstr "QEMU 命令预览"
+
+#: src/runciter/ui/wizard.py:586
+msgid "Low"
+msgstr "低"
+
+#: src/runciter/ui/wizard.py:587
+msgid "Medium"
+msgstr "中"
+
+#: src/runciter/ui/wizard.py:588
+msgid "High"
+msgstr "高"
+
+#: src/runciter/ui/wizard.py:667
+msgid ""
+"Attaches cached virtio-win.iso for Windows display, network, and guest tools."
+msgstr "挂载已缓存的 virtio-win.iso，用于 Windows 显示、网络和客户机工具。"
+
+#: src/runciter/ui/wizard.py:671
+msgid "Downloads virtio-win.iso from Fedora and attaches it as a second CD."
+msgstr "从 Fedora 下载 virtio-win.iso 并将其作为第二张光盘挂载。"
+
+#: src/runciter/ui/wizard.py:697
+msgid "Install later: the VM boots from its disk."
+msgstr "稍后安装：虚拟机将从其磁盘启动。"
+
+#: src/runciter/ui/wizard.py:719
+msgid " · low free space"
+msgstr " · 可用空间不足"
+
+#: src/runciter/ui/wizard.py:721
+#, python-brace-format
+msgid "{} · {} free{}"
+msgstr "{} · 可用 {}{}"
+
+#: src/runciter/ui/wizard.py:732
+#, python-brace-format
+msgid "{} · will be imported as qcow2 · {}"
+msgstr "{} · 将作为 qcow2 导入 · {}"
+
+#: src/runciter/ui/wizard.py:744
+msgid "Choose disk image folder"
+msgstr "选择磁盘映像文件夹"
+
+#: src/runciter/ui/wizard.py:757
+msgid "Choose an existing disk image"
+msgstr "选择现有磁盘映像"
+
+#: src/runciter/ui/wizard.py:760
+msgid "Disk images (*.qcow2, *.raw, *.img, *.vmdk, *.vdi, *.vhd, *.ova)"
+msgstr "磁盘映像（*.qcow2、*.raw、*.img、*.vmdk、*.vdi、*.vhd、*.ova）"
+
+#: src/runciter/ui/wizard.py:855
+msgid "Give the VM a name first"
+msgstr "请先为虚拟机命名"
+
+#: src/runciter/ui/wizard.py:859 src/runciter/ui/wizard.py:1122
+msgid "Choose an existing disk image first"
+msgstr "请先选择现有磁盘映像"
+
+#: src/runciter/ui/wizard.py:878
+#, python-brace-format
+msgid "Step {} of {}"
+msgstr "第 {} 步，共 {} 步"
+
+#: src/runciter/ui/wizard.py:895
+#, python-brace-format
+msgid "{} vCPU · {} MB RAM"
+msgstr "{} 个 vCPU · {} MB 内存"
+
+#: src/runciter/ui/wizard.py:903
+#, python-brace-format
+msgid "Existing ({}) · {}"
+msgstr "现有（{}）· {}"
+
+#: src/runciter/ui/wizard.py:908
+msgid "Default VM folder"
+msgstr "默认虚拟机文件夹"
+
+#: src/runciter/ui/wizard.py:911
+#, python-brace-format
+msgid "{} GB qcow2{} · {}"
+msgstr "{} GB qcow2{} · {}"
+
+#: src/runciter/ui/wizard.py:914
+msgid "Install later (no ISO)"
+msgstr "稍后安装（无 ISO）"
+
+#: src/runciter/ui/wizard.py:938
+msgid ""
+"Windows 11 support is experimental: Secure Boot and a virtual TPM are "
+"configured, but the install flow is not fully verified yet."
+msgstr "Windows 11 支持为实验性功能：已配置安全启动和虚拟 TPM，但安装流程尚未完全验证。"
+
+#: src/runciter/ui/wizard.py:956
+#, python-format
+msgid "%s is not installed; install it to run this guest"
+msgstr "未安装 %s；请安装后运行此客户机"
+
+#: src/runciter/ui/wizard.py:960
+msgid "Cross-architecture guest: runs in TCG software mode (slower)"
+msgstr "跨架构客户机：以 TCG 软件模式运行（较慢）"
+
+#: src/runciter/ui/wizard.py:963
+msgid "Native: hardware acceleration (KVM) when available"
+msgstr "原生：在可用时使用硬件加速（KVM）"
+
+#: src/runciter/ui/wizard.py:1076
+msgid "Install virtiofsd to use shared folders when starting this VM."
+msgstr "安装 virtiofsd 以在启动此虚拟机时使用共享文件夹。"
+
+#: src/runciter/ui/wizard.py:1085
+msgid "You can also add or change shared folders later in VM settings."
+msgstr "你稍后也可以在虚拟机设置中添加或更改共享文件夹。"
+
+#: src/runciter/ui/wizard.py:1139 src/runciter/ui/wizard.py:1220
+#, python-brace-format
+msgid "Could not create the VM: {}"
+msgstr "无法创建虚拟机：{}"
+
+#: src/runciter/ui/wizard.py:1227
+#, python-brace-format
+msgid "Could not save the VM: {}"
+msgstr "无法保存虚拟机：{}"
+
+#: src/runciter/ui/wizard.py:1236 src/runciter/ui/wizard.py:1255
+msgid "Creating…"
+msgstr "正在创建…"
+
+#: src/runciter/ui/wizard.py:1272
+msgid "Importing disk image…"
+msgstr "正在导入磁盘映像…"

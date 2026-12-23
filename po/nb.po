@@ -1,0 +1,2868 @@
+# Norwegian Bokmal translations for runciter package.
+# Copyright (C) 2026 THE runciter'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the runciter package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: runciter\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 15:17-0700\n"
+"PO-Revision-Date: 2026-12-22 15:17-0700\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: nb\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/runciter/app.py:179
+msgid "Show Runciter"
+msgstr "Vis Runciter"
+
+#: src/runciter/app.py:189
+msgid "Stop All VMs"
+msgstr "Stopp alle VM-er"
+
+#: src/runciter/app.py:191 src/runciter/app.py:305
+#: src/runciter/ui/main_window.py:148 src/runciter/ui/main_window.py:1342
+msgid "Quit"
+msgstr "Avslutt"
+
+#: src/runciter/app.py:227
+#, python-brace-format
+msgid "{} stopped"
+msgstr "{} stoppet"
+
+#: src/runciter/app.py:227
+msgid "The guest shut down."
+msgstr "Gjesten ble slått av."
+
+#: src/runciter/app.py:231
+#, python-brace-format
+msgid "{} error"
+msgstr "{} feil"
+
+#: src/runciter/app.py:275
+msgid ""
+"A clean, modern virtual machine manager for Linux.\n"
+"\n"
+"Runciter drives QEMU directly, without libvirt or a background daemon, and "
+"keeps every VM in its own folder with a readable vm.toml."
+msgstr "Et rent og moderne administrasjonsverktøy for virtuelle maskiner på Linux.\n\nRunciter styrer QEMU direkte, uten libvirt eller en bakgrunnsdaemon, og holder hver VM i sin egen mappe med en lesbar vm.toml."
+
+#: src/runciter/app.py:297 src/runciter/ui/preferences_dialog.py:45
+#: src/runciter/ui/settings_pages.py:57
+msgid "General"
+msgstr "Generelt"
+
+#: src/runciter/app.py:299 src/runciter/ui/main_window.py:144
+#: src/runciter/ui/main_window.py:226 src/runciter/ui/wizard.py:207
+#: src/runciter/ui/wizard.py:237 src/runciter/ui/wizard.py:377
+#: src/runciter/ui/wizard.py:690 src/runciter/ui/wizard.py:892
+#: src/runciter/ui/wizard.py:970 src/runciter/ui/wizard.py:1125
+msgid "New VM"
+msgstr "Ny VM"
+
+#: src/runciter/app.py:300
+msgid "Run / stop the selected VM"
+msgstr "Kjør / stopp den valgte VM-en"
+
+#: src/runciter/app.py:301
+msgid "Open the console"
+msgstr "Åpne konsollen"
+
+#: src/runciter/app.py:302
+msgid "Search"
+msgstr "Søk"
+
+#: src/runciter/app.py:303
+msgid "Delete the selected VM"
+msgstr "Slett den valgte VM-en"
+
+#: src/runciter/app.py:304 src/runciter/ui/main_window.py:145
+#: src/runciter/ui/preferences_dialog.py:43
+msgid "Preferences"
+msgstr "Innstillinger"
+
+#: src/runciter/app.py:311 src/runciter/ui/console_window.py:56
+msgid "Console"
+msgstr "Konsoll"
+
+#: src/runciter/app.py:313
+msgid "Release keyboard and pointer grab"
+msgstr "Frigjør tastatur- og pekerfangst"
+
+#: src/runciter/app.py:314
+msgid "Move focus between console and toolbar"
+msgstr "Flytt fokus mellom konsoll og verktøylinje"
+
+#: src/runciter/app.py:315 src/runciter/app.py:316
+msgid "Toggle fullscreen console"
+msgstr "Veksle fullskjermkonsoll"
+
+#: src/runciter/ui/console_view.py:62
+msgid "Press Ctrl+Alt+G to release input"
+msgstr "Trykk Ctrl+Alt+G for å frigjøre inndata"
+
+#: src/runciter/ui/console_view.py:68
+msgid "Ctrl+Alt+Delete"
+msgstr "Ctrl+Alt+Delete"
+
+#: src/runciter/ui/console_view.py:69
+msgid "Ctrl+Alt+Backspace"
+msgstr "Ctrl+Alt+Backspace"
+
+#: src/runciter/ui/console_view.py:70
+msgid "Ctrl+Alt+F1"
+msgstr "Ctrl+Alt+F1"
+
+#: src/runciter/ui/console_view.py:71
+msgid "Ctrl+Alt+F2"
+msgstr "Ctrl+Alt+F2"
+
+#: src/runciter/ui/console_view.py:72
+msgid "Ctrl+Alt+F3"
+msgstr "Ctrl+Alt+F3"
+
+#: src/runciter/ui/console_view.py:73
+msgid "F11"
+msgstr "F11"
+
+#: src/runciter/ui/console_view.py:74
+msgid "Print Screen"
+msgstr "Print Screen"
+
+#: src/runciter/ui/console_view.py:105 src/runciter/ui/console_view.py:106
+msgid "Send key combination"
+msgstr "Send tastekombinasjon"
+
+#: src/runciter/ui/console_view.py:142 src/runciter/ui/main_window.py:817
+msgid "Back to Overview"
+msgstr "Tilbake til oversikt"
+
+#: src/runciter/ui/console_view.py:235
+msgid "Console support is not available"
+msgstr "Konsollstøtte er ikke tilgjengelig"
+
+#: src/runciter/ui/console_view.py:236
+#, python-brace-format
+msgid "libmks could not be loaded ({}). Install libmks or use the Flatpak."
+msgstr "libmks kunne ikke lastes ({}). Installer libmks eller bruk Flatpak-versjonen."
+
+#: src/runciter/ui/console_view.py:284
+msgid "Clipboard shared with guest"
+msgstr "Utklippstavlen er delt med gjesten"
+
+#: src/runciter/ui/console_view.py:284
+msgid "Clipboard sharing off"
+msgstr "Deling av utklippstavle er av"
+
+#: src/runciter/ui/console_view.py:335
+msgid "The VM is not running"
+msgstr "VM-en kjører ikke"
+
+#: src/runciter/ui/console_view.py:336
+msgid "Start the VM and the console will connect automatically."
+msgstr "Start VM-en, så kobler konsollen seg til automatisk."
+
+#: src/runciter/ui/console_view.py:357
+msgid "Could not reach the VM display"
+msgstr "Kunne ikke nå VM-ens skjerm"
+
+#: src/runciter/ui/console_view.py:370
+msgid "Could not connect to the VM display"
+msgstr "Kunne ikke koble til VM-ens skjerm"
+
+#: src/runciter/ui/console_view.py:375
+msgid "The VM exposed no screen"
+msgstr "VM-en eksponerte ingen skjerm"
+
+#: src/runciter/ui/console_view.py:376
+msgid "QEMU's display has no primary screen."
+msgstr "QEMUs skjerm har ingen primærskjerm."
+
+#: src/runciter/ui/console_view.py:437
+msgid "Start Again"
+msgstr "Start på nytt"
+
+#: src/runciter/ui/console_view.py:454
+msgid "Starting the VM…"
+msgstr "Starter VM-en …"
+
+#: src/runciter/ui/console_view.py:454
+msgid "The console reconnects when the VM is up."
+msgstr "Konsollen kobler seg til på nytt når VM-en er oppe."
+
+#: src/runciter/ui/console_view.py:459
+msgid "Could not start the VM"
+msgstr "Kunne ikke starte VM-en"
+
+#: src/runciter/ui/console_view.py:480
+msgid "Clipboard shared"
+msgstr "Utklippstavlen er delt"
+
+#: src/runciter/ui/console_view.py:572
+msgid "Exit Fullscreen"
+msgstr "Avslutt fullskjerm"
+
+#: src/runciter/ui/console_view.py:574
+msgid "Exit fullscreen (F11 or Ctrl+Alt+F)"
+msgstr "Avslutt fullskjerm (F11 eller Ctrl+Alt+F)"
+
+#: src/runciter/ui/console_view.py:586 src/runciter/ui/console_view.py:587
+msgid "Save guest screenshot"
+msgstr "Lagre skjermbilde av gjesten"
+
+#: src/runciter/ui/console_view.py:598 src/runciter/ui/console_view.py:599
+msgid "Minimize to host desktop"
+msgstr "Minimer til vertens skrivebord"
+
+#: src/runciter/ui/console_view.py:806
+msgid "No console frame available to capture"
+msgstr "Ingen konsollramme å ta skjermbilde av"
+
+#: src/runciter/ui/console_view.py:823
+#, python-brace-format
+msgid "Could not save screenshot: {}"
+msgstr "Kunne ikke lagre skjermbilde: {}"
+
+#: src/runciter/ui/console_view.py:838
+#, python-brace-format
+msgid "Screenshot saved to {} (also copied)"
+msgstr "Skjermbilde lagret i {} (også kopiert)"
+
+#: src/runciter/ui/console_view.py:842
+#, python-brace-format
+msgid "Screenshot saved to {}"
+msgstr "Skjermbilde lagret i {}"
+
+#: src/runciter/ui/console_view.py:859 src/runciter/ui/console_view.py:979
+#: src/runciter/ui/detail_pane.py:44 src/runciter/ui/widgets/vm_row.py:25
+msgid "Paused"
+msgstr "Pauset"
+
+#: src/runciter/ui/console_view.py:930 src/runciter/ui/wizard.py:1244
+#, python-format
+msgid "Downloading VirtIO drivers… %d%%"
+msgstr "Laster ned VirtIO-drivere … %d%%"
+
+#: src/runciter/ui/console_view.py:932 src/runciter/ui/wizard.py:1246
+#, python-format
+msgid "Downloading VirtIO drivers… %s"
+msgstr "Laster ned VirtIO-drivere … %s"
+
+#: src/runciter/ui/console_view.py:936 src/runciter/ui/wizard.py:1236
+msgid "Downloading VirtIO drivers…"
+msgstr "Laster ned VirtIO-drivere …"
+
+#: src/runciter/ui/console_view.py:945
+msgid "VirtIO drivers CD inserted — run virtio-win-guest-tools.exe in Windows"
+msgstr "VirtIO-driver-CD satt inn – kjør virtio-win-guest-tools.exe i Windows"
+
+#: src/runciter/ui/console_view.py:949
+#, python-format
+msgid "Could not insert VirtIO drivers: %s"
+msgstr "Kunne ikke sette inn VirtIO-drivere: %s"
+
+#: src/runciter/ui/console_view.py:961
+msgid "VirtIO drivers CD ejected"
+msgstr "VirtIO-driver-CD tatt ut"
+
+#: src/runciter/ui/console_view.py:963
+#, python-format
+msgid "Could not eject VirtIO drivers CD: %s"
+msgstr "Kunne ikke ta ut VirtIO-driver-CD-en: %s"
+
+#: src/runciter/ui/console_view.py:982 src/runciter/ui/detail_pane.py:43
+#: src/runciter/ui/widgets/vm_row.py:24
+msgid "Running"
+msgstr "Kjører"
+
+#: src/runciter/ui/console_view.py:986 src/runciter/ui/detail_pane.py:49
+#: src/runciter/ui/widgets/vm_row.py:30
+msgid "Stopped"
+msgstr "Stoppet"
+
+#: src/runciter/ui/console_view.py:989
+msgid "The VM has stopped"
+msgstr "VM-en har stoppet"
+
+#: src/runciter/ui/console_view.py:990
+msgid "You can start it again or return to the overview."
+msgstr "Du kan starte den på nytt eller gå tilbake til oversikten."
+
+#: src/runciter/ui/console_view.py:995 src/runciter/ui/detail_pane.py:47
+#: src/runciter/ui/detail_pane.py:585 src/runciter/ui/widgets/vm_row.py:28
+msgid "Hibernated"
+msgstr "I dvale"
+
+#: src/runciter/ui/console_view.py:998
+msgid "The VM was hibernated"
+msgstr "VM-en ble satt i dvale"
+
+#: src/runciter/ui/console_view.py:999
+msgid "Resume it from the overview to continue."
+msgstr "Gjenoppta den fra oversikten for å fortsette."
+
+#: src/runciter/ui/console_view.py:1003 src/runciter/ui/detail_pane.py:48
+#: src/runciter/ui/widgets/vm_row.py:29
+msgid "Error"
+msgstr "Feil"
+
+#: src/runciter/ui/console_view.py:1006
+msgid "The VM reported an error"
+msgstr "VM-en rapporterte en feil"
+
+#: src/runciter/ui/console_view.py:1007
+msgid "Unknown error"
+msgstr "Ukjent feil"
+
+#: src/runciter/ui/console_window.py:49
+#, python-brace-format
+msgid "{} — Console"
+msgstr "{} – Konsoll"
+
+#: src/runciter/ui/console_window.py:62 src/runciter/ui/main_window.py:1403
+msgid "Close"
+msgstr "Lukk"
+
+#: src/runciter/ui/console_window.py:128 src/runciter/ui/main_window.py:624
+msgid "Fullscreen — move pointer to top edge or press F11 / Ctrl+Alt+F to exit"
+msgstr "Fullskjerm – flytt pekeren til øvre kant eller trykk F11 / Ctrl+Alt+F for å avslutte"
+
+#: src/runciter/ui/detail_pane.py:45
+msgid "Starting"
+msgstr "Starter"
+
+#: src/runciter/ui/detail_pane.py:46
+msgid "Stopping"
+msgstr "Stopper"
+
+#: src/runciter/ui/detail_pane.py:150
+msgid ""
+"Unattended install media is attached. Remove it once Windows setup finishes."
+msgstr "Ubetjent installasjonsmedium er tilkoblet. Fjern det når Windows-oppsettet er ferdig."
+
+#: src/runciter/ui/detail_pane.py:155 src/runciter/ui/settings_pages.py:1464
+#: src/runciter/ui/settings_pages.py:1712
+msgid "Remove"
+msgstr "Fjern"
+
+#: src/runciter/ui/detail_pane.py:167
+msgid "Memory"
+msgstr "Minne"
+
+#: src/runciter/ui/detail_pane.py:168 src/runciter/ui/preferences_dialog.py:57
+#: src/runciter/ui/wizard.py:440
+msgid "Storage"
+msgstr "Lagring"
+
+#: src/runciter/ui/detail_pane.py:169 src/runciter/ui/settings_pages.py:61
+msgid "Network"
+msgstr "Nettverk"
+
+#: src/runciter/ui/detail_pane.py:170
+msgid "Copy SSH command"
+msgstr "Kopier SSH-kommando"
+
+#: src/runciter/ui/detail_pane.py:363
+msgid "Last console preview — click to open console"
+msgstr "Forrige konsollforhåndsvisning – klikk for å åpne konsollen"
+
+#: src/runciter/ui/detail_pane.py:396 src/runciter/ui/settings_pages.py:475
+msgid "Secure Boot"
+msgstr "Sikker oppstart"
+
+#: src/runciter/ui/detail_pane.py:398
+msgid "vTPM"
+msgstr "vTPM"
+
+#: src/runciter/ui/detail_pane.py:400 src/runciter/ui/welcome_pane.py:175
+#: src/runciter/ui/wizard.py:72
+msgid "Experimental"
+msgstr "Eksperimentelt"
+
+#: src/runciter/ui/detail_pane.py:402
+msgid "Agent"
+msgstr "Agent"
+
+#: src/runciter/ui/detail_pane.py:403
+msgid "QEMU guest agent is connected"
+msgstr "QEMU-gjestagenten er tilkoblet"
+
+#: src/runciter/ui/detail_pane.py:404
+msgid "Guest agent"
+msgstr "Gjestagent"
+
+#: src/runciter/ui/detail_pane.py:437
+msgid "More actions"
+msgstr "Flere handlinger"
+
+#: src/runciter/ui/detail_pane.py:449 src/runciter/ui/detail_pane.py:482
+#: src/runciter/ui/widgets/vm_menu.py:36 src/runciter/ui/widgets/vm_row.py:214
+msgid "Open Console"
+msgstr "Åpne konsoll"
+
+#: src/runciter/ui/detail_pane.py:453
+msgid "Pause"
+msgstr "Pause"
+
+#: src/runciter/ui/detail_pane.py:457 src/runciter/ui/detail_pane.py:487
+#: src/runciter/ui/main_window.py:478
+msgid "Hibernate"
+msgstr "Gå i dvale"
+
+#: src/runciter/ui/detail_pane.py:461 src/runciter/ui/detail_pane.py:491
+msgid "Save the VM's memory to disk and stop it"
+msgstr "Lagre VM-ens minne til disk og stopp den"
+
+#: src/runciter/ui/detail_pane.py:466 src/runciter/ui/detail_pane.py:495
+#: src/runciter/ui/widgets/vm_menu.py:37
+msgid "Stop"
+msgstr "Stopp"
+
+#: src/runciter/ui/detail_pane.py:470
+msgid "Shut down the guest (graceful)"
+msgstr "Slå av gjesten på normal måte"
+
+#: src/runciter/ui/detail_pane.py:477
+msgid "Resume"
+msgstr "Gjenoppta"
+
+#: src/runciter/ui/detail_pane.py:501 src/runciter/ui/widgets/vm_menu.py:40
+#: src/runciter/ui/widgets/vm_row.py:217
+msgid "Resume from Disk"
+msgstr "Gjenoppta fra disk"
+
+#: src/runciter/ui/detail_pane.py:505
+msgid "Load the saved memory state and continue"
+msgstr "Last den lagrede minnetilstanden og fortsett"
+
+#: src/runciter/ui/detail_pane.py:510
+msgid "Discard Saved State"
+msgstr "Forkast lagret tilstand"
+
+#: src/runciter/ui/detail_pane.py:514
+msgid "Delete the saved state; the VM boots normally afterwards"
+msgstr "Slett den lagrede tilstanden; VM-en starter normalt etterpå"
+
+#: src/runciter/ui/detail_pane.py:526 src/runciter/ui/detail_pane.py:587
+#: src/runciter/ui/widgets/vm_row.py:26
+msgid "Starting…"
+msgstr "Starter …"
+
+#: src/runciter/ui/detail_pane.py:526 src/runciter/ui/detail_pane.py:589
+#: src/runciter/ui/widgets/vm_row.py:27
+msgid "Stopping…"
+msgstr "Stopper …"
+
+#: src/runciter/ui/detail_pane.py:533 src/runciter/ui/main_window.py:409
+#: src/runciter/ui/widgets/vm_menu.py:38 src/runciter/ui/widgets/vm_menu.py:43
+#: src/runciter/ui/widgets/vm_menu.py:47
+msgid "Force Stop"
+msgstr "Tving stopp"
+
+#: src/runciter/ui/detail_pane.py:537
+msgid "Terminate QEMU immediately"
+msgstr "Avslutt QEMU umiddelbart"
+
+#: src/runciter/ui/detail_pane.py:542 src/runciter/ui/widgets/vm_menu.py:45
+msgid "Run"
+msgstr "Kjør"
+
+#: src/runciter/ui/detail_pane.py:545 src/runciter/ui/widgets/vm_menu.py:53
+msgid "Show in Files"
+msgstr "Vis i filer"
+
+#: src/runciter/ui/detail_pane.py:583
+msgid "Could not start"
+msgstr "Kunne ikke starte"
+
+#: src/runciter/ui/detail_pane.py:591
+msgid "Not running"
+msgstr "Kjører ikke"
+
+#: src/runciter/ui/detail_pane.py:603
+msgid "QEMU exited before the VM could start."
+msgstr "QEMU avsluttet før VM-en rakk å starte."
+
+#: src/runciter/ui/detail_pane.py:605
+msgid "Memory state saved to disk. Resume to continue where it left off."
+msgstr "Minnetilstanden er lagret til disk. Gjenoppta for å fortsette der den slapp."
+
+#: src/runciter/ui/detail_pane.py:607
+msgid "Waiting for QEMU to boot…"
+msgstr "Venter på at QEMU skal starte …"
+
+#: src/runciter/ui/detail_pane.py:609
+msgid "Waiting for QEMU to exit…"
+msgstr "Venter på at QEMU skal avslutte …"
+
+#: src/runciter/ui/detail_pane.py:611
+msgid "Run the VM to see live CPU, memory and network stats."
+msgstr "Kjør VM-en for å se sanntidsstatistikk for CPU, minne og nettverk."
+
+#: src/runciter/ui/detail_pane.py:629
+msgid "measuring"
+msgstr "måler"
+
+#: src/runciter/ui/detail_pane.py:634 src/runciter/ui/detail_pane.py:637
+#: src/runciter/ui/detail_pane.py:640
+msgid "paused"
+msgstr "pauset"
+
+#: src/runciter/ui/detail_pane.py:721 src/runciter/ui/settings_pages.py:1839
+msgid "Bridge"
+msgstr "Bro"
+
+#: src/runciter/ui/detail_pane.py:736
+msgid "bridged network"
+msgstr "bro-nettverk"
+
+#: src/runciter/ui/detail_pane.py:786
+#, python-brace-format
+msgid "Copy SSH command ({})"
+msgstr "Kopier SSH-kommando ({})"
+
+#: src/runciter/ui/detail_pane.py:796
+#, python-brace-format
+msgid "Copied: {}"
+msgstr "Kopiert: {}"
+
+#: src/runciter/ui/detail_pane.py:802 src/runciter/ui/wizard.py:160
+#: src/runciter/ui/wizard.py:363
+msgid "Hardware"
+msgstr "Maskinvare"
+
+#: src/runciter/ui/detail_pane.py:812 src/runciter/ui/detail_pane.py:818
+msgid "Open CPU and memory settings"
+msgstr "Åpne innstillinger for CPU og minne"
+
+#: src/runciter/ui/detail_pane.py:821
+msgid "no disk"
+msgstr "ingen disk"
+
+#: src/runciter/ui/detail_pane.py:824
+msgid "Open drive settings"
+msgstr "Åpne innstillinger for stasjoner"
+
+#: src/runciter/ui/detail_pane.py:830
+msgid "Open display settings"
+msgstr "Åpne innstillinger for skjerm"
+
+#: src/runciter/ui/detail_pane.py:836
+msgid "Open firmware settings"
+msgstr "Åpne innstillinger for fastvare"
+
+#: src/runciter/ui/detail_pane.py:842
+msgid "Open network settings"
+msgstr "Åpne innstillinger for nettverk"
+
+#: src/runciter/ui/detail_pane.py:848 src/runciter/ui/wizard.py:930
+msgid "folder"
+msgstr "mappe"
+
+#: src/runciter/ui/detail_pane.py:848 src/runciter/ui/wizard.py:930
+msgid "folders"
+msgstr "mapper"
+
+#: src/runciter/ui/detail_pane.py:850
+msgid "Open shared folder settings"
+msgstr "Åpne innstillinger for delte mapper"
+
+#: src/runciter/ui/detail_pane.py:885 src/runciter/ui/widgets/vm_row.py:145
+#, python-brace-format
+msgid "Tag: {}"
+msgstr "Merke: {}"
+
+#: src/runciter/ui/detail_pane.py:895 src/runciter/ui/settings_pages.py:317
+msgid "Notes"
+msgstr "Notater"
+
+#: src/runciter/ui/detail_pane.py:901 src/runciter/ui/detail_pane.py:1130
+#: src/runciter/ui/detail_pane.py:1158 src/runciter/ui/main_window.py:408
+#: src/runciter/ui/main_window.py:477 src/runciter/ui/main_window.py:514
+#: src/runciter/ui/main_window.py:890 src/runciter/ui/main_window.py:999
+#: src/runciter/ui/main_window.py:1341 src/runciter/ui/settings_pages.py:649
+#: src/runciter/ui/settings_pages.py:1125
+#: src/runciter/ui/settings_pages.py:1323
+#: src/runciter/ui/settings_pages.py:1380
+#: src/runciter/ui/settings_pages.py:1463
+#: src/runciter/ui/settings_pages.py:1973
+#: src/runciter/ui/settings_pages.py:2240
+msgid "Cancel"
+msgstr "Avbryt"
+
+#: src/runciter/ui/detail_pane.py:903
+msgid "Save"
+msgstr "Lagre"
+
+#: src/runciter/ui/detail_pane.py:928
+msgid "Notes saved"
+msgstr "Notater lagret"
+
+#: src/runciter/ui/detail_pane.py:935
+msgid "Edit notes"
+msgstr "Rediger notater"
+
+#: src/runciter/ui/detail_pane.py:935
+msgid "Add notes"
+msgstr "Legg til notater"
+
+#: src/runciter/ui/detail_pane.py:949
+msgid "No notes yet. Click edit to jot down credentials or setup details."
+msgstr "Ingen notater ennå. Klikk rediger for å skrive ned påloggingsinfo eller oppsettsdetaljer."
+
+#: src/runciter/ui/detail_pane.py:965
+msgid "QEMU output"
+msgstr "QEMU-utdata"
+
+#: src/runciter/ui/detail_pane.py:969
+msgid "Copy recent output"
+msgstr "Kopier nylig utdata"
+
+#: src/runciter/ui/detail_pane.py:972
+msgid "Open log folder"
+msgstr "Åpne loggmappen"
+
+#: src/runciter/ui/detail_pane.py:1007
+msgid "No output yet. Run the VM to see QEMU's log here."
+msgstr "Ingen utdata ennå. Kjør VM-en for å se QEMUs logg her."
+
+#: src/runciter/ui/detail_pane.py:1017
+msgid "No QEMU output to copy"
+msgstr "Ingen QEMU-utdata å kopiere"
+
+#: src/runciter/ui/detail_pane.py:1022
+msgid "Copied QEMU output"
+msgstr "QEMU-utdata kopiert"
+
+#: src/runciter/ui/detail_pane.py:1029 src/runciter/ui/settings_pages.py:63
+#: src/runciter/ui/settings_pages.py:2145
+msgid "Snapshots"
+msgstr "Øyeblikksbilder"
+
+#: src/runciter/ui/detail_pane.py:1033
+msgid "New Snapshot"
+msgstr "Nytt øyeblikksbilde"
+
+#: src/runciter/ui/detail_pane.py:1044
+msgid "Restore or discard the saved state to manage snapshots."
+msgstr "Gjenopprett eller forkast den lagrede tilstanden for å administrere øyeblikksbilder."
+
+#: src/runciter/ui/detail_pane.py:1046
+msgid "Shut down the VM to create or restore snapshots."
+msgstr "Slå av VM-en for å opprette eller gjenopprette øyeblikksbilder."
+
+#: src/runciter/ui/detail_pane.py:1054 src/runciter/ui/settings_pages.py:2159
+msgid "Loading…"
+msgstr "Laster …"
+
+#: src/runciter/ui/detail_pane.py:1057 src/runciter/ui/detail_pane.py:1080
+#: src/runciter/ui/settings_pages.py:2174
+msgid "No snapshots yet"
+msgstr "Ingen øyeblikksbilder ennå"
+
+#: src/runciter/ui/detail_pane.py:1062
+msgid "Disk image not available (unmounted?)"
+msgstr "Diskbildet er ikke tilgjengelig (ikke montert?)"
+
+#: src/runciter/ui/detail_pane.py:1096
+msgid "snapshot"
+msgstr "øyeblikksbilde"
+
+#: src/runciter/ui/detail_pane.py:1100
+#, python-brace-format
+msgid "Restore “{}”"
+msgstr "Gjenopprett «{}»"
+
+#: src/runciter/ui/detail_pane.py:1108
+#, python-brace-format
+msgid "Delete “{}”"
+msgstr "Slett «{}»"
+
+#: src/runciter/ui/detail_pane.py:1122
+#, python-brace-format
+msgid "Restore snapshot “{}”?"
+msgstr "Gjenopprette øyeblikksbildet «{}»?"
+
+#: src/runciter/ui/detail_pane.py:1125
+msgid ""
+"The VM disk will revert to this snapshot. Unsaved changes since then will be "
+"lost."
+msgstr "VM-disken går tilbake til dette øyeblikksbildet. Ulagrede endringer siden da går tapt."
+
+#: src/runciter/ui/detail_pane.py:1131
+msgid "Restore"
+msgstr "Gjenopprett"
+
+#: src/runciter/ui/detail_pane.py:1140
+#, python-brace-format
+msgid "Restored “{}”"
+msgstr "Gjenopprettet «{}»"
+
+#: src/runciter/ui/detail_pane.py:1142 src/runciter/ui/settings_pages.py:2231
+#, python-brace-format
+msgid "Restore failed: {}"
+msgstr "Gjenoppretting mislyktes: {}"
+
+#: src/runciter/ui/detail_pane.py:1155
+#, python-brace-format
+msgid "Delete snapshot “{}”?"
+msgstr "Slette øyeblikksbildet «{}»?"
+
+#: src/runciter/ui/detail_pane.py:1156
+msgid "This snapshot will be permanently removed from the disk image."
+msgstr "Dette øyeblikksbildet blir fjernet permanent fra diskbildet."
+
+#: src/runciter/ui/detail_pane.py:1159 src/runciter/ui/main_window.py:891
+#: src/runciter/ui/settings_pages.py:2241
+msgid "Delete"
+msgstr "Slett"
+
+#: src/runciter/ui/detail_pane.py:1168
+#, python-brace-format
+msgid "Deleted “{}”"
+msgstr "Slettet «{}»"
+
+#: src/runciter/ui/detail_pane.py:1170 src/runciter/ui/settings_pages.py:2262
+#, python-brace-format
+msgid "Delete failed: {}"
+msgstr "Sletting mislyktes: {}"
+
+#: src/runciter/ui/detail_pane.py:1197
+msgid "Removed unattended install media"
+msgstr "Fjernet ubetjent installasjonsmedium"
+
+#: src/runciter/ui/main_window.py:81 src/runciter/ui/main_window.py:134
+#: src/runciter/ui/main_window.py:1145
+msgid "Runciter"
+msgstr "Runciter"
+
+#: src/runciter/ui/main_window.py:142
+msgid "Main menu"
+msgstr "Hovedmeny"
+
+#: src/runciter/ui/main_window.py:146
+msgid "Keyboard Shortcuts"
+msgstr "Tastatursnarveier"
+
+#: src/runciter/ui/main_window.py:147
+msgid "About Runciter"
+msgstr "Om Runciter"
+
+#: src/runciter/ui/main_window.py:166
+msgid "Search VMs"
+msgstr "Søk i VM-er"
+
+#: src/runciter/ui/main_window.py:179
+msgid "VIRTUAL MACHINES"
+msgstr "VIRTUELLE MASKINER"
+
+#: src/runciter/ui/main_window.py:188
+msgid "Sort virtual machines"
+msgstr "Sorter virtuelle maskiner"
+
+#: src/runciter/ui/main_window.py:191
+msgid "Running first"
+msgstr "Kjørende først"
+
+#: src/runciter/ui/main_window.py:192 src/runciter/ui/settings_pages.py:310
+#: src/runciter/ui/wizard.py:376 src/runciter/ui/wizard.py:508
+msgid "Name"
+msgstr "Navn"
+
+#: src/runciter/ui/main_window.py:193
+msgid "Recently used"
+msgstr "Nylig brukt"
+
+#: src/runciter/ui/main_window.py:210
+msgid "No matching VMs"
+msgstr "Ingen samsvarende VM-er"
+
+#: src/runciter/ui/main_window.py:243
+msgid "Toggle sidebar"
+msgstr "Veksle sidepanel"
+
+#: src/runciter/ui/main_window.py:249
+msgid "Back to overview"
+msgstr "Tilbake til oversikten"
+
+#: src/runciter/ui/main_window.py:266
+msgid "Edit"
+msgstr "Rediger"
+
+#: src/runciter/ui/main_window.py:375
+msgid "Resume the VM from disk, or discard its saved state"
+msgstr "Gjenoppta VM-en fra disk, eller forkast den lagrede tilstanden"
+
+#: src/runciter/ui/main_window.py:380 src/runciter/ui/wizard.py:1212
+#, python-brace-format
+msgid "Could not start {}: {}"
+msgstr "Kunne ikke starte {}: {}"
+
+#: src/runciter/ui/main_window.py:391
+#, python-brace-format
+msgid "Could not stop {}: {}"
+msgstr "Kunne ikke stoppe {}: {}"
+
+#: src/runciter/ui/main_window.py:400
+#, python-brace-format
+msgid "Force stop “{}”?"
+msgstr "Tvinge stopp av «{}»?"
+
+#: src/runciter/ui/main_window.py:403
+msgid ""
+"This terminates QEMU immediately, like pulling the power cord. Unsaved data "
+"in the guest may be lost."
+msgstr "Dette avslutter QEMU umiddelbart, som å trekke ut strømledningen. Ulagrede data i gjesten kan gå tapt."
+
+#: src/runciter/ui/main_window.py:419
+#, python-brace-format
+msgid "Could not force stop {}: {}"
+msgstr "Kunne ikke tvinge stopp av {}: {}"
+
+#: src/runciter/ui/main_window.py:433
+#, python-brace-format
+msgid "Could not pause {}: {}"
+msgstr "Kunne ikke pause {}: {}"
+
+#: src/runciter/ui/main_window.py:444 src/runciter/ui/main_window.py:502
+#, python-brace-format
+msgid "Could not resume {}: {}"
+msgstr "Kunne ikke gjenoppta {}: {}"
+
+#: src/runciter/ui/main_window.py:465
+msgid "Hibernate needs a running VM"
+msgstr "Dvale krever en kjørende VM"
+
+#: src/runciter/ui/main_window.py:468
+msgid "Hibernate needs 3D acceleration off; restart the VM with GL off"
+msgstr "Dvale krever at 3D-akselerasjon er slått av; start VM-en på nytt med GL av"
+
+#: src/runciter/ui/main_window.py:471
+#, python-brace-format
+msgid "Hibernate “{}”?"
+msgstr "Sette «{}» i dvale?"
+
+#: src/runciter/ui/main_window.py:473
+msgid ""
+"The VM will be paused, its memory written to disk, and QEMU will exit. The "
+"saved state contains guest memory, so protect it like a disk image."
+msgstr "VM-en settes på pause, minnet skrives til disk, og QEMU avsluttes. Den lagrede tilstanden inneholder gjestens minne, så beskytt den som et diskbilde."
+
+#: src/runciter/ui/main_window.py:488
+#, python-brace-format
+msgid "Could not hibernate {}: {}"
+msgstr "Kunne ikke sette {} i dvale: {}"
+
+#: src/runciter/ui/main_window.py:511
+#, python-brace-format
+msgid "Discard the saved state of “{}”?"
+msgstr "Forkaste den lagrede tilstanden til «{}»?"
+
+#: src/runciter/ui/main_window.py:512
+msgid "The VM will boot normally afterwards. This cannot be undone."
+msgstr "VM-en starter normalt etterpå. Dette kan ikke angres."
+
+#: src/runciter/ui/main_window.py:515
+msgid "Discard"
+msgstr "Forkast"
+
+#: src/runciter/ui/main_window.py:525
+#, python-brace-format
+msgid "Could not discard the saved state: {}"
+msgstr "Kunne ikke forkaste den lagrede tilstanden: {}"
+
+#: src/runciter/ui/main_window.py:695 src/runciter/ui/main_window.py:1305
+msgid "Overview"
+msgstr "Oversikt"
+
+#: src/runciter/ui/main_window.py:787
+msgid "Resume the VM from disk to open its console"
+msgstr "Gjenoppta VM-en fra disk for å åpne konsollen"
+
+#: src/runciter/ui/main_window.py:790
+msgid "Run the VM to open its console"
+msgstr "Kjør VM-en for å åpne konsollen"
+
+#: src/runciter/ui/main_window.py:796
+msgid "embedded console needs qemu-ui-dbus"
+msgstr "den innebygde konsollen krever qemu-ui-dbus"
+
+#: src/runciter/ui/main_window.py:798
+msgid "embedded console needs libmks >= 1.0 (or use the Flatpak)"
+msgstr "den innebygde konsollen krever libmks >= 1.0 (eller bruk Flatpak-versjonen)"
+
+#: src/runciter/ui/main_window.py:800
+msgid "VM was started with native display"
+msgstr "VM-en ble startet med QEMUs eget vindu"
+
+#: src/runciter/ui/main_window.py:802
+#, python-brace-format
+msgid "Using QEMU's native {} window ({})"
+msgstr "Bruker QEMUs eget {}-vindu ({})"
+
+#: src/runciter/ui/main_window.py:869
+msgid "Stop the VM before deleting it"
+msgstr "Stopp VM-en før du sletter den"
+
+#: src/runciter/ui/main_window.py:872
+msgid ""
+"The VM configuration, internal disks and snapshots will be permanently "
+"deleted."
+msgstr "VM-konfigurasjonen, interne disker og øyeblikksbilder blir slettet permanent."
+
+#: src/runciter/ui/main_window.py:874
+msgid "Its saved hibernation state will also be deleted."
+msgstr "Den lagrede dvaletilstanden blir også slettet."
+
+#: src/runciter/ui/main_window.py:877
+#, python-brace-format
+msgid ""
+"External disk images:\n"
+"{}"
+msgstr "Eksterne diskbilder:\n{}"
+
+#: src/runciter/ui/main_window.py:878
+#, python-brace-format
+msgid "Delete “{}”?"
+msgstr "Slette «{}»?"
+
+#: src/runciter/ui/main_window.py:883
+#, python-brace-format
+msgid "Also delete the external disk image"
+msgid_plural "Also delete {} external disk images"
+msgstr[0] "Slett også det eksterne diskbildet"
+msgstr[1] "Slett også {} eksterne diskbilder"
+
+#: src/runciter/ui/main_window.py:926 src/runciter/ui/main_window.py:950
+#, python-brace-format
+msgid "Deleted {}"
+msgstr "Slettet {}"
+
+#: src/runciter/ui/main_window.py:932 src/runciter/ui/main_window.py:941
+#: src/runciter/ui/main_window.py:974
+#, python-brace-format
+msgid "Could not delete {}: {}"
+msgstr "Kunne ikke slette {}: {}"
+
+#: src/runciter/ui/main_window.py:951
+msgid "Undo"
+msgstr "Angre"
+
+#: src/runciter/ui/main_window.py:962
+#, python-brace-format
+msgid "Could not restore {}: {}"
+msgstr "Kunne ikke gjenopprette {}: {}"
+
+#: src/runciter/ui/main_window.py:987
+msgid "Shut down the VM to create a snapshot"
+msgstr "Slå av VM-en for å opprette et øyeblikksbilde"
+
+#: src/runciter/ui/main_window.py:990
+msgid "Restore or discard the saved state before creating a snapshot"
+msgstr "Gjenopprett eller forkast den lagrede tilstanden før du oppretter et øyeblikksbilde"
+
+#: src/runciter/ui/main_window.py:994
+msgid "New snapshot"
+msgstr "Nytt øyeblikksbilde"
+
+#: src/runciter/ui/main_window.py:994
+msgid "Name for this snapshot:"
+msgstr "Navn på dette øyeblikksbildet:"
+
+#: src/runciter/ui/main_window.py:996
+msgid "e.g. Before upgrade"
+msgstr "f.eks. Før oppgradering"
+
+#: src/runciter/ui/main_window.py:1000 src/runciter/ui/settings_pages.py:1126
+#: src/runciter/ui/settings_pages.py:2139 src/runciter/ui/wizard.py:877
+msgid "Create"
+msgstr "Opprett"
+
+#: src/runciter/ui/main_window.py:1013 src/runciter/ui/settings_pages.py:2216
+#, python-brace-format
+msgid "Snapshot failed: {}"
+msgstr "Øyeblikksbilde mislyktes: {}"
+
+#: src/runciter/ui/main_window.py:1021
+msgid "Snapshot created"
+msgstr "Øyeblikksbilde opprettet"
+
+#: src/runciter/ui/main_window.py:1036
+#, python-brace-format
+msgid "VM folder: {}"
+msgstr "VM-mappe: {}"
+
+#: src/runciter/ui/main_window.py:1051
+#, python-brace-format
+msgid "Could not restore running VMs: {}"
+msgstr "Kunne ikke gjenopprette kjørende VM-er: {}"
+
+#: src/runciter/ui/main_window.py:1061
+#, python-brace-format
+msgid "Re-attached to {} running VM"
+msgid_plural "Re-attached to {} running VMs"
+msgstr[0] "Koblet på nytt til {} kjørende VM"
+msgstr[1] "Koblet på nytt til {} kjørende VM-er"
+
+#: src/runciter/ui/main_window.py:1072 src/runciter/ui/main_window.py:1394
+msgid "VM"
+msgstr "VM"
+
+#: src/runciter/ui/main_window.py:1073
+msgid "error"
+msgstr "feil"
+
+#: src/runciter/ui/main_window.py:1146
+msgid "No virtual machines"
+msgstr "Ingen virtuelle maskiner"
+
+#: src/runciter/ui/main_window.py:1189
+#, python-brace-format
+msgid "Last used {}"
+msgstr "Sist brukt {}"
+
+#: src/runciter/ui/main_window.py:1190
+#, python-brace-format
+msgid "Modified {}"
+msgstr "Endret {}"
+
+#: src/runciter/ui/main_window.py:1202
+msgid "RUNNING"
+msgstr "KJØRER"
+
+#: src/runciter/ui/main_window.py:1202 src/runciter/ui/main_window.py:1205
+msgid "STOPPED"
+msgstr "STOPPET"
+
+#: src/runciter/ui/main_window.py:1212
+#, python-brace-format
+msgid "No VMs match “{}”"
+msgstr "Ingen VM-er samsvarer med «{}»"
+
+#: src/runciter/ui/main_window.py:1214
+msgid "No VMs yet"
+msgstr "Ingen VM-er ennå"
+
+#: src/runciter/ui/main_window.py:1310
+msgid "Select a VM first"
+msgstr "Velg en VM først"
+
+#: src/runciter/ui/main_window.py:1334
+msgid "Stop running VMs?"
+msgstr "Stoppe kjørende VM-er?"
+
+#: src/runciter/ui/main_window.py:1336
+#, python-brace-format
+msgid "{} VM is running. Quitting shuts it down gracefully."
+msgid_plural "{} VMs are running. Quitting shuts them down gracefully."
+msgstr[0] "{} VM kjører. Hvis du avslutter, slås den av på normal måte."
+msgstr[1] "{} VM-er kjører. Hvis du avslutter, slås de av på normal måte."
+
+#: src/runciter/ui/main_window.py:1379
+msgid "Copy details"
+msgstr "Kopier detaljer"
+
+#: src/runciter/ui/main_window.py:1396
+msgid "QEMU exited unexpectedly"
+msgstr "QEMU avsluttet uventet"
+
+#: src/runciter/ui/main_window.py:1400
+#, python-brace-format
+msgid "“{}” stopped unexpectedly"
+msgstr "«{}» stoppet uventet"
+
+#: src/runciter/ui/main_window.py:1409
+msgid "Last QEMU output"
+msgstr "Siste QEMU-utdata"
+
+#: src/runciter/ui/main_window.py:1413
+msgid "Copy"
+msgstr "Kopier"
+
+#: src/runciter/ui/main_window.py:1443
+msgid "Copied"
+msgstr "Kopiert"
+
+#: src/runciter/ui/onboarding.py:55 src/runciter/ui/welcome_pane.py:88
+msgid "Welcome to Runciter"
+msgstr "Velkommen til Runciter"
+
+#: src/runciter/ui/onboarding.py:65
+msgid "Let's check this machine"
+msgstr "La oss sjekke denne maskinen"
+
+#: src/runciter/ui/onboarding.py:67
+msgid ""
+"Runciter runs VMs locally with QEMU. These checks make sure this computer is "
+"ready."
+msgstr "Runciter kjører VM-er lokalt med QEMU. Disse sjekkene bekrefter at denne datamaskinen er klar."
+
+#: src/runciter/ui/onboarding.py:107
+msgid "Checking this machine…"
+msgstr "Sjekker denne maskinen …"
+
+#: src/runciter/ui/onboarding.py:115
+msgid "Host check"
+msgstr "Sjekk av verten"
+
+#: src/runciter/ui/onboarding.py:115
+msgid "Could not inspect this machine"
+msgstr "Kunne ikke undersøke denne maskinen"
+
+#: src/runciter/ui/onboarding.py:126
+msgid "KVM acceleration"
+msgstr "KVM-akselerasjon"
+
+#: src/runciter/ui/onboarding.py:127
+msgid "/dev/kvm is available"
+msgstr "/dev/kvm er tilgjengelig"
+
+#: src/runciter/ui/onboarding.py:130
+msgid ""
+"Not available: VMs will run in slow TCG mode. Enable virtualization in your "
+"firmware settings."
+msgstr "Ikke tilgjengelig: VM-er kjører i treg TCG-modus. Aktiver virtualisering i fastvareinnstillingene."
+
+#: src/runciter/ui/onboarding.py:139
+msgid "qemu-system-x86_64 not found (install QEMU)"
+msgstr "qemu-system-x86_64 ble ikke funnet (installer QEMU)"
+
+#: src/runciter/ui/onboarding.py:145
+msgid "Embedded console (libmks + D-Bus) is supported"
+msgstr "Innebygd konsoll (libmks + D-Bus) støttes"
+
+#: src/runciter/ui/onboarding.py:147
+msgid "qemu-ui-dbus not installed; VMs will open in QEMU's native window"
+msgstr "qemu-ui-dbus er ikke installert; VM-er åpnes i QEMUs eget vindu"
+
+#: src/runciter/ui/onboarding.py:149
+msgid "libmks >= 1.0 not installed; VMs will open in QEMU's native window"
+msgstr "libmks >= 1.0 er ikke installert; VM-er åpnes i QEMUs eget vindu"
+
+#: src/runciter/ui/onboarding.py:150
+msgid "Embedded console"
+msgstr "Innebygd konsoll"
+
+#: src/runciter/ui/onboarding.py:153
+msgid "OpenGL / DRM render node"
+msgstr "OpenGL / DRM-render-node"
+
+#: src/runciter/ui/onboarding.py:154
+msgid "Console can use GL scanout"
+msgstr "Konsollen kan bruke GL-scanout"
+
+#: src/runciter/ui/onboarding.py:156
+msgid "No render node: the console uses CPU scanout (check your GPU driver)"
+msgstr "Ingen render-node: konsollen bruker CPU-scanout (sjekk GPU-driveren)"
+
+#: src/runciter/ui/onboarding.py:162
+msgid "UEFI firmware"
+msgstr "UEFI-fastvare"
+
+#: src/runciter/ui/onboarding.py:165
+msgid "edk2 not found (install edk2-ovmf for UEFI VMs)"
+msgstr "edk2 ble ikke funnet (installer edk2-ovmf for UEFI-VM-er)"
+
+#: src/runciter/ui/preferences_dialog.py:25
+msgid "Follow system"
+msgstr "Følg systemet"
+
+#: src/runciter/ui/preferences_dialog.py:25
+msgid "Light"
+msgstr "Lyst"
+
+#: src/runciter/ui/preferences_dialog.py:25
+msgid "Dark"
+msgstr "Mørkt"
+
+#: src/runciter/ui/preferences_dialog.py:32
+#, python-brace-format
+msgid "{} free"
+msgstr "{} ledig"
+
+#: src/runciter/ui/preferences_dialog.py:47
+msgid "Appearance"
+msgstr "Utseende"
+
+#: src/runciter/ui/preferences_dialog.py:49
+msgid "Color scheme"
+msgstr "Fargetema"
+
+#: src/runciter/ui/preferences_dialog.py:58
+msgid "New VM disks are placed here by default. Existing VMs are not moved."
+msgstr "Nye VM-disker legges her som standard. Eksisterende VM-er flyttes ikke."
+
+#: src/runciter/ui/preferences_dialog.py:60
+msgid "Default disk image location"
+msgstr "Standard plassering for diskbilder"
+
+#: src/runciter/ui/preferences_dialog.py:65
+#: src/runciter/ui/settings_pages.py:1104 src/runciter/ui/wizard.py:295
+#: src/runciter/ui/wizard.py:455 src/runciter/ui/wizard.py:473
+msgid "Choose…"
+msgstr "Velg …"
+
+#: src/runciter/ui/preferences_dialog.py:93
+msgid "Default (inside each VM folder)"
+msgstr "Standard (i hver VM-mappe)"
+
+#: src/runciter/ui/preferences_dialog.py:99
+msgid "Choose default disk image folder"
+msgstr "Velg standardmappe for diskbilder"
+
+#: src/runciter/ui/settings_pages.py:58 src/runciter/ui/wizard.py:160
+msgid "System"
+msgstr "System"
+
+#: src/runciter/ui/settings_pages.py:59
+msgid "Drives"
+msgstr "Stasjoner"
+
+#: src/runciter/ui/settings_pages.py:60
+msgid "Sharing"
+msgstr "Deling"
+
+#: src/runciter/ui/settings_pages.py:62
+msgid "Display & Audio"
+msgstr "Skjerm og lyd"
+
+#: src/runciter/ui/settings_pages.py:64
+msgid "Logs"
+msgstr "Logger"
+
+#: src/runciter/ui/settings_pages.py:96
+msgid "Restore or discard the saved state to edit these settings"
+msgstr "Gjenopprett eller forkast den lagrede tilstanden for å redigere disse innstillingene"
+
+#: src/runciter/ui/settings_pages.py:98
+msgid "Shut down the VM to edit these settings"
+msgstr "Slå av VM-en for å redigere disse innstillingene"
+
+#: src/runciter/ui/settings_pages.py:100
+msgid "Changes are saved instantly; some apply on the next start"
+msgstr "Endringer lagres umiddelbart; noen trer i kraft ved neste start"
+
+#: src/runciter/ui/settings_pages.py:148 src/runciter/ui/settings_pages.py:149
+msgid "Reset to default"
+msgstr "Tilbakestill til standard"
+
+#: src/runciter/ui/settings_pages.py:307
+msgid "Identity"
+msgstr "Identitet"
+
+#: src/runciter/ui/settings_pages.py:313
+msgid "Name must not be empty"
+msgstr "Navnet kan ikke være tomt"
+
+#: src/runciter/ui/settings_pages.py:323
+msgid "OS badge"
+msgstr "OS-merke"
+
+#: src/runciter/ui/settings_pages.py:325 src/runciter/ui/settings_pages.py:367
+#: src/runciter/ui/settings_pages.py:380 src/runciter/ui/settings_pages.py:418
+#, python-brace-format
+msgid "Selected: {}"
+msgstr "Valgt: {}"
+
+#: src/runciter/ui/settings_pages.py:378
+msgid "Color tag"
+msgstr "Fargemerke"
+
+#: src/runciter/ui/settings_pages.py:382 src/runciter/ui/settings_pages.py:418
+msgid "Selected: None"
+msgstr "Valgt: ingen"
+
+#: src/runciter/ui/settings_pages.py:393
+msgid "No color tag"
+msgstr "Ingen fargemerke"
+
+#: src/runciter/ui/settings_pages.py:430
+msgid "About"
+msgstr "Om"
+
+#: src/runciter/ui/settings_pages.py:431
+msgid "ID"
+msgstr "ID"
+
+#: src/runciter/ui/settings_pages.py:433
+msgid "Copy VM ID"
+msgstr "Kopier VM-ID"
+
+#: src/runciter/ui/settings_pages.py:434
+msgid "Copied VM ID"
+msgstr "VM-ID kopiert"
+
+#: src/runciter/ui/settings_pages.py:437
+msgid "Created"
+msgstr "Opprettet"
+
+#: src/runciter/ui/settings_pages.py:438 src/runciter/ui/settings_pages.py:1096
+msgid "Location"
+msgstr "Plassering"
+
+#: src/runciter/ui/settings_pages.py:439
+msgid "Open"
+msgstr "Åpne"
+
+#: src/runciter/ui/settings_pages.py:461 src/runciter/ui/settings_pages.py:464
+msgid "Firmware"
+msgstr "Fastvare"
+
+#: src/runciter/ui/settings_pages.py:468
+msgid "UEFI is required for Secure Boot and vTPM"
+msgstr "UEFI kreves for Sikker oppstart og vTPM"
+
+#: src/runciter/ui/settings_pages.py:476
+msgid "Requires UEFI firmware"
+msgstr "Krever UEFI-fastvare"
+
+#: src/runciter/ui/settings_pages.py:482
+msgid "Virtual TPM (vTPM)"
+msgstr "Virtuell TPM (vTPM)"
+
+#: src/runciter/ui/settings_pages.py:483
+msgid "TPM 2.0 via swtpm; Windows 11 needs it (experimental)"
+msgstr "TPM 2.0 via swtpm; Windows 11 trenger det (eksperimentelt)"
+
+#: src/runciter/ui/settings_pages.py:488
+msgid "Compute"
+msgstr "Prosessor og minne"
+
+#: src/runciter/ui/settings_pages.py:491 src/runciter/ui/wizard.py:395
+msgid "vCPUs"
+msgstr "vCPU-er"
+
+#: src/runciter/ui/settings_pages.py:502 src/runciter/ui/wizard.py:402
+msgid "Memory (MB)"
+msgstr "Minne (MB)"
+
+#: src/runciter/ui/settings_pages.py:509
+msgid "Applies to the running guest via the memory balloon"
+msgstr "Gjelder den kjørende gjesten via minneballongen"
+
+#: src/runciter/ui/settings_pages.py:517
+msgid "Preallocate memory"
+msgstr "Forhåndsalloker minne"
+
+#: src/runciter/ui/settings_pages.py:518
+msgid "Reserve guest RAM up front for steadier performance"
+msgstr "Reserver gjestens RAM på forhånd for jevnere ytelse"
+
+#: src/runciter/ui/settings_pages.py:524
+msgid "Use huge pages"
+msgstr "Bruk store sider"
+
+#: src/runciter/ui/settings_pages.py:525
+msgid "Requires HugePages reserved on the host"
+msgstr "Krever at HugePages er reservert på verten"
+
+#: src/runciter/ui/settings_pages.py:533
+msgid "CPU model"
+msgstr "CPU-modell"
+
+#: src/runciter/ui/settings_pages.py:537
+msgid "host passes through the CPU features (KVM)"
+msgstr "host videresender CPU-funksjonene (KVM)"
+
+#: src/runciter/ui/settings_pages.py:541
+msgid "Power"
+msgstr "Strøm"
+
+#: src/runciter/ui/settings_pages.py:544
+msgid "Shutdown timeout"
+msgstr "Tidsavbrudd for avslåing"
+
+#: src/runciter/ui/settings_pages.py:550
+msgid "Seconds to wait for a graceful guest shutdown"
+msgstr "Sekunder å vente på en normal avslåing av gjesten"
+
+#: src/runciter/ui/settings_pages.py:554
+msgid "Extras"
+msgstr "Ekstra"
+
+#: src/runciter/ui/settings_pages.py:557
+msgid "Random number generator"
+msgstr "Tilfeldig tallgenerator"
+
+#: src/runciter/ui/settings_pages.py:558
+msgid "virtio-rng backed by the host"
+msgstr "virtio-rng fra verten"
+
+#: src/runciter/ui/settings_pages.py:564
+msgid "Memory balloon"
+msgstr "Minneballong"
+
+#: src/runciter/ui/settings_pages.py:565
+msgid "Lets the guest return unused memory"
+msgstr "Lar gjesten returnere ubrukt minne"
+
+#: src/runciter/ui/settings_pages.py:570 src/runciter/ui/settings_pages.py:800
+msgid "Advanced"
+msgstr "Avansert"
+
+#: src/runciter/ui/settings_pages.py:571 src/runciter/ui/wizard.py:386
+msgid "Architecture"
+msgstr "Arkitektur"
+
+#: src/runciter/ui/settings_pages.py:572
+msgid "Machine type"
+msgstr "Maskintype"
+
+#: src/runciter/ui/settings_pages.py:573
+msgid "Config schema"
+msgstr "Konfigurasjonsskjema"
+
+#: src/runciter/ui/settings_pages.py:575
+msgid "USB passthrough"
+msgstr "USB-videresending"
+
+#: src/runciter/ui/settings_pages.py:589
+#, python-brace-format
+msgid "Guest memory target: {} MB"
+msgstr "Mål for gjestens minne: {} MB"
+
+#: src/runciter/ui/settings_pages.py:591
+#, python-brace-format
+msgid "Could not change guest memory: {}"
+msgstr "Kunne ikke endre gjestens minne: {}"
+
+#: src/runciter/ui/settings_pages.py:604
+msgid "Remove this USB device"
+msgstr "Fjern denne USB-enheten"
+
+#: src/runciter/ui/settings_pages.py:610
+msgid "Add USB device…"
+msgstr "Legg til USB-enhet …"
+
+#: src/runciter/ui/settings_pages.py:611
+msgid "Pass a host USB device through (needs /dev/bus/usb access)"
+msgstr "Videresend en USB-enhet fra verten (krever tilgang til /dev/bus/usb)"
+
+#: src/runciter/ui/settings_pages.py:635
+msgid "No new USB devices found"
+msgstr "Fant ingen nye USB-enheter"
+
+#: src/runciter/ui/settings_pages.py:638
+msgid "Add USB device"
+msgstr "Legg til USB-enhet"
+
+#: src/runciter/ui/settings_pages.py:639
+msgid "Choose a host USB device to pass through to this VM:"
+msgstr "Velg en USB-enhet fra verten som skal videresendes til denne VM-en:"
+
+#: src/runciter/ui/settings_pages.py:650 src/runciter/ui/settings_pages.py:1974
+msgid "Add"
+msgstr "Legg til"
+
+#: src/runciter/ui/settings_pages.py:706
+msgid "USB device attached"
+msgstr "USB-enhet tilkoblet"
+
+#: src/runciter/ui/settings_pages.py:706
+msgid "USB device detached"
+msgstr "USB-enhet frakoblet"
+
+#: src/runciter/ui/settings_pages.py:711
+#, python-format
+msgid "USB operation failed: %s"
+msgstr "USB-handlingen mislyktes: %s"
+
+#: src/runciter/ui/settings_pages.py:747
+#, python-brace-format
+msgid "Moving to {}…"
+msgstr "Flytter til {} …"
+
+#: src/runciter/ui/settings_pages.py:749
+#, python-brace-format
+msgid "Moving to {} · 100% · Finalizing…"
+msgstr "Flytter til {} · 100 % · Fullfører …"
+
+#: src/runciter/ui/settings_pages.py:752
+#, python-brace-format
+msgid "Moving to {} · {}% ({} / {})"
+msgstr "Flytter til {} · {} % ({} / {})"
+
+#: src/runciter/ui/settings_pages.py:762
+msgid "Compacting · 100% · Finalizing…"
+msgstr "Komprimerer · 100 % · Fullfører …"
+
+#: src/runciter/ui/settings_pages.py:763
+#, python-brace-format
+msgid "Compacting · {}%"
+msgstr "Komprimerer · {} %"
+
+#: src/runciter/ui/settings_pages.py:777
+msgid "Disks"
+msgstr "Disker"
+
+#: src/runciter/ui/settings_pages.py:779
+msgid "Attach…"
+msgstr "Tilkoble …"
+
+#: src/runciter/ui/settings_pages.py:780
+msgid "Attach an existing qcow2 or raw disk image"
+msgstr "Tilkoble et eksisterende qcow2- eller raw-diskbilde"
+
+#: src/runciter/ui/settings_pages.py:783
+msgid "Create a new disk"
+msgstr "Opprett en ny disk"
+
+#: src/runciter/ui/settings_pages.py:791
+msgid "Trim disks"
+msgstr "Trim disker"
+
+#: src/runciter/ui/settings_pages.py:792
+msgid "Ask the guest agent to discard unused blocks (fstrim)"
+msgstr "Be gjestagenten forkaste ubrukte blokker (fstrim)"
+
+#: src/runciter/ui/settings_pages.py:794
+msgid "Trim"
+msgstr "Trim"
+
+#: src/runciter/ui/settings_pages.py:802
+msgid "Disk bus and details"
+msgstr "Diskbuss og detaljer"
+
+#: src/runciter/ui/settings_pages.py:803
+msgid "Use NVMe or SATA for Windows guests without VirtIO drivers"
+msgstr "Bruk NVMe eller SATA for Windows-gjester uten VirtIO-drivere"
+
+#: src/runciter/ui/settings_pages.py:808
+msgid "Installer media"
+msgstr "Installasjonsmedium"
+
+#: src/runciter/ui/settings_pages.py:819
+msgid "Default (writeback)"
+msgstr "Standard (writeback)"
+
+#: src/runciter/ui/settings_pages.py:820
+msgid "Writeback — fastest"
+msgstr "Writeback – raskest"
+
+#: src/runciter/ui/settings_pages.py:821
+msgid "None — O_DIRECT, safe"
+msgstr "Ingen – O_DIRECT, trygt"
+
+#: src/runciter/ui/settings_pages.py:822
+msgid "Direct sync — safe, slower"
+msgstr "Direct sync – trygt, tregere"
+
+#: src/runciter/ui/settings_pages.py:823
+msgid "Write through — slowest"
+msgstr "Write through – tregest"
+
+#: src/runciter/ui/settings_pages.py:828
+#, python-brace-format
+msgid "{} bus"
+msgstr "{} buss"
+
+#: src/runciter/ui/settings_pages.py:829
+#, python-brace-format
+msgid "boot index {} · {} · {}"
+msgstr "oppstartsindeks {} · {} · {}"
+
+#: src/runciter/ui/settings_pages.py:846
+#, python-brace-format
+msgid "{} cache"
+msgstr "{} cache"
+
+#: src/runciter/ui/settings_pages.py:847
+msgid "Host page cache and flush policy for this disk"
+msgstr "Vertsens sidecache og flush-policy for denne disken"
+
+#: src/runciter/ui/settings_pages.py:883
+msgid "Disks trimmed"
+msgstr "Disker trimmet"
+
+#: src/runciter/ui/settings_pages.py:883
+msgid "Guest agent unavailable; nothing trimmed"
+msgstr "Gjestagenten er utilgjengelig; ingenting ble trimmet"
+
+#: src/runciter/ui/settings_pages.py:888
+#, python-format
+msgid "Trim failed: %s"
+msgstr "Trim mislyktes: %s"
+
+#: src/runciter/ui/settings_pages.py:896
+msgid "Encrypted disks cannot be exported yet"
+msgstr "Krypterte disker kan ennå ikke eksporteres"
+
+#: src/runciter/ui/settings_pages.py:899
+msgid "Export disk image"
+msgstr "Eksporter diskbilde"
+
+#: src/runciter/ui/settings_pages.py:903
+msgid "Disk images (*.qcow2, *.raw, *.vmdk, *.vdi, *.vhd)"
+msgstr "Diskbilder (*.qcow2, *.raw, *.vmdk, *.vdi, *.vhd)"
+
+#: src/runciter/ui/settings_pages.py:924
+#, python-format
+msgid "Exporting %s…"
+msgstr "Eksporterer %s …"
+
+#: src/runciter/ui/settings_pages.py:927
+#, python-format
+msgid "Exported to %s"
+msgstr "Eksportert til %s"
+
+#: src/runciter/ui/settings_pages.py:928
+#, python-format
+msgid "Export failed: %s"
+msgstr "Eksport mislyktes: %s"
+
+#: src/runciter/ui/settings_pages.py:980
+msgid "Measuring…"
+msgstr "Måler …"
+
+#: src/runciter/ui/settings_pages.py:984
+msgid "Move disk to another folder"
+msgstr "Flytt disken til en annen mappe"
+
+#: src/runciter/ui/settings_pages.py:990
+msgid "Grow this disk"
+msgstr "Utvid denne disken"
+
+#: src/runciter/ui/settings_pages.py:996
+msgid "Export this disk to another file"
+msgstr "Eksporter denne disken til en annen fil"
+
+#: src/runciter/ui/settings_pages.py:1003
+msgid "Compact disk to reclaim unused space"
+msgstr "Komprimer disken for å frigjøre ubrukt plass"
+
+#: src/runciter/ui/settings_pages.py:1010
+msgid "Remove this disk"
+msgstr "Fjern denne disken"
+
+#: src/runciter/ui/settings_pages.py:1049
+#: src/runciter/ui/settings_pages.py:1071
+#, python-brace-format
+msgid "Disk missing (drive unmounted?) · {}"
+msgstr "Disk mangler (stasjon ikke montert?) · {}"
+
+#: src/runciter/ui/settings_pages.py:1084
+msgid "Add disk"
+msgstr "Legg til disk"
+
+#: src/runciter/ui/settings_pages.py:1084
+msgid "Create a new qcow2 disk image:"
+msgstr "Opprett et nytt qcow2-diskbilde:"
+
+#: src/runciter/ui/settings_pages.py:1087
+#: src/runciter/ui/settings_pages.py:1320
+msgid "Size (GB)"
+msgstr "Størrelse (GB)"
+
+#: src/runciter/ui/settings_pages.py:1091 src/runciter/ui/wizard.py:464
+msgid "Encrypt disk (LUKS)"
+msgstr "Krypter disk (LUKS)"
+
+#: src/runciter/ui/settings_pages.py:1092 src/runciter/ui/wizard.py:465
+msgid "The key is stored in the VM folder with 0600 permissions"
+msgstr "Nøkkelen lagres i VM-mappen med 0600-tillatelser"
+
+#: src/runciter/ui/settings_pages.py:1100 src/runciter/ui/wizard.py:715
+msgid "Default (VM folder)"
+msgstr "Standard (VM-mappe)"
+
+#: src/runciter/ui/settings_pages.py:1107
+msgid "Choose disk folder"
+msgstr "Velg diskmappe"
+
+#: src/runciter/ui/settings_pages.py:1166 src/runciter/ui/wizard.py:1203
+#, python-brace-format
+msgid "Created {}"
+msgstr "Opprettet {}"
+
+#: src/runciter/ui/settings_pages.py:1170
+#, python-brace-format
+msgid "Could not create the disk: {}"
+msgstr "Kunne ikke opprette disken: {}"
+
+#: src/runciter/ui/settings_pages.py:1183
+msgid "Attach an existing disk image"
+msgstr "Tilkoble et eksisterende diskbilde"
+
+#: src/runciter/ui/settings_pages.py:1186
+msgid "Disk images (*.qcow2, *.raw, *.img)"
+msgstr "Diskbilder (*.qcow2, *.raw, *.img)"
+
+#: src/runciter/ui/settings_pages.py:1205
+msgid "That disk image is already attached to this VM"
+msgstr "Det diskbildet er allerede tilkoblet denne VM-en"
+
+#: src/runciter/ui/settings_pages.py:1217
+#, python-brace-format
+msgid "Attached {} ({})"
+msgstr "Tilkoblet {} ({})"
+
+#: src/runciter/ui/settings_pages.py:1227
+msgid "Disk file is missing and cannot be moved"
+msgstr "Diskfilen mangler og kan ikke flyttes"
+
+#: src/runciter/ui/settings_pages.py:1229
+#, python-brace-format
+msgid "Move {} to folder"
+msgstr "Flytt {} til mappe"
+
+#: src/runciter/ui/settings_pages.py:1238
+#, python-brace-format
+msgid "Could not choose folder: {}"
+msgstr "Kunne ikke velge mappe: {}"
+
+#: src/runciter/ui/settings_pages.py:1242
+msgid "Selected folder is not a local path"
+msgstr "Den valgte mappen er ikke en lokal sti"
+
+#: src/runciter/ui/settings_pages.py:1250
+msgid "Disk is already in that location"
+msgstr "Disken ligger allerede der"
+
+#: src/runciter/ui/settings_pages.py:1263
+#, python-brace-format
+msgid "Moving {}…"
+msgstr "Flytter {} …"
+
+#: src/runciter/ui/settings_pages.py:1298
+#, python-brace-format
+msgid "Moved {} to {}"
+msgstr "Flyttet {} til {}"
+
+#: src/runciter/ui/settings_pages.py:1303
+#, python-brace-format
+msgid "Move failed: {}"
+msgstr "Flytting mislyktes: {}"
+
+#: src/runciter/ui/settings_pages.py:1318
+msgid "Grow disk"
+msgstr "Utvid disk"
+
+#: src/runciter/ui/settings_pages.py:1318
+msgid "New virtual size (GB):"
+msgstr "Ny virtuell størrelse (GB):"
+
+#: src/runciter/ui/settings_pages.py:1324
+msgid "Grow"
+msgstr "Utvid"
+
+#: src/runciter/ui/settings_pages.py:1339
+#, python-brace-format
+msgid "{} is now {} GB"
+msgstr "{} er nå {} GB"
+
+#: src/runciter/ui/settings_pages.py:1343
+#, python-brace-format
+msgid "Could not grow the disk: {}"
+msgstr "Kunne ikke utvide disken: {}"
+
+#: src/runciter/ui/settings_pages.py:1353
+msgid "Encrypted disks cannot be compacted yet"
+msgstr "Krypterte disker kan ennå ikke komprimeres"
+
+#: src/runciter/ui/settings_pages.py:1357
+msgid "Disk file is missing and cannot be compacted"
+msgstr "Diskfilen mangler og kan ikke komprimeres"
+
+#: src/runciter/ui/settings_pages.py:1366
+#, python-brace-format
+msgid "Not enough free space to compact {} (need ~{})"
+msgstr "Ikke nok ledig plass til å komprimere {} (trenger ca. {})"
+
+#: src/runciter/ui/settings_pages.py:1373
+#, python-brace-format
+msgid "Compact {}?"
+msgstr "Komprimere {}?"
+
+#: src/runciter/ui/settings_pages.py:1375
+msgid ""
+"Rewrites the qcow2 image to reclaim unused space. Requires temporary free "
+"space equal to the current file size and is not supported while internal "
+"snapshots exist."
+msgstr "Skriver qcow2-bildet på nytt for å frigjøre ubrukt plass. Krever midlertidig ledig plass tilsvarende dagens filstørrelse, og støttes ikke mens interne øyeblikksbilder finnes."
+
+#: src/runciter/ui/settings_pages.py:1381
+msgid "Compact"
+msgstr "Komprimer"
+
+#: src/runciter/ui/settings_pages.py:1395
+#, python-brace-format
+msgid "Compacting {}…"
+msgstr "Komprimerer {} …"
+
+#: src/runciter/ui/settings_pages.py:1429
+#, python-brace-format
+msgid "Compacted {} (saved {})"
+msgstr "Komprimerte {} (sparte {})"
+
+#: src/runciter/ui/settings_pages.py:1432
+#, python-brace-format
+msgid "{} is already compact"
+msgstr "{} er allerede kompakt"
+
+#: src/runciter/ui/settings_pages.py:1440
+#, python-brace-format
+msgid "Compact failed: {}"
+msgstr "Komprimering mislyktes: {}"
+
+#: src/runciter/ui/settings_pages.py:1454
+#, python-brace-format
+msgid ""
+"Detach {} from this VM. Location:\n"
+"{}"
+msgstr "Koble {} fra denne VM-en. Plassering:\n{}"
+
+#: src/runciter/ui/settings_pages.py:1456
+msgid "The disk file and its snapshots will be deleted permanently."
+msgstr "Diskfilen og øyeblikksbildene blir slettet permanent."
+
+#: src/runciter/ui/settings_pages.py:1457
+#, python-brace-format
+msgid "Remove {}?"
+msgstr "Fjerne {}?"
+
+#: src/runciter/ui/settings_pages.py:1460
+msgid "Also delete disk image file from disk"
+msgstr "Slett også diskbildefilen fra disken"
+
+#: src/runciter/ui/settings_pages.py:1506
+msgid "Change"
+msgstr "Endre"
+
+#: src/runciter/ui/settings_pages.py:1508
+#: src/runciter/ui/settings_pages.py:1528
+msgid "Detach"
+msgstr "Koble fra"
+
+#: src/runciter/ui/settings_pages.py:1514
+msgid "No installer attached"
+msgstr "Ingen installasjonsmedium tilkoblet"
+
+#: src/runciter/ui/settings_pages.py:1515
+msgid "Attach an ISO to boot from it"
+msgstr "Tilkoble en ISO for å starte fra den"
+
+#: src/runciter/ui/settings_pages.py:1516
+msgid "Attach ISO"
+msgstr "Tilkoble ISO"
+
+#: src/runciter/ui/settings_pages.py:1526
+#: src/runciter/ui/settings_pages.py:1534 src/runciter/ui/wizard.py:918
+msgid "VirtIO drivers ISO"
+msgstr "VirtIO-driver-ISO"
+
+#: src/runciter/ui/settings_pages.py:1536
+msgid "Cached virtio-win.iso ready for Windows guests"
+msgstr "Bufret virtio-win.iso klar for Windows-gjester"
+
+#: src/runciter/ui/settings_pages.py:1537
+msgid "Attach"
+msgstr "Tilkoble"
+
+#: src/runciter/ui/settings_pages.py:1539
+msgid "Download virtio-win.iso from Fedora for Windows guests"
+msgstr "Last ned virtio-win.iso fra Fedora for Windows-gjester"
+
+#: src/runciter/ui/settings_pages.py:1540
+msgid "Download & attach"
+msgstr "Last ned og tilkoble"
+
+#: src/runciter/ui/settings_pages.py:1557
+msgid "Downloading…"
+msgstr "Laster ned …"
+
+#: src/runciter/ui/settings_pages.py:1562
+#, python-format
+msgid "Downloading… %d%%"
+msgstr "Laster ned … %d%%"
+
+#: src/runciter/ui/settings_pages.py:1564
+#, python-format
+msgid "Downloading… %s"
+msgstr "Laster ned … %s"
+
+#: src/runciter/ui/settings_pages.py:1573
+#, python-brace-format
+msgid "Could not download VirtIO drivers: {}"
+msgstr "Kunne ikke laste ned VirtIO-drivere: {}"
+
+#: src/runciter/ui/settings_pages.py:1588 src/runciter/ui/wizard.py:805
+msgid "Choose an installer ISO"
+msgstr "Velg en installasjons-ISO"
+
+#: src/runciter/ui/settings_pages.py:1591 src/runciter/ui/wizard.py:808
+msgid "Disk images"
+msgstr "Diskbilder"
+
+#: src/runciter/ui/settings_pages.py:1634 src/runciter/ui/wizard.py:1075
+msgid "virtiofsd is not installed"
+msgstr "virtiofsd er ikke installert"
+
+#: src/runciter/ui/settings_pages.py:1636
+msgid ""
+"Install virtiofsd (or set RUNCITER_VIRTIOFSD) to share folders with guests."
+msgstr "Installer virtiofsd (eller sett RUNCITER_VIRTIOFSD) for å dele mapper med gjester."
+
+#: src/runciter/ui/settings_pages.py:1642 src/runciter/ui/wizard.py:484
+#: src/runciter/ui/wizard.py:521
+msgid "Shared folders"
+msgstr "Delte mapper"
+
+#: src/runciter/ui/settings_pages.py:1644
+msgid "Expose host directories to the guest using virtiofs (no root required)."
+msgstr "Eksponer vertsmapper til gjesten med virtiofs (krever ikke root)."
+
+#: src/runciter/ui/settings_pages.py:1646 src/runciter/ui/wizard.py:487
+msgid "Add Folder…"
+msgstr "Legg til mappe …"
+
+#: src/runciter/ui/settings_pages.py:1653
+msgid "Mounting in guest"
+msgstr "Montering i gjesten"
+
+#: src/runciter/ui/settings_pages.py:1669 src/runciter/ui/wizard.py:1084
+msgid "No shared folders"
+msgstr "Ingen delte mapper"
+
+#: src/runciter/ui/settings_pages.py:1670
+msgid "Click Add Folder… to share a host directory with this VM."
+msgstr "Klikk Legg til mappe … for å dele en vertsmappe med denne VM-en."
+
+#: src/runciter/ui/settings_pages.py:1681
+#: src/runciter/ui/settings_pages.py:1703 src/runciter/ui/wizard.py:1096
+msgid "Read-only"
+msgstr "Skrivebeskyttet"
+
+#: src/runciter/ui/settings_pages.py:1681
+msgid "Read & write"
+msgstr "Les og skriv"
+
+#: src/runciter/ui/settings_pages.py:1683
+msgid "folder missing"
+msgstr "mappen mangler"
+
+#: src/runciter/ui/settings_pages.py:1690
+msgid "Enable or disable this shared folder"
+msgstr "Aktiver eller deaktiver denne delte mappen"
+
+#: src/runciter/ui/settings_pages.py:1695
+msgid "Mount tag"
+msgstr "Monteringsmerke"
+
+#: src/runciter/ui/settings_pages.py:1704
+msgid "Prevent the guest from modifying files in this folder"
+msgstr "Hindre gjesten i å endre filer i denne mappen"
+
+#: src/runciter/ui/settings_pages.py:1711 src/runciter/ui/wizard.py:1110
+msgid "Remove shared folder"
+msgstr "Fjern delt mappe"
+
+#: src/runciter/ui/settings_pages.py:1728
+#, python-brace-format
+msgid "Linux · {}"
+msgstr "Linux · {}"
+
+#: src/runciter/ui/settings_pages.py:1735
+msgid "Copy mount command"
+msgstr "Kopier monteringskommando"
+
+#: src/runciter/ui/settings_pages.py:1744
+msgid "Windows guests"
+msgstr "Windows-gjester"
+
+#: src/runciter/ui/settings_pages.py:1746
+msgid ""
+"Install WinFsp and the VirtIO-FS driver from virtio-win.iso (Drives tab), "
+"then start the VirtIO-FS Service."
+msgstr "Installer WinFsp og VirtIO-FS-driveren fra virtio-win.iso (fanen Stasjoner), og start deretter VirtIO-FS-tjenesten."
+
+#: src/runciter/ui/settings_pages.py:1761
+msgid "Copied mount command"
+msgstr "Monteringskommando kopiert"
+
+#: src/runciter/ui/settings_pages.py:1808 src/runciter/ui/wizard.py:1055
+msgid "Choose a folder to share"
+msgstr "Velg en mappe å dele"
+
+#: src/runciter/ui/settings_pages.py:1829
+msgid "Adapter"
+msgstr "Adapter"
+
+#: src/runciter/ui/settings_pages.py:1831
+msgid "No network adapter"
+msgstr "Ingen nettverksadapter"
+
+#: src/runciter/ui/settings_pages.py:1831
+msgid "Re-create the VM to add one"
+msgstr "Opprett VM-en på nytt for å legge til en"
+
+#: src/runciter/ui/settings_pages.py:1838
+msgid "Mode"
+msgstr "Modus"
+
+#: src/runciter/ui/settings_pages.py:1839
+msgid "User (NAT)"
+msgstr "Bruker (NAT)"
+
+#: src/runciter/ui/settings_pages.py:1839
+msgid "None"
+msgstr "Ingen"
+
+#: src/runciter/ui/settings_pages.py:1846
+msgid "Bridge interface (e.g. virbr0)"
+msgstr "Bro-grensesnitt (f.eks. virbr0)"
+
+#: src/runciter/ui/settings_pages.py:1852
+msgid "Bridge mode needs a bridge interface"
+msgstr "Bro-modus krever et bro-grensesnitt"
+
+#: src/runciter/ui/settings_pages.py:1858
+msgid "MAC address"
+msgstr "MAC-adresse"
+
+#: src/runciter/ui/settings_pages.py:1860
+msgid "Copy MAC address"
+msgstr "Kopier MAC-adresse"
+
+#: src/runciter/ui/settings_pages.py:1863
+msgid "Generate a new MAC address"
+msgstr "Generer en ny MAC-adresse"
+
+#: src/runciter/ui/settings_pages.py:1873
+msgid "VirtIO (virtio-net-pci)"
+msgstr "VirtIO (virtio-net-pci)"
+
+#: src/runciter/ui/settings_pages.py:1874
+msgid "Intel e1000e (Windows-compatible)"
+msgstr "Intel e1000e (Windows-kompatibel)"
+
+#: src/runciter/ui/settings_pages.py:1878
+msgid "Model"
+msgstr "Modell"
+
+#: src/runciter/ui/settings_pages.py:1884
+msgid "Port forwarding"
+msgstr "Portvideresending"
+
+#: src/runciter/ui/settings_pages.py:1886
+msgid "Add a port forward"
+msgstr "Legg til en portvideresending"
+
+#: src/runciter/ui/settings_pages.py:1917
+msgid "Copied MAC address"
+msgstr "MAC-adresse kopiert"
+
+#: src/runciter/ui/settings_pages.py:1933
+msgid "No port forwards"
+msgstr "Ingen portvideresendinger"
+
+#: src/runciter/ui/settings_pages.py:1933
+msgid "The guest is reachable at its NAT address"
+msgstr "Gjesten er tilgjengelig på NAT-adressen sin"
+
+#: src/runciter/ui/settings_pages.py:1942
+#, python-brace-format
+msgid "127.0.0.1:{} forwards to guest port {}"
+msgstr "127.0.0.1:{} videresendes til gjestens port {}"
+
+#: src/runciter/ui/settings_pages.py:1947
+msgid "Remove this forward"
+msgstr "Fjern denne videresendingen"
+
+#: src/runciter/ui/settings_pages.py:1958
+msgid "Add port forward"
+msgstr "Legg til portvideresending"
+
+#: src/runciter/ui/settings_pages.py:1961
+msgid "Protocol"
+msgstr "Protokoll"
+
+#: src/runciter/ui/settings_pages.py:1964
+msgid "Host port"
+msgstr "Vertens port"
+
+#: src/runciter/ui/settings_pages.py:1967
+msgid "Guest port"
+msgstr "Gjestens port"
+
+#: src/runciter/ui/settings_pages.py:2023
+msgid "Graphics"
+msgstr "Grafikk"
+
+#: src/runciter/ui/settings_pages.py:2026
+msgid "OpenGL acceleration"
+msgstr "OpenGL-akselerasjon"
+
+#: src/runciter/ui/settings_pages.py:2027
+msgid "Automatic"
+msgstr "Automatisk"
+
+#: src/runciter/ui/settings_pages.py:2027
+msgid "Always on"
+msgstr "Alltid på"
+
+#: src/runciter/ui/settings_pages.py:2027
+msgid "Off"
+msgstr "Av"
+
+#: src/runciter/ui/settings_pages.py:2030
+msgid "Uses the GPU when a DRM render node is available"
+msgstr "Bruker GPU-en når en DRM-render-node er tilgjengelig"
+
+#: src/runciter/ui/settings_pages.py:2035
+msgid "Console width"
+msgstr "Konsollbredde"
+
+#: src/runciter/ui/settings_pages.py:2041
+msgid "Initial guest resolution hint"
+msgstr "Hint for gjestens opprinnelige oppløsning"
+
+#: src/runciter/ui/settings_pages.py:2046
+msgid "Console height"
+msgstr "Konsollhøyde"
+
+#: src/runciter/ui/settings_pages.py:2061
+msgid "Resolution presets"
+msgstr "Forhåndsinnstilte oppløsninger"
+
+#: src/runciter/ui/settings_pages.py:2066
+msgid "Audio"
+msgstr "Lyd"
+
+#: src/runciter/ui/settings_pages.py:2069
+msgid "Enable audio"
+msgstr "Aktiver lyd"
+
+#: src/runciter/ui/settings_pages.py:2070
+msgid "Route guest sound output to the host audio server"
+msgstr "Rut gjestens lydutgang til vertens lydserver"
+
+#: src/runciter/ui/settings_pages.py:2076
+msgid "Audio device"
+msgstr "Lydenhet"
+
+#: src/runciter/ui/settings_pages.py:2077
+msgid "Intel HDA (recommended)"
+msgstr "Intel HDA (anbefalt)"
+
+#: src/runciter/ui/settings_pages.py:2077
+msgid "VirtIO Sound"
+msgstr "VirtIO-lyd"
+
+#: src/runciter/ui/settings_pages.py:2080
+msgid "Intel HDA works out of the box on Linux, Windows and FreeBSD"
+msgstr "Intel HDA fungerer uten videre på Linux, Windows og FreeBSD"
+
+#: src/runciter/ui/settings_pages.py:2085
+msgid "Microphone input"
+msgstr "Mikrofoninngang"
+
+#: src/runciter/ui/settings_pages.py:2086
+msgid "Allow guest access to the host microphone (Intel HDA duplex)"
+msgstr "Tillat gjesten å bruke vertens mikrofon (Intel HDA duplex)"
+
+#: src/runciter/ui/settings_pages.py:2092
+msgid "Details"
+msgstr "Detaljer"
+
+#: src/runciter/ui/settings_pages.py:2094
+msgid "Display device"
+msgstr "Skjermenhet"
+
+#: src/runciter/ui/settings_pages.py:2095
+msgid "Console connection"
+msgstr "Konsolltilkobling"
+
+#: src/runciter/ui/settings_pages.py:2095
+msgid "QEMU D-Bus display + libmks"
+msgstr "QEMU D-Bus-skjerm + libmks"
+
+#: src/runciter/ui/settings_pages.py:2099
+msgid "PipeWire"
+msgstr "PipeWire"
+
+#: src/runciter/ui/settings_pages.py:2100
+msgid "PulseAudio"
+msgstr "PulseAudio"
+
+#: src/runciter/ui/settings_pages.py:2101
+msgid "Unavailable (no host audio backend)"
+msgstr "Utilgjengelig (ingen lydbackend på verten)"
+
+#: src/runciter/ui/settings_pages.py:2104
+msgid "Host audio backend"
+msgstr "Vertens lydbackend"
+
+#: src/runciter/ui/settings_pages.py:2106
+msgid "Changes apply"
+msgstr "Endringer trer i kraft"
+
+#: src/runciter/ui/settings_pages.py:2106
+msgid "On the next VM start"
+msgstr "Ved neste oppstart av VM-en"
+
+#: src/runciter/ui/settings_pages.py:2137
+msgid "Create snapshot"
+msgstr "Opprett øyeblikksbilde"
+
+#: src/runciter/ui/settings_pages.py:2138
+msgid "Snapshot name"
+msgstr "Navn på øyeblikksbilde"
+
+#: src/runciter/ui/settings_pages.py:2147
+msgid "Refresh"
+msgstr "Oppdater"
+
+#: src/runciter/ui/settings_pages.py:2165
+msgid "No disk"
+msgstr "Ingen disk"
+
+#: src/runciter/ui/settings_pages.py:2165
+msgid "This VM has no disk to snapshot"
+msgstr "Denne VM-en har ingen disk å ta øyeblikksbilde av"
+
+#: src/runciter/ui/settings_pages.py:2175
+msgid "Snapshots capture the disk while the VM is stopped"
+msgstr "Øyeblikksbilder fanger disken mens VM-en er stoppet"
+
+#: src/runciter/ui/settings_pages.py:2182
+msgid "Restore this snapshot"
+msgstr "Gjenopprett dette øyeblikksbildet"
+
+#: src/runciter/ui/settings_pages.py:2185
+msgid "Delete this snapshot"
+msgstr "Slett dette øyeblikksbildet"
+
+#: src/runciter/ui/settings_pages.py:2196
+msgid "Could not list snapshots"
+msgstr "Kunne ikke liste øyeblikksbilder"
+
+#: src/runciter/ui/settings_pages.py:2206
+msgid "Enter a snapshot name first"
+msgstr "Skriv inn et navn på øyeblikksbildet først"
+
+#: src/runciter/ui/settings_pages.py:2210
+msgid "Created snapshot {!r}"
+msgstr "Opprettet øyeblikksbilde {!r}"
+
+#: src/runciter/ui/settings_pages.py:2226
+msgid "Restored snapshot {!r}"
+msgstr "Gjenopprettet øyeblikksbilde {!r}"
+
+#: src/runciter/ui/settings_pages.py:2239
+msgid "Delete snapshot {!r}?"
+msgstr "Slette øyeblikksbilde {!r}?"
+
+#: src/runciter/ui/settings_pages.py:2258
+msgid "Deleted snapshot {!r}"
+msgstr "Slettet øyeblikksbilde {!r}"
+
+#: src/runciter/ui/settings_pages.py:2273
+msgid "QEMU log"
+msgstr "QEMU-logg"
+
+#: src/runciter/ui/settings_pages.py:2274
+msgid "qemu.log"
+msgstr "qemu.log"
+
+#: src/runciter/ui/settings_pages.py:2275
+msgid "View"
+msgstr "Vis"
+
+#: src/runciter/ui/settings_pages.py:2278
+msgid "Copy the log to the clipboard"
+msgstr "Kopier loggen til utklippstavlen"
+
+#: src/runciter/ui/settings_pages.py:2281
+msgid "Open the log folder"
+msgstr "Åpne loggmappen"
+
+#: src/runciter/ui/settings_pages.py:2290
+msgid "Runtime"
+msgstr "Kjøretid"
+
+#: src/runciter/ui/settings_pages.py:2292
+msgid "Monitor socket"
+msgstr "Monitor-socket"
+
+#: src/runciter/ui/settings_pages.py:2295
+msgid "Serial socket"
+msgstr "Seriell-socket"
+
+#: src/runciter/ui/settings_pages.py:2297
+msgid "VM directory"
+msgstr "VM-katalog"
+
+#: src/runciter/ui/settings_pages.py:2307
+#, python-brace-format
+msgid "QEMU log · {}"
+msgstr "QEMU-logg · {}"
+
+#: src/runciter/ui/settings_pages.py:2328
+msgid "Refresh log"
+msgstr "Oppdater logg"
+
+#: src/runciter/ui/settings_pages.py:2331
+msgid "Copy log"
+msgstr "Kopier logg"
+
+#: src/runciter/ui/settings_pages.py:2347
+msgid "Log copied to the clipboard"
+msgstr "Loggen er kopiert til utklippstavlen"
+
+#: src/runciter/ui/settings_window.py:60
+#, python-brace-format
+msgid "Settings · {}"
+msgstr "Innstillinger · {}"
+
+#: src/runciter/ui/settings_window.py:93
+#, python-brace-format
+msgid "Could not save: {}"
+msgstr "Kunne ikke lagre: {}"
+
+#: src/runciter/ui/welcome_pane.py:95
+msgid ""
+"Run Linux, Windows, and other operating systems locally with QEMU and KVM."
+msgstr "Kjør Linux, Windows og andre operativsystemer lokalt med QEMU og KVM."
+
+#: src/runciter/ui/welcome_pane.py:109
+msgid "Create Virtual Machine"
+msgstr "Opprett virtuell maskin"
+
+#: src/runciter/ui/welcome_pane.py:112
+msgid "Create a new virtual machine (Ctrl+N)"
+msgstr "Opprett en ny virtuell maskin (Ctrl+N)"
+
+#: src/runciter/ui/welcome_pane.py:118
+msgid "Import Disk…"
+msgstr "Importer disk …"
+
+#: src/runciter/ui/welcome_pane.py:121
+msgid "Create a VM from an existing .qcow2 or .raw disk image"
+msgstr "Opprett en VM fra et eksisterende .qcow2- eller .raw-diskbilde"
+
+#: src/runciter/ui/welcome_pane.py:135
+msgid "QUICK START"
+msgstr "HURTIGSTART"
+
+#: src/runciter/ui/welcome_pane.py:139
+msgid "Pick a template to start"
+msgstr "Velg en mal for å komme i gang"
+
+#: src/runciter/ui/welcome_pane.py:196
+msgid "Click to choose an ISO or disk image, or drag and drop one here"
+msgstr "Klikk for å velge en ISO eller et diskbilde, eller dra og slippe en her"
+
+#: src/runciter/ui/welcome_pane.py:222
+msgid "Drop an ISO or disk image to get started"
+msgstr "Slipp en ISO eller et diskbilde for å komme i gang"
+
+#: src/runciter/ui/welcome_pane.py:224
+msgid "Supports .iso, .img, .qcow2, and .raw files — or click to browse"
+msgstr "Støtter .iso-, .img-, .qcow2- og .raw-filer – eller klikk for å bla gjennom"
+
+#: src/runciter/ui/welcome_pane.py:228
+msgid "Browse…"
+msgstr "Bla gjennom …"
+
+#: src/runciter/ui/welcome_pane.py:239
+msgid "Checking host…"
+msgstr "Sjekker verten …"
+
+#: src/runciter/ui/welcome_pane.py:260
+msgid "Host check unavailable"
+msgstr "Sjekk av verten er utilgjengelig"
+
+#: src/runciter/ui/welcome_pane.py:272
+msgid "QEMU Not Found"
+msgstr "QEMU ble ikke funnet"
+
+#: src/runciter/ui/welcome_pane.py:273
+msgid "Install qemu-system to run virtual machines"
+msgstr "Installer qemu-system for å kjøre virtuelle maskiner"
+
+#: src/runciter/ui/welcome_pane.py:276
+msgid "KVM Ready"
+msgstr "KVM klar"
+
+#: src/runciter/ui/welcome_pane.py:277
+msgid "Hardware virtualization (/dev/kvm) is available"
+msgstr "Maskinvarevirtualisering (/dev/kvm) er tilgjengelig"
+
+#: src/runciter/ui/welcome_pane.py:280
+msgid "TCG Software Mode"
+msgstr "TCG-programvaremodus"
+
+#: src/runciter/ui/welcome_pane.py:282
+msgid "KVM is not available; VMs will run using slower software emulation"
+msgstr "KVM er ikke tilgjengelig; VM-er kjører med tregere programvareemulering"
+
+#: src/runciter/ui/welcome_pane.py:287
+msgid "UEFI"
+msgstr "UEFI"
+
+#: src/runciter/ui/welcome_pane.py:287
+msgid "BIOS Only"
+msgstr "Kun BIOS"
+
+#: src/runciter/ui/welcome_pane.py:291
+msgid "Install edk2-ovmf for UEFI support"
+msgstr "Installer edk2-ovmf for UEFI-støtte"
+
+#: src/runciter/ui/welcome_pane.py:295
+msgid "3D GL"
+msgstr "3D GL"
+
+#: src/runciter/ui/welcome_pane.py:295
+msgid "CPU Scanout"
+msgstr "CPU-scanout"
+
+#: src/runciter/ui/welcome_pane.py:297
+msgid "DRM render node available for accelerated console scanout"
+msgstr "DRM-render-node tilgjengelig for akselerert konsoll-scanout"
+
+#: src/runciter/ui/welcome_pane.py:299
+msgid "No DRM render node found; console uses CPU scanout"
+msgstr "Fant ingen DRM-render-node; konsollen bruker CPU-scanout"
+
+#: src/runciter/ui/welcome_pane.py:304
+#, python-brace-format
+msgid "{} · {} CPUs · {:g} GB"
+msgstr "{} · {} CPU-er · {:g} GB"
+
+#: src/runciter/ui/welcome_pane.py:306
+msgid "Host system resources"
+msgstr "Vertens systemressurser"
+
+#: src/runciter/ui/welcome_pane.py:335
+msgid "Unsupported file type — drop an .iso, .img, .qcow2, or .raw file"
+msgstr "Filtype støttes ikke – slipp en .iso-, .img-, .qcow2- eller .raw-fil"
+
+#: src/runciter/ui/welcome_pane.py:339
+msgid "Choose an ISO or disk image"
+msgstr "Velg en ISO eller et diskbilde"
+
+#: src/runciter/ui/welcome_pane.py:342
+msgid "VM images (*.iso, *.img, *.qcow2, *.raw)"
+msgstr "VM-bilder (*.iso, *.img, *.qcow2, *.raw)"
+
+#: src/runciter/ui/widgets/console_controls.py:48
+#: src/runciter/ui/widgets/console_controls.py:50
+#: src/runciter/ui/widgets/console_controls.py:145
+msgid "Share clipboard with guest"
+msgstr "Del utklippstavlen med gjesten"
+
+#: src/runciter/ui/widgets/console_controls.py:58
+#: src/runciter/ui/widgets/console_controls.py:60
+#: src/runciter/ui/widgets/console_controls.py:135
+msgid "Resize guest resolution to window"
+msgstr "Tilpass gjestens oppløsning til vinduet"
+
+#: src/runciter/ui/widgets/console_controls.py:74
+msgid "Take screenshot & refresh preview"
+msgstr "Ta skjermbilde og oppdater forhåndsvisningen"
+
+#: src/runciter/ui/widgets/console_controls.py:81
+#: src/runciter/ui/widgets/console_controls.py:157
+msgid "Pause guest"
+msgstr "Pause gjesten"
+
+#: src/runciter/ui/widgets/console_controls.py:85
+msgid "Reset guest"
+msgstr "Tilbakestill gjesten"
+
+#: src/runciter/ui/widgets/console_controls.py:91
+msgid "Toggle fullscreen (F11 or Ctrl+Alt+F)"
+msgstr "Veksle fullskjerm (F11 eller Ctrl+Alt+F)"
+
+#: src/runciter/ui/widgets/console_controls.py:98
+msgid "Pop out console to separate window"
+msgstr "Løs ut konsollen i et eget vindu"
+
+#: src/runciter/ui/widgets/console_controls.py:105
+msgid "Attach console back to main window"
+msgstr "Fest konsollen tilbake til hovedvinduet"
+
+#: src/runciter/ui/widgets/console_controls.py:113
+msgid "Shut down guest (graceful)"
+msgstr "Slå av gjesten på normal måte"
+
+#: src/runciter/ui/widgets/console_controls.py:137
+msgid "This guest can't follow window resizes"
+msgstr "Denne gjesten kan ikke følge vindusendringer"
+
+#: src/runciter/ui/widgets/console_controls.py:143
+msgid "Clipboard shared with guest (click to stop)"
+msgstr "Utklippstavlen er delt med gjesten (klikk for å stoppe)"
+
+#: src/runciter/ui/widgets/console_controls.py:157
+msgid "Resume guest"
+msgstr "Gjenoppta gjesten"
+
+#: src/runciter/ui/widgets/console_controls.py:203
+msgid ""
+"This guest can't follow window resizes while running. Set the console "
+"resolution in the VM settings and restart it."
+msgstr "Denne gjesten kan ikke følge vindusendringer mens den kjører. Angi konsolloppløsningen i VM-innstillingene og start den på nytt."
+
+#: src/runciter/ui/widgets/console_controls.py:218
+#: src/runciter/ui/widgets/console_controls.py:219
+msgid "Guest media & VirtIO drivers"
+msgstr "Gjestemedium og VirtIO-drivere"
+
+#: src/runciter/ui/widgets/console_controls.py:221
+msgid "Insert VirtIO Drivers CD"
+msgstr "Sett inn VirtIO-driver-CD"
+
+#: src/runciter/ui/widgets/console_controls.py:222
+msgid "Eject VirtIO Drivers CD"
+msgstr "Ta ut VirtIO-driver-CD"
+
+#: src/runciter/ui/widgets/vm_menu.py:41
+msgid "Discard Saved State…"
+msgstr "Forkast lagret tilstand …"
+
+#: src/runciter/ui/widgets/vm_menu.py:52
+msgid "Edit Settings…"
+msgstr "Rediger innstillinger …"
+
+#: src/runciter/ui/widgets/vm_menu.py:58
+msgid "Delete VM…"
+msgstr "Slett VM …"
+
+#: src/runciter/ui/widgets/vm_row.py:107 src/runciter/ui/widgets/vm_row.py:108
+#: src/runciter/ui/widgets/vm_row.py:220
+msgid "Run VM"
+msgstr "Kjør VM"
+
+#: src/runciter/ui/widgets/vm_row.py:285
+#, python-brace-format
+msgid "saved · {}"
+msgstr "lagret · {}"
+
+#: src/runciter/ui/wizard.py:32
+msgid "UEFI · VirtIO · 3D GL"
+msgstr "UEFI · VirtIO · 3D GL"
+
+#: src/runciter/ui/wizard.py:33
+msgid "UEFI · VirtIO · 2D display"
+msgstr "UEFI · VirtIO · 2D-skjerm"
+
+#: src/runciter/ui/wizard.py:34
+msgid "UEFI · Secure Boot · vTPM · NVMe"
+msgstr "UEFI · Sikker oppstart · vTPM · NVMe"
+
+#: src/runciter/ui/wizard.py:35
+msgid "UEFI · Standard hardware"
+msgstr "UEFI · Standard maskinvare"
+
+#: src/runciter/ui/wizard.py:122 src/runciter/ui/wizard.py:138
+msgid "New Virtual Machine"
+msgstr "Ny virtuell maskin"
+
+#: src/runciter/ui/wizard.py:138
+msgid "Step 1 of 3"
+msgstr "Trinn 1 av 3"
+
+#: src/runciter/ui/wizard.py:141
+msgid "Back"
+msgstr "Tilbake"
+
+#: src/runciter/ui/wizard.py:144 src/runciter/ui/wizard.py:877
+msgid "Next"
+msgstr "Neste"
+
+#: src/runciter/ui/wizard.py:160 src/runciter/ui/wizard.py:503
+msgid "Summary"
+msgstr "Sammendrag"
+
+#: src/runciter/ui/wizard.py:250
+msgid "What are you installing?"
+msgstr "Hva installerer du?"
+
+#: src/runciter/ui/wizard.py:253
+msgid "Pick a template; you can fine-tune hardware on the next page."
+msgstr "Velg en mal; du kan finjustere maskinvaren på neste side."
+
+#: src/runciter/ui/wizard.py:275 src/runciter/ui/wizard.py:516
+msgid "Installer"
+msgstr "Installasjon"
+
+#: src/runciter/ui/wizard.py:278 src/runciter/ui/wizard.py:916
+msgid "No ISO selected"
+msgstr "Ingen ISO valgt"
+
+#: src/runciter/ui/wizard.py:279 src/runciter/ui/wizard.py:701
+msgid "Choose or drop an ISO/IMG file here, or install later."
+msgstr "Velg eller slipp en ISO/IMG-fil her, eller installer senere."
+
+#: src/runciter/ui/wizard.py:303
+msgid "Install later"
+msgstr "Installer senere"
+
+#: src/runciter/ui/wizard.py:304
+msgid "Create the VM with an empty disk."
+msgstr "Opprett VM-en med en tom disk."
+
+#: src/runciter/ui/wizard.py:309
+msgid "Attach VirtIO drivers ISO"
+msgstr "Tilkoble VirtIO-driver-ISO"
+
+#: src/runciter/ui/wizard.py:314 src/runciter/ui/wizard.py:518
+msgid "Unattended install"
+msgstr "Ubetjent installasjon"
+
+#: src/runciter/ui/wizard.py:316
+msgid "Automatically configure Windows Setup, local account, and OOBE."
+msgstr "Konfigurer Windows-oppsettet, lokal konto og OOBE automatisk."
+
+#: src/runciter/ui/wizard.py:321
+msgid "Username"
+msgstr "Brukernavn"
+
+#: src/runciter/ui/wizard.py:325
+msgid "Password (optional)"
+msgstr "Passord (valgfritt)"
+
+#: src/runciter/ui/wizard.py:329
+msgid "Automatic sign-in"
+msgstr "Automatisk pålogging"
+
+#: src/runciter/ui/wizard.py:330
+msgid "Sign in to the local account automatically on boot"
+msgstr "Logg på den lokale kontoen automatisk ved oppstart"
+
+#: src/runciter/ui/wizard.py:335
+msgid "Language & keyboard"
+msgstr "Språk og tastatur"
+
+#: src/runciter/ui/wizard.py:347
+msgid "Product key (optional)"
+msgstr "Produktnøkkel (valgfritt)"
+
+#: src/runciter/ui/wizard.py:365
+msgid "You can change all of this later in the VM settings."
+msgstr "Du kan endre alt dette senere i VM-innstillingene."
+
+#: src/runciter/ui/wizard.py:396
+#, python-brace-format
+msgid "Host has {} logical CPUs"
+msgstr "Verten har {} logiske CPU-er"
+
+#: src/runciter/ui/wizard.py:403
+#, python-brace-format
+msgid "Host has {:g} GB RAM"
+msgstr "Verten har {:g} GB RAM"
+
+#: src/runciter/ui/wizard.py:411
+msgid "Hardware profile"
+msgstr "Maskinvareprofil"
+
+#: src/runciter/ui/wizard.py:412
+msgid "Quick presets sized for this host"
+msgstr "Hurtigvalg tilpasset denne verten"
+
+#: src/runciter/ui/wizard.py:414
+msgid "Custom"
+msgstr "Tilpasset"
+
+#: src/runciter/ui/wizard.py:425
+#, python-brace-format
+msgid "{} GB"
+msgstr "{} GB"
+
+#: src/runciter/ui/wizard.py:430
+msgid "Quick memory presets"
+msgstr "Hurtigvalg for minne"
+
+#: src/runciter/ui/wizard.py:435
+msgid "Disk size (GB)"
+msgstr "Diskstørrelse (GB)"
+
+#: src/runciter/ui/wizard.py:442
+msgid "Use existing disk image"
+msgstr "Bruk eksisterende diskbilde"
+
+#: src/runciter/ui/wizard.py:443
+msgid "Attach an existing qcow2 or raw image instead of creating one"
+msgstr "Tilkoble et eksisterende qcow2- eller raw-bilde i stedet for å opprette et"
+
+#: src/runciter/ui/wizard.py:450
+msgid "Disk location"
+msgstr "Diskplassering"
+
+#: src/runciter/ui/wizard.py:451
+msgid "Default"
+msgstr "Standard"
+
+#: src/runciter/ui/wizard.py:470 src/runciter/ui/wizard.py:906
+msgid "No disk image selected"
+msgstr "Ingen diskbilde valgt"
+
+#: src/runciter/ui/wizard.py:471
+msgid "Choose an existing .qcow2, .raw, or .img file"
+msgstr "Velg en eksisterende .qcow2-, .raw- eller .img-fil"
+
+#: src/runciter/ui/wizard.py:485
+msgid "Optional host folders exposed to the guest via virtiofs."
+msgstr "Valgfrie vertsmapper som eksponeres til gjesten via virtiofs."
+
+#: src/runciter/ui/wizard.py:504
+msgid "Review and create the VM."
+msgstr "Gå gjennom og opprett VM-en."
+
+#: src/runciter/ui/wizard.py:510
+msgid "Template"
+msgstr "Mal"
+
+#: src/runciter/ui/wizard.py:512
+msgid "CPU / memory"
+msgstr "CPU / minne"
+
+#: src/runciter/ui/wizard.py:514
+msgid "Disk"
+msgstr "Disk"
+
+#: src/runciter/ui/wizard.py:538
+msgid "Start the VM after creating it"
+msgstr "Start VM-en etter at den er opprettet"
+
+#: src/runciter/ui/wizard.py:543
+msgid "QEMU command preview"
+msgstr "Forhåndsvisning av QEMU-kommandoen"
+
+#: src/runciter/ui/wizard.py:586
+msgid "Low"
+msgstr "Lav"
+
+#: src/runciter/ui/wizard.py:587
+msgid "Medium"
+msgstr "Middels"
+
+#: src/runciter/ui/wizard.py:588
+msgid "High"
+msgstr "Høy"
+
+#: src/runciter/ui/wizard.py:667
+msgid ""
+"Attaches cached virtio-win.iso for Windows display, network, and guest tools."
+msgstr "Tilkobler bufret virtio-win.iso for Windows-skjerm, nettverk og gjesteverktøy."
+
+#: src/runciter/ui/wizard.py:671
+msgid "Downloads virtio-win.iso from Fedora and attaches it as a second CD."
+msgstr "Laster ned virtio-win.iso fra Fedora og tilkobler den som en ekstra CD."
+
+#: src/runciter/ui/wizard.py:697
+msgid "Install later: the VM boots from its disk."
+msgstr "Installer senere: VM-en starter fra disken."
+
+#: src/runciter/ui/wizard.py:719
+msgid " · low free space"
+msgstr " · lite ledig plass"
+
+#: src/runciter/ui/wizard.py:721
+#, python-brace-format
+msgid "{} · {} free{}"
+msgstr "{} · {} ledig{}"
+
+#: src/runciter/ui/wizard.py:732
+#, python-brace-format
+msgid "{} · will be imported as qcow2 · {}"
+msgstr "{} · importeres som qcow2 · {}"
+
+#: src/runciter/ui/wizard.py:744
+msgid "Choose disk image folder"
+msgstr "Velg mappe for diskbilde"
+
+#: src/runciter/ui/wizard.py:757
+msgid "Choose an existing disk image"
+msgstr "Velg et eksisterende diskbilde"
+
+#: src/runciter/ui/wizard.py:760
+msgid "Disk images (*.qcow2, *.raw, *.img, *.vmdk, *.vdi, *.vhd, *.ova)"
+msgstr "Diskbilder (*.qcow2, *.raw, *.img, *.vmdk, *.vdi, *.vhd, *.ova)"
+
+#: src/runciter/ui/wizard.py:855
+msgid "Give the VM a name first"
+msgstr "Gi VM-en et navn først"
+
+#: src/runciter/ui/wizard.py:859 src/runciter/ui/wizard.py:1122
+msgid "Choose an existing disk image first"
+msgstr "Velg et eksisterende diskbilde først"
+
+#: src/runciter/ui/wizard.py:878
+#, python-brace-format
+msgid "Step {} of {}"
+msgstr "Trinn {} av {}"
+
+#: src/runciter/ui/wizard.py:895
+#, python-brace-format
+msgid "{} vCPU · {} MB RAM"
+msgstr "{} vCPU · {} MB RAM"
+
+#: src/runciter/ui/wizard.py:903
+#, python-brace-format
+msgid "Existing ({}) · {}"
+msgstr "Eksisterende ({}) · {}"
+
+#: src/runciter/ui/wizard.py:908
+msgid "Default VM folder"
+msgstr "Standard VM-mappe"
+
+#: src/runciter/ui/wizard.py:911
+#, python-brace-format
+msgid "{} GB qcow2{} · {}"
+msgstr "{} GB qcow2{} · {}"
+
+#: src/runciter/ui/wizard.py:914
+msgid "Install later (no ISO)"
+msgstr "Installer senere (ingen ISO)"
+
+#: src/runciter/ui/wizard.py:938
+msgid ""
+"Windows 11 support is experimental: Secure Boot and a virtual TPM are "
+"configured, but the install flow is not fully verified yet."
+msgstr "Windows 11-støtte er eksperimentell: Sikker oppstart og en virtuell TPM konfigureres, men installasjonsflyten er ikke fullt ut verifisert ennå."
+
+#: src/runciter/ui/wizard.py:956
+#, python-format
+msgid "%s is not installed; install it to run this guest"
+msgstr "%s er ikke installert; installer det for å kjøre denne gjesten"
+
+#: src/runciter/ui/wizard.py:960
+msgid "Cross-architecture guest: runs in TCG software mode (slower)"
+msgstr "Gjest med annen arkitektur: kjører i TCG-programvaremodus (tregere)"
+
+#: src/runciter/ui/wizard.py:963
+msgid "Native: hardware acceleration (KVM) when available"
+msgstr "Nativ: maskinvareakselerasjon (KVM) når tilgjengelig"
+
+#: src/runciter/ui/wizard.py:1076
+msgid "Install virtiofsd to use shared folders when starting this VM."
+msgstr "Installer virtiofsd for å bruke delte mapper når du starter denne VM-en."
+
+#: src/runciter/ui/wizard.py:1085
+msgid "You can also add or change shared folders later in VM settings."
+msgstr "Du kan også legge til eller endre delte mapper senere i VM-innstillingene."
+
+#: src/runciter/ui/wizard.py:1139 src/runciter/ui/wizard.py:1220
+#, python-brace-format
+msgid "Could not create the VM: {}"
+msgstr "Kunne ikke opprette VM-en: {}"
+
+#: src/runciter/ui/wizard.py:1227
+#, python-brace-format
+msgid "Could not save the VM: {}"
+msgstr "Kunne ikke lagre VM-en: {}"
+
+#: src/runciter/ui/wizard.py:1236 src/runciter/ui/wizard.py:1255
+msgid "Creating…"
+msgstr "Oppretter …"
+
+#: src/runciter/ui/wizard.py:1272
+msgid "Importing disk image…"
+msgstr "Importerer diskbilde …"

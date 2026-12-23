@@ -1,0 +1,2868 @@
+# Georgian translations for runciter package.
+# Copyright (C) 2026 THE runciter'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the runciter package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: runciter\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 15:17-0700\n"
+"PO-Revision-Date: 2026-12-22 15:17-0700\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: ka\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/runciter/app.py:179
+msgid "Show Runciter"
+msgstr "Runciter-ის ჩვენება"
+
+#: src/runciter/app.py:189
+msgid "Stop All VMs"
+msgstr "ყველა VM-ის გაჩერება"
+
+#: src/runciter/app.py:191 src/runciter/app.py:305
+#: src/runciter/ui/main_window.py:148 src/runciter/ui/main_window.py:1342
+msgid "Quit"
+msgstr "გასვლა"
+
+#: src/runciter/app.py:227
+#, python-brace-format
+msgid "{} stopped"
+msgstr "{} გაჩერდა"
+
+#: src/runciter/app.py:227
+msgid "The guest shut down."
+msgstr "სტუმარი გაითიშა."
+
+#: src/runciter/app.py:231
+#, python-brace-format
+msgid "{} error"
+msgstr "{}: შეცდომა"
+
+#: src/runciter/app.py:275
+msgid ""
+"A clean, modern virtual machine manager for Linux.\n"
+"\n"
+"Runciter drives QEMU directly, without libvirt or a background daemon, and "
+"keeps every VM in its own folder with a readable vm.toml."
+msgstr "სუფთა და თანამედროვე ვირტუალური მანქანების მენეჯერი Linux-ისთვის.\n\nRunciter მართავს QEMU-ს უშუალოდ, libvirt-ისა და ფონური დემონის გარეშე და ყოველ VM-ს ცალკე საქაღალდეში ინახავს წაკითხვადი vm.toml-ით."
+
+#: src/runciter/app.py:297 src/runciter/ui/preferences_dialog.py:45
+#: src/runciter/ui/settings_pages.py:57
+msgid "General"
+msgstr "ზოგადი"
+
+#: src/runciter/app.py:299 src/runciter/ui/main_window.py:144
+#: src/runciter/ui/main_window.py:226 src/runciter/ui/wizard.py:207
+#: src/runciter/ui/wizard.py:237 src/runciter/ui/wizard.py:377
+#: src/runciter/ui/wizard.py:690 src/runciter/ui/wizard.py:892
+#: src/runciter/ui/wizard.py:970 src/runciter/ui/wizard.py:1125
+msgid "New VM"
+msgstr "ახალი VM"
+
+#: src/runciter/app.py:300
+msgid "Run / stop the selected VM"
+msgstr "არჩეული VM-ის გაშვება / გაჩერება"
+
+#: src/runciter/app.py:301
+msgid "Open the console"
+msgstr "კონსოლის გახსნა"
+
+#: src/runciter/app.py:302
+msgid "Search"
+msgstr "ძიება"
+
+#: src/runciter/app.py:303
+msgid "Delete the selected VM"
+msgstr "არჩეული VM-ის წაშლა"
+
+#: src/runciter/app.py:304 src/runciter/ui/main_window.py:145
+#: src/runciter/ui/preferences_dialog.py:43
+msgid "Preferences"
+msgstr "პარამეტრები"
+
+#: src/runciter/app.py:311 src/runciter/ui/console_window.py:56
+msgid "Console"
+msgstr "კონსოლი"
+
+#: src/runciter/app.py:313
+msgid "Release keyboard and pointer grab"
+msgstr "კლავიატურისა და მაჩვენებლის გათავისუფლება"
+
+#: src/runciter/app.py:314
+msgid "Move focus between console and toolbar"
+msgstr "ფოკუსის გადატანა კონსოლსა და ხელსაწყოების ზოლს შორის"
+
+#: src/runciter/app.py:315 src/runciter/app.py:316
+msgid "Toggle fullscreen console"
+msgstr "კონსოლის სრულ ეკრანზე გადართვა"
+
+#: src/runciter/ui/console_view.py:62
+msgid "Press Ctrl+Alt+G to release input"
+msgstr "შეყვანის გასათავისუფლებლად დააჭირეთ Ctrl+Alt+G"
+
+#: src/runciter/ui/console_view.py:68
+msgid "Ctrl+Alt+Delete"
+msgstr "Ctrl+Alt+Delete"
+
+#: src/runciter/ui/console_view.py:69
+msgid "Ctrl+Alt+Backspace"
+msgstr "Ctrl+Alt+Backspace"
+
+#: src/runciter/ui/console_view.py:70
+msgid "Ctrl+Alt+F1"
+msgstr "Ctrl+Alt+F1"
+
+#: src/runciter/ui/console_view.py:71
+msgid "Ctrl+Alt+F2"
+msgstr "Ctrl+Alt+F2"
+
+#: src/runciter/ui/console_view.py:72
+msgid "Ctrl+Alt+F3"
+msgstr "Ctrl+Alt+F3"
+
+#: src/runciter/ui/console_view.py:73
+msgid "F11"
+msgstr "F11"
+
+#: src/runciter/ui/console_view.py:74
+msgid "Print Screen"
+msgstr "Print Screen"
+
+#: src/runciter/ui/console_view.py:105 src/runciter/ui/console_view.py:106
+msgid "Send key combination"
+msgstr "კლავიშთა კომბინაციის გაგზავნა"
+
+#: src/runciter/ui/console_view.py:142 src/runciter/ui/main_window.py:817
+msgid "Back to Overview"
+msgstr "მიმოხილვაზე დაბრუნება"
+
+#: src/runciter/ui/console_view.py:235
+msgid "Console support is not available"
+msgstr "კონსოლის მხარდაჭერა მიუწვდომელია"
+
+#: src/runciter/ui/console_view.py:236
+#, python-brace-format
+msgid "libmks could not be loaded ({}). Install libmks or use the Flatpak."
+msgstr "libmks ვერ ჩაიტვირთა ({}). დააინსტალირეთ libmks ან გამოიყენეთ Flatpak."
+
+#: src/runciter/ui/console_view.py:284
+msgid "Clipboard shared with guest"
+msgstr "ბუფერი გაზიარებულია სტუმართან"
+
+#: src/runciter/ui/console_view.py:284
+msgid "Clipboard sharing off"
+msgstr "ბუფერის გაზიარება გამორთულია"
+
+#: src/runciter/ui/console_view.py:335
+msgid "The VM is not running"
+msgstr "VM არ მუშაობს"
+
+#: src/runciter/ui/console_view.py:336
+msgid "Start the VM and the console will connect automatically."
+msgstr "გაუშვით VM და კონსოლი ავტომატურად დაუკავშირდება."
+
+#: src/runciter/ui/console_view.py:357
+msgid "Could not reach the VM display"
+msgstr "VM-ის ეკრანთან დაკავშირება ვერ მოხერხდა"
+
+#: src/runciter/ui/console_view.py:370
+msgid "Could not connect to the VM display"
+msgstr "VM-ის ეკრანს ვერ დაუკავშირდა"
+
+#: src/runciter/ui/console_view.py:375
+msgid "The VM exposed no screen"
+msgstr "VM-მა ეკრანი არ გამოავლინა"
+
+#: src/runciter/ui/console_view.py:376
+msgid "QEMU's display has no primary screen."
+msgstr "QEMU-ის ეკრანს მთავარი ეკრანი არ აქვს."
+
+#: src/runciter/ui/console_view.py:437
+msgid "Start Again"
+msgstr "თავიდან გაშვება"
+
+#: src/runciter/ui/console_view.py:454
+msgid "Starting the VM…"
+msgstr "VM ირთვება…"
+
+#: src/runciter/ui/console_view.py:454
+msgid "The console reconnects when the VM is up."
+msgstr "კონსოლი ხელახლა დაუკავშირდება, როცა VM ჩაირთვება."
+
+#: src/runciter/ui/console_view.py:459
+msgid "Could not start the VM"
+msgstr "VM ვერ გაეშვა"
+
+#: src/runciter/ui/console_view.py:480
+msgid "Clipboard shared"
+msgstr "ბუფერი გაზიარებულია"
+
+#: src/runciter/ui/console_view.py:572
+msgid "Exit Fullscreen"
+msgstr "სრული ეკრანიდან გასვლა"
+
+#: src/runciter/ui/console_view.py:574
+msgid "Exit fullscreen (F11 or Ctrl+Alt+F)"
+msgstr "სრული ეკრანიდან გასვლა (F11 ან Ctrl+Alt+F)"
+
+#: src/runciter/ui/console_view.py:586 src/runciter/ui/console_view.py:587
+msgid "Save guest screenshot"
+msgstr "სტუმრის ეკრანის ანაბეჭდის შენახვა"
+
+#: src/runciter/ui/console_view.py:598 src/runciter/ui/console_view.py:599
+msgid "Minimize to host desktop"
+msgstr "ჰოსტის სამუშაო მაგიდაზე ჩაკეცვა"
+
+#: src/runciter/ui/console_view.py:806
+msgid "No console frame available to capture"
+msgstr "დასაჭერი კონსოლის კადრი მიუწვდომელია"
+
+#: src/runciter/ui/console_view.py:823
+#, python-brace-format
+msgid "Could not save screenshot: {}"
+msgstr "ეკრანის ანაბეჭდი ვერ შეინახა: {}"
+
+#: src/runciter/ui/console_view.py:838
+#, python-brace-format
+msgid "Screenshot saved to {} (also copied)"
+msgstr "ეკრანის ანაბეჭდი შენახულია {} (ასევე დაკოპირდა)"
+
+#: src/runciter/ui/console_view.py:842
+#, python-brace-format
+msgid "Screenshot saved to {}"
+msgstr "ეკრანის ანაბეჭდი შენახულია {}"
+
+#: src/runciter/ui/console_view.py:859 src/runciter/ui/console_view.py:979
+#: src/runciter/ui/detail_pane.py:44 src/runciter/ui/widgets/vm_row.py:25
+msgid "Paused"
+msgstr "დაპაუზებული"
+
+#: src/runciter/ui/console_view.py:930 src/runciter/ui/wizard.py:1244
+#, python-format
+msgid "Downloading VirtIO drivers… %d%%"
+msgstr "VirtIO დრაივერები იტვირთება… %d%%"
+
+#: src/runciter/ui/console_view.py:932 src/runciter/ui/wizard.py:1246
+#, python-format
+msgid "Downloading VirtIO drivers… %s"
+msgstr "VirtIO დრაივერები იტვირთება… %s"
+
+#: src/runciter/ui/console_view.py:936 src/runciter/ui/wizard.py:1236
+msgid "Downloading VirtIO drivers…"
+msgstr "VirtIO დრაივერები იტვირთება…"
+
+#: src/runciter/ui/console_view.py:945
+msgid "VirtIO drivers CD inserted — run virtio-win-guest-tools.exe in Windows"
+msgstr "VirtIO დრაივერების CD ჩასმულია — Windows-ში გაუშვით virtio-win-guest-tools.exe"
+
+#: src/runciter/ui/console_view.py:949
+#, python-format
+msgid "Could not insert VirtIO drivers: %s"
+msgstr "VirtIO დრაივერების ჩასმა ვერ მოხერხდა: %s"
+
+#: src/runciter/ui/console_view.py:961
+msgid "VirtIO drivers CD ejected"
+msgstr "VirtIO დრაივერების CD ამოღებულია"
+
+#: src/runciter/ui/console_view.py:963
+#, python-format
+msgid "Could not eject VirtIO drivers CD: %s"
+msgstr "VirtIO დრაივერების CD ვერ ამოიღო: %s"
+
+#: src/runciter/ui/console_view.py:982 src/runciter/ui/detail_pane.py:43
+#: src/runciter/ui/widgets/vm_row.py:24
+msgid "Running"
+msgstr "მუშაობს"
+
+#: src/runciter/ui/console_view.py:986 src/runciter/ui/detail_pane.py:49
+#: src/runciter/ui/widgets/vm_row.py:30
+msgid "Stopped"
+msgstr "გაჩერებული"
+
+#: src/runciter/ui/console_view.py:989
+msgid "The VM has stopped"
+msgstr "VM გაჩერდა"
+
+#: src/runciter/ui/console_view.py:990
+msgid "You can start it again or return to the overview."
+msgstr "შეგიძლიათ კვლავ გაუშვათ ან მიმოხილვას დაუბრუნდეთ."
+
+#: src/runciter/ui/console_view.py:995 src/runciter/ui/detail_pane.py:47
+#: src/runciter/ui/detail_pane.py:585 src/runciter/ui/widgets/vm_row.py:28
+msgid "Hibernated"
+msgstr "ჰიბერნაციაში"
+
+#: src/runciter/ui/console_view.py:998
+msgid "The VM was hibernated"
+msgstr "VM ჰიბერნაციაში გადავიდა"
+
+#: src/runciter/ui/console_view.py:999
+msgid "Resume it from the overview to continue."
+msgstr "გასაგრძელებლად განაახლეთ იგი მიმოხილვიდან."
+
+#: src/runciter/ui/console_view.py:1003 src/runciter/ui/detail_pane.py:48
+#: src/runciter/ui/widgets/vm_row.py:29
+msgid "Error"
+msgstr "შეცდომა"
+
+#: src/runciter/ui/console_view.py:1006
+msgid "The VM reported an error"
+msgstr "VM-მა შეცდომა შეატყობინა"
+
+#: src/runciter/ui/console_view.py:1007
+msgid "Unknown error"
+msgstr "უცნობი შეცდომა"
+
+#: src/runciter/ui/console_window.py:49
+#, python-brace-format
+msgid "{} — Console"
+msgstr "{} — კონსოლი"
+
+#: src/runciter/ui/console_window.py:62 src/runciter/ui/main_window.py:1403
+msgid "Close"
+msgstr "დახურვა"
+
+#: src/runciter/ui/console_window.py:128 src/runciter/ui/main_window.py:624
+msgid "Fullscreen — move pointer to top edge or press F11 / Ctrl+Alt+F to exit"
+msgstr "სრული ეკრანი — გასასვლელად მაჩვენებელი ზედა კიდეს მიიტანეთ ან დააჭირეთ F11 / Ctrl+Alt+F"
+
+#: src/runciter/ui/detail_pane.py:45
+msgid "Starting"
+msgstr "ირთვება"
+
+#: src/runciter/ui/detail_pane.py:46
+msgid "Stopping"
+msgstr "ჩერდება"
+
+#: src/runciter/ui/detail_pane.py:150
+msgid ""
+"Unattended install media is attached. Remove it once Windows setup finishes."
+msgstr "მიმაგრებულია უმეთვალყურეო ინსტალაციის მედია. მოხსენით იგი Windows-ის ინსტალაციის დასრულების შემდეგ."
+
+#: src/runciter/ui/detail_pane.py:155 src/runciter/ui/settings_pages.py:1464
+#: src/runciter/ui/settings_pages.py:1712
+msgid "Remove"
+msgstr "მოცილება"
+
+#: src/runciter/ui/detail_pane.py:167
+msgid "Memory"
+msgstr "მეხსიერება"
+
+#: src/runciter/ui/detail_pane.py:168 src/runciter/ui/preferences_dialog.py:57
+#: src/runciter/ui/wizard.py:440
+msgid "Storage"
+msgstr "საცავი"
+
+#: src/runciter/ui/detail_pane.py:169 src/runciter/ui/settings_pages.py:61
+msgid "Network"
+msgstr "ქსელი"
+
+#: src/runciter/ui/detail_pane.py:170
+msgid "Copy SSH command"
+msgstr "SSH ბრძანების კოპირება"
+
+#: src/runciter/ui/detail_pane.py:363
+msgid "Last console preview — click to open console"
+msgstr "კონსოლის ბოლო გადახედვა — დააწკაპუნეთ კონსოლის გასახსნელად"
+
+#: src/runciter/ui/detail_pane.py:396 src/runciter/ui/settings_pages.py:475
+msgid "Secure Boot"
+msgstr "უსაფრთხო ჩატვირთვა"
+
+#: src/runciter/ui/detail_pane.py:398
+msgid "vTPM"
+msgstr "vTPM"
+
+#: src/runciter/ui/detail_pane.py:400 src/runciter/ui/welcome_pane.py:175
+#: src/runciter/ui/wizard.py:72
+msgid "Experimental"
+msgstr "ექსპერიმენტული"
+
+#: src/runciter/ui/detail_pane.py:402
+msgid "Agent"
+msgstr "აგენტი"
+
+#: src/runciter/ui/detail_pane.py:403
+msgid "QEMU guest agent is connected"
+msgstr "QEMU სტუმრის აგენტი დაკავშირებულია"
+
+#: src/runciter/ui/detail_pane.py:404
+msgid "Guest agent"
+msgstr "სტუმრის აგენტი"
+
+#: src/runciter/ui/detail_pane.py:437
+msgid "More actions"
+msgstr "მეტი მოქმედება"
+
+#: src/runciter/ui/detail_pane.py:449 src/runciter/ui/detail_pane.py:482
+#: src/runciter/ui/widgets/vm_menu.py:36 src/runciter/ui/widgets/vm_row.py:214
+msgid "Open Console"
+msgstr "კონსოლის გახსნა"
+
+#: src/runciter/ui/detail_pane.py:453
+msgid "Pause"
+msgstr "პაუზა"
+
+#: src/runciter/ui/detail_pane.py:457 src/runciter/ui/detail_pane.py:487
+#: src/runciter/ui/main_window.py:478
+msgid "Hibernate"
+msgstr "ჰიბერნაცია"
+
+#: src/runciter/ui/detail_pane.py:461 src/runciter/ui/detail_pane.py:491
+msgid "Save the VM's memory to disk and stop it"
+msgstr "VM-ის მეხსიერების დისკზე შენახვა და გაჩერება"
+
+#: src/runciter/ui/detail_pane.py:466 src/runciter/ui/detail_pane.py:495
+#: src/runciter/ui/widgets/vm_menu.py:37
+msgid "Stop"
+msgstr "გაჩერება"
+
+#: src/runciter/ui/detail_pane.py:470
+msgid "Shut down the guest (graceful)"
+msgstr "სტუმრის გამორთვა (მშვიდად)"
+
+#: src/runciter/ui/detail_pane.py:477
+msgid "Resume"
+msgstr "გაგრძელება"
+
+#: src/runciter/ui/detail_pane.py:501 src/runciter/ui/widgets/vm_menu.py:40
+#: src/runciter/ui/widgets/vm_row.py:217
+msgid "Resume from Disk"
+msgstr "დისკიდან გაგრძელება"
+
+#: src/runciter/ui/detail_pane.py:505
+msgid "Load the saved memory state and continue"
+msgstr "შენახული მეხსიერების მდგომარეობის ჩატვირთვა და გაგრძელება"
+
+#: src/runciter/ui/detail_pane.py:510
+msgid "Discard Saved State"
+msgstr "შენახული მდგომარეობის გაუქმება"
+
+#: src/runciter/ui/detail_pane.py:514
+msgid "Delete the saved state; the VM boots normally afterwards"
+msgstr "წაშალეთ შენახული მდგომარეობა; ამის შემდეგ VM ჩვეულებრივ ჩაირთვება"
+
+#: src/runciter/ui/detail_pane.py:526 src/runciter/ui/detail_pane.py:587
+#: src/runciter/ui/widgets/vm_row.py:26
+msgid "Starting…"
+msgstr "ირთვება…"
+
+#: src/runciter/ui/detail_pane.py:526 src/runciter/ui/detail_pane.py:589
+#: src/runciter/ui/widgets/vm_row.py:27
+msgid "Stopping…"
+msgstr "ჩერდება…"
+
+#: src/runciter/ui/detail_pane.py:533 src/runciter/ui/main_window.py:409
+#: src/runciter/ui/widgets/vm_menu.py:38 src/runciter/ui/widgets/vm_menu.py:43
+#: src/runciter/ui/widgets/vm_menu.py:47
+msgid "Force Stop"
+msgstr "იძულებითი გაჩერება"
+
+#: src/runciter/ui/detail_pane.py:537
+msgid "Terminate QEMU immediately"
+msgstr "QEMU-ს დაუყოვნებლივ დასრულება"
+
+#: src/runciter/ui/detail_pane.py:542 src/runciter/ui/widgets/vm_menu.py:45
+msgid "Run"
+msgstr "გაშვება"
+
+#: src/runciter/ui/detail_pane.py:545 src/runciter/ui/widgets/vm_menu.py:53
+msgid "Show in Files"
+msgstr "ფაილებში ჩვენება"
+
+#: src/runciter/ui/detail_pane.py:583
+msgid "Could not start"
+msgstr "ვერ გაეშვა"
+
+#: src/runciter/ui/detail_pane.py:591
+msgid "Not running"
+msgstr "არ მუშაობს"
+
+#: src/runciter/ui/detail_pane.py:603
+msgid "QEMU exited before the VM could start."
+msgstr "QEMU დასრულდა VM-ის გაშვებამდე."
+
+#: src/runciter/ui/detail_pane.py:605
+msgid "Memory state saved to disk. Resume to continue where it left off."
+msgstr "მეხსიერების მდგომარეობა შენახულია დისკზე. გასაგრძელებლად განაახლეთ იქიდან, სადაც შეწყდა."
+
+#: src/runciter/ui/detail_pane.py:607
+msgid "Waiting for QEMU to boot…"
+msgstr "QEMU-ის ჩატვირთვას ველოდებით…"
+
+#: src/runciter/ui/detail_pane.py:609
+msgid "Waiting for QEMU to exit…"
+msgstr "QEMU-ის დასრულებას ველოდებით…"
+
+#: src/runciter/ui/detail_pane.py:611
+msgid "Run the VM to see live CPU, memory and network stats."
+msgstr "გაუშვით VM, რათა იხილოთ CPU-ის, მეხსიერებისა და ქსელის ცოცხალი სტატისტიკა."
+
+#: src/runciter/ui/detail_pane.py:629
+msgid "measuring"
+msgstr "იზომება"
+
+#: src/runciter/ui/detail_pane.py:634 src/runciter/ui/detail_pane.py:637
+#: src/runciter/ui/detail_pane.py:640
+msgid "paused"
+msgstr "დაპაუზებული"
+
+#: src/runciter/ui/detail_pane.py:721 src/runciter/ui/settings_pages.py:1839
+msgid "Bridge"
+msgstr "ხიდი"
+
+#: src/runciter/ui/detail_pane.py:736
+msgid "bridged network"
+msgstr "ხიდური ქსელი"
+
+#: src/runciter/ui/detail_pane.py:786
+#, python-brace-format
+msgid "Copy SSH command ({})"
+msgstr "SSH ბრძანების კოპირება ({})"
+
+#: src/runciter/ui/detail_pane.py:796
+#, python-brace-format
+msgid "Copied: {}"
+msgstr "დაკოპირდა: {}"
+
+#: src/runciter/ui/detail_pane.py:802 src/runciter/ui/wizard.py:160
+#: src/runciter/ui/wizard.py:363
+msgid "Hardware"
+msgstr "აპარატურა"
+
+#: src/runciter/ui/detail_pane.py:812 src/runciter/ui/detail_pane.py:818
+msgid "Open CPU and memory settings"
+msgstr "CPU-ისა და მეხსიერების პარამეტრების გახსნა"
+
+#: src/runciter/ui/detail_pane.py:821
+msgid "no disk"
+msgstr "დისკი არ არის"
+
+#: src/runciter/ui/detail_pane.py:824
+msgid "Open drive settings"
+msgstr "დისკების პარამეტრების გახსნა"
+
+#: src/runciter/ui/detail_pane.py:830
+msgid "Open display settings"
+msgstr "ეკრანის პარამეტრების გახსნა"
+
+#: src/runciter/ui/detail_pane.py:836
+msgid "Open firmware settings"
+msgstr "ფირმვარის პარამეტრების გახსნა"
+
+#: src/runciter/ui/detail_pane.py:842
+msgid "Open network settings"
+msgstr "ქსელის პარამეტრების გახსნა"
+
+#: src/runciter/ui/detail_pane.py:848 src/runciter/ui/wizard.py:930
+msgid "folder"
+msgstr "საქაღალდე"
+
+#: src/runciter/ui/detail_pane.py:848 src/runciter/ui/wizard.py:930
+msgid "folders"
+msgstr "საქაღალდე"
+
+#: src/runciter/ui/detail_pane.py:850
+msgid "Open shared folder settings"
+msgstr "გაზიარებული საქაღალდეების პარამეტრების გახსნა"
+
+#: src/runciter/ui/detail_pane.py:885 src/runciter/ui/widgets/vm_row.py:145
+#, python-brace-format
+msgid "Tag: {}"
+msgstr "ტეგი: {}"
+
+#: src/runciter/ui/detail_pane.py:895 src/runciter/ui/settings_pages.py:317
+msgid "Notes"
+msgstr "შენიშვნები"
+
+#: src/runciter/ui/detail_pane.py:901 src/runciter/ui/detail_pane.py:1130
+#: src/runciter/ui/detail_pane.py:1158 src/runciter/ui/main_window.py:408
+#: src/runciter/ui/main_window.py:477 src/runciter/ui/main_window.py:514
+#: src/runciter/ui/main_window.py:890 src/runciter/ui/main_window.py:999
+#: src/runciter/ui/main_window.py:1341 src/runciter/ui/settings_pages.py:649
+#: src/runciter/ui/settings_pages.py:1125
+#: src/runciter/ui/settings_pages.py:1323
+#: src/runciter/ui/settings_pages.py:1380
+#: src/runciter/ui/settings_pages.py:1463
+#: src/runciter/ui/settings_pages.py:1973
+#: src/runciter/ui/settings_pages.py:2240
+msgid "Cancel"
+msgstr "გაუქმება"
+
+#: src/runciter/ui/detail_pane.py:903
+msgid "Save"
+msgstr "შენახვა"
+
+#: src/runciter/ui/detail_pane.py:928
+msgid "Notes saved"
+msgstr "შენიშვნები შენახულია"
+
+#: src/runciter/ui/detail_pane.py:935
+msgid "Edit notes"
+msgstr "შენიშვნების რედაქტირება"
+
+#: src/runciter/ui/detail_pane.py:935
+msgid "Add notes"
+msgstr "შენიშვნების დამატება"
+
+#: src/runciter/ui/detail_pane.py:949
+msgid "No notes yet. Click edit to jot down credentials or setup details."
+msgstr "ჯერ შენიშვნები არ არის. დააწკაპუნეთ რედაქტირებას, რომ ჩაიწეროთ მონაცემები ან ინსტალაციის დეტალები."
+
+#: src/runciter/ui/detail_pane.py:965
+msgid "QEMU output"
+msgstr "QEMU-ის გამომავალი"
+
+#: src/runciter/ui/detail_pane.py:969
+msgid "Copy recent output"
+msgstr "ბოლო გამომავალის კოპირება"
+
+#: src/runciter/ui/detail_pane.py:972
+msgid "Open log folder"
+msgstr "ლოგის საქაღალდის გახსნა"
+
+#: src/runciter/ui/detail_pane.py:1007
+msgid "No output yet. Run the VM to see QEMU's log here."
+msgstr "ჯერ გამომავალი არ არის. გაუშვით VM, რათა აქ იხილოთ QEMU-ის ლოგი."
+
+#: src/runciter/ui/detail_pane.py:1017
+msgid "No QEMU output to copy"
+msgstr "დასაკოპირებელი QEMU-ის გამომავალი არ არის"
+
+#: src/runciter/ui/detail_pane.py:1022
+msgid "Copied QEMU output"
+msgstr "QEMU-ის გამომავალი დაკოპირდა"
+
+#: src/runciter/ui/detail_pane.py:1029 src/runciter/ui/settings_pages.py:63
+#: src/runciter/ui/settings_pages.py:2145
+msgid "Snapshots"
+msgstr "სნეპშოტები"
+
+#: src/runciter/ui/detail_pane.py:1033
+msgid "New Snapshot"
+msgstr "ახალი სნეპშოტი"
+
+#: src/runciter/ui/detail_pane.py:1044
+msgid "Restore or discard the saved state to manage snapshots."
+msgstr "სნეპშოტების სამართავად აღადგინეთ ან გააუქმეთ შენახული მდგომარეობა."
+
+#: src/runciter/ui/detail_pane.py:1046
+msgid "Shut down the VM to create or restore snapshots."
+msgstr "სნეპშოტების შესაქმნელად ან აღსადგენად გამორთეთ VM."
+
+#: src/runciter/ui/detail_pane.py:1054 src/runciter/ui/settings_pages.py:2159
+msgid "Loading…"
+msgstr "იტვირთება…"
+
+#: src/runciter/ui/detail_pane.py:1057 src/runciter/ui/detail_pane.py:1080
+#: src/runciter/ui/settings_pages.py:2174
+msgid "No snapshots yet"
+msgstr "ჯერ სნეპშოტები არ არის"
+
+#: src/runciter/ui/detail_pane.py:1062
+msgid "Disk image not available (unmounted?)"
+msgstr "დისკის იმიჯი მიუწვდომელია (დაუმაგრებელია?)"
+
+#: src/runciter/ui/detail_pane.py:1096
+msgid "snapshot"
+msgstr "სნეპშოტი"
+
+#: src/runciter/ui/detail_pane.py:1100
+#, python-brace-format
+msgid "Restore “{}”"
+msgstr "“{}”-ის აღდგენა"
+
+#: src/runciter/ui/detail_pane.py:1108
+#, python-brace-format
+msgid "Delete “{}”"
+msgstr "“{}”-ის წაშლა"
+
+#: src/runciter/ui/detail_pane.py:1122
+#, python-brace-format
+msgid "Restore snapshot “{}”?"
+msgstr "აღვადგინო სნეპშოტი “{}”?"
+
+#: src/runciter/ui/detail_pane.py:1125
+msgid ""
+"The VM disk will revert to this snapshot. Unsaved changes since then will be "
+"lost."
+msgstr "VM-ის დისკი დაუბრუნდება ამ სნეპშოტს. მას შემდეგ შეუნახავი ცვლილებები დაიკარგება."
+
+#: src/runciter/ui/detail_pane.py:1131
+msgid "Restore"
+msgstr "აღდგენა"
+
+#: src/runciter/ui/detail_pane.py:1140
+#, python-brace-format
+msgid "Restored “{}”"
+msgstr "“{}” აღდგა"
+
+#: src/runciter/ui/detail_pane.py:1142 src/runciter/ui/settings_pages.py:2231
+#, python-brace-format
+msgid "Restore failed: {}"
+msgstr "აღდგენა ვერ მოხერხდა: {}"
+
+#: src/runciter/ui/detail_pane.py:1155
+#, python-brace-format
+msgid "Delete snapshot “{}”?"
+msgstr "წავშალო სნეპშოტი “{}”?"
+
+#: src/runciter/ui/detail_pane.py:1156
+msgid "This snapshot will be permanently removed from the disk image."
+msgstr "ეს სნეპშოტი სამუდამოდ წაიშლება დისკის იმიჯიდან."
+
+#: src/runciter/ui/detail_pane.py:1159 src/runciter/ui/main_window.py:891
+#: src/runciter/ui/settings_pages.py:2241
+msgid "Delete"
+msgstr "წაშლა"
+
+#: src/runciter/ui/detail_pane.py:1168
+#, python-brace-format
+msgid "Deleted “{}”"
+msgstr "“{}” წაიშალა"
+
+#: src/runciter/ui/detail_pane.py:1170 src/runciter/ui/settings_pages.py:2262
+#, python-brace-format
+msgid "Delete failed: {}"
+msgstr "წაშლა ვერ მოხერხდა: {}"
+
+#: src/runciter/ui/detail_pane.py:1197
+msgid "Removed unattended install media"
+msgstr "უმეთვალყურეო ინსტალაციის მედია მოცილდა"
+
+#: src/runciter/ui/main_window.py:81 src/runciter/ui/main_window.py:134
+#: src/runciter/ui/main_window.py:1145
+msgid "Runciter"
+msgstr "Runciter"
+
+#: src/runciter/ui/main_window.py:142
+msgid "Main menu"
+msgstr "მთავარი მენიუ"
+
+#: src/runciter/ui/main_window.py:146
+msgid "Keyboard Shortcuts"
+msgstr "კლავიატურის მალსახმობები"
+
+#: src/runciter/ui/main_window.py:147
+msgid "About Runciter"
+msgstr "Runciter-ის შესახებ"
+
+#: src/runciter/ui/main_window.py:166
+msgid "Search VMs"
+msgstr "VM-ების ძიება"
+
+#: src/runciter/ui/main_window.py:179
+msgid "VIRTUAL MACHINES"
+msgstr "ვირტუალური მანქანები"
+
+#: src/runciter/ui/main_window.py:188
+msgid "Sort virtual machines"
+msgstr "ვირტუალური მანქანების დალაგება"
+
+#: src/runciter/ui/main_window.py:191
+msgid "Running first"
+msgstr "ჯერ მომუშავეები"
+
+#: src/runciter/ui/main_window.py:192 src/runciter/ui/settings_pages.py:310
+#: src/runciter/ui/wizard.py:376 src/runciter/ui/wizard.py:508
+msgid "Name"
+msgstr "სახელი"
+
+#: src/runciter/ui/main_window.py:193
+msgid "Recently used"
+msgstr "ბოლოს გამოყენებული"
+
+#: src/runciter/ui/main_window.py:210
+msgid "No matching VMs"
+msgstr "შესაბამისი VM არ არის"
+
+#: src/runciter/ui/main_window.py:243
+msgid "Toggle sidebar"
+msgstr "გვერდითი პანელის ჩვენება/დამალვა"
+
+#: src/runciter/ui/main_window.py:249
+msgid "Back to overview"
+msgstr "მიმოხილვაზე დაბრუნება"
+
+#: src/runciter/ui/main_window.py:266
+msgid "Edit"
+msgstr "რედაქტირება"
+
+#: src/runciter/ui/main_window.py:375
+msgid "Resume the VM from disk, or discard its saved state"
+msgstr "განაახლეთ VM დისკიდან ან გააუქმეთ მისი შენახული მდგომარეობა"
+
+#: src/runciter/ui/main_window.py:380 src/runciter/ui/wizard.py:1212
+#, python-brace-format
+msgid "Could not start {}: {}"
+msgstr "{} ვერ გაეშვა: {}"
+
+#: src/runciter/ui/main_window.py:391
+#, python-brace-format
+msgid "Could not stop {}: {}"
+msgstr "{} ვერ გაჩერდა: {}"
+
+#: src/runciter/ui/main_window.py:400
+#, python-brace-format
+msgid "Force stop “{}”?"
+msgstr "იძულებით გავაჩერო “{}”?"
+
+#: src/runciter/ui/main_window.py:403
+msgid ""
+"This terminates QEMU immediately, like pulling the power cord. Unsaved data "
+"in the guest may be lost."
+msgstr "ეს დაუყოვნებლივ წყვეტს QEMU-ს, როგორც კვების კაბელის გამოძვრა. სტუმრის შეუნახავი მონაცემები შეიძლება დაიკარგოს."
+
+#: src/runciter/ui/main_window.py:419
+#, python-brace-format
+msgid "Could not force stop {}: {}"
+msgstr "{} ვერ გაჩერდა იძულებით: {}"
+
+#: src/runciter/ui/main_window.py:433
+#, python-brace-format
+msgid "Could not pause {}: {}"
+msgstr "{} ვერ დაპაუზდა: {}"
+
+#: src/runciter/ui/main_window.py:444 src/runciter/ui/main_window.py:502
+#, python-brace-format
+msgid "Could not resume {}: {}"
+msgstr "{} ვერ გაგრძელდა: {}"
+
+#: src/runciter/ui/main_window.py:465
+msgid "Hibernate needs a running VM"
+msgstr "ჰიბერნაციას სჭირდება მომუშავე VM"
+
+#: src/runciter/ui/main_window.py:468
+msgid "Hibernate needs 3D acceleration off; restart the VM with GL off"
+msgstr "ჰიბერნაციისთვის 3D აჩქარება უნდა იყოს გამორთული; გადაუშვით VM GL-ის გარეშე"
+
+#: src/runciter/ui/main_window.py:471
+#, python-brace-format
+msgid "Hibernate “{}”?"
+msgstr "გადავიყვანო “{}” ჰიბერნაციაში?"
+
+#: src/runciter/ui/main_window.py:473
+msgid ""
+"The VM will be paused, its memory written to disk, and QEMU will exit. The "
+"saved state contains guest memory, so protect it like a disk image."
+msgstr "VM დაპაუზდება, მისი მეხსიერება ჩაიწერება დისკზე და QEMU დასრულდება. შენახული მდგომარეობა შეიცავს სტუმრის მეხსიერებას, ამიტომ დაიცავით იგი როგორც დისკის იმიჯი."
+
+#: src/runciter/ui/main_window.py:488
+#, python-brace-format
+msgid "Could not hibernate {}: {}"
+msgstr "{} ვერ გადავიდა ჰიბერნაციაში: {}"
+
+#: src/runciter/ui/main_window.py:511
+#, python-brace-format
+msgid "Discard the saved state of “{}”?"
+msgstr "გავაუქმო “{}”-ის შენახული მდგომარეობა?"
+
+#: src/runciter/ui/main_window.py:512
+msgid "The VM will boot normally afterwards. This cannot be undone."
+msgstr "ამის შემდეგ VM ჩვეულებრივ ჩაირთვება. ამ მოქმედების გაუქმება შეუძლებელია."
+
+#: src/runciter/ui/main_window.py:515
+msgid "Discard"
+msgstr "გაუქმება"
+
+#: src/runciter/ui/main_window.py:525
+#, python-brace-format
+msgid "Could not discard the saved state: {}"
+msgstr "შენახული მდგომარეობის გაუქმება ვერ მოხერხდა: {}"
+
+#: src/runciter/ui/main_window.py:695 src/runciter/ui/main_window.py:1305
+msgid "Overview"
+msgstr "მიმოხილვა"
+
+#: src/runciter/ui/main_window.py:787
+msgid "Resume the VM from disk to open its console"
+msgstr "კონსოლის გასახსნელად განაახლეთ VM დისკიდან"
+
+#: src/runciter/ui/main_window.py:790
+msgid "Run the VM to open its console"
+msgstr "კონსოლის გასახსნელად გაუშვით VM"
+
+#: src/runciter/ui/main_window.py:796
+msgid "embedded console needs qemu-ui-dbus"
+msgstr "ჩაშენებულ კონსოლს სჭირდება qemu-ui-dbus"
+
+#: src/runciter/ui/main_window.py:798
+msgid "embedded console needs libmks >= 1.0 (or use the Flatpak)"
+msgstr "ჩაშენებულ კონსოლს სჭირდება libmks >= 1.0 (ან გამოიყენეთ Flatpak)"
+
+#: src/runciter/ui/main_window.py:800
+msgid "VM was started with native display"
+msgstr "VM გაეშვა ნატიური ეკრანით"
+
+#: src/runciter/ui/main_window.py:802
+#, python-brace-format
+msgid "Using QEMU's native {} window ({})"
+msgstr "გამოიყენება QEMU-ის ნატიური {} ფანჯარა ({})"
+
+#: src/runciter/ui/main_window.py:869
+msgid "Stop the VM before deleting it"
+msgstr "წაშლამდე გააჩერეთ VM"
+
+#: src/runciter/ui/main_window.py:872
+msgid ""
+"The VM configuration, internal disks and snapshots will be permanently "
+"deleted."
+msgstr "VM-ის კონფიგურაცია, შიდა დისკები და სნეპშოტები სამუდამოდ წაიშლება."
+
+#: src/runciter/ui/main_window.py:874
+msgid "Its saved hibernation state will also be deleted."
+msgstr "მისი შენახული ჰიბერნაციის მდგომარეობაც წაიშლება."
+
+#: src/runciter/ui/main_window.py:877
+#, python-brace-format
+msgid ""
+"External disk images:\n"
+"{}"
+msgstr "გარე დისკის იმიჯები:\n{}"
+
+#: src/runciter/ui/main_window.py:878
+#, python-brace-format
+msgid "Delete “{}”?"
+msgstr "წავშალო “{}”?"
+
+#: src/runciter/ui/main_window.py:883
+#, python-brace-format
+msgid "Also delete the external disk image"
+msgid_plural "Also delete {} external disk images"
+msgstr[0] "ასევე წავშალო გარე დისკის იმიჯი"
+msgstr[1] "ასევე წავშალო {} გარე დისკის იმიჯი"
+
+#: src/runciter/ui/main_window.py:926 src/runciter/ui/main_window.py:950
+#, python-brace-format
+msgid "Deleted {}"
+msgstr "{} წაიშალა"
+
+#: src/runciter/ui/main_window.py:932 src/runciter/ui/main_window.py:941
+#: src/runciter/ui/main_window.py:974
+#, python-brace-format
+msgid "Could not delete {}: {}"
+msgstr "{} ვერ წაიშალა: {}"
+
+#: src/runciter/ui/main_window.py:951
+msgid "Undo"
+msgstr "გაუქმება"
+
+#: src/runciter/ui/main_window.py:962
+#, python-brace-format
+msgid "Could not restore {}: {}"
+msgstr "{} ვერ აღდგა: {}"
+
+#: src/runciter/ui/main_window.py:987
+msgid "Shut down the VM to create a snapshot"
+msgstr "სნეპშოტის შესაქმნელად გამორთეთ VM"
+
+#: src/runciter/ui/main_window.py:990
+msgid "Restore or discard the saved state before creating a snapshot"
+msgstr "სნეპშოტის შექმნამდე აღადგინეთ ან გააუქმეთ შენახული მდგომარეობა"
+
+#: src/runciter/ui/main_window.py:994
+msgid "New snapshot"
+msgstr "ახალი სნეპშოტი"
+
+#: src/runciter/ui/main_window.py:994
+msgid "Name for this snapshot:"
+msgstr "ამ სნეპშოტის სახელი:"
+
+#: src/runciter/ui/main_window.py:996
+msgid "e.g. Before upgrade"
+msgstr "მაგ.: განახლებამდე"
+
+#: src/runciter/ui/main_window.py:1000 src/runciter/ui/settings_pages.py:1126
+#: src/runciter/ui/settings_pages.py:2139 src/runciter/ui/wizard.py:877
+msgid "Create"
+msgstr "შექმნა"
+
+#: src/runciter/ui/main_window.py:1013 src/runciter/ui/settings_pages.py:2216
+#, python-brace-format
+msgid "Snapshot failed: {}"
+msgstr "სნეპშოტი ვერ შეიქმნა: {}"
+
+#: src/runciter/ui/main_window.py:1021
+msgid "Snapshot created"
+msgstr "სნეპშოტი შეიქმნა"
+
+#: src/runciter/ui/main_window.py:1036
+#, python-brace-format
+msgid "VM folder: {}"
+msgstr "VM-ის საქაღალდე: {}"
+
+#: src/runciter/ui/main_window.py:1051
+#, python-brace-format
+msgid "Could not restore running VMs: {}"
+msgstr "მომუშავე VM-ების აღდგენა ვერ მოხერხდა: {}"
+
+#: src/runciter/ui/main_window.py:1061
+#, python-brace-format
+msgid "Re-attached to {} running VM"
+msgid_plural "Re-attached to {} running VMs"
+msgstr[0] "დაუკავშირდა {} მომუშავე VM"
+msgstr[1] "დაუკავშირდა {} მომუშავე VM"
+
+#: src/runciter/ui/main_window.py:1072 src/runciter/ui/main_window.py:1394
+msgid "VM"
+msgstr "VM"
+
+#: src/runciter/ui/main_window.py:1073
+msgid "error"
+msgstr "შეცდომა"
+
+#: src/runciter/ui/main_window.py:1146
+msgid "No virtual machines"
+msgstr "ვირტუალური მანქანები არ არის"
+
+#: src/runciter/ui/main_window.py:1189
+#, python-brace-format
+msgid "Last used {}"
+msgstr "ბოლოს გამოყენებული: {}"
+
+#: src/runciter/ui/main_window.py:1190
+#, python-brace-format
+msgid "Modified {}"
+msgstr "შეცვლილია: {}"
+
+#: src/runciter/ui/main_window.py:1202
+msgid "RUNNING"
+msgstr "მუშაობს"
+
+#: src/runciter/ui/main_window.py:1202 src/runciter/ui/main_window.py:1205
+msgid "STOPPED"
+msgstr "გაჩერებული"
+
+#: src/runciter/ui/main_window.py:1212
+#, python-brace-format
+msgid "No VMs match “{}”"
+msgstr "“{}”-ს არცერთი VM არ ემთხვევა"
+
+#: src/runciter/ui/main_window.py:1214
+msgid "No VMs yet"
+msgstr "ჯერ VM-ები არ არის"
+
+#: src/runciter/ui/main_window.py:1310
+msgid "Select a VM first"
+msgstr "ჯერ აირჩიეთ VM"
+
+#: src/runciter/ui/main_window.py:1334
+msgid "Stop running VMs?"
+msgstr "გავაჩერო მომუშავე VM-ები?"
+
+#: src/runciter/ui/main_window.py:1336
+#, python-brace-format
+msgid "{} VM is running. Quitting shuts it down gracefully."
+msgid_plural "{} VMs are running. Quitting shuts them down gracefully."
+msgstr[0] "{} VM მუშაობს. გასვლისას ის კორექტულად გაითიშება."
+msgstr[1] "{} VM მუშაობს. გასვლისას ისინი კორექტულად გაითიშებიან."
+
+#: src/runciter/ui/main_window.py:1379
+msgid "Copy details"
+msgstr "დეტალების კოპირება"
+
+#: src/runciter/ui/main_window.py:1396
+msgid "QEMU exited unexpectedly"
+msgstr "QEMU მოულოდნელად დასრულდა"
+
+#: src/runciter/ui/main_window.py:1400
+#, python-brace-format
+msgid "“{}” stopped unexpectedly"
+msgstr "“{}” მოულოდნელად გაჩერდა"
+
+#: src/runciter/ui/main_window.py:1409
+msgid "Last QEMU output"
+msgstr "QEMU-ის ბოლო გამომავალი"
+
+#: src/runciter/ui/main_window.py:1413
+msgid "Copy"
+msgstr "კოპირება"
+
+#: src/runciter/ui/main_window.py:1443
+msgid "Copied"
+msgstr "დაკოპირდა"
+
+#: src/runciter/ui/onboarding.py:55 src/runciter/ui/welcome_pane.py:88
+msgid "Welcome to Runciter"
+msgstr "მოგესალმებით Runciter-ში"
+
+#: src/runciter/ui/onboarding.py:65
+msgid "Let's check this machine"
+msgstr "შევამოწმოთ ეს მანქანა"
+
+#: src/runciter/ui/onboarding.py:67
+msgid ""
+"Runciter runs VMs locally with QEMU. These checks make sure this computer is "
+"ready."
+msgstr "Runciter VM-ებს ლოკალურად უშვებს QEMU-ით. ეს შემოწმებები ადასტურებს, რომ კომპიუტერი მზადაა."
+
+#: src/runciter/ui/onboarding.py:107
+msgid "Checking this machine…"
+msgstr "მანქანა მოწმდება…"
+
+#: src/runciter/ui/onboarding.py:115
+msgid "Host check"
+msgstr "ჰოსტის შემოწმება"
+
+#: src/runciter/ui/onboarding.py:115
+msgid "Could not inspect this machine"
+msgstr "ამ მანქანის შემოწმება ვერ მოხერხდა"
+
+#: src/runciter/ui/onboarding.py:126
+msgid "KVM acceleration"
+msgstr "KVM აჩქარება"
+
+#: src/runciter/ui/onboarding.py:127
+msgid "/dev/kvm is available"
+msgstr "/dev/kvm ხელმისაწვდომია"
+
+#: src/runciter/ui/onboarding.py:130
+msgid ""
+"Not available: VMs will run in slow TCG mode. Enable virtualization in your "
+"firmware settings."
+msgstr "მიუწვდომელია: VM-ები იმუშავებენ ნელი TCG რეჟიმში. ჩართეთ ვირტუალიზაცია ფირმვარის პარამეტრებში."
+
+#: src/runciter/ui/onboarding.py:139
+msgid "qemu-system-x86_64 not found (install QEMU)"
+msgstr "qemu-system-x86_64 ვერ მოიძებნა (დააინსტალირეთ QEMU)"
+
+#: src/runciter/ui/onboarding.py:145
+msgid "Embedded console (libmks + D-Bus) is supported"
+msgstr "ჩაშენებული კონსოლი (libmks + D-Bus) მხარდაჭერილია"
+
+#: src/runciter/ui/onboarding.py:147
+msgid "qemu-ui-dbus not installed; VMs will open in QEMU's native window"
+msgstr "qemu-ui-dbus არ არის დაინსტალირებული; VM-ები გაიხსნება QEMU-ის ნატიურ ფანჯარაში"
+
+#: src/runciter/ui/onboarding.py:149
+msgid "libmks >= 1.0 not installed; VMs will open in QEMU's native window"
+msgstr "libmks >= 1.0 არ არის დაინსტალირებული; VM-ები გაიხსნება QEMU-ის ნატიურ ფანჯარაში"
+
+#: src/runciter/ui/onboarding.py:150
+msgid "Embedded console"
+msgstr "ჩაშენებული კონსოლი"
+
+#: src/runciter/ui/onboarding.py:153
+msgid "OpenGL / DRM render node"
+msgstr "OpenGL / DRM რენდერის კვანძი"
+
+#: src/runciter/ui/onboarding.py:154
+msgid "Console can use GL scanout"
+msgstr "კონსოლს შეუძლია GL scanout-ის გამოყენება"
+
+#: src/runciter/ui/onboarding.py:156
+msgid "No render node: the console uses CPU scanout (check your GPU driver)"
+msgstr "რენდერის კვანძი არ არის: კონსოლი იყენებს CPU scanout-ს (შეამოწმეთ GPU-ის დრაივერი)"
+
+#: src/runciter/ui/onboarding.py:162
+msgid "UEFI firmware"
+msgstr "UEFI ფირმვარი"
+
+#: src/runciter/ui/onboarding.py:165
+msgid "edk2 not found (install edk2-ovmf for UEFI VMs)"
+msgstr "edk2 ვერ მოიძებნა (UEFI VM-ებისთვის დააინსტალირეთ edk2-ovmf)"
+
+#: src/runciter/ui/preferences_dialog.py:25
+msgid "Follow system"
+msgstr "სისტემის მიხედვით"
+
+#: src/runciter/ui/preferences_dialog.py:25
+msgid "Light"
+msgstr "ნათელი"
+
+#: src/runciter/ui/preferences_dialog.py:25
+msgid "Dark"
+msgstr "მუქი"
+
+#: src/runciter/ui/preferences_dialog.py:32
+#, python-brace-format
+msgid "{} free"
+msgstr "თავისუფალია {}"
+
+#: src/runciter/ui/preferences_dialog.py:47
+msgid "Appearance"
+msgstr "გარეგნობა"
+
+#: src/runciter/ui/preferences_dialog.py:49
+msgid "Color scheme"
+msgstr "ფერების სქემა"
+
+#: src/runciter/ui/preferences_dialog.py:58
+msgid "New VM disks are placed here by default. Existing VMs are not moved."
+msgstr "ახალი VM-ების დისკები ნაგულისხმევად აქ ინახება. არსებული VM-ები არ გადაადგილდება."
+
+#: src/runciter/ui/preferences_dialog.py:60
+msgid "Default disk image location"
+msgstr "დისკის იმიჯის ნაგულისხმევი მდებარეობა"
+
+#: src/runciter/ui/preferences_dialog.py:65
+#: src/runciter/ui/settings_pages.py:1104 src/runciter/ui/wizard.py:295
+#: src/runciter/ui/wizard.py:455 src/runciter/ui/wizard.py:473
+msgid "Choose…"
+msgstr "არჩევა…"
+
+#: src/runciter/ui/preferences_dialog.py:93
+msgid "Default (inside each VM folder)"
+msgstr "ნაგულისხმევი (თითოეული VM-ის საქაღალდეში)"
+
+#: src/runciter/ui/preferences_dialog.py:99
+msgid "Choose default disk image folder"
+msgstr "დისკის იმიჯის ნაგულისხმევი საქაღალდის არჩევა"
+
+#: src/runciter/ui/settings_pages.py:58 src/runciter/ui/wizard.py:160
+msgid "System"
+msgstr "სისტემა"
+
+#: src/runciter/ui/settings_pages.py:59
+msgid "Drives"
+msgstr "დისკები"
+
+#: src/runciter/ui/settings_pages.py:60
+msgid "Sharing"
+msgstr "გაზიარება"
+
+#: src/runciter/ui/settings_pages.py:62
+msgid "Display & Audio"
+msgstr "ეკრანი და აუდიო"
+
+#: src/runciter/ui/settings_pages.py:64
+msgid "Logs"
+msgstr "ლოგები"
+
+#: src/runciter/ui/settings_pages.py:96
+msgid "Restore or discard the saved state to edit these settings"
+msgstr "ამ პარამეტრების რედაქტირებისთვის აღადგინეთ ან გააუქმეთ შენახული მდგომარეობა"
+
+#: src/runciter/ui/settings_pages.py:98
+msgid "Shut down the VM to edit these settings"
+msgstr "ამ პარამეტრების რედაქტირებისთვის გამორთეთ VM"
+
+#: src/runciter/ui/settings_pages.py:100
+msgid "Changes are saved instantly; some apply on the next start"
+msgstr "ცვლილებები მყისიერად ინახება; ზოგიერთი მხოლოდ შემდეგი გაშვებისას ამოქმედდება"
+
+#: src/runciter/ui/settings_pages.py:148 src/runciter/ui/settings_pages.py:149
+msgid "Reset to default"
+msgstr "ნაგულისხმევზე დაბრუნება"
+
+#: src/runciter/ui/settings_pages.py:307
+msgid "Identity"
+msgstr "იდენტობა"
+
+#: src/runciter/ui/settings_pages.py:313
+msgid "Name must not be empty"
+msgstr "სახელი არ უნდა იყოს ცარიელი"
+
+#: src/runciter/ui/settings_pages.py:323
+msgid "OS badge"
+msgstr "OS-ის ნიშანი"
+
+#: src/runciter/ui/settings_pages.py:325 src/runciter/ui/settings_pages.py:367
+#: src/runciter/ui/settings_pages.py:380 src/runciter/ui/settings_pages.py:418
+#, python-brace-format
+msgid "Selected: {}"
+msgstr "არჩეულია: {}"
+
+#: src/runciter/ui/settings_pages.py:378
+msgid "Color tag"
+msgstr "ფერადი ტეგი"
+
+#: src/runciter/ui/settings_pages.py:382 src/runciter/ui/settings_pages.py:418
+msgid "Selected: None"
+msgstr "არჩეულია: არცერთი"
+
+#: src/runciter/ui/settings_pages.py:393
+msgid "No color tag"
+msgstr "ფერადი ტეგის გარეშე"
+
+#: src/runciter/ui/settings_pages.py:430
+msgid "About"
+msgstr "შესახებ"
+
+#: src/runciter/ui/settings_pages.py:431
+msgid "ID"
+msgstr "ID"
+
+#: src/runciter/ui/settings_pages.py:433
+msgid "Copy VM ID"
+msgstr "VM-ის ID-ის კოპირება"
+
+#: src/runciter/ui/settings_pages.py:434
+msgid "Copied VM ID"
+msgstr "VM-ის ID დაკოპირდა"
+
+#: src/runciter/ui/settings_pages.py:437
+msgid "Created"
+msgstr "შექმნილია"
+
+#: src/runciter/ui/settings_pages.py:438 src/runciter/ui/settings_pages.py:1096
+msgid "Location"
+msgstr "მდებარეობა"
+
+#: src/runciter/ui/settings_pages.py:439
+msgid "Open"
+msgstr "გახსნა"
+
+#: src/runciter/ui/settings_pages.py:461 src/runciter/ui/settings_pages.py:464
+msgid "Firmware"
+msgstr "ფირმვარი"
+
+#: src/runciter/ui/settings_pages.py:468
+msgid "UEFI is required for Secure Boot and vTPM"
+msgstr "უსაფრთხო ჩატვირთვისა და vTPM-ისთვის UEFI აუცილებელია"
+
+#: src/runciter/ui/settings_pages.py:476
+msgid "Requires UEFI firmware"
+msgstr "საჭიროებს UEFI ფირმვარს"
+
+#: src/runciter/ui/settings_pages.py:482
+msgid "Virtual TPM (vTPM)"
+msgstr "ვირტუალური TPM (vTPM)"
+
+#: src/runciter/ui/settings_pages.py:483
+msgid "TPM 2.0 via swtpm; Windows 11 needs it (experimental)"
+msgstr "TPM 2.0 swtpm-ის მეშვეობით; Windows 11-ს სჭირდება (ექსპერიმენტული)"
+
+#: src/runciter/ui/settings_pages.py:488
+msgid "Compute"
+msgstr "გამოთვლითი რესურსი"
+
+#: src/runciter/ui/settings_pages.py:491 src/runciter/ui/wizard.py:395
+msgid "vCPUs"
+msgstr "vCPU"
+
+#: src/runciter/ui/settings_pages.py:502 src/runciter/ui/wizard.py:402
+msgid "Memory (MB)"
+msgstr "მეხსიერება (MB)"
+
+#: src/runciter/ui/settings_pages.py:509
+msgid "Applies to the running guest via the memory balloon"
+msgstr "მოქმედებს მომუშავე სტუმარზე მეხსიერების ბუშტის მეშვეობით"
+
+#: src/runciter/ui/settings_pages.py:517
+msgid "Preallocate memory"
+msgstr "მეხსიერების წინასწარ გამოყოფა"
+
+#: src/runciter/ui/settings_pages.py:518
+msgid "Reserve guest RAM up front for steadier performance"
+msgstr "სტუმრის RAM-ის წინასწარ დაჯავშნა უფრო სტაბილური წარმადობისთვის"
+
+#: src/runciter/ui/settings_pages.py:524
+msgid "Use huge pages"
+msgstr "დიდი გვერდების გამოყენება"
+
+#: src/runciter/ui/settings_pages.py:525
+msgid "Requires HugePages reserved on the host"
+msgstr "საჭიროებს ჰოსტზე დაჯავშნილ HugePages-ს"
+
+#: src/runciter/ui/settings_pages.py:533
+msgid "CPU model"
+msgstr "CPU-ის მოდელი"
+
+#: src/runciter/ui/settings_pages.py:537
+msgid "host passes through the CPU features (KVM)"
+msgstr "host გადასცემს CPU-ის შესაძლებლობებს (KVM)"
+
+#: src/runciter/ui/settings_pages.py:541
+msgid "Power"
+msgstr "კვება"
+
+#: src/runciter/ui/settings_pages.py:544
+msgid "Shutdown timeout"
+msgstr "გამორთვის დროის ლიმიტი"
+
+#: src/runciter/ui/settings_pages.py:550
+msgid "Seconds to wait for a graceful guest shutdown"
+msgstr "წამები, რომ დაველოდოთ სტუმრის მშვიდად გამორთვას"
+
+#: src/runciter/ui/settings_pages.py:554
+msgid "Extras"
+msgstr "დამატებითი"
+
+#: src/runciter/ui/settings_pages.py:557
+msgid "Random number generator"
+msgstr "შემთხვევითი რიცხვების გენერატორი"
+
+#: src/runciter/ui/settings_pages.py:558
+msgid "virtio-rng backed by the host"
+msgstr "virtio-rng ჰოსტის მხარდაჭერით"
+
+#: src/runciter/ui/settings_pages.py:564
+msgid "Memory balloon"
+msgstr "მეხსიერების ბუშტი"
+
+#: src/runciter/ui/settings_pages.py:565
+msgid "Lets the guest return unused memory"
+msgstr "საშუალებას აძლევს სტუმარს დააბრუნოს გამოუყენებელი მეხსიერება"
+
+#: src/runciter/ui/settings_pages.py:570 src/runciter/ui/settings_pages.py:800
+msgid "Advanced"
+msgstr "გაფართოებული"
+
+#: src/runciter/ui/settings_pages.py:571 src/runciter/ui/wizard.py:386
+msgid "Architecture"
+msgstr "არქიტექტურა"
+
+#: src/runciter/ui/settings_pages.py:572
+msgid "Machine type"
+msgstr "მანქანის ტიპი"
+
+#: src/runciter/ui/settings_pages.py:573
+msgid "Config schema"
+msgstr "კონფიგურაციის სქემა"
+
+#: src/runciter/ui/settings_pages.py:575
+msgid "USB passthrough"
+msgstr "USB-ის გატარება"
+
+#: src/runciter/ui/settings_pages.py:589
+#, python-brace-format
+msgid "Guest memory target: {} MB"
+msgstr "სტუმრის მეხსიერების სამიზნე: {} MB"
+
+#: src/runciter/ui/settings_pages.py:591
+#, python-brace-format
+msgid "Could not change guest memory: {}"
+msgstr "სტუმრის მეხსიერების შეცვლა ვერ მოხერხდა: {}"
+
+#: src/runciter/ui/settings_pages.py:604
+msgid "Remove this USB device"
+msgstr "ამ USB მოწყობილობის მოცილება"
+
+#: src/runciter/ui/settings_pages.py:610
+msgid "Add USB device…"
+msgstr "USB მოწყობილობის დამატება…"
+
+#: src/runciter/ui/settings_pages.py:611
+msgid "Pass a host USB device through (needs /dev/bus/usb access)"
+msgstr "ჰოსტის USB მოწყობილობის გატარება (საჭიროა /dev/bus/usb-ზე წვდომა)"
+
+#: src/runciter/ui/settings_pages.py:635
+msgid "No new USB devices found"
+msgstr "ახალი USB მოწყობილობები ვერ მოიძებნა"
+
+#: src/runciter/ui/settings_pages.py:638
+msgid "Add USB device"
+msgstr "USB მოწყობილობის დამატება"
+
+#: src/runciter/ui/settings_pages.py:639
+msgid "Choose a host USB device to pass through to this VM:"
+msgstr "აირჩიეთ ჰოსტის USB მოწყობილობა, რომელიც ამ VM-ს გადაეცემა:"
+
+#: src/runciter/ui/settings_pages.py:650 src/runciter/ui/settings_pages.py:1974
+msgid "Add"
+msgstr "დამატება"
+
+#: src/runciter/ui/settings_pages.py:706
+msgid "USB device attached"
+msgstr "USB მოწყობილობა მიმაგრდა"
+
+#: src/runciter/ui/settings_pages.py:706
+msgid "USB device detached"
+msgstr "USB მოწყობილობა მოწყდა"
+
+#: src/runciter/ui/settings_pages.py:711
+#, python-format
+msgid "USB operation failed: %s"
+msgstr "USB ოპერაცია ვერ შესრულდა: %s"
+
+#: src/runciter/ui/settings_pages.py:747
+#, python-brace-format
+msgid "Moving to {}…"
+msgstr "{}-ში გადატანა…"
+
+#: src/runciter/ui/settings_pages.py:749
+#, python-brace-format
+msgid "Moving to {} · 100% · Finalizing…"
+msgstr "{}-ში გადატანა · 100% · დასრულება…"
+
+#: src/runciter/ui/settings_pages.py:752
+#, python-brace-format
+msgid "Moving to {} · {}% ({} / {})"
+msgstr "{}-ში გადატანა · {}% ({} / {})"
+
+#: src/runciter/ui/settings_pages.py:762
+msgid "Compacting · 100% · Finalizing…"
+msgstr "დატკეპნა · 100% · დასრულება…"
+
+#: src/runciter/ui/settings_pages.py:763
+#, python-brace-format
+msgid "Compacting · {}%"
+msgstr "დატკეპნა · {}%"
+
+#: src/runciter/ui/settings_pages.py:777
+msgid "Disks"
+msgstr "დისკები"
+
+#: src/runciter/ui/settings_pages.py:779
+msgid "Attach…"
+msgstr "მიმაგრება…"
+
+#: src/runciter/ui/settings_pages.py:780
+msgid "Attach an existing qcow2 or raw disk image"
+msgstr "არსებული qcow2 ან raw დისკის იმიჯის მიმაგრება"
+
+#: src/runciter/ui/settings_pages.py:783
+msgid "Create a new disk"
+msgstr "ახალი დისკის შექმნა"
+
+#: src/runciter/ui/settings_pages.py:791
+msgid "Trim disks"
+msgstr "დისკების გაწმენდა"
+
+#: src/runciter/ui/settings_pages.py:792
+msgid "Ask the guest agent to discard unused blocks (fstrim)"
+msgstr "სტუმრის აგენტისთვის გამოუყენებელი ბლოკების გაუქმების მოთხოვნა (fstrim)"
+
+#: src/runciter/ui/settings_pages.py:794
+msgid "Trim"
+msgstr "გაწმენდა"
+
+#: src/runciter/ui/settings_pages.py:802
+msgid "Disk bus and details"
+msgstr "დისკის ავტობუსი და დეტალები"
+
+#: src/runciter/ui/settings_pages.py:803
+msgid "Use NVMe or SATA for Windows guests without VirtIO drivers"
+msgstr "Windows სტუმრებისთვის VirtIO დრაივერების გარეშე გამოიყენეთ NVMe ან SATA"
+
+#: src/runciter/ui/settings_pages.py:808
+msgid "Installer media"
+msgstr "ინსტალაციის მედია"
+
+#: src/runciter/ui/settings_pages.py:819
+msgid "Default (writeback)"
+msgstr "ნაგულისხმევი (writeback)"
+
+#: src/runciter/ui/settings_pages.py:820
+msgid "Writeback — fastest"
+msgstr "Writeback — ყველაზე სწრაფი"
+
+#: src/runciter/ui/settings_pages.py:821
+msgid "None — O_DIRECT, safe"
+msgstr "None — O_DIRECT, უსაფრთხო"
+
+#: src/runciter/ui/settings_pages.py:822
+msgid "Direct sync — safe, slower"
+msgstr "Direct sync — უსაფრთხო, ნელი"
+
+#: src/runciter/ui/settings_pages.py:823
+msgid "Write through — slowest"
+msgstr "Write through — ყველაზე ნელი"
+
+#: src/runciter/ui/settings_pages.py:828
+#, python-brace-format
+msgid "{} bus"
+msgstr "{} ავტობუსი"
+
+#: src/runciter/ui/settings_pages.py:829
+#, python-brace-format
+msgid "boot index {} · {} · {}"
+msgstr "ჩატვირთვის ინდექსი {} · {} · {}"
+
+#: src/runciter/ui/settings_pages.py:846
+#, python-brace-format
+msgid "{} cache"
+msgstr "{} ქეში"
+
+#: src/runciter/ui/settings_pages.py:847
+msgid "Host page cache and flush policy for this disk"
+msgstr "ჰოსტის გვერდითი ქეშისა და ჩაწერის პოლიტიკა ამ დისკისთვის"
+
+#: src/runciter/ui/settings_pages.py:883
+msgid "Disks trimmed"
+msgstr "დისკები გაწმენდილია"
+
+#: src/runciter/ui/settings_pages.py:883
+msgid "Guest agent unavailable; nothing trimmed"
+msgstr "სტუმრის აგენტი მიუწვდომელია; არაფერი გაწმენდილა"
+
+#: src/runciter/ui/settings_pages.py:888
+#, python-format
+msgid "Trim failed: %s"
+msgstr "გაწმენდა ვერ მოხერხდა: %s"
+
+#: src/runciter/ui/settings_pages.py:896
+msgid "Encrypted disks cannot be exported yet"
+msgstr "დაშიფრული დისკების ექსპორტი ჯერ არ შეიძლება"
+
+#: src/runciter/ui/settings_pages.py:899
+msgid "Export disk image"
+msgstr "დისკის იმიჯის ექსპორტი"
+
+#: src/runciter/ui/settings_pages.py:903
+msgid "Disk images (*.qcow2, *.raw, *.vmdk, *.vdi, *.vhd)"
+msgstr "დისკის იმიჯები (*.qcow2, *.raw, *.vmdk, *.vdi, *.vhd)"
+
+#: src/runciter/ui/settings_pages.py:924
+#, python-format
+msgid "Exporting %s…"
+msgstr "%s ექსპორტირდება…"
+
+#: src/runciter/ui/settings_pages.py:927
+#, python-format
+msgid "Exported to %s"
+msgstr "ექსპორტირდა %s-ში"
+
+#: src/runciter/ui/settings_pages.py:928
+#, python-format
+msgid "Export failed: %s"
+msgstr "ექსპორტი ვერ შესრულდა: %s"
+
+#: src/runciter/ui/settings_pages.py:980
+msgid "Measuring…"
+msgstr "იზომება…"
+
+#: src/runciter/ui/settings_pages.py:984
+msgid "Move disk to another folder"
+msgstr "დისკის სხვა საქაღალდეში გადატანა"
+
+#: src/runciter/ui/settings_pages.py:990
+msgid "Grow this disk"
+msgstr "ამ დისკის გაზრდა"
+
+#: src/runciter/ui/settings_pages.py:996
+msgid "Export this disk to another file"
+msgstr "ამ დისკის სხვა ფაილში ექსპორტი"
+
+#: src/runciter/ui/settings_pages.py:1003
+msgid "Compact disk to reclaim unused space"
+msgstr "დისკის დატკეპნა გამოუყენებელი სივრცის დასაბრუნებლად"
+
+#: src/runciter/ui/settings_pages.py:1010
+msgid "Remove this disk"
+msgstr "ამ დისკის მოცილება"
+
+#: src/runciter/ui/settings_pages.py:1049
+#: src/runciter/ui/settings_pages.py:1071
+#, python-brace-format
+msgid "Disk missing (drive unmounted?) · {}"
+msgstr "დისკი ვერ მოიძებნა (დისკი მოხსნილია?) · {}"
+
+#: src/runciter/ui/settings_pages.py:1084
+msgid "Add disk"
+msgstr "დისკის დამატება"
+
+#: src/runciter/ui/settings_pages.py:1084
+msgid "Create a new qcow2 disk image:"
+msgstr "ახალი qcow2 დისკის იმიჯის შექმნა:"
+
+#: src/runciter/ui/settings_pages.py:1087
+#: src/runciter/ui/settings_pages.py:1320
+msgid "Size (GB)"
+msgstr "ზომა (GB)"
+
+#: src/runciter/ui/settings_pages.py:1091 src/runciter/ui/wizard.py:464
+msgid "Encrypt disk (LUKS)"
+msgstr "დისკის დაშიფვრა (LUKS)"
+
+#: src/runciter/ui/settings_pages.py:1092 src/runciter/ui/wizard.py:465
+msgid "The key is stored in the VM folder with 0600 permissions"
+msgstr "გასაღები ინახება VM-ის საქაღალდეში 0600 უფლებებით"
+
+#: src/runciter/ui/settings_pages.py:1100 src/runciter/ui/wizard.py:715
+msgid "Default (VM folder)"
+msgstr "ნაგულისხმევი (VM-ის საქაღალდე)"
+
+#: src/runciter/ui/settings_pages.py:1107
+msgid "Choose disk folder"
+msgstr "დისკის საქაღალდის არჩევა"
+
+#: src/runciter/ui/settings_pages.py:1166 src/runciter/ui/wizard.py:1203
+#, python-brace-format
+msgid "Created {}"
+msgstr "{} შეიქმნა"
+
+#: src/runciter/ui/settings_pages.py:1170
+#, python-brace-format
+msgid "Could not create the disk: {}"
+msgstr "დისკი ვერ შეიქმნა: {}"
+
+#: src/runciter/ui/settings_pages.py:1183
+msgid "Attach an existing disk image"
+msgstr "არსებული დისკის იმიჯის მიმაგრება"
+
+#: src/runciter/ui/settings_pages.py:1186
+msgid "Disk images (*.qcow2, *.raw, *.img)"
+msgstr "დისკის იმიჯები (*.qcow2, *.raw, *.img)"
+
+#: src/runciter/ui/settings_pages.py:1205
+msgid "That disk image is already attached to this VM"
+msgstr "ეს დისკის იმიჯი უკვე მიმაგრებულია ამ VM-ზე"
+
+#: src/runciter/ui/settings_pages.py:1217
+#, python-brace-format
+msgid "Attached {} ({})"
+msgstr "მიმაგრდა {} ({})"
+
+#: src/runciter/ui/settings_pages.py:1227
+msgid "Disk file is missing and cannot be moved"
+msgstr "დისკის ფაილი ვერ მოიძებნა და გადატანა შეუძლებელია"
+
+#: src/runciter/ui/settings_pages.py:1229
+#, python-brace-format
+msgid "Move {} to folder"
+msgstr "{} საქაღალდეში გადატანა"
+
+#: src/runciter/ui/settings_pages.py:1238
+#, python-brace-format
+msgid "Could not choose folder: {}"
+msgstr "საქაღალდის არჩევა ვერ მოხერხდა: {}"
+
+#: src/runciter/ui/settings_pages.py:1242
+msgid "Selected folder is not a local path"
+msgstr "არჩეული საქაღალდე ლოკალური გზა არ არის"
+
+#: src/runciter/ui/settings_pages.py:1250
+msgid "Disk is already in that location"
+msgstr "დისკი უკვე იმ მდებარეობაშია"
+
+#: src/runciter/ui/settings_pages.py:1263
+#, python-brace-format
+msgid "Moving {}…"
+msgstr "{} გადადის…"
+
+#: src/runciter/ui/settings_pages.py:1298
+#, python-brace-format
+msgid "Moved {} to {}"
+msgstr "{} გადატანილია {}-ში"
+
+#: src/runciter/ui/settings_pages.py:1303
+#, python-brace-format
+msgid "Move failed: {}"
+msgstr "გადატანა ვერ მოხერხდა: {}"
+
+#: src/runciter/ui/settings_pages.py:1318
+msgid "Grow disk"
+msgstr "დისკის გაზრდა"
+
+#: src/runciter/ui/settings_pages.py:1318
+msgid "New virtual size (GB):"
+msgstr "ახალი ვირტუალური ზომა (GB):"
+
+#: src/runciter/ui/settings_pages.py:1324
+msgid "Grow"
+msgstr "გაზრდა"
+
+#: src/runciter/ui/settings_pages.py:1339
+#, python-brace-format
+msgid "{} is now {} GB"
+msgstr "{} ახლა {} GB-ია"
+
+#: src/runciter/ui/settings_pages.py:1343
+#, python-brace-format
+msgid "Could not grow the disk: {}"
+msgstr "დისკის გაზრდა ვერ მოხერხდა: {}"
+
+#: src/runciter/ui/settings_pages.py:1353
+msgid "Encrypted disks cannot be compacted yet"
+msgstr "დაშიფრული დისკების დატკეპნა ჯერ არ შეიძლება"
+
+#: src/runciter/ui/settings_pages.py:1357
+msgid "Disk file is missing and cannot be compacted"
+msgstr "დისკის ფაილი ვერ მოიძებნა და დატკეპნა შეუძლებელია"
+
+#: src/runciter/ui/settings_pages.py:1366
+#, python-brace-format
+msgid "Not enough free space to compact {} (need ~{})"
+msgstr "{} დისკის დასატკეპნად თავისუფალი სივრცე არ კმარა (საჭიროა ~{})"
+
+#: src/runciter/ui/settings_pages.py:1373
+#, python-brace-format
+msgid "Compact {}?"
+msgstr "დავტკიპნო {}?"
+
+#: src/runciter/ui/settings_pages.py:1375
+msgid ""
+"Rewrites the qcow2 image to reclaim unused space. Requires temporary free "
+"space equal to the current file size and is not supported while internal "
+"snapshots exist."
+msgstr "ხელახლა წერს qcow2 იმიჯს გამოუყენებელი სივრცის დასაბრუნებლად. საჭიროებს დროებით თავისუფალ სივრცეს მიმდინარე ფაილის ზომის ტოლს და არ არის მხარდაჭერილი შიდა სნეპშოტების არსებობისას."
+
+#: src/runciter/ui/settings_pages.py:1381
+msgid "Compact"
+msgstr "დატკეპნა"
+
+#: src/runciter/ui/settings_pages.py:1395
+#, python-brace-format
+msgid "Compacting {}…"
+msgstr "{} იტკეპნება…"
+
+#: src/runciter/ui/settings_pages.py:1429
+#, python-brace-format
+msgid "Compacted {} (saved {})"
+msgstr "{} დატკეპნა (დაზოგილია {})"
+
+#: src/runciter/ui/settings_pages.py:1432
+#, python-brace-format
+msgid "{} is already compact"
+msgstr "{} უკვე დატკეპნილია"
+
+#: src/runciter/ui/settings_pages.py:1440
+#, python-brace-format
+msgid "Compact failed: {}"
+msgstr "დატკეპნა ვერ მოხერხდა: {}"
+
+#: src/runciter/ui/settings_pages.py:1454
+#, python-brace-format
+msgid ""
+"Detach {} from this VM. Location:\n"
+"{}"
+msgstr "{} მოაცილეთ ამ VM-ს. მდებარეობა:\n{}"
+
+#: src/runciter/ui/settings_pages.py:1456
+msgid "The disk file and its snapshots will be deleted permanently."
+msgstr "დისკის ფაილი და მისი სნეპშოტები სამუდამოდ წაიშლება."
+
+#: src/runciter/ui/settings_pages.py:1457
+#, python-brace-format
+msgid "Remove {}?"
+msgstr "მოვაცილო {}?"
+
+#: src/runciter/ui/settings_pages.py:1460
+msgid "Also delete disk image file from disk"
+msgstr "ასევე წაიშალოს დისკის იმიჯის ფაილი დისკიდან"
+
+#: src/runciter/ui/settings_pages.py:1506
+msgid "Change"
+msgstr "შეცვლა"
+
+#: src/runciter/ui/settings_pages.py:1508
+#: src/runciter/ui/settings_pages.py:1528
+msgid "Detach"
+msgstr "მოწყვეტა"
+
+#: src/runciter/ui/settings_pages.py:1514
+msgid "No installer attached"
+msgstr "ინსტალატორი მიმაგრებული არ არის"
+
+#: src/runciter/ui/settings_pages.py:1515
+msgid "Attach an ISO to boot from it"
+msgstr "მიამაგრეთ ISO, რომ მისგან ჩაიტვირთოს"
+
+#: src/runciter/ui/settings_pages.py:1516
+msgid "Attach ISO"
+msgstr "ISO-ს მიმაგრება"
+
+#: src/runciter/ui/settings_pages.py:1526
+#: src/runciter/ui/settings_pages.py:1534 src/runciter/ui/wizard.py:918
+msgid "VirtIO drivers ISO"
+msgstr "VirtIO დრაივერების ISO"
+
+#: src/runciter/ui/settings_pages.py:1536
+msgid "Cached virtio-win.iso ready for Windows guests"
+msgstr "ქეშირებული virtio-win.iso მზადაა Windows სტუმრებისთვის"
+
+#: src/runciter/ui/settings_pages.py:1537
+msgid "Attach"
+msgstr "მიმაგრება"
+
+#: src/runciter/ui/settings_pages.py:1539
+msgid "Download virtio-win.iso from Fedora for Windows guests"
+msgstr "Windows სტუმრებისთვის ჩამოტვირთეთ virtio-win.iso Fedora-სგან"
+
+#: src/runciter/ui/settings_pages.py:1540
+msgid "Download & attach"
+msgstr "ჩამოტვირთვა და მიმაგრება"
+
+#: src/runciter/ui/settings_pages.py:1557
+msgid "Downloading…"
+msgstr "იტვირთება…"
+
+#: src/runciter/ui/settings_pages.py:1562
+#, python-format
+msgid "Downloading… %d%%"
+msgstr "იტვირთება… %d%%"
+
+#: src/runciter/ui/settings_pages.py:1564
+#, python-format
+msgid "Downloading… %s"
+msgstr "იტვირთება… %s"
+
+#: src/runciter/ui/settings_pages.py:1573
+#, python-brace-format
+msgid "Could not download VirtIO drivers: {}"
+msgstr "VirtIO დრაივერების ჩამოტვირთვა ვერ მოხერხდა: {}"
+
+#: src/runciter/ui/settings_pages.py:1588 src/runciter/ui/wizard.py:805
+msgid "Choose an installer ISO"
+msgstr "ინსტალაციის ISO-ს არჩევა"
+
+#: src/runciter/ui/settings_pages.py:1591 src/runciter/ui/wizard.py:808
+msgid "Disk images"
+msgstr "დისკის იმიჯები"
+
+#: src/runciter/ui/settings_pages.py:1634 src/runciter/ui/wizard.py:1075
+msgid "virtiofsd is not installed"
+msgstr "virtiofsd არ არის დაინსტალირებული"
+
+#: src/runciter/ui/settings_pages.py:1636
+msgid ""
+"Install virtiofsd (or set RUNCITER_VIRTIOFSD) to share folders with guests."
+msgstr "სტუმრებთან საქაღალდეების გასაზიარებლად დააინსტალირეთ virtiofsd (ან დააყენეთ RUNCITER_VIRTIOFSD)."
+
+#: src/runciter/ui/settings_pages.py:1642 src/runciter/ui/wizard.py:484
+#: src/runciter/ui/wizard.py:521
+msgid "Shared folders"
+msgstr "გაზიარებული საქაღალდეები"
+
+#: src/runciter/ui/settings_pages.py:1644
+msgid "Expose host directories to the guest using virtiofs (no root required)."
+msgstr "ჰოსტის დირექტორიების სტუმრისთვის გამოჩენა virtiofs-ით (root არ არის საჭირო)."
+
+#: src/runciter/ui/settings_pages.py:1646 src/runciter/ui/wizard.py:487
+msgid "Add Folder…"
+msgstr "საქაღალდის დამატება…"
+
+#: src/runciter/ui/settings_pages.py:1653
+msgid "Mounting in guest"
+msgstr "სტუმარში მიმაგრება"
+
+#: src/runciter/ui/settings_pages.py:1669 src/runciter/ui/wizard.py:1084
+msgid "No shared folders"
+msgstr "გაზიარებული საქაღალდეები არ არის"
+
+#: src/runciter/ui/settings_pages.py:1670
+msgid "Click Add Folder… to share a host directory with this VM."
+msgstr "დააწკაპუნეთ „საქაღალდის დამატებაზე“, რომ ჰოსტის დირექტორია გააზიაროთ ამ VM-თან."
+
+#: src/runciter/ui/settings_pages.py:1681
+#: src/runciter/ui/settings_pages.py:1703 src/runciter/ui/wizard.py:1096
+msgid "Read-only"
+msgstr "მხოლოდ კითხვისთვის"
+
+#: src/runciter/ui/settings_pages.py:1681
+msgid "Read & write"
+msgstr "კითხვა და ჩაწერა"
+
+#: src/runciter/ui/settings_pages.py:1683
+msgid "folder missing"
+msgstr "საქაღალდე ვერ მოიძებნა"
+
+#: src/runciter/ui/settings_pages.py:1690
+msgid "Enable or disable this shared folder"
+msgstr "ამ გაზიარებული საქაღალდის ჩართვა ან გამორთვა"
+
+#: src/runciter/ui/settings_pages.py:1695
+msgid "Mount tag"
+msgstr "მიმაგრების ტეგი"
+
+#: src/runciter/ui/settings_pages.py:1704
+msgid "Prevent the guest from modifying files in this folder"
+msgstr "სტუმარს აუკრძალეთ ამ საქაღალდეში ფაილების შეცვლა"
+
+#: src/runciter/ui/settings_pages.py:1711 src/runciter/ui/wizard.py:1110
+msgid "Remove shared folder"
+msgstr "გაზიარებული საქაღალდის მოცილება"
+
+#: src/runciter/ui/settings_pages.py:1728
+#, python-brace-format
+msgid "Linux · {}"
+msgstr "Linux · {}"
+
+#: src/runciter/ui/settings_pages.py:1735
+msgid "Copy mount command"
+msgstr "მიმაგრების ბრძანების კოპირება"
+
+#: src/runciter/ui/settings_pages.py:1744
+msgid "Windows guests"
+msgstr "Windows სტუმრები"
+
+#: src/runciter/ui/settings_pages.py:1746
+msgid ""
+"Install WinFsp and the VirtIO-FS driver from virtio-win.iso (Drives tab), "
+"then start the VirtIO-FS Service."
+msgstr "დააინსტალირეთ WinFsp და VirtIO-FS დრაივერი virtio-win.iso-დან („დისკები“ ჩანართი), შემდეგ გაუშვით VirtIO-FS სერვისი."
+
+#: src/runciter/ui/settings_pages.py:1761
+msgid "Copied mount command"
+msgstr "მიმაგრების ბრძანება დაკოპირდა"
+
+#: src/runciter/ui/settings_pages.py:1808 src/runciter/ui/wizard.py:1055
+msgid "Choose a folder to share"
+msgstr "აირჩიეთ გასაზიარებელი საქაღალდე"
+
+#: src/runciter/ui/settings_pages.py:1829
+msgid "Adapter"
+msgstr "ადაპტერი"
+
+#: src/runciter/ui/settings_pages.py:1831
+msgid "No network adapter"
+msgstr "ქსელის ადაპტერი არ არის"
+
+#: src/runciter/ui/settings_pages.py:1831
+msgid "Re-create the VM to add one"
+msgstr "დასამატებლად ხელახლა შექმენით VM"
+
+#: src/runciter/ui/settings_pages.py:1838
+msgid "Mode"
+msgstr "რეჟიმი"
+
+#: src/runciter/ui/settings_pages.py:1839
+msgid "User (NAT)"
+msgstr "მომხმარებლის (NAT)"
+
+#: src/runciter/ui/settings_pages.py:1839
+msgid "None"
+msgstr "არცერთი"
+
+#: src/runciter/ui/settings_pages.py:1846
+msgid "Bridge interface (e.g. virbr0)"
+msgstr "ხიდის ინტერფეისი (მაგ. virbr0)"
+
+#: src/runciter/ui/settings_pages.py:1852
+msgid "Bridge mode needs a bridge interface"
+msgstr "ხიდის რეჟიმს სჭირდება ხიდის ინტერფეისი"
+
+#: src/runciter/ui/settings_pages.py:1858
+msgid "MAC address"
+msgstr "MAC მისამართი"
+
+#: src/runciter/ui/settings_pages.py:1860
+msgid "Copy MAC address"
+msgstr "MAC მისამართის კოპირება"
+
+#: src/runciter/ui/settings_pages.py:1863
+msgid "Generate a new MAC address"
+msgstr "ახალი MAC მისამართის გენერირება"
+
+#: src/runciter/ui/settings_pages.py:1873
+msgid "VirtIO (virtio-net-pci)"
+msgstr "VirtIO (virtio-net-pci)"
+
+#: src/runciter/ui/settings_pages.py:1874
+msgid "Intel e1000e (Windows-compatible)"
+msgstr "Intel e1000e (Windows-თან თავსებადი)"
+
+#: src/runciter/ui/settings_pages.py:1878
+msgid "Model"
+msgstr "მოდელი"
+
+#: src/runciter/ui/settings_pages.py:1884
+msgid "Port forwarding"
+msgstr "პორტების გადამისამართება"
+
+#: src/runciter/ui/settings_pages.py:1886
+msgid "Add a port forward"
+msgstr "პორტის გადამისამართების დამატება"
+
+#: src/runciter/ui/settings_pages.py:1917
+msgid "Copied MAC address"
+msgstr "MAC მისამართი დაკოპირდა"
+
+#: src/runciter/ui/settings_pages.py:1933
+msgid "No port forwards"
+msgstr "პორტის გადამისამართებები არ არის"
+
+#: src/runciter/ui/settings_pages.py:1933
+msgid "The guest is reachable at its NAT address"
+msgstr "სტუმარი ხელმისაწვდომია თავის NAT მისამართზე"
+
+#: src/runciter/ui/settings_pages.py:1942
+#, python-brace-format
+msgid "127.0.0.1:{} forwards to guest port {}"
+msgstr "127.0.0.1:{} გადამისამართდება სტუმრის პორტზე {}"
+
+#: src/runciter/ui/settings_pages.py:1947
+msgid "Remove this forward"
+msgstr "ამ გადამისამართების მოცილება"
+
+#: src/runciter/ui/settings_pages.py:1958
+msgid "Add port forward"
+msgstr "პორტის გადამისამართების დამატება"
+
+#: src/runciter/ui/settings_pages.py:1961
+msgid "Protocol"
+msgstr "პროტოკოლი"
+
+#: src/runciter/ui/settings_pages.py:1964
+msgid "Host port"
+msgstr "ჰოსტის პორტი"
+
+#: src/runciter/ui/settings_pages.py:1967
+msgid "Guest port"
+msgstr "სტუმრის პორტი"
+
+#: src/runciter/ui/settings_pages.py:2023
+msgid "Graphics"
+msgstr "გრაფიკა"
+
+#: src/runciter/ui/settings_pages.py:2026
+msgid "OpenGL acceleration"
+msgstr "OpenGL აჩქარება"
+
+#: src/runciter/ui/settings_pages.py:2027
+msgid "Automatic"
+msgstr "ავტომატური"
+
+#: src/runciter/ui/settings_pages.py:2027
+msgid "Always on"
+msgstr "ყოველთვის ჩართული"
+
+#: src/runciter/ui/settings_pages.py:2027
+msgid "Off"
+msgstr "გამორთული"
+
+#: src/runciter/ui/settings_pages.py:2030
+msgid "Uses the GPU when a DRM render node is available"
+msgstr "იყენებს GPU-ს, როცა DRM რენდერის კვანძი ხელმისაწვდომია"
+
+#: src/runciter/ui/settings_pages.py:2035
+msgid "Console width"
+msgstr "კონსოლის სიგანე"
+
+#: src/runciter/ui/settings_pages.py:2041
+msgid "Initial guest resolution hint"
+msgstr "სტუმრის საწყისი რეზოლუციის მინიშნება"
+
+#: src/runciter/ui/settings_pages.py:2046
+msgid "Console height"
+msgstr "კონსოლის სიმაღლე"
+
+#: src/runciter/ui/settings_pages.py:2061
+msgid "Resolution presets"
+msgstr "რეზოლუციის პრესეტები"
+
+#: src/runciter/ui/settings_pages.py:2066
+msgid "Audio"
+msgstr "აუდიო"
+
+#: src/runciter/ui/settings_pages.py:2069
+msgid "Enable audio"
+msgstr "აუდიოს ჩართვა"
+
+#: src/runciter/ui/settings_pages.py:2070
+msgid "Route guest sound output to the host audio server"
+msgstr "სტუმრის ხმის გამომავალის ჰოსტის აუდიო სერვერზე გატარება"
+
+#: src/runciter/ui/settings_pages.py:2076
+msgid "Audio device"
+msgstr "აუდიო მოწყობილობა"
+
+#: src/runciter/ui/settings_pages.py:2077
+msgid "Intel HDA (recommended)"
+msgstr "Intel HDA (რეკომენდებული)"
+
+#: src/runciter/ui/settings_pages.py:2077
+msgid "VirtIO Sound"
+msgstr "VirtIO Sound"
+
+#: src/runciter/ui/settings_pages.py:2080
+msgid "Intel HDA works out of the box on Linux, Windows and FreeBSD"
+msgstr "Intel HDA დამატებითი კონფიგურაციის გარეშე მუშაობს Linux-ზე, Windows-სა და FreeBSD-ზე"
+
+#: src/runciter/ui/settings_pages.py:2085
+msgid "Microphone input"
+msgstr "მიკროფონის შეყვანა"
+
+#: src/runciter/ui/settings_pages.py:2086
+msgid "Allow guest access to the host microphone (Intel HDA duplex)"
+msgstr "სტუმარს მიეცით ჰოსტის მიკროფონზე წვდომა (Intel HDA duplex)"
+
+#: src/runciter/ui/settings_pages.py:2092
+msgid "Details"
+msgstr "დეტალები"
+
+#: src/runciter/ui/settings_pages.py:2094
+msgid "Display device"
+msgstr "ეკრანის მოწყობილობა"
+
+#: src/runciter/ui/settings_pages.py:2095
+msgid "Console connection"
+msgstr "კონსოლის კავშირი"
+
+#: src/runciter/ui/settings_pages.py:2095
+msgid "QEMU D-Bus display + libmks"
+msgstr "QEMU D-Bus ეკრანი + libmks"
+
+#: src/runciter/ui/settings_pages.py:2099
+msgid "PipeWire"
+msgstr "PipeWire"
+
+#: src/runciter/ui/settings_pages.py:2100
+msgid "PulseAudio"
+msgstr "PulseAudio"
+
+#: src/runciter/ui/settings_pages.py:2101
+msgid "Unavailable (no host audio backend)"
+msgstr "მიუწვდომელია (ჰოსტის აუდიო backend არ არის)"
+
+#: src/runciter/ui/settings_pages.py:2104
+msgid "Host audio backend"
+msgstr "ჰოსტის აუდიო backend"
+
+#: src/runciter/ui/settings_pages.py:2106
+msgid "Changes apply"
+msgstr "ცვლილებები ამოქმედდება"
+
+#: src/runciter/ui/settings_pages.py:2106
+msgid "On the next VM start"
+msgstr "VM-ის შემდეგი გაშვებისას"
+
+#: src/runciter/ui/settings_pages.py:2137
+msgid "Create snapshot"
+msgstr "სნეპშოტის შექმნა"
+
+#: src/runciter/ui/settings_pages.py:2138
+msgid "Snapshot name"
+msgstr "სნეპშოტის სახელი"
+
+#: src/runciter/ui/settings_pages.py:2147
+msgid "Refresh"
+msgstr "განახლება"
+
+#: src/runciter/ui/settings_pages.py:2165
+msgid "No disk"
+msgstr "დისკი არ არის"
+
+#: src/runciter/ui/settings_pages.py:2165
+msgid "This VM has no disk to snapshot"
+msgstr "ამ VM-ს სნეპშოტისთვის დისკი არ აქვს"
+
+#: src/runciter/ui/settings_pages.py:2175
+msgid "Snapshots capture the disk while the VM is stopped"
+msgstr "სნეპშოტები დისკის მდგომარეობას იღებენ, სანამ VM გაჩერებულია"
+
+#: src/runciter/ui/settings_pages.py:2182
+msgid "Restore this snapshot"
+msgstr "ამ სნეპშოტის აღდგენა"
+
+#: src/runciter/ui/settings_pages.py:2185
+msgid "Delete this snapshot"
+msgstr "ამ სნეპშოტის წაშლა"
+
+#: src/runciter/ui/settings_pages.py:2196
+msgid "Could not list snapshots"
+msgstr "სნეპშოტების ჩამონათვალი ვერ მიიღება"
+
+#: src/runciter/ui/settings_pages.py:2206
+msgid "Enter a snapshot name first"
+msgstr "ჯერ შეიყვანეთ სნეპშოტის სახელი"
+
+#: src/runciter/ui/settings_pages.py:2210
+msgid "Created snapshot {!r}"
+msgstr "სნეპშოტი {!r} შეიქმნა"
+
+#: src/runciter/ui/settings_pages.py:2226
+msgid "Restored snapshot {!r}"
+msgstr "სნეპშოტი {!r} აღდგა"
+
+#: src/runciter/ui/settings_pages.py:2239
+msgid "Delete snapshot {!r}?"
+msgstr "წავშალო სნეპშოტი {!r}?"
+
+#: src/runciter/ui/settings_pages.py:2258
+msgid "Deleted snapshot {!r}"
+msgstr "სნეპშოტი {!r} წაიშალა"
+
+#: src/runciter/ui/settings_pages.py:2273
+msgid "QEMU log"
+msgstr "QEMU-ის ლოგი"
+
+#: src/runciter/ui/settings_pages.py:2274
+msgid "qemu.log"
+msgstr "qemu.log"
+
+#: src/runciter/ui/settings_pages.py:2275
+msgid "View"
+msgstr "ნახვა"
+
+#: src/runciter/ui/settings_pages.py:2278
+msgid "Copy the log to the clipboard"
+msgstr "ლოგის ბუფერში კოპირება"
+
+#: src/runciter/ui/settings_pages.py:2281
+msgid "Open the log folder"
+msgstr "ლოგის საქაღალდის გახსნა"
+
+#: src/runciter/ui/settings_pages.py:2290
+msgid "Runtime"
+msgstr "მუშაობის მონაცემები"
+
+#: src/runciter/ui/settings_pages.py:2292
+msgid "Monitor socket"
+msgstr "მონიტორის სოკეტი"
+
+#: src/runciter/ui/settings_pages.py:2295
+msgid "Serial socket"
+msgstr "სერიული სოკეტი"
+
+#: src/runciter/ui/settings_pages.py:2297
+msgid "VM directory"
+msgstr "VM-ის დირექტორია"
+
+#: src/runciter/ui/settings_pages.py:2307
+#, python-brace-format
+msgid "QEMU log · {}"
+msgstr "QEMU-ის ლოგი · {}"
+
+#: src/runciter/ui/settings_pages.py:2328
+msgid "Refresh log"
+msgstr "ლოგის განახლება"
+
+#: src/runciter/ui/settings_pages.py:2331
+msgid "Copy log"
+msgstr "ლოგის კოპირება"
+
+#: src/runciter/ui/settings_pages.py:2347
+msgid "Log copied to the clipboard"
+msgstr "ლოგი დაკოპირდა ბუფერში"
+
+#: src/runciter/ui/settings_window.py:60
+#, python-brace-format
+msgid "Settings · {}"
+msgstr "პარამეტრები · {}"
+
+#: src/runciter/ui/settings_window.py:93
+#, python-brace-format
+msgid "Could not save: {}"
+msgstr "შენახვა ვერ მოხერხდა: {}"
+
+#: src/runciter/ui/welcome_pane.py:95
+msgid ""
+"Run Linux, Windows, and other operating systems locally with QEMU and KVM."
+msgstr "გაუშვით Linux, Windows და სხვა ოპერაციული სისტემები ლოკალურად QEMU-სა და KVM-ით."
+
+#: src/runciter/ui/welcome_pane.py:109
+msgid "Create Virtual Machine"
+msgstr "ვირტუალური მანქანის შექმნა"
+
+#: src/runciter/ui/welcome_pane.py:112
+msgid "Create a new virtual machine (Ctrl+N)"
+msgstr "ახალი ვირტუალური მანქანის შექმნა (Ctrl+N)"
+
+#: src/runciter/ui/welcome_pane.py:118
+msgid "Import Disk…"
+msgstr "დისკის იმპორტი…"
+
+#: src/runciter/ui/welcome_pane.py:121
+msgid "Create a VM from an existing .qcow2 or .raw disk image"
+msgstr "VM-ის შექმნა არსებული .qcow2 ან .raw დისკის იმიჯიდან"
+
+#: src/runciter/ui/welcome_pane.py:135
+msgid "QUICK START"
+msgstr "სწრაფი დაწყება"
+
+#: src/runciter/ui/welcome_pane.py:139
+msgid "Pick a template to start"
+msgstr "დასაწყებად აირჩიეთ შაბლონი"
+
+#: src/runciter/ui/welcome_pane.py:196
+msgid "Click to choose an ISO or disk image, or drag and drop one here"
+msgstr "დააწკაპუნეთ ISO-ს ან დისკის იმიჯის ასარჩევად, ან ჩაათრიეთ აქ"
+
+#: src/runciter/ui/welcome_pane.py:222
+msgid "Drop an ISO or disk image to get started"
+msgstr "დასაწყებად ჩაათრიეთ ISO ან დისკის იმიჯი"
+
+#: src/runciter/ui/welcome_pane.py:224
+msgid "Supports .iso, .img, .qcow2, and .raw files — or click to browse"
+msgstr "მხარდაჭერილია .iso, .img, .qcow2 და .raw ფაილები — ან დააწკაპუნეთ დასათვალიერებლად"
+
+#: src/runciter/ui/welcome_pane.py:228
+msgid "Browse…"
+msgstr "დათვალიერება…"
+
+#: src/runciter/ui/welcome_pane.py:239
+msgid "Checking host…"
+msgstr "ჰოსტი მოწმდება…"
+
+#: src/runciter/ui/welcome_pane.py:260
+msgid "Host check unavailable"
+msgstr "ჰოსტის შემოწმება მიუწვდომელია"
+
+#: src/runciter/ui/welcome_pane.py:272
+msgid "QEMU Not Found"
+msgstr "QEMU ვერ მოიძებნა"
+
+#: src/runciter/ui/welcome_pane.py:273
+msgid "Install qemu-system to run virtual machines"
+msgstr "ვირტუალური მანქანების გასაშვებად დააინსტალირეთ qemu-system"
+
+#: src/runciter/ui/welcome_pane.py:276
+msgid "KVM Ready"
+msgstr "KVM მზადაა"
+
+#: src/runciter/ui/welcome_pane.py:277
+msgid "Hardware virtualization (/dev/kvm) is available"
+msgstr "აპარატურული ვირტუალიზაცია (/dev/kvm) ხელმისაწვდომია"
+
+#: src/runciter/ui/welcome_pane.py:280
+msgid "TCG Software Mode"
+msgstr "TCG პროგრამული რეჟიმი"
+
+#: src/runciter/ui/welcome_pane.py:282
+msgid "KVM is not available; VMs will run using slower software emulation"
+msgstr "KVM მიუწვდომელია; VM-ები იმუშავებენ ნელი პროგრამული ემულაციით"
+
+#: src/runciter/ui/welcome_pane.py:287
+msgid "UEFI"
+msgstr "UEFI"
+
+#: src/runciter/ui/welcome_pane.py:287
+msgid "BIOS Only"
+msgstr "მხოლოდ BIOS"
+
+#: src/runciter/ui/welcome_pane.py:291
+msgid "Install edk2-ovmf for UEFI support"
+msgstr "UEFI მხარდაჭერისთვის დააინსტალირეთ edk2-ovmf"
+
+#: src/runciter/ui/welcome_pane.py:295
+msgid "3D GL"
+msgstr "3D GL"
+
+#: src/runciter/ui/welcome_pane.py:295
+msgid "CPU Scanout"
+msgstr "CPU scanout"
+
+#: src/runciter/ui/welcome_pane.py:297
+msgid "DRM render node available for accelerated console scanout"
+msgstr "DRM რენდერის კვანძი ხელმისაწვდომია კონსოლის აჩქარებული scanout-ისთვის"
+
+#: src/runciter/ui/welcome_pane.py:299
+msgid "No DRM render node found; console uses CPU scanout"
+msgstr "DRM რენდერის კვანძი ვერ მოიძებნა; კონსოლი იყენებს CPU scanout-ს"
+
+#: src/runciter/ui/welcome_pane.py:304
+#, python-brace-format
+msgid "{} · {} CPUs · {:g} GB"
+msgstr "{} · {} CPU · {:g} GB"
+
+#: src/runciter/ui/welcome_pane.py:306
+msgid "Host system resources"
+msgstr "ჰოსტის სისტემური რესურსები"
+
+#: src/runciter/ui/welcome_pane.py:335
+msgid "Unsupported file type — drop an .iso, .img, .qcow2, or .raw file"
+msgstr "მხარდაუჭერელი ფაილის ტიპი — ჩაათრიეთ .iso, .img, .qcow2 ან .raw ფაილი"
+
+#: src/runciter/ui/welcome_pane.py:339
+msgid "Choose an ISO or disk image"
+msgstr "ISO-ს ან დისკის იმიჯის არჩევა"
+
+#: src/runciter/ui/welcome_pane.py:342
+msgid "VM images (*.iso, *.img, *.qcow2, *.raw)"
+msgstr "VM-ის იმიჯები (*.iso, *.img, *.qcow2, *.raw)"
+
+#: src/runciter/ui/widgets/console_controls.py:48
+#: src/runciter/ui/widgets/console_controls.py:50
+#: src/runciter/ui/widgets/console_controls.py:145
+msgid "Share clipboard with guest"
+msgstr "ბუფერის სტუმართან გაზიარება"
+
+#: src/runciter/ui/widgets/console_controls.py:58
+#: src/runciter/ui/widgets/console_controls.py:60
+#: src/runciter/ui/widgets/console_controls.py:135
+msgid "Resize guest resolution to window"
+msgstr "სტუმრის რეზოლუციის ფანჯარაზე მორგება"
+
+#: src/runciter/ui/widgets/console_controls.py:74
+msgid "Take screenshot & refresh preview"
+msgstr "ეკრანის ანაბეჭდის გადაღება და გადახედვის განახლება"
+
+#: src/runciter/ui/widgets/console_controls.py:81
+#: src/runciter/ui/widgets/console_controls.py:157
+msgid "Pause guest"
+msgstr "სტუმრის დაპაუზება"
+
+#: src/runciter/ui/widgets/console_controls.py:85
+msgid "Reset guest"
+msgstr "სტუმრის გადატვირთვა"
+
+#: src/runciter/ui/widgets/console_controls.py:91
+msgid "Toggle fullscreen (F11 or Ctrl+Alt+F)"
+msgstr "სრულ ეკრანზე გადართვა (F11 ან Ctrl+Alt+F)"
+
+#: src/runciter/ui/widgets/console_controls.py:98
+msgid "Pop out console to separate window"
+msgstr "კონსოლის ცალკე ფანჯარაში გატანა"
+
+#: src/runciter/ui/widgets/console_controls.py:105
+msgid "Attach console back to main window"
+msgstr "კონსოლის მთავარ ფანჯარაზე დაბრუნება"
+
+#: src/runciter/ui/widgets/console_controls.py:113
+msgid "Shut down guest (graceful)"
+msgstr "სტუმრის გამორთვა (მშვიდად)"
+
+#: src/runciter/ui/widgets/console_controls.py:137
+msgid "This guest can't follow window resizes"
+msgstr "ეს სტუმარი ვერ მიყვება ფანჯრის ზომის ცვლილებას"
+
+#: src/runciter/ui/widgets/console_controls.py:143
+msgid "Clipboard shared with guest (click to stop)"
+msgstr "ბუფერი გაზიარებულია სტუმართან (შესაჩერებლად დააწკაპუნეთ)"
+
+#: src/runciter/ui/widgets/console_controls.py:157
+msgid "Resume guest"
+msgstr "სტუმრის გაგრძელება"
+
+#: src/runciter/ui/widgets/console_controls.py:203
+msgid ""
+"This guest can't follow window resizes while running. Set the console "
+"resolution in the VM settings and restart it."
+msgstr "ეს სტუმარი მუშაობისას ვერ მიყვება ფანჯრის ზომის ცვლილებას. დააყენეთ კონსოლის რეზოლუცია VM-ის პარამეტრებში და გადატვირთეთ იგი."
+
+#: src/runciter/ui/widgets/console_controls.py:218
+#: src/runciter/ui/widgets/console_controls.py:219
+msgid "Guest media & VirtIO drivers"
+msgstr "სტუმრის მედია და VirtIO დრაივერები"
+
+#: src/runciter/ui/widgets/console_controls.py:221
+msgid "Insert VirtIO Drivers CD"
+msgstr "VirtIO დრაივერების CD-ის ჩასმა"
+
+#: src/runciter/ui/widgets/console_controls.py:222
+msgid "Eject VirtIO Drivers CD"
+msgstr "VirtIO დრაივერების CD-ის ამოღება"
+
+#: src/runciter/ui/widgets/vm_menu.py:41
+msgid "Discard Saved State…"
+msgstr "შენახული მდგომარეობის გაუქმება…"
+
+#: src/runciter/ui/widgets/vm_menu.py:52
+msgid "Edit Settings…"
+msgstr "პარამეტრების რედაქტირება…"
+
+#: src/runciter/ui/widgets/vm_menu.py:58
+msgid "Delete VM…"
+msgstr "VM-ის წაშლა…"
+
+#: src/runciter/ui/widgets/vm_row.py:107 src/runciter/ui/widgets/vm_row.py:108
+#: src/runciter/ui/widgets/vm_row.py:220
+msgid "Run VM"
+msgstr "VM-ის გაშვება"
+
+#: src/runciter/ui/widgets/vm_row.py:285
+#, python-brace-format
+msgid "saved · {}"
+msgstr "შენახულია · {}"
+
+#: src/runciter/ui/wizard.py:32
+msgid "UEFI · VirtIO · 3D GL"
+msgstr "UEFI · VirtIO · 3D GL"
+
+#: src/runciter/ui/wizard.py:33
+msgid "UEFI · VirtIO · 2D display"
+msgstr "UEFI · VirtIO · 2D ეკრანი"
+
+#: src/runciter/ui/wizard.py:34
+msgid "UEFI · Secure Boot · vTPM · NVMe"
+msgstr "UEFI · უსაფრთხო ჩატვირთვა · vTPM · NVMe"
+
+#: src/runciter/ui/wizard.py:35
+msgid "UEFI · Standard hardware"
+msgstr "UEFI · სტანდარტული აპარატურა"
+
+#: src/runciter/ui/wizard.py:122 src/runciter/ui/wizard.py:138
+msgid "New Virtual Machine"
+msgstr "ახალი ვირტუალური მანქანა"
+
+#: src/runciter/ui/wizard.py:138
+msgid "Step 1 of 3"
+msgstr "ნაბიჯი 1 / 3"
+
+#: src/runciter/ui/wizard.py:141
+msgid "Back"
+msgstr "უკან"
+
+#: src/runciter/ui/wizard.py:144 src/runciter/ui/wizard.py:877
+msgid "Next"
+msgstr "შემდეგი"
+
+#: src/runciter/ui/wizard.py:160 src/runciter/ui/wizard.py:503
+msgid "Summary"
+msgstr "შეჯამება"
+
+#: src/runciter/ui/wizard.py:250
+msgid "What are you installing?"
+msgstr "რას აყენებთ?"
+
+#: src/runciter/ui/wizard.py:253
+msgid "Pick a template; you can fine-tune hardware on the next page."
+msgstr "აირჩიეთ შაბლონი; აპარატურის დაზუსტებას შემდეგ გვერდზე შეძლებთ."
+
+#: src/runciter/ui/wizard.py:275 src/runciter/ui/wizard.py:516
+msgid "Installer"
+msgstr "ინსტალატორი"
+
+#: src/runciter/ui/wizard.py:278 src/runciter/ui/wizard.py:916
+msgid "No ISO selected"
+msgstr "ISO არ არის არჩეული"
+
+#: src/runciter/ui/wizard.py:279 src/runciter/ui/wizard.py:701
+msgid "Choose or drop an ISO/IMG file here, or install later."
+msgstr "აირჩიეთ ან ჩაათრიეთ ISO/IMG ფაილი აქ, ან დააყენეთ მოგვიანებით."
+
+#: src/runciter/ui/wizard.py:303
+msgid "Install later"
+msgstr "მოგვიანებით დაყენება"
+
+#: src/runciter/ui/wizard.py:304
+msgid "Create the VM with an empty disk."
+msgstr "VM-ის შექმნა ცარიელი დისკით."
+
+#: src/runciter/ui/wizard.py:309
+msgid "Attach VirtIO drivers ISO"
+msgstr "VirtIO დრაივერების ISO-ს მიმაგრება"
+
+#: src/runciter/ui/wizard.py:314 src/runciter/ui/wizard.py:518
+msgid "Unattended install"
+msgstr "უმეთვალყურეო ინსტალაცია"
+
+#: src/runciter/ui/wizard.py:316
+msgid "Automatically configure Windows Setup, local account, and OOBE."
+msgstr "Windows Setup-ის, ლოკალური ანგარიშისა და OOBE-ის ავტომატური კონფიგურაცია."
+
+#: src/runciter/ui/wizard.py:321
+msgid "Username"
+msgstr "მომხმარებლის სახელი"
+
+#: src/runciter/ui/wizard.py:325
+msgid "Password (optional)"
+msgstr "პაროლი (არასავალდებულო)"
+
+#: src/runciter/ui/wizard.py:329
+msgid "Automatic sign-in"
+msgstr "ავტომატური შესვლა"
+
+#: src/runciter/ui/wizard.py:330
+msgid "Sign in to the local account automatically on boot"
+msgstr "ჩატვირთვისას ლოკალურ ანგარიშში ავტომატური შესვლა"
+
+#: src/runciter/ui/wizard.py:335
+msgid "Language & keyboard"
+msgstr "ენა და კლავიატურა"
+
+#: src/runciter/ui/wizard.py:347
+msgid "Product key (optional)"
+msgstr "პროდუქტის გასაღები (არასავალდებულო)"
+
+#: src/runciter/ui/wizard.py:365
+msgid "You can change all of this later in the VM settings."
+msgstr "ამ ყველაფრის შეცვლა მოგვიანებით VM-ის პარამეტრებში შეგიძლიათ."
+
+#: src/runciter/ui/wizard.py:396
+#, python-brace-format
+msgid "Host has {} logical CPUs"
+msgstr "ჰოსტს აქვს {} ლოგიკური CPU"
+
+#: src/runciter/ui/wizard.py:403
+#, python-brace-format
+msgid "Host has {:g} GB RAM"
+msgstr "ჰოსტს აქვს {:g} GB RAM"
+
+#: src/runciter/ui/wizard.py:411
+msgid "Hardware profile"
+msgstr "აპარატურის პროფილი"
+
+#: src/runciter/ui/wizard.py:412
+msgid "Quick presets sized for this host"
+msgstr "სწრაფი პრესეტები ამ ჰოსტის ზომაზე მორგებული"
+
+#: src/runciter/ui/wizard.py:414
+msgid "Custom"
+msgstr "მორგებული"
+
+#: src/runciter/ui/wizard.py:425
+#, python-brace-format
+msgid "{} GB"
+msgstr "{} GB"
+
+#: src/runciter/ui/wizard.py:430
+msgid "Quick memory presets"
+msgstr "მეხსიერების სწრაფი პრესეტები"
+
+#: src/runciter/ui/wizard.py:435
+msgid "Disk size (GB)"
+msgstr "დისკის ზომა (GB)"
+
+#: src/runciter/ui/wizard.py:442
+msgid "Use existing disk image"
+msgstr "არსებული დისკის იმიჯის გამოყენება"
+
+#: src/runciter/ui/wizard.py:443
+msgid "Attach an existing qcow2 or raw image instead of creating one"
+msgstr "ახლის შექმნის ნაცვლად მიამაგრეთ არსებული qcow2 ან raw იმიჯი"
+
+#: src/runciter/ui/wizard.py:450
+msgid "Disk location"
+msgstr "დისკის მდებარეობა"
+
+#: src/runciter/ui/wizard.py:451
+msgid "Default"
+msgstr "ნაგულისხმევი"
+
+#: src/runciter/ui/wizard.py:470 src/runciter/ui/wizard.py:906
+msgid "No disk image selected"
+msgstr "დისკის იმიჯი არ არის არჩეული"
+
+#: src/runciter/ui/wizard.py:471
+msgid "Choose an existing .qcow2, .raw, or .img file"
+msgstr "აირჩიეთ არსებული .qcow2, .raw ან .img ფაილი"
+
+#: src/runciter/ui/wizard.py:485
+msgid "Optional host folders exposed to the guest via virtiofs."
+msgstr "სურვილისამებრ ჰოსტის საქაღალდეები, რომლებიც სტუმარს virtiofs-ით გამოუჩნდება."
+
+#: src/runciter/ui/wizard.py:504
+msgid "Review and create the VM."
+msgstr "გადახედეთ და შექმენით VM."
+
+#: src/runciter/ui/wizard.py:510
+msgid "Template"
+msgstr "შაბლონი"
+
+#: src/runciter/ui/wizard.py:512
+msgid "CPU / memory"
+msgstr "CPU / მეხსიერება"
+
+#: src/runciter/ui/wizard.py:514
+msgid "Disk"
+msgstr "დისკი"
+
+#: src/runciter/ui/wizard.py:538
+msgid "Start the VM after creating it"
+msgstr "შექმნის შემდეგ VM-ის გაშვება"
+
+#: src/runciter/ui/wizard.py:543
+msgid "QEMU command preview"
+msgstr "QEMU ბრძანების გადახედვა"
+
+#: src/runciter/ui/wizard.py:586
+msgid "Low"
+msgstr "დაბალი"
+
+#: src/runciter/ui/wizard.py:587
+msgid "Medium"
+msgstr "საშუალო"
+
+#: src/runciter/ui/wizard.py:588
+msgid "High"
+msgstr "მაღალი"
+
+#: src/runciter/ui/wizard.py:667
+msgid ""
+"Attaches cached virtio-win.iso for Windows display, network, and guest tools."
+msgstr "მიამაგრებს ქეშირებულ virtio-win.iso-ს Windows-ის ეკრანის, ქსელისა და სტუმრის ხელსაწყოებისთვის."
+
+#: src/runciter/ui/wizard.py:671
+msgid "Downloads virtio-win.iso from Fedora and attaches it as a second CD."
+msgstr "ჩამოტვირთავს virtio-win.iso-ს Fedora-სგან და მეორე CD-დ მიამაგრებს."
+
+#: src/runciter/ui/wizard.py:697
+msgid "Install later: the VM boots from its disk."
+msgstr "მოგვიანებით დაყენება: VM ჩაიტვირთება თავისი დისკიდან."
+
+#: src/runciter/ui/wizard.py:719
+msgid " · low free space"
+msgstr " · ცოტა თავისუფალი სივრცე"
+
+#: src/runciter/ui/wizard.py:721
+#, python-brace-format
+msgid "{} · {} free{}"
+msgstr "{} · თავისუფალია {}{}"
+
+#: src/runciter/ui/wizard.py:732
+#, python-brace-format
+msgid "{} · will be imported as qcow2 · {}"
+msgstr "{} · იმპორტირდება როგორც qcow2 · {}"
+
+#: src/runciter/ui/wizard.py:744
+msgid "Choose disk image folder"
+msgstr "დისკის იმიჯის საქაღალდის არჩევა"
+
+#: src/runciter/ui/wizard.py:757
+msgid "Choose an existing disk image"
+msgstr "არსებული დისკის იმიჯის არჩევა"
+
+#: src/runciter/ui/wizard.py:760
+msgid "Disk images (*.qcow2, *.raw, *.img, *.vmdk, *.vdi, *.vhd, *.ova)"
+msgstr "დისკის იმიჯები (*.qcow2, *.raw, *.img, *.vmdk, *.vdi, *.vhd, *.ova)"
+
+#: src/runciter/ui/wizard.py:855
+msgid "Give the VM a name first"
+msgstr "ჯერ VM-ს დაარქვით სახელი"
+
+#: src/runciter/ui/wizard.py:859 src/runciter/ui/wizard.py:1122
+msgid "Choose an existing disk image first"
+msgstr "ჯერ აირჩიეთ არსებული დისკის იმიჯი"
+
+#: src/runciter/ui/wizard.py:878
+#, python-brace-format
+msgid "Step {} of {}"
+msgstr "ნაბიჯი {} / {}"
+
+#: src/runciter/ui/wizard.py:895
+#, python-brace-format
+msgid "{} vCPU · {} MB RAM"
+msgstr "{} vCPU · {} MB RAM"
+
+#: src/runciter/ui/wizard.py:903
+#, python-brace-format
+msgid "Existing ({}) · {}"
+msgstr "არსებული ({}) · {}"
+
+#: src/runciter/ui/wizard.py:908
+msgid "Default VM folder"
+msgstr "ნაგულისხმევი VM-ის საქაღალდე"
+
+#: src/runciter/ui/wizard.py:911
+#, python-brace-format
+msgid "{} GB qcow2{} · {}"
+msgstr "{} GB qcow2{} · {}"
+
+#: src/runciter/ui/wizard.py:914
+msgid "Install later (no ISO)"
+msgstr "მოგვიანებით დაყენება (ISO-ს გარეშე)"
+
+#: src/runciter/ui/wizard.py:938
+msgid ""
+"Windows 11 support is experimental: Secure Boot and a virtual TPM are "
+"configured, but the install flow is not fully verified yet."
+msgstr "Windows 11-ის მხარდაჭერა ექსპერიმენტულია: კონფიგურირებულია უსაფრთხო ჩატვირთვა და ვირტუალური TPM, თუმცა ინსტალაციის პროცესი ჯერ ბოლომდე შემოწმებული არ არის."
+
+#: src/runciter/ui/wizard.py:956
+#, python-format
+msgid "%s is not installed; install it to run this guest"
+msgstr "%s არ არის დაინსტალირებული; დააინსტალირეთ, რომ გაუშვათ ეს სტუმარი"
+
+#: src/runciter/ui/wizard.py:960
+msgid "Cross-architecture guest: runs in TCG software mode (slower)"
+msgstr "სხვა არქიტექტურის სტუმარი: იმუშავებს TCG პროგრამულ რეჟიმში (ნელი)"
+
+#: src/runciter/ui/wizard.py:963
+msgid "Native: hardware acceleration (KVM) when available"
+msgstr "ნატიური: აპარატურული აჩქარება (KVM), როცა შესაძლებელია"
+
+#: src/runciter/ui/wizard.py:1076
+msgid "Install virtiofsd to use shared folders when starting this VM."
+msgstr "ამ VM-ის გაშვებისას გაზიარებული საქაღალდეების გამოსაყენებლად დააინსტალირეთ virtiofsd."
+
+#: src/runciter/ui/wizard.py:1085
+msgid "You can also add or change shared folders later in VM settings."
+msgstr "გაზიარებული საქაღალდეების დამატება ან შეცვლა მოგვიანებით VM-ის პარამეტრებში შეგიძლიათ."
+
+#: src/runciter/ui/wizard.py:1139 src/runciter/ui/wizard.py:1220
+#, python-brace-format
+msgid "Could not create the VM: {}"
+msgstr "VM ვერ შეიქმნა: {}"
+
+#: src/runciter/ui/wizard.py:1227
+#, python-brace-format
+msgid "Could not save the VM: {}"
+msgstr "VM ვერ შენახულა: {}"
+
+#: src/runciter/ui/wizard.py:1236 src/runciter/ui/wizard.py:1255
+msgid "Creating…"
+msgstr "იქმნება…"
+
+#: src/runciter/ui/wizard.py:1272
+msgid "Importing disk image…"
+msgstr "დისკის იმიჯი იმპორტირდება…"

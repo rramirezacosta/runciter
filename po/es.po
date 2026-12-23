@@ -937,6 +937,8 @@ msgid ""
 "The VM configuration, internal disks and snapshots will be permanently "
 "deleted."
 msgstr ""
+"La configuración de la VM, los discos internos y las instantáneas se "
+"eliminarán de forma permanente."
 
 #: src/runciter/ui/main_window.py:874
 msgid "Its saved hibernation state will also be deleted."
@@ -1154,6 +1156,8 @@ msgid ""
 "Not available: VMs will run in slow TCG mode. Enable virtualization in your "
 "firmware settings."
 msgstr ""
+"No disponible: las VM se ejecutarán en modo TCG lento. Habilita la "
+"virtualización en los ajustes de firmware."
 
 #: src/runciter/ui/onboarding.py:139
 msgid "qemu-system-x86_64 not found (install QEMU)"
@@ -1856,6 +1860,8 @@ msgid ""
 "Detach {} from this VM. Location:\n"
 "{}"
 msgstr ""
+"Desconectar {} de esta VM. Ubicación:\n"
+"{}"
 
 #: src/runciter/ui/settings_pages.py:1456
 msgid "The disk file and its snapshots will be deleted permanently."

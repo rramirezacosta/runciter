@@ -1,0 +1,2865 @@
+# Thai translations for runciter package.
+# Copyright (C) 2026 THE runciter'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the runciter package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: runciter\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 15:17-0700\n"
+"PO-Revision-Date: 2026-12-22 15:17-0700\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: th\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/runciter/app.py:179
+msgid "Show Runciter"
+msgstr "แสดง Runciter"
+
+#: src/runciter/app.py:189
+msgid "Stop All VMs"
+msgstr "หยุด VM ทั้งหมด"
+
+#: src/runciter/app.py:191 src/runciter/app.py:305
+#: src/runciter/ui/main_window.py:148 src/runciter/ui/main_window.py:1342
+msgid "Quit"
+msgstr "ออก"
+
+#: src/runciter/app.py:227
+#, python-brace-format
+msgid "{} stopped"
+msgstr "{} หยุดแล้ว"
+
+#: src/runciter/app.py:227
+msgid "The guest shut down."
+msgstr "ระบบรับเชิญปิดเครื่องแล้ว"
+
+#: src/runciter/app.py:231
+#, python-brace-format
+msgid "{} error"
+msgstr "{} เกิดข้อผิดพลาด"
+
+#: src/runciter/app.py:275
+msgid ""
+"A clean, modern virtual machine manager for Linux.\n"
+"\n"
+"Runciter drives QEMU directly, without libvirt or a background daemon, and "
+"keeps every VM in its own folder with a readable vm.toml."
+msgstr "ตัวจัดการเครื่องเสมือนที่เรียบง่ายและทันสมัยสำหรับ Linux\n\nRunciter ควบคุม QEMU โดยตรง ไม่ต้องใช้ libvirt หรือดีมอนเบื้องหลัง และเก็บ VM แต่ละเครื่องไว้ในโฟลเดอร์ของตัวเองพร้อมไฟล์ vm.toml ที่อ่านเข้าใจง่าย"
+
+#: src/runciter/app.py:297 src/runciter/ui/preferences_dialog.py:45
+#: src/runciter/ui/settings_pages.py:57
+msgid "General"
+msgstr "ทั่วไป"
+
+#: src/runciter/app.py:299 src/runciter/ui/main_window.py:144
+#: src/runciter/ui/main_window.py:226 src/runciter/ui/wizard.py:207
+#: src/runciter/ui/wizard.py:237 src/runciter/ui/wizard.py:377
+#: src/runciter/ui/wizard.py:690 src/runciter/ui/wizard.py:892
+#: src/runciter/ui/wizard.py:970 src/runciter/ui/wizard.py:1125
+msgid "New VM"
+msgstr "VM ใหม่"
+
+#: src/runciter/app.py:300
+msgid "Run / stop the selected VM"
+msgstr "เริ่ม/หยุด VM ที่เลือก"
+
+#: src/runciter/app.py:301
+msgid "Open the console"
+msgstr "เปิดคอนโซล"
+
+#: src/runciter/app.py:302
+msgid "Search"
+msgstr "ค้นหา"
+
+#: src/runciter/app.py:303
+msgid "Delete the selected VM"
+msgstr "ลบ VM ที่เลือก"
+
+#: src/runciter/app.py:304 src/runciter/ui/main_window.py:145
+#: src/runciter/ui/preferences_dialog.py:43
+msgid "Preferences"
+msgstr "การตั้งค่า"
+
+#: src/runciter/app.py:311 src/runciter/ui/console_window.py:56
+msgid "Console"
+msgstr "คอนโซล"
+
+#: src/runciter/app.py:313
+msgid "Release keyboard and pointer grab"
+msgstr "ปล่อยการยึดแป้นพิมพ์และตัวชี้"
+
+#: src/runciter/app.py:314
+msgid "Move focus between console and toolbar"
+msgstr "ย้ายโฟกัสระหว่างคอนโซลและแถบเครื่องมือ"
+
+#: src/runciter/app.py:315 src/runciter/app.py:316
+msgid "Toggle fullscreen console"
+msgstr "สลับโหมดเต็มหน้าจอของคอนโซล"
+
+#: src/runciter/ui/console_view.py:62
+msgid "Press Ctrl+Alt+G to release input"
+msgstr "กด Ctrl+Alt+G เพื่อปล่อยการป้อนข้อมูล"
+
+#: src/runciter/ui/console_view.py:68
+msgid "Ctrl+Alt+Delete"
+msgstr "Ctrl+Alt+Delete"
+
+#: src/runciter/ui/console_view.py:69
+msgid "Ctrl+Alt+Backspace"
+msgstr "Ctrl+Alt+Backspace"
+
+#: src/runciter/ui/console_view.py:70
+msgid "Ctrl+Alt+F1"
+msgstr "Ctrl+Alt+F1"
+
+#: src/runciter/ui/console_view.py:71
+msgid "Ctrl+Alt+F2"
+msgstr "Ctrl+Alt+F2"
+
+#: src/runciter/ui/console_view.py:72
+msgid "Ctrl+Alt+F3"
+msgstr "Ctrl+Alt+F3"
+
+#: src/runciter/ui/console_view.py:73
+msgid "F11"
+msgstr "F11"
+
+#: src/runciter/ui/console_view.py:74
+msgid "Print Screen"
+msgstr "Print Screen"
+
+#: src/runciter/ui/console_view.py:105 src/runciter/ui/console_view.py:106
+msgid "Send key combination"
+msgstr "ส่งชุดปุ่มลัด"
+
+#: src/runciter/ui/console_view.py:142 src/runciter/ui/main_window.py:817
+msgid "Back to Overview"
+msgstr "กลับไปยังภาพรวม"
+
+#: src/runciter/ui/console_view.py:235
+msgid "Console support is not available"
+msgstr "ไม่รองรับคอนโซล"
+
+#: src/runciter/ui/console_view.py:236
+#, python-brace-format
+msgid "libmks could not be loaded ({}). Install libmks or use the Flatpak."
+msgstr "โหลด libmks ไม่ได้ ({}) โปรดติดตั้ง libmks หรือใช้ Flatpak"
+
+#: src/runciter/ui/console_view.py:284
+msgid "Clipboard shared with guest"
+msgstr "แชร์คลิปบอร์ดกับระบบรับเชิญแล้ว"
+
+#: src/runciter/ui/console_view.py:284
+msgid "Clipboard sharing off"
+msgstr "ปิดการแชร์คลิปบอร์ด"
+
+#: src/runciter/ui/console_view.py:335
+msgid "The VM is not running"
+msgstr "VM ไม่ได้ทำงานอยู่"
+
+#: src/runciter/ui/console_view.py:336
+msgid "Start the VM and the console will connect automatically."
+msgstr "เริ่ม VM แล้วคอนโซลจะเชื่อมต่อโดยอัตโนมัติ"
+
+#: src/runciter/ui/console_view.py:357
+msgid "Could not reach the VM display"
+msgstr "เข้าถึงจอแสดงผลของ VM ไม่ได้"
+
+#: src/runciter/ui/console_view.py:370
+msgid "Could not connect to the VM display"
+msgstr "เชื่อมต่อกับจอแสดงผลของ VM ไม่ได้"
+
+#: src/runciter/ui/console_view.py:375
+msgid "The VM exposed no screen"
+msgstr "VM ไม่มีหน้าจอที่เปิดให้ใช้"
+
+#: src/runciter/ui/console_view.py:376
+msgid "QEMU's display has no primary screen."
+msgstr "จอแสดงผลของ QEMU ไม่มีหน้าจอหลัก"
+
+#: src/runciter/ui/console_view.py:437
+msgid "Start Again"
+msgstr "เริ่มใหม่"
+
+#: src/runciter/ui/console_view.py:454
+msgid "Starting the VM…"
+msgstr "กำลังเริ่ม VM…"
+
+#: src/runciter/ui/console_view.py:454
+msgid "The console reconnects when the VM is up."
+msgstr "คอนโซลจะเชื่อมต่อใหม่เมื่อ VM ทำงานแล้ว"
+
+#: src/runciter/ui/console_view.py:459
+msgid "Could not start the VM"
+msgstr "เริ่ม VM ไม่ได้"
+
+#: src/runciter/ui/console_view.py:480
+msgid "Clipboard shared"
+msgstr "แชร์คลิปบอร์ดแล้ว"
+
+#: src/runciter/ui/console_view.py:572
+msgid "Exit Fullscreen"
+msgstr "ออกจากเต็มหน้าจอ"
+
+#: src/runciter/ui/console_view.py:574
+msgid "Exit fullscreen (F11 or Ctrl+Alt+F)"
+msgstr "ออกจากเต็มหน้าจอ (F11 หรือ Ctrl+Alt+F)"
+
+#: src/runciter/ui/console_view.py:586 src/runciter/ui/console_view.py:587
+msgid "Save guest screenshot"
+msgstr "บันทึกภาพหน้าจอของระบบรับเชิญ"
+
+#: src/runciter/ui/console_view.py:598 src/runciter/ui/console_view.py:599
+msgid "Minimize to host desktop"
+msgstr "ย่อลงไปยังเดสก์ท็อปของโฮสต์"
+
+#: src/runciter/ui/console_view.py:806
+msgid "No console frame available to capture"
+msgstr "ไม่มีเฟรมคอนโซลให้จับภาพ"
+
+#: src/runciter/ui/console_view.py:823
+#, python-brace-format
+msgid "Could not save screenshot: {}"
+msgstr "บันทึกภาพหน้าจอไม่ได้: {}"
+
+#: src/runciter/ui/console_view.py:838
+#, python-brace-format
+msgid "Screenshot saved to {} (also copied)"
+msgstr "บันทึกภาพหน้าจอไปที่ {} แล้ว (คัดลอกด้วย)"
+
+#: src/runciter/ui/console_view.py:842
+#, python-brace-format
+msgid "Screenshot saved to {}"
+msgstr "บันทึกภาพหน้าจอไปที่ {} แล้ว"
+
+#: src/runciter/ui/console_view.py:859 src/runciter/ui/console_view.py:979
+#: src/runciter/ui/detail_pane.py:44 src/runciter/ui/widgets/vm_row.py:25
+msgid "Paused"
+msgstr "หยุดชั่วคราว"
+
+#: src/runciter/ui/console_view.py:930 src/runciter/ui/wizard.py:1244
+#, python-format
+msgid "Downloading VirtIO drivers… %d%%"
+msgstr "กำลังดาวน์โหลดไดรเวอร์ VirtIO… %d%%"
+
+#: src/runciter/ui/console_view.py:932 src/runciter/ui/wizard.py:1246
+#, python-format
+msgid "Downloading VirtIO drivers… %s"
+msgstr "กำลังดาวน์โหลดไดรเวอร์ VirtIO… %s"
+
+#: src/runciter/ui/console_view.py:936 src/runciter/ui/wizard.py:1236
+msgid "Downloading VirtIO drivers…"
+msgstr "กำลังดาวน์โหลดไดรเวอร์ VirtIO…"
+
+#: src/runciter/ui/console_view.py:945
+msgid "VirtIO drivers CD inserted — run virtio-win-guest-tools.exe in Windows"
+msgstr "ใส่ซีดีไดรเวอร์ VirtIO แล้ว — ให้รัน virtio-win-guest-tools.exe ใน Windows"
+
+#: src/runciter/ui/console_view.py:949
+#, python-format
+msgid "Could not insert VirtIO drivers: %s"
+msgstr "ใส่ไดรเวอร์ VirtIO ไม่ได้: %s"
+
+#: src/runciter/ui/console_view.py:961
+msgid "VirtIO drivers CD ejected"
+msgstr "นำซีดีไดรเวอร์ VirtIO ออกแล้ว"
+
+#: src/runciter/ui/console_view.py:963
+#, python-format
+msgid "Could not eject VirtIO drivers CD: %s"
+msgstr "นำซีดีไดรเวอร์ VirtIO ออกไม่ได้: %s"
+
+#: src/runciter/ui/console_view.py:982 src/runciter/ui/detail_pane.py:43
+#: src/runciter/ui/widgets/vm_row.py:24
+msgid "Running"
+msgstr "กำลังทำงาน"
+
+#: src/runciter/ui/console_view.py:986 src/runciter/ui/detail_pane.py:49
+#: src/runciter/ui/widgets/vm_row.py:30
+msgid "Stopped"
+msgstr "หยุดแล้ว"
+
+#: src/runciter/ui/console_view.py:989
+msgid "The VM has stopped"
+msgstr "VM หยุดทำงานแล้ว"
+
+#: src/runciter/ui/console_view.py:990
+msgid "You can start it again or return to the overview."
+msgstr "คุณสามารถเริ่มใหม่หรือกลับไปยังภาพรวมได้"
+
+#: src/runciter/ui/console_view.py:995 src/runciter/ui/detail_pane.py:47
+#: src/runciter/ui/detail_pane.py:585 src/runciter/ui/widgets/vm_row.py:28
+msgid "Hibernated"
+msgstr "ไฮเบอร์เนตแล้ว"
+
+#: src/runciter/ui/console_view.py:998
+msgid "The VM was hibernated"
+msgstr "VM ถูกไฮเบอร์เนต"
+
+#: src/runciter/ui/console_view.py:999
+msgid "Resume it from the overview to continue."
+msgstr "ทำต่อจากภาพรวมเพื่อดำเนินการต่อ"
+
+#: src/runciter/ui/console_view.py:1003 src/runciter/ui/detail_pane.py:48
+#: src/runciter/ui/widgets/vm_row.py:29
+msgid "Error"
+msgstr "ข้อผิดพลาด"
+
+#: src/runciter/ui/console_view.py:1006
+msgid "The VM reported an error"
+msgstr "VM รายงานข้อผิดพลาด"
+
+#: src/runciter/ui/console_view.py:1007
+msgid "Unknown error"
+msgstr "ข้อผิดพลาดที่ไม่รู้จัก"
+
+#: src/runciter/ui/console_window.py:49
+#, python-brace-format
+msgid "{} — Console"
+msgstr "{} — คอนโซล"
+
+#: src/runciter/ui/console_window.py:62 src/runciter/ui/main_window.py:1403
+msgid "Close"
+msgstr "ปิด"
+
+#: src/runciter/ui/console_window.py:128 src/runciter/ui/main_window.py:624
+msgid "Fullscreen — move pointer to top edge or press F11 / Ctrl+Alt+F to exit"
+msgstr "เต็มหน้าจอ — เลื่อนตัวชี้ไปที่ขอบบนหรือกด F11 / Ctrl+Alt+F เพื่อออก"
+
+#: src/runciter/ui/detail_pane.py:45
+msgid "Starting"
+msgstr "กำลังเริ่ม"
+
+#: src/runciter/ui/detail_pane.py:46
+msgid "Stopping"
+msgstr "กำลังหยุด"
+
+#: src/runciter/ui/detail_pane.py:150
+msgid ""
+"Unattended install media is attached. Remove it once Windows setup finishes."
+msgstr "แนบสื่อติดตั้งแบบไม่ต้องเฝ้าไว้แล้ว นำออกเมื่อการติดตั้ง Windows เสร็จสิ้น"
+
+#: src/runciter/ui/detail_pane.py:155 src/runciter/ui/settings_pages.py:1464
+#: src/runciter/ui/settings_pages.py:1712
+msgid "Remove"
+msgstr "นำออก"
+
+#: src/runciter/ui/detail_pane.py:167
+msgid "Memory"
+msgstr "หน่วยความจำ"
+
+#: src/runciter/ui/detail_pane.py:168 src/runciter/ui/preferences_dialog.py:57
+#: src/runciter/ui/wizard.py:440
+msgid "Storage"
+msgstr "ที่เก็บข้อมูล"
+
+#: src/runciter/ui/detail_pane.py:169 src/runciter/ui/settings_pages.py:61
+msgid "Network"
+msgstr "เครือข่าย"
+
+#: src/runciter/ui/detail_pane.py:170
+msgid "Copy SSH command"
+msgstr "คัดลอกคำสั่ง SSH"
+
+#: src/runciter/ui/detail_pane.py:363
+msgid "Last console preview — click to open console"
+msgstr "ภาพตัวอย่างคอนโซลล่าสุด — คลิกเพื่อเปิดคอนโซล"
+
+#: src/runciter/ui/detail_pane.py:396 src/runciter/ui/settings_pages.py:475
+msgid "Secure Boot"
+msgstr "Secure Boot"
+
+#: src/runciter/ui/detail_pane.py:398
+msgid "vTPM"
+msgstr "vTPM"
+
+#: src/runciter/ui/detail_pane.py:400 src/runciter/ui/welcome_pane.py:175
+#: src/runciter/ui/wizard.py:72
+msgid "Experimental"
+msgstr "ทดลอง"
+
+#: src/runciter/ui/detail_pane.py:402
+msgid "Agent"
+msgstr "เอเจนต์"
+
+#: src/runciter/ui/detail_pane.py:403
+msgid "QEMU guest agent is connected"
+msgstr "เชื่อมต่อ QEMU guest agent แล้ว"
+
+#: src/runciter/ui/detail_pane.py:404
+msgid "Guest agent"
+msgstr "Guest agent"
+
+#: src/runciter/ui/detail_pane.py:437
+msgid "More actions"
+msgstr "การกระทำเพิ่มเติม"
+
+#: src/runciter/ui/detail_pane.py:449 src/runciter/ui/detail_pane.py:482
+#: src/runciter/ui/widgets/vm_menu.py:36 src/runciter/ui/widgets/vm_row.py:214
+msgid "Open Console"
+msgstr "เปิดคอนโซล"
+
+#: src/runciter/ui/detail_pane.py:453
+msgid "Pause"
+msgstr "หยุดชั่วคราว"
+
+#: src/runciter/ui/detail_pane.py:457 src/runciter/ui/detail_pane.py:487
+#: src/runciter/ui/main_window.py:478
+msgid "Hibernate"
+msgstr "ไฮเบอร์เนต"
+
+#: src/runciter/ui/detail_pane.py:461 src/runciter/ui/detail_pane.py:491
+msgid "Save the VM's memory to disk and stop it"
+msgstr "บันทึกหน่วยความจำของ VM ลงดิสก์แล้วหยุด"
+
+#: src/runciter/ui/detail_pane.py:466 src/runciter/ui/detail_pane.py:495
+#: src/runciter/ui/widgets/vm_menu.py:37
+msgid "Stop"
+msgstr "หยุด"
+
+#: src/runciter/ui/detail_pane.py:470
+msgid "Shut down the guest (graceful)"
+msgstr "ปิดระบบรับเชิญ (อย่างนุ่มนวล)"
+
+#: src/runciter/ui/detail_pane.py:477
+msgid "Resume"
+msgstr "ทำต่อ"
+
+#: src/runciter/ui/detail_pane.py:501 src/runciter/ui/widgets/vm_menu.py:40
+#: src/runciter/ui/widgets/vm_row.py:217
+msgid "Resume from Disk"
+msgstr "ทำต่อจากดิสก์"
+
+#: src/runciter/ui/detail_pane.py:505
+msgid "Load the saved memory state and continue"
+msgstr "โหลดสถานะหน่วยความจำที่บันทึกไว้แล้วดำเนินการต่อ"
+
+#: src/runciter/ui/detail_pane.py:510
+msgid "Discard Saved State"
+msgstr "ทิ้งสถานะที่บันทึกไว้"
+
+#: src/runciter/ui/detail_pane.py:514
+msgid "Delete the saved state; the VM boots normally afterwards"
+msgstr "ลบสถานะที่บันทึกไว้ หลังจากนั้น VM จะบูตตามปกติ"
+
+#: src/runciter/ui/detail_pane.py:526 src/runciter/ui/detail_pane.py:587
+#: src/runciter/ui/widgets/vm_row.py:26
+msgid "Starting…"
+msgstr "กำลังเริ่ม…"
+
+#: src/runciter/ui/detail_pane.py:526 src/runciter/ui/detail_pane.py:589
+#: src/runciter/ui/widgets/vm_row.py:27
+msgid "Stopping…"
+msgstr "กำลังหยุด…"
+
+#: src/runciter/ui/detail_pane.py:533 src/runciter/ui/main_window.py:409
+#: src/runciter/ui/widgets/vm_menu.py:38 src/runciter/ui/widgets/vm_menu.py:43
+#: src/runciter/ui/widgets/vm_menu.py:47
+msgid "Force Stop"
+msgstr "บังคับหยุด"
+
+#: src/runciter/ui/detail_pane.py:537
+msgid "Terminate QEMU immediately"
+msgstr "ยุติ QEMU ทันที"
+
+#: src/runciter/ui/detail_pane.py:542 src/runciter/ui/widgets/vm_menu.py:45
+msgid "Run"
+msgstr "เริ่มทำงาน"
+
+#: src/runciter/ui/detail_pane.py:545 src/runciter/ui/widgets/vm_menu.py:53
+msgid "Show in Files"
+msgstr "แสดงในไฟล์"
+
+#: src/runciter/ui/detail_pane.py:583
+msgid "Could not start"
+msgstr "เริ่มไม่ได้"
+
+#: src/runciter/ui/detail_pane.py:591
+msgid "Not running"
+msgstr "ไม่ได้ทำงาน"
+
+#: src/runciter/ui/detail_pane.py:603
+msgid "QEMU exited before the VM could start."
+msgstr "QEMU ออกก่อนที่ VM จะเริ่มทำงาน"
+
+#: src/runciter/ui/detail_pane.py:605
+msgid "Memory state saved to disk. Resume to continue where it left off."
+msgstr "บันทึกสถานะหน่วยความจำลงดิสก์แล้ว ทำต่อเพื่อไปยังจุดที่ค้างไว้"
+
+#: src/runciter/ui/detail_pane.py:607
+msgid "Waiting for QEMU to boot…"
+msgstr "กำลังรอ QEMU บูต…"
+
+#: src/runciter/ui/detail_pane.py:609
+msgid "Waiting for QEMU to exit…"
+msgstr "กำลังรอ QEMU ออก…"
+
+#: src/runciter/ui/detail_pane.py:611
+msgid "Run the VM to see live CPU, memory and network stats."
+msgstr "เริ่ม VM เพื่อดูสถิติ CPU หน่วยความจำ และเครือข่ายแบบเรียลไทม์"
+
+#: src/runciter/ui/detail_pane.py:629
+msgid "measuring"
+msgstr "กำลังวัด"
+
+#: src/runciter/ui/detail_pane.py:634 src/runciter/ui/detail_pane.py:637
+#: src/runciter/ui/detail_pane.py:640
+msgid "paused"
+msgstr "หยุดชั่วคราว"
+
+#: src/runciter/ui/detail_pane.py:721 src/runciter/ui/settings_pages.py:1839
+msgid "Bridge"
+msgstr "บริดจ์"
+
+#: src/runciter/ui/detail_pane.py:736
+msgid "bridged network"
+msgstr "เครือข่ายแบบบริดจ์"
+
+#: src/runciter/ui/detail_pane.py:786
+#, python-brace-format
+msgid "Copy SSH command ({})"
+msgstr "คัดลอกคำสั่ง SSH ({})"
+
+#: src/runciter/ui/detail_pane.py:796
+#, python-brace-format
+msgid "Copied: {}"
+msgstr "คัดลอกแล้ว: {}"
+
+#: src/runciter/ui/detail_pane.py:802 src/runciter/ui/wizard.py:160
+#: src/runciter/ui/wizard.py:363
+msgid "Hardware"
+msgstr "ฮาร์ดแวร์"
+
+#: src/runciter/ui/detail_pane.py:812 src/runciter/ui/detail_pane.py:818
+msgid "Open CPU and memory settings"
+msgstr "เปิดการตั้งค่า CPU และหน่วยความจำ"
+
+#: src/runciter/ui/detail_pane.py:821
+msgid "no disk"
+msgstr "ไม่มีดิสก์"
+
+#: src/runciter/ui/detail_pane.py:824
+msgid "Open drive settings"
+msgstr "เปิดการตั้งค่าดิสก์ไดรฟ์"
+
+#: src/runciter/ui/detail_pane.py:830
+msgid "Open display settings"
+msgstr "เปิดการตั้งค่าจอแสดงผล"
+
+#: src/runciter/ui/detail_pane.py:836
+msgid "Open firmware settings"
+msgstr "เปิดการตั้งค่าเฟิร์มแวร์"
+
+#: src/runciter/ui/detail_pane.py:842
+msgid "Open network settings"
+msgstr "เปิดการตั้งค่าเครือข่าย"
+
+#: src/runciter/ui/detail_pane.py:848 src/runciter/ui/wizard.py:930
+msgid "folder"
+msgstr "โฟลเดอร์"
+
+#: src/runciter/ui/detail_pane.py:848 src/runciter/ui/wizard.py:930
+msgid "folders"
+msgstr "โฟลเดอร์"
+
+#: src/runciter/ui/detail_pane.py:850
+msgid "Open shared folder settings"
+msgstr "เปิดการตั้งค่าโฟลเดอร์ที่แชร์"
+
+#: src/runciter/ui/detail_pane.py:885 src/runciter/ui/widgets/vm_row.py:145
+#, python-brace-format
+msgid "Tag: {}"
+msgstr "แท็ก: {}"
+
+#: src/runciter/ui/detail_pane.py:895 src/runciter/ui/settings_pages.py:317
+msgid "Notes"
+msgstr "บันทึกย่อ"
+
+#: src/runciter/ui/detail_pane.py:901 src/runciter/ui/detail_pane.py:1130
+#: src/runciter/ui/detail_pane.py:1158 src/runciter/ui/main_window.py:408
+#: src/runciter/ui/main_window.py:477 src/runciter/ui/main_window.py:514
+#: src/runciter/ui/main_window.py:890 src/runciter/ui/main_window.py:999
+#: src/runciter/ui/main_window.py:1341 src/runciter/ui/settings_pages.py:649
+#: src/runciter/ui/settings_pages.py:1125
+#: src/runciter/ui/settings_pages.py:1323
+#: src/runciter/ui/settings_pages.py:1380
+#: src/runciter/ui/settings_pages.py:1463
+#: src/runciter/ui/settings_pages.py:1973
+#: src/runciter/ui/settings_pages.py:2240
+msgid "Cancel"
+msgstr "ยกเลิก"
+
+#: src/runciter/ui/detail_pane.py:903
+msgid "Save"
+msgstr "บันทึก"
+
+#: src/runciter/ui/detail_pane.py:928
+msgid "Notes saved"
+msgstr "บันทึกย่อแล้ว"
+
+#: src/runciter/ui/detail_pane.py:935
+msgid "Edit notes"
+msgstr "แก้ไขบันทึกย่อ"
+
+#: src/runciter/ui/detail_pane.py:935
+msgid "Add notes"
+msgstr "เพิ่มบันทึกย่อ"
+
+#: src/runciter/ui/detail_pane.py:949
+msgid "No notes yet. Click edit to jot down credentials or setup details."
+msgstr "ยังไม่มีบันทึกย่อ คลิกแก้ไขเพื่อจดข้อมูลรับรองหรือรายละเอียดการตั้งค่า"
+
+#: src/runciter/ui/detail_pane.py:965
+msgid "QEMU output"
+msgstr "เอาต์พุตของ QEMU"
+
+#: src/runciter/ui/detail_pane.py:969
+msgid "Copy recent output"
+msgstr "คัดลอกเอาต์พุตล่าสุด"
+
+#: src/runciter/ui/detail_pane.py:972
+msgid "Open log folder"
+msgstr "เปิดโฟลเดอร์บันทึก"
+
+#: src/runciter/ui/detail_pane.py:1007
+msgid "No output yet. Run the VM to see QEMU's log here."
+msgstr "ยังไม่มีเอาต์พุต เริ่ม VM เพื่อดูบันทึกของ QEMU ที่นี่"
+
+#: src/runciter/ui/detail_pane.py:1017
+msgid "No QEMU output to copy"
+msgstr "ไม่มีเอาต์พุตของ QEMU ให้คัดลอก"
+
+#: src/runciter/ui/detail_pane.py:1022
+msgid "Copied QEMU output"
+msgstr "คัดลอกเอาต์พุตของ QEMU แล้ว"
+
+#: src/runciter/ui/detail_pane.py:1029 src/runciter/ui/settings_pages.py:63
+#: src/runciter/ui/settings_pages.py:2145
+msgid "Snapshots"
+msgstr "สแนปช็อต"
+
+#: src/runciter/ui/detail_pane.py:1033
+msgid "New Snapshot"
+msgstr "สแนปช็อตใหม่"
+
+#: src/runciter/ui/detail_pane.py:1044
+msgid "Restore or discard the saved state to manage snapshots."
+msgstr "คืนค่าหรือทิ้งสถานะที่บันทึกไว้เพื่อจัดการสแนปช็อต"
+
+#: src/runciter/ui/detail_pane.py:1046
+msgid "Shut down the VM to create or restore snapshots."
+msgstr "ปิด VM เพื่อสร้างหรือคืนค่าสแนปช็อต"
+
+#: src/runciter/ui/detail_pane.py:1054 src/runciter/ui/settings_pages.py:2159
+msgid "Loading…"
+msgstr "กำลังโหลด…"
+
+#: src/runciter/ui/detail_pane.py:1057 src/runciter/ui/detail_pane.py:1080
+#: src/runciter/ui/settings_pages.py:2174
+msgid "No snapshots yet"
+msgstr "ยังไม่มีสแนปช็อต"
+
+#: src/runciter/ui/detail_pane.py:1062
+msgid "Disk image not available (unmounted?)"
+msgstr "ไม่มีอิมเมจดิสก์ (ยังไม่ได้เมานต์?)"
+
+#: src/runciter/ui/detail_pane.py:1096
+msgid "snapshot"
+msgstr "สแนปช็อต"
+
+#: src/runciter/ui/detail_pane.py:1100
+#, python-brace-format
+msgid "Restore “{}”"
+msgstr "คืนค่า “{}”"
+
+#: src/runciter/ui/detail_pane.py:1108
+#, python-brace-format
+msgid "Delete “{}”"
+msgstr "ลบ “{}”"
+
+#: src/runciter/ui/detail_pane.py:1122
+#, python-brace-format
+msgid "Restore snapshot “{}”?"
+msgstr "คืนค่าสแนปช็อต “{}”?"
+
+#: src/runciter/ui/detail_pane.py:1125
+msgid ""
+"The VM disk will revert to this snapshot. Unsaved changes since then will be "
+"lost."
+msgstr "ดิสก์ของ VM จะย้อนกลับไปยังสแนปช็อตนี้ การเปลี่ยนแปลงที่ยังไม่ได้บันทึกตั้งแต่นั้นจะสูญหาย"
+
+#: src/runciter/ui/detail_pane.py:1131
+msgid "Restore"
+msgstr "คืนค่า"
+
+#: src/runciter/ui/detail_pane.py:1140
+#, python-brace-format
+msgid "Restored “{}”"
+msgstr "คืนค่า “{}” แล้ว"
+
+#: src/runciter/ui/detail_pane.py:1142 src/runciter/ui/settings_pages.py:2231
+#, python-brace-format
+msgid "Restore failed: {}"
+msgstr "คืนค่าไม่สำเร็จ: {}"
+
+#: src/runciter/ui/detail_pane.py:1155
+#, python-brace-format
+msgid "Delete snapshot “{}”?"
+msgstr "ลบสแนปช็อต “{}”?"
+
+#: src/runciter/ui/detail_pane.py:1156
+msgid "This snapshot will be permanently removed from the disk image."
+msgstr "สแนปช็อตนี้จะถูกลบออกจากอิมเมจดิสก์อย่างถาวร"
+
+#: src/runciter/ui/detail_pane.py:1159 src/runciter/ui/main_window.py:891
+#: src/runciter/ui/settings_pages.py:2241
+msgid "Delete"
+msgstr "ลบ"
+
+#: src/runciter/ui/detail_pane.py:1168
+#, python-brace-format
+msgid "Deleted “{}”"
+msgstr "ลบ “{}” แล้ว"
+
+#: src/runciter/ui/detail_pane.py:1170 src/runciter/ui/settings_pages.py:2262
+#, python-brace-format
+msgid "Delete failed: {}"
+msgstr "ลบไม่สำเร็จ: {}"
+
+#: src/runciter/ui/detail_pane.py:1197
+msgid "Removed unattended install media"
+msgstr "นำสื่อติดตั้งแบบไม่ต้องเฝ้าออกแล้ว"
+
+#: src/runciter/ui/main_window.py:81 src/runciter/ui/main_window.py:134
+#: src/runciter/ui/main_window.py:1145
+msgid "Runciter"
+msgstr "Runciter"
+
+#: src/runciter/ui/main_window.py:142
+msgid "Main menu"
+msgstr "เมนูหลัก"
+
+#: src/runciter/ui/main_window.py:146
+msgid "Keyboard Shortcuts"
+msgstr "ปุ่มลัดแป้นพิมพ์"
+
+#: src/runciter/ui/main_window.py:147
+msgid "About Runciter"
+msgstr "เกี่ยวกับ Runciter"
+
+#: src/runciter/ui/main_window.py:166
+msgid "Search VMs"
+msgstr "ค้นหา VM"
+
+#: src/runciter/ui/main_window.py:179
+msgid "VIRTUAL MACHINES"
+msgstr "เครื่องเสมือน"
+
+#: src/runciter/ui/main_window.py:188
+msgid "Sort virtual machines"
+msgstr "เรียงลำดับเครื่องเสมือน"
+
+#: src/runciter/ui/main_window.py:191
+msgid "Running first"
+msgstr "ที่กำลังทำงานก่อน"
+
+#: src/runciter/ui/main_window.py:192 src/runciter/ui/settings_pages.py:310
+#: src/runciter/ui/wizard.py:376 src/runciter/ui/wizard.py:508
+msgid "Name"
+msgstr "ชื่อ"
+
+#: src/runciter/ui/main_window.py:193
+msgid "Recently used"
+msgstr "ใช้ล่าสุด"
+
+#: src/runciter/ui/main_window.py:210
+msgid "No matching VMs"
+msgstr "ไม่มี VM ที่ตรงกัน"
+
+#: src/runciter/ui/main_window.py:243
+msgid "Toggle sidebar"
+msgstr "สลับแถบด้านข้าง"
+
+#: src/runciter/ui/main_window.py:249
+msgid "Back to overview"
+msgstr "กลับไปยังภาพรวม"
+
+#: src/runciter/ui/main_window.py:266
+msgid "Edit"
+msgstr "แก้ไข"
+
+#: src/runciter/ui/main_window.py:375
+msgid "Resume the VM from disk, or discard its saved state"
+msgstr "ทำต่อ VM จากดิสก์ หรือทิ้งสถานะที่บันทึกไว้"
+
+#: src/runciter/ui/main_window.py:380 src/runciter/ui/wizard.py:1212
+#, python-brace-format
+msgid "Could not start {}: {}"
+msgstr "เริ่ม {} ไม่ได้: {}"
+
+#: src/runciter/ui/main_window.py:391
+#, python-brace-format
+msgid "Could not stop {}: {}"
+msgstr "หยุด {} ไม่ได้: {}"
+
+#: src/runciter/ui/main_window.py:400
+#, python-brace-format
+msgid "Force stop “{}”?"
+msgstr "บังคับหยุด “{}”?"
+
+#: src/runciter/ui/main_window.py:403
+msgid ""
+"This terminates QEMU immediately, like pulling the power cord. Unsaved data "
+"in the guest may be lost."
+msgstr "การดำเนินการนี้จะยุติ QEMU ทันที เหมือนดึงปลั๊กไฟ ข้อมูลที่ยังไม่ได้บันทึกในระบบรับเชิญอาจสูญหาย"
+
+#: src/runciter/ui/main_window.py:419
+#, python-brace-format
+msgid "Could not force stop {}: {}"
+msgstr "บังคับหยุด {} ไม่ได้: {}"
+
+#: src/runciter/ui/main_window.py:433
+#, python-brace-format
+msgid "Could not pause {}: {}"
+msgstr "หยุด {} ชั่วคราวไม่ได้: {}"
+
+#: src/runciter/ui/main_window.py:444 src/runciter/ui/main_window.py:502
+#, python-brace-format
+msgid "Could not resume {}: {}"
+msgstr "ทำต่อ {} ไม่ได้: {}"
+
+#: src/runciter/ui/main_window.py:465
+msgid "Hibernate needs a running VM"
+msgstr "การไฮเบอร์เนตต้องมี VM ที่กำลังทำงาน"
+
+#: src/runciter/ui/main_window.py:468
+msgid "Hibernate needs 3D acceleration off; restart the VM with GL off"
+msgstr "การไฮเบอร์เนตต้องปิดการเร่ง 3D ไว้ ให้รีสตาร์ต VM โดยปิด GL"
+
+#: src/runciter/ui/main_window.py:471
+#, python-brace-format
+msgid "Hibernate “{}”?"
+msgstr "ไฮเบอร์เนต “{}”?"
+
+#: src/runciter/ui/main_window.py:473
+msgid ""
+"The VM will be paused, its memory written to disk, and QEMU will exit. The "
+"saved state contains guest memory, so protect it like a disk image."
+msgstr "VM จะถูกหยุดชั่วคราว หน่วยความจำจะถูกเขียนลงดิสก์ และ QEMU จะออก สถานะที่บันทึกไว้มีหน่วยความจำของระบบรับเชิญ จึงควรปกป้องเหมือนอิมเมจดิสก์"
+
+#: src/runciter/ui/main_window.py:488
+#, python-brace-format
+msgid "Could not hibernate {}: {}"
+msgstr "ไฮเบอร์เนต {} ไม่ได้: {}"
+
+#: src/runciter/ui/main_window.py:511
+#, python-brace-format
+msgid "Discard the saved state of “{}”?"
+msgstr "ทิ้งสถานะที่บันทึกไว้ของ “{}”?"
+
+#: src/runciter/ui/main_window.py:512
+msgid "The VM will boot normally afterwards. This cannot be undone."
+msgstr "หลังจากนั้น VM จะบูตตามปกติ ไม่สามารถย้อนกลับได้"
+
+#: src/runciter/ui/main_window.py:515
+msgid "Discard"
+msgstr "ทิ้ง"
+
+#: src/runciter/ui/main_window.py:525
+#, python-brace-format
+msgid "Could not discard the saved state: {}"
+msgstr "ทิ้งสถานะที่บันทึกไว้ไม่ได้: {}"
+
+#: src/runciter/ui/main_window.py:695 src/runciter/ui/main_window.py:1305
+msgid "Overview"
+msgstr "ภาพรวม"
+
+#: src/runciter/ui/main_window.py:787
+msgid "Resume the VM from disk to open its console"
+msgstr "ทำต่อ VM จากดิสก์เพื่อเปิดคอนโซล"
+
+#: src/runciter/ui/main_window.py:790
+msgid "Run the VM to open its console"
+msgstr "เริ่ม VM เพื่อเปิดคอนโซล"
+
+#: src/runciter/ui/main_window.py:796
+msgid "embedded console needs qemu-ui-dbus"
+msgstr "คอนโซลแบบฝังต้องใช้ qemu-ui-dbus"
+
+#: src/runciter/ui/main_window.py:798
+msgid "embedded console needs libmks >= 1.0 (or use the Flatpak)"
+msgstr "คอนโซลแบบฝังต้องใช้ libmks >= 1.0 (หรือใช้ Flatpak)"
+
+#: src/runciter/ui/main_window.py:800
+msgid "VM was started with native display"
+msgstr "VM ถูกเริ่มด้วยจอแสดงผลแบบเนทีฟ"
+
+#: src/runciter/ui/main_window.py:802
+#, python-brace-format
+msgid "Using QEMU's native {} window ({})"
+msgstr "กำลังใช้หน้าต่าง {} แบบเนทีฟของ QEMU ({})"
+
+#: src/runciter/ui/main_window.py:869
+msgid "Stop the VM before deleting it"
+msgstr "หยุด VM ก่อนลบ"
+
+#: src/runciter/ui/main_window.py:872
+msgid ""
+"The VM configuration, internal disks and snapshots will be permanently "
+"deleted."
+msgstr "การตั้งค่า VM ดิสก์ภายใน และสแนปช็อตจะถูกลบอย่างถาวร"
+
+#: src/runciter/ui/main_window.py:874
+msgid "Its saved hibernation state will also be deleted."
+msgstr "สถานะไฮเบอร์เนตที่บันทึกไว้จะถูกลบด้วย"
+
+#: src/runciter/ui/main_window.py:877
+#, python-brace-format
+msgid ""
+"External disk images:\n"
+"{}"
+msgstr "อิมเมจดิสก์ภายนอก:\n{}"
+
+#: src/runciter/ui/main_window.py:878
+#, python-brace-format
+msgid "Delete “{}”?"
+msgstr "ลบ “{}”?"
+
+#: src/runciter/ui/main_window.py:883
+#, python-brace-format
+msgid "Also delete the external disk image"
+msgid_plural "Also delete {} external disk images"
+msgstr[0] "ลบอิมเมจดิสก์ภายนอก {} รายการด้วย"
+
+#: src/runciter/ui/main_window.py:926 src/runciter/ui/main_window.py:950
+#, python-brace-format
+msgid "Deleted {}"
+msgstr "ลบ {} แล้ว"
+
+#: src/runciter/ui/main_window.py:932 src/runciter/ui/main_window.py:941
+#: src/runciter/ui/main_window.py:974
+#, python-brace-format
+msgid "Could not delete {}: {}"
+msgstr "ลบ {} ไม่ได้: {}"
+
+#: src/runciter/ui/main_window.py:951
+msgid "Undo"
+msgstr "เลิกทำ"
+
+#: src/runciter/ui/main_window.py:962
+#, python-brace-format
+msgid "Could not restore {}: {}"
+msgstr "คืนค่า {} ไม่ได้: {}"
+
+#: src/runciter/ui/main_window.py:987
+msgid "Shut down the VM to create a snapshot"
+msgstr "ปิด VM เพื่อสร้างสแนปช็อต"
+
+#: src/runciter/ui/main_window.py:990
+msgid "Restore or discard the saved state before creating a snapshot"
+msgstr "คืนค่าหรือทิ้งสถานะที่บันทึกไว้ก่อนสร้างสแนปช็อต"
+
+#: src/runciter/ui/main_window.py:994
+msgid "New snapshot"
+msgstr "สแนปช็อตใหม่"
+
+#: src/runciter/ui/main_window.py:994
+msgid "Name for this snapshot:"
+msgstr "ชื่อสแนปช็อตนี้:"
+
+#: src/runciter/ui/main_window.py:996
+msgid "e.g. Before upgrade"
+msgstr "เช่น ก่อนอัปเกรด"
+
+#: src/runciter/ui/main_window.py:1000 src/runciter/ui/settings_pages.py:1126
+#: src/runciter/ui/settings_pages.py:2139 src/runciter/ui/wizard.py:877
+msgid "Create"
+msgstr "สร้าง"
+
+#: src/runciter/ui/main_window.py:1013 src/runciter/ui/settings_pages.py:2216
+#, python-brace-format
+msgid "Snapshot failed: {}"
+msgstr "สร้างสแนปช็อตไม่สำเร็จ: {}"
+
+#: src/runciter/ui/main_window.py:1021
+msgid "Snapshot created"
+msgstr "สร้างสแนปช็อตแล้ว"
+
+#: src/runciter/ui/main_window.py:1036
+#, python-brace-format
+msgid "VM folder: {}"
+msgstr "โฟลเดอร์ VM: {}"
+
+#: src/runciter/ui/main_window.py:1051
+#, python-brace-format
+msgid "Could not restore running VMs: {}"
+msgstr "คืนค่า VM ที่กำลังทำงานไม่ได้: {}"
+
+#: src/runciter/ui/main_window.py:1061
+#, python-brace-format
+msgid "Re-attached to {} running VM"
+msgid_plural "Re-attached to {} running VMs"
+msgstr[0] "เชื่อมต่อกับ VM ที่กำลังทำงาน {} เครื่องใหม่แล้ว"
+
+#: src/runciter/ui/main_window.py:1072 src/runciter/ui/main_window.py:1394
+msgid "VM"
+msgstr "VM"
+
+#: src/runciter/ui/main_window.py:1073
+msgid "error"
+msgstr "ข้อผิดพลาด"
+
+#: src/runciter/ui/main_window.py:1146
+msgid "No virtual machines"
+msgstr "ไม่มีเครื่องเสมือน"
+
+#: src/runciter/ui/main_window.py:1189
+#, python-brace-format
+msgid "Last used {}"
+msgstr "ใช้ล่าสุด {}"
+
+#: src/runciter/ui/main_window.py:1190
+#, python-brace-format
+msgid "Modified {}"
+msgstr "แก้ไขเมื่อ {}"
+
+#: src/runciter/ui/main_window.py:1202
+msgid "RUNNING"
+msgstr "กำลังทำงาน"
+
+#: src/runciter/ui/main_window.py:1202 src/runciter/ui/main_window.py:1205
+msgid "STOPPED"
+msgstr "หยุดแล้ว"
+
+#: src/runciter/ui/main_window.py:1212
+#, python-brace-format
+msgid "No VMs match “{}”"
+msgstr "ไม่มี VM ที่ตรงกับ “{}”"
+
+#: src/runciter/ui/main_window.py:1214
+msgid "No VMs yet"
+msgstr "ยังไม่มี VM"
+
+#: src/runciter/ui/main_window.py:1310
+msgid "Select a VM first"
+msgstr "เลือก VM ก่อน"
+
+#: src/runciter/ui/main_window.py:1334
+msgid "Stop running VMs?"
+msgstr "หยุด VM ที่กำลังทำงาน?"
+
+#: src/runciter/ui/main_window.py:1336
+#, python-brace-format
+msgid "{} VM is running. Quitting shuts it down gracefully."
+msgid_plural "{} VMs are running. Quitting shuts them down gracefully."
+msgstr[0] "VM กำลังทำงาน {} เครื่อง การออกจะปิดเครื่องอย่างนุ่มนวล"
+
+#: src/runciter/ui/main_window.py:1379
+msgid "Copy details"
+msgstr "คัดลอกรายละเอียด"
+
+#: src/runciter/ui/main_window.py:1396
+msgid "QEMU exited unexpectedly"
+msgstr "QEMU ออกอย่างไม่คาดคิด"
+
+#: src/runciter/ui/main_window.py:1400
+#, python-brace-format
+msgid "“{}” stopped unexpectedly"
+msgstr "“{}” หยุดอย่างไม่คาดคิด"
+
+#: src/runciter/ui/main_window.py:1409
+msgid "Last QEMU output"
+msgstr "เอาต์พุต QEMU ล่าสุด"
+
+#: src/runciter/ui/main_window.py:1413
+msgid "Copy"
+msgstr "คัดลอก"
+
+#: src/runciter/ui/main_window.py:1443
+msgid "Copied"
+msgstr "คัดลอกแล้ว"
+
+#: src/runciter/ui/onboarding.py:55 src/runciter/ui/welcome_pane.py:88
+msgid "Welcome to Runciter"
+msgstr "ยินดีต้อนรับสู่ Runciter"
+
+#: src/runciter/ui/onboarding.py:65
+msgid "Let's check this machine"
+msgstr "มาตรวจสอบเครื่องนี้กัน"
+
+#: src/runciter/ui/onboarding.py:67
+msgid ""
+"Runciter runs VMs locally with QEMU. These checks make sure this computer is "
+"ready."
+msgstr "Runciter รัน VM ในเครื่องด้วย QEMU การตรวจสอบเหล่านี้จะยืนยันว่าคอมพิวเตอร์พร้อมใช้งาน"
+
+#: src/runciter/ui/onboarding.py:107
+msgid "Checking this machine…"
+msgstr "กำลังตรวจสอบเครื่องนี้…"
+
+#: src/runciter/ui/onboarding.py:115
+msgid "Host check"
+msgstr "การตรวจสอบโฮสต์"
+
+#: src/runciter/ui/onboarding.py:115
+msgid "Could not inspect this machine"
+msgstr "ตรวจสอบเครื่องนี้ไม่ได้"
+
+#: src/runciter/ui/onboarding.py:126
+msgid "KVM acceleration"
+msgstr "การเร่งด้วย KVM"
+
+#: src/runciter/ui/onboarding.py:127
+msgid "/dev/kvm is available"
+msgstr "/dev/kvm พร้อมใช้งาน"
+
+#: src/runciter/ui/onboarding.py:130
+msgid ""
+"Not available: VMs will run in slow TCG mode. Enable virtualization in your "
+"firmware settings."
+msgstr "ไม่พร้อมใช้งาน: VM จะทำงานในโหมด TCG ที่ช้ากว่า เปิดการทำงานเสมือนจริงในตั้งค่าเฟิร์มแวร์ของคุณ"
+
+#: src/runciter/ui/onboarding.py:139
+msgid "qemu-system-x86_64 not found (install QEMU)"
+msgstr "ไม่พบ qemu-system-x86_64 (ติดตั้ง QEMU)"
+
+#: src/runciter/ui/onboarding.py:145
+msgid "Embedded console (libmks + D-Bus) is supported"
+msgstr "รองรับคอนโซลแบบฝัง (libmks + D-Bus)"
+
+#: src/runciter/ui/onboarding.py:147
+msgid "qemu-ui-dbus not installed; VMs will open in QEMU's native window"
+msgstr "ไม่ได้ติดตั้ง qemu-ui-dbus; VM จะเปิดในหน้าต่างเนทีฟของ QEMU"
+
+#: src/runciter/ui/onboarding.py:149
+msgid "libmks >= 1.0 not installed; VMs will open in QEMU's native window"
+msgstr "ไม่ได้ติดตั้ง libmks >= 1.0; VM จะเปิดในหน้าต่างเนทีฟของ QEMU"
+
+#: src/runciter/ui/onboarding.py:150
+msgid "Embedded console"
+msgstr "คอนโซลแบบฝัง"
+
+#: src/runciter/ui/onboarding.py:153
+msgid "OpenGL / DRM render node"
+msgstr "โหนดเรนเดอร์ OpenGL / DRM"
+
+#: src/runciter/ui/onboarding.py:154
+msgid "Console can use GL scanout"
+msgstr "คอนโซลใช้ GL scanout ได้"
+
+#: src/runciter/ui/onboarding.py:156
+msgid "No render node: the console uses CPU scanout (check your GPU driver)"
+msgstr "ไม่พบโหนดเรนเดอร์: คอนโซลจะใช้ CPU scanout (ตรวจสอบไดรเวอร์ GPU)"
+
+#: src/runciter/ui/onboarding.py:162
+msgid "UEFI firmware"
+msgstr "เฟิร์มแวร์ UEFI"
+
+#: src/runciter/ui/onboarding.py:165
+msgid "edk2 not found (install edk2-ovmf for UEFI VMs)"
+msgstr "ไม่พบ edk2 (ติดตั้ง edk2-ovmf สำหรับ VM แบบ UEFI)"
+
+#: src/runciter/ui/preferences_dialog.py:25
+msgid "Follow system"
+msgstr "ตามระบบ"
+
+#: src/runciter/ui/preferences_dialog.py:25
+msgid "Light"
+msgstr "สว่าง"
+
+#: src/runciter/ui/preferences_dialog.py:25
+msgid "Dark"
+msgstr "มืด"
+
+#: src/runciter/ui/preferences_dialog.py:32
+#, python-brace-format
+msgid "{} free"
+msgstr "ว่าง {}"
+
+#: src/runciter/ui/preferences_dialog.py:47
+msgid "Appearance"
+msgstr "รูปลักษณ์"
+
+#: src/runciter/ui/preferences_dialog.py:49
+msgid "Color scheme"
+msgstr "รูปแบบสี"
+
+#: src/runciter/ui/preferences_dialog.py:58
+msgid "New VM disks are placed here by default. Existing VMs are not moved."
+msgstr "ดิสก์ของ VM ใหม่จะถูกวางที่นี่โดยค่าเริ่มต้น VM ที่มีอยู่แล้วจะไม่ถูกย้าย"
+
+#: src/runciter/ui/preferences_dialog.py:60
+msgid "Default disk image location"
+msgstr "ตำแหน่งอิมเมจดิสก์เริ่มต้น"
+
+#: src/runciter/ui/preferences_dialog.py:65
+#: src/runciter/ui/settings_pages.py:1104 src/runciter/ui/wizard.py:295
+#: src/runciter/ui/wizard.py:455 src/runciter/ui/wizard.py:473
+msgid "Choose…"
+msgstr "เลือก…"
+
+#: src/runciter/ui/preferences_dialog.py:93
+msgid "Default (inside each VM folder)"
+msgstr "ค่าเริ่มต้น (ในโฟลเดอร์ของแต่ละ VM)"
+
+#: src/runciter/ui/preferences_dialog.py:99
+msgid "Choose default disk image folder"
+msgstr "เลือกโฟลเดอร์อิมเมจดิสก์เริ่มต้น"
+
+#: src/runciter/ui/settings_pages.py:58 src/runciter/ui/wizard.py:160
+msgid "System"
+msgstr "ระบบ"
+
+#: src/runciter/ui/settings_pages.py:59
+msgid "Drives"
+msgstr "ไดรฟ์"
+
+#: src/runciter/ui/settings_pages.py:60
+msgid "Sharing"
+msgstr "การแชร์"
+
+#: src/runciter/ui/settings_pages.py:62
+msgid "Display & Audio"
+msgstr "จอแสดงผลและเสียง"
+
+#: src/runciter/ui/settings_pages.py:64
+msgid "Logs"
+msgstr "บันทึก"
+
+#: src/runciter/ui/settings_pages.py:96
+msgid "Restore or discard the saved state to edit these settings"
+msgstr "คืนค่าหรือทิ้งสถานะที่บันทึกไว้เพื่อแก้ไขการตั้งค่าเหล่านี้"
+
+#: src/runciter/ui/settings_pages.py:98
+msgid "Shut down the VM to edit these settings"
+msgstr "ปิด VM เพื่อแก้ไขการตั้งค่าเหล่านี้"
+
+#: src/runciter/ui/settings_pages.py:100
+msgid "Changes are saved instantly; some apply on the next start"
+msgstr "การเปลี่ยนแปลงจะถูกบันทึกทันที บางรายการมีผลเมื่อเริ่มครั้งถัดไป"
+
+#: src/runciter/ui/settings_pages.py:148 src/runciter/ui/settings_pages.py:149
+msgid "Reset to default"
+msgstr "รีเซ็ตเป็นค่าเริ่มต้น"
+
+#: src/runciter/ui/settings_pages.py:307
+msgid "Identity"
+msgstr "ข้อมูลระบุตัวตน"
+
+#: src/runciter/ui/settings_pages.py:313
+msgid "Name must not be empty"
+msgstr "ชื่อต้องไม่ว่าง"
+
+#: src/runciter/ui/settings_pages.py:323
+msgid "OS badge"
+msgstr "ป้าย OS"
+
+#: src/runciter/ui/settings_pages.py:325 src/runciter/ui/settings_pages.py:367
+#: src/runciter/ui/settings_pages.py:380 src/runciter/ui/settings_pages.py:418
+#, python-brace-format
+msgid "Selected: {}"
+msgstr "เลือกแล้ว: {}"
+
+#: src/runciter/ui/settings_pages.py:378
+msgid "Color tag"
+msgstr "แท็กสี"
+
+#: src/runciter/ui/settings_pages.py:382 src/runciter/ui/settings_pages.py:418
+msgid "Selected: None"
+msgstr "เลือกแล้ว: ไม่มี"
+
+#: src/runciter/ui/settings_pages.py:393
+msgid "No color tag"
+msgstr "ไม่มีแท็กสี"
+
+#: src/runciter/ui/settings_pages.py:430
+msgid "About"
+msgstr "เกี่ยวกับ"
+
+#: src/runciter/ui/settings_pages.py:431
+msgid "ID"
+msgstr "ID"
+
+#: src/runciter/ui/settings_pages.py:433
+msgid "Copy VM ID"
+msgstr "คัดลอก ID ของ VM"
+
+#: src/runciter/ui/settings_pages.py:434
+msgid "Copied VM ID"
+msgstr "คัดลอก ID ของ VM แล้ว"
+
+#: src/runciter/ui/settings_pages.py:437
+msgid "Created"
+msgstr "สร้างเมื่อ"
+
+#: src/runciter/ui/settings_pages.py:438 src/runciter/ui/settings_pages.py:1096
+msgid "Location"
+msgstr "ตำแหน่ง"
+
+#: src/runciter/ui/settings_pages.py:439
+msgid "Open"
+msgstr "เปิด"
+
+#: src/runciter/ui/settings_pages.py:461 src/runciter/ui/settings_pages.py:464
+msgid "Firmware"
+msgstr "เฟิร์มแวร์"
+
+#: src/runciter/ui/settings_pages.py:468
+msgid "UEFI is required for Secure Boot and vTPM"
+msgstr "ต้องใช้ UEFI สำหรับ Secure Boot และ vTPM"
+
+#: src/runciter/ui/settings_pages.py:476
+msgid "Requires UEFI firmware"
+msgstr "ต้องใช้เฟิร์มแวร์ UEFI"
+
+#: src/runciter/ui/settings_pages.py:482
+msgid "Virtual TPM (vTPM)"
+msgstr "TPM เสมือน (vTPM)"
+
+#: src/runciter/ui/settings_pages.py:483
+msgid "TPM 2.0 via swtpm; Windows 11 needs it (experimental)"
+msgstr "TPM 2.0 ผ่าน swtpm; Windows 11 จำเป็นต้องใช้ (ทดลอง)"
+
+#: src/runciter/ui/settings_pages.py:488
+msgid "Compute"
+msgstr "การประมวลผล"
+
+#: src/runciter/ui/settings_pages.py:491 src/runciter/ui/wizard.py:395
+msgid "vCPUs"
+msgstr "vCPU"
+
+#: src/runciter/ui/settings_pages.py:502 src/runciter/ui/wizard.py:402
+msgid "Memory (MB)"
+msgstr "หน่วยความจำ (MB)"
+
+#: src/runciter/ui/settings_pages.py:509
+msgid "Applies to the running guest via the memory balloon"
+msgstr "มีผลกับระบบรับเชิญที่กำลังทำงานผ่าน memory balloon"
+
+#: src/runciter/ui/settings_pages.py:517
+msgid "Preallocate memory"
+msgstr "จองหน่วยความจำล่วงหน้า"
+
+#: src/runciter/ui/settings_pages.py:518
+msgid "Reserve guest RAM up front for steadier performance"
+msgstr "จอง RAM ของระบบรับเชิญไว้ล่วงหน้าเพื่อประสิทธิภาพที่สม่ำเสมอ"
+
+#: src/runciter/ui/settings_pages.py:524
+msgid "Use huge pages"
+msgstr "ใช้ huge pages"
+
+#: src/runciter/ui/settings_pages.py:525
+msgid "Requires HugePages reserved on the host"
+msgstr "ต้องมี HugePages ที่จองไว้บนโฮสต์"
+
+#: src/runciter/ui/settings_pages.py:533
+msgid "CPU model"
+msgstr "รุ่น CPU"
+
+#: src/runciter/ui/settings_pages.py:537
+msgid "host passes through the CPU features (KVM)"
+msgstr "host ส่งผ่านคุณสมบัติของ CPU (KVM)"
+
+#: src/runciter/ui/settings_pages.py:541
+msgid "Power"
+msgstr "พลังงาน"
+
+#: src/runciter/ui/settings_pages.py:544
+msgid "Shutdown timeout"
+msgstr "เวลารอปิดเครื่อง"
+
+#: src/runciter/ui/settings_pages.py:550
+msgid "Seconds to wait for a graceful guest shutdown"
+msgstr "จำนวนวินาทีที่รอให้ระบบรับเชิญปิดเครื่องอย่างนุ่มนวล"
+
+#: src/runciter/ui/settings_pages.py:554
+msgid "Extras"
+msgstr "เพิ่มเติม"
+
+#: src/runciter/ui/settings_pages.py:557
+msgid "Random number generator"
+msgstr "ตัวสร้างเลขสุ่ม"
+
+#: src/runciter/ui/settings_pages.py:558
+msgid "virtio-rng backed by the host"
+msgstr "virtio-rng โดยใช้โฮสต์เป็นแหล่ง"
+
+#: src/runciter/ui/settings_pages.py:564
+msgid "Memory balloon"
+msgstr "Memory balloon"
+
+#: src/runciter/ui/settings_pages.py:565
+msgid "Lets the guest return unused memory"
+msgstr "ให้ระบบรับเชิญคืนหน่วยความจำที่ไม่ใช้แล้ว"
+
+#: src/runciter/ui/settings_pages.py:570 src/runciter/ui/settings_pages.py:800
+msgid "Advanced"
+msgstr "ขั้นสูง"
+
+#: src/runciter/ui/settings_pages.py:571 src/runciter/ui/wizard.py:386
+msgid "Architecture"
+msgstr "สถาปัตยกรรม"
+
+#: src/runciter/ui/settings_pages.py:572
+msgid "Machine type"
+msgstr "ชนิดเครื่อง"
+
+#: src/runciter/ui/settings_pages.py:573
+msgid "Config schema"
+msgstr "สคีมาการตั้งค่า"
+
+#: src/runciter/ui/settings_pages.py:575
+msgid "USB passthrough"
+msgstr "ส่งผ่าน USB"
+
+#: src/runciter/ui/settings_pages.py:589
+#, python-brace-format
+msgid "Guest memory target: {} MB"
+msgstr "เป้าหมายหน่วยความจำของระบบรับเชิญ: {} MB"
+
+#: src/runciter/ui/settings_pages.py:591
+#, python-brace-format
+msgid "Could not change guest memory: {}"
+msgstr "เปลี่ยนหน่วยความจำของระบบรับเชิญไม่ได้: {}"
+
+#: src/runciter/ui/settings_pages.py:604
+msgid "Remove this USB device"
+msgstr "นำอุปกรณ์ USB นี้ออก"
+
+#: src/runciter/ui/settings_pages.py:610
+msgid "Add USB device…"
+msgstr "เพิ่มอุปกรณ์ USB…"
+
+#: src/runciter/ui/settings_pages.py:611
+msgid "Pass a host USB device through (needs /dev/bus/usb access)"
+msgstr "ส่งผ่านอุปกรณ์ USB ของโฮสต์ (ต้องเข้าถึง /dev/bus/usb)"
+
+#: src/runciter/ui/settings_pages.py:635
+msgid "No new USB devices found"
+msgstr "ไม่พบอุปกรณ์ USB ใหม่"
+
+#: src/runciter/ui/settings_pages.py:638
+msgid "Add USB device"
+msgstr "เพิ่มอุปกรณ์ USB"
+
+#: src/runciter/ui/settings_pages.py:639
+msgid "Choose a host USB device to pass through to this VM:"
+msgstr "เลือกอุปกรณ์ USB ของโฮสต์เพื่อส่งผ่านให้ VM นี้:"
+
+#: src/runciter/ui/settings_pages.py:650 src/runciter/ui/settings_pages.py:1974
+msgid "Add"
+msgstr "เพิ่ม"
+
+#: src/runciter/ui/settings_pages.py:706
+msgid "USB device attached"
+msgstr "แนบอุปกรณ์ USB แล้ว"
+
+#: src/runciter/ui/settings_pages.py:706
+msgid "USB device detached"
+msgstr "ถอดอุปกรณ์ USB แล้ว"
+
+#: src/runciter/ui/settings_pages.py:711
+#, python-format
+msgid "USB operation failed: %s"
+msgstr "การทำงานกับ USB ไม่สำเร็จ: %s"
+
+#: src/runciter/ui/settings_pages.py:747
+#, python-brace-format
+msgid "Moving to {}…"
+msgstr "กำลังย้ายไปยัง {}…"
+
+#: src/runciter/ui/settings_pages.py:749
+#, python-brace-format
+msgid "Moving to {} · 100% · Finalizing…"
+msgstr "กำลังย้ายไปยัง {} · 100% · กำลังสรุป…"
+
+#: src/runciter/ui/settings_pages.py:752
+#, python-brace-format
+msgid "Moving to {} · {}% ({} / {})"
+msgstr "กำลังย้ายไปยัง {} · {}% ({} / {})"
+
+#: src/runciter/ui/settings_pages.py:762
+msgid "Compacting · 100% · Finalizing…"
+msgstr "กำลังบีบอัด · 100% · กำลังสรุป…"
+
+#: src/runciter/ui/settings_pages.py:763
+#, python-brace-format
+msgid "Compacting · {}%"
+msgstr "กำลังบีบอัด · {}%"
+
+#: src/runciter/ui/settings_pages.py:777
+msgid "Disks"
+msgstr "ดิสก์"
+
+#: src/runciter/ui/settings_pages.py:779
+msgid "Attach…"
+msgstr "แนบ…"
+
+#: src/runciter/ui/settings_pages.py:780
+msgid "Attach an existing qcow2 or raw disk image"
+msgstr "แนบอิมเมจดิสก์ qcow2 หรือ raw ที่มีอยู่"
+
+#: src/runciter/ui/settings_pages.py:783
+msgid "Create a new disk"
+msgstr "สร้างดิสก์ใหม่"
+
+#: src/runciter/ui/settings_pages.py:791
+msgid "Trim disks"
+msgstr "ตัดแต่งดิสก์"
+
+#: src/runciter/ui/settings_pages.py:792
+msgid "Ask the guest agent to discard unused blocks (fstrim)"
+msgstr "ขอให้ guest agent ทิ้งบล็อกที่ไม่ใช้แล้ว (fstrim)"
+
+#: src/runciter/ui/settings_pages.py:794
+msgid "Trim"
+msgstr "ตัดแต่ง"
+
+#: src/runciter/ui/settings_pages.py:802
+msgid "Disk bus and details"
+msgstr "บัสและรายละเอียดของดิสก์"
+
+#: src/runciter/ui/settings_pages.py:803
+msgid "Use NVMe or SATA for Windows guests without VirtIO drivers"
+msgstr "ใช้ NVMe หรือ SATA สำหรับระบบรับเชิญ Windows ที่ไม่มีไดรเวอร์ VirtIO"
+
+#: src/runciter/ui/settings_pages.py:808
+msgid "Installer media"
+msgstr "สื่อติดตั้ง"
+
+#: src/runciter/ui/settings_pages.py:819
+msgid "Default (writeback)"
+msgstr "ค่าเริ่มต้น (writeback)"
+
+#: src/runciter/ui/settings_pages.py:820
+msgid "Writeback — fastest"
+msgstr "Writeback — เร็วที่สุด"
+
+#: src/runciter/ui/settings_pages.py:821
+msgid "None — O_DIRECT, safe"
+msgstr "None — O_DIRECT, ปลอดภัย"
+
+#: src/runciter/ui/settings_pages.py:822
+msgid "Direct sync — safe, slower"
+msgstr "Direct sync — ปลอดภัย แต่ช้ากว่า"
+
+#: src/runciter/ui/settings_pages.py:823
+msgid "Write through — slowest"
+msgstr "Write through — ช้าที่สุด"
+
+#: src/runciter/ui/settings_pages.py:828
+#, python-brace-format
+msgid "{} bus"
+msgstr "บัส {}"
+
+#: src/runciter/ui/settings_pages.py:829
+#, python-brace-format
+msgid "boot index {} · {} · {}"
+msgstr "ลำดับบูต {} · {} · {}"
+
+#: src/runciter/ui/settings_pages.py:846
+#, python-brace-format
+msgid "{} cache"
+msgstr "แคช {}"
+
+#: src/runciter/ui/settings_pages.py:847
+msgid "Host page cache and flush policy for this disk"
+msgstr "นโยบายแคชหน้าและ flush ของโฮสต์สำหรับดิสก์นี้"
+
+#: src/runciter/ui/settings_pages.py:883
+msgid "Disks trimmed"
+msgstr "ตัดแต่งดิสก์แล้ว"
+
+#: src/runciter/ui/settings_pages.py:883
+msgid "Guest agent unavailable; nothing trimmed"
+msgstr "guest agent ไม่พร้อมใช้งาน; ไม่ได้ตัดแต่งสิ่งใด"
+
+#: src/runciter/ui/settings_pages.py:888
+#, python-format
+msgid "Trim failed: %s"
+msgstr "ตัดแต่งไม่สำเร็จ: %s"
+
+#: src/runciter/ui/settings_pages.py:896
+msgid "Encrypted disks cannot be exported yet"
+msgstr "ยังส่งออกดิสก์ที่เข้ารหัสไม่ได้"
+
+#: src/runciter/ui/settings_pages.py:899
+msgid "Export disk image"
+msgstr "ส่งออกอิมเมจดิสก์"
+
+#: src/runciter/ui/settings_pages.py:903
+msgid "Disk images (*.qcow2, *.raw, *.vmdk, *.vdi, *.vhd)"
+msgstr "อิมเมจดิสก์ (*.qcow2, *.raw, *.vmdk, *.vdi, *.vhd)"
+
+#: src/runciter/ui/settings_pages.py:924
+#, python-format
+msgid "Exporting %s…"
+msgstr "กำลังส่งออก %s…"
+
+#: src/runciter/ui/settings_pages.py:927
+#, python-format
+msgid "Exported to %s"
+msgstr "ส่งออกไปที่ %s แล้ว"
+
+#: src/runciter/ui/settings_pages.py:928
+#, python-format
+msgid "Export failed: %s"
+msgstr "ส่งออกไม่สำเร็จ: %s"
+
+#: src/runciter/ui/settings_pages.py:980
+msgid "Measuring…"
+msgstr "กำลังวัดขนาด…"
+
+#: src/runciter/ui/settings_pages.py:984
+msgid "Move disk to another folder"
+msgstr "ย้ายดิสก์ไปยังโฟลเดอร์อื่น"
+
+#: src/runciter/ui/settings_pages.py:990
+msgid "Grow this disk"
+msgstr "ขยายดิสก์นี้"
+
+#: src/runciter/ui/settings_pages.py:996
+msgid "Export this disk to another file"
+msgstr "ส่งออกดิสก์นี้ไปยังไฟล์อื่น"
+
+#: src/runciter/ui/settings_pages.py:1003
+msgid "Compact disk to reclaim unused space"
+msgstr "บีบอัดดิสก์เพื่อคืนพื้นที่ที่ไม่ใช้"
+
+#: src/runciter/ui/settings_pages.py:1010
+msgid "Remove this disk"
+msgstr "นำดิสก์นี้ออก"
+
+#: src/runciter/ui/settings_pages.py:1049
+#: src/runciter/ui/settings_pages.py:1071
+#, python-brace-format
+msgid "Disk missing (drive unmounted?) · {}"
+msgstr "ไม่พบดิสก์ (ยังไม่ได้เมานต์ไดรฟ์?) · {}"
+
+#: src/runciter/ui/settings_pages.py:1084
+msgid "Add disk"
+msgstr "เพิ่มดิสก์"
+
+#: src/runciter/ui/settings_pages.py:1084
+msgid "Create a new qcow2 disk image:"
+msgstr "สร้างอิมเมจดิสก์ qcow2 ใหม่:"
+
+#: src/runciter/ui/settings_pages.py:1087
+#: src/runciter/ui/settings_pages.py:1320
+msgid "Size (GB)"
+msgstr "ขนาด (GB)"
+
+#: src/runciter/ui/settings_pages.py:1091 src/runciter/ui/wizard.py:464
+msgid "Encrypt disk (LUKS)"
+msgstr "เข้ารหัสดิสก์ (LUKS)"
+
+#: src/runciter/ui/settings_pages.py:1092 src/runciter/ui/wizard.py:465
+msgid "The key is stored in the VM folder with 0600 permissions"
+msgstr "คีย์ถูกเก็บไว้ในโฟลเดอร์ของ VM โดยมีสิทธิ์ 0600"
+
+#: src/runciter/ui/settings_pages.py:1100 src/runciter/ui/wizard.py:715
+msgid "Default (VM folder)"
+msgstr "ค่าเริ่มต้น (โฟลเดอร์ VM)"
+
+#: src/runciter/ui/settings_pages.py:1107
+msgid "Choose disk folder"
+msgstr "เลือกโฟลเดอร์ดิสก์"
+
+#: src/runciter/ui/settings_pages.py:1166 src/runciter/ui/wizard.py:1203
+#, python-brace-format
+msgid "Created {}"
+msgstr "สร้าง {} แล้ว"
+
+#: src/runciter/ui/settings_pages.py:1170
+#, python-brace-format
+msgid "Could not create the disk: {}"
+msgstr "สร้างดิสก์ไม่ได้: {}"
+
+#: src/runciter/ui/settings_pages.py:1183
+msgid "Attach an existing disk image"
+msgstr "แนบอิมเมจดิสก์ที่มีอยู่"
+
+#: src/runciter/ui/settings_pages.py:1186
+msgid "Disk images (*.qcow2, *.raw, *.img)"
+msgstr "อิมเมจดิสก์ (*.qcow2, *.raw, *.img)"
+
+#: src/runciter/ui/settings_pages.py:1205
+msgid "That disk image is already attached to this VM"
+msgstr "อิมเมจดิสก์นั้นแนบกับ VM นี้อยู่แล้ว"
+
+#: src/runciter/ui/settings_pages.py:1217
+#, python-brace-format
+msgid "Attached {} ({})"
+msgstr "แนบ {} แล้ว ({})"
+
+#: src/runciter/ui/settings_pages.py:1227
+msgid "Disk file is missing and cannot be moved"
+msgstr "ไม่พบไฟล์ดิสก์และย้ายไม่ได้"
+
+#: src/runciter/ui/settings_pages.py:1229
+#, python-brace-format
+msgid "Move {} to folder"
+msgstr "ย้าย {} ไปยังโฟลเดอร์"
+
+#: src/runciter/ui/settings_pages.py:1238
+#, python-brace-format
+msgid "Could not choose folder: {}"
+msgstr "เลือกโฟลเดอร์ไม่ได้: {}"
+
+#: src/runciter/ui/settings_pages.py:1242
+msgid "Selected folder is not a local path"
+msgstr "โฟลเดอร์ที่เลือกไม่ใช่พาธในเครื่อง"
+
+#: src/runciter/ui/settings_pages.py:1250
+msgid "Disk is already in that location"
+msgstr "ดิสก์อยู่ในตำแหน่งนั้นแล้ว"
+
+#: src/runciter/ui/settings_pages.py:1263
+#, python-brace-format
+msgid "Moving {}…"
+msgstr "กำลังย้าย {}…"
+
+#: src/runciter/ui/settings_pages.py:1298
+#, python-brace-format
+msgid "Moved {} to {}"
+msgstr "ย้าย {} ไปยัง {} แล้ว"
+
+#: src/runciter/ui/settings_pages.py:1303
+#, python-brace-format
+msgid "Move failed: {}"
+msgstr "ย้ายไม่สำเร็จ: {}"
+
+#: src/runciter/ui/settings_pages.py:1318
+msgid "Grow disk"
+msgstr "ขยายดิสก์"
+
+#: src/runciter/ui/settings_pages.py:1318
+msgid "New virtual size (GB):"
+msgstr "ขนาดเสมือนใหม่ (GB):"
+
+#: src/runciter/ui/settings_pages.py:1324
+msgid "Grow"
+msgstr "ขยาย"
+
+#: src/runciter/ui/settings_pages.py:1339
+#, python-brace-format
+msgid "{} is now {} GB"
+msgstr "{} มีขนาด {} GB แล้ว"
+
+#: src/runciter/ui/settings_pages.py:1343
+#, python-brace-format
+msgid "Could not grow the disk: {}"
+msgstr "ขยายดิสก์ไม่ได้: {}"
+
+#: src/runciter/ui/settings_pages.py:1353
+msgid "Encrypted disks cannot be compacted yet"
+msgstr "ยังบีบอัดดิสก์ที่เข้ารหัสไม่ได้"
+
+#: src/runciter/ui/settings_pages.py:1357
+msgid "Disk file is missing and cannot be compacted"
+msgstr "ไม่พบไฟล์ดิสก์และบีบอัดไม่ได้"
+
+#: src/runciter/ui/settings_pages.py:1366
+#, python-brace-format
+msgid "Not enough free space to compact {} (need ~{})"
+msgstr "พื้นที่ว่างไม่พอสำหรับบีบอัด {} (ต้องใช้ประมาณ {})"
+
+#: src/runciter/ui/settings_pages.py:1373
+#, python-brace-format
+msgid "Compact {}?"
+msgstr "บีบอัด {}?"
+
+#: src/runciter/ui/settings_pages.py:1375
+msgid ""
+"Rewrites the qcow2 image to reclaim unused space. Requires temporary free "
+"space equal to the current file size and is not supported while internal "
+"snapshots exist."
+msgstr "เขียนอิมเมจ qcow2 ใหม่เพื่อคืนพื้นที่ที่ไม่ใช้ ต้องมีพื้นที่ว่างชั่วคราวเท่ากับขนาดไฟล์ปัจจุบัน และไม่รองรับขณะมีสแนปช็อตภายในอยู่"
+
+#: src/runciter/ui/settings_pages.py:1381
+msgid "Compact"
+msgstr "บีบอัด"
+
+#: src/runciter/ui/settings_pages.py:1395
+#, python-brace-format
+msgid "Compacting {}…"
+msgstr "กำลังบีบอัด {}…"
+
+#: src/runciter/ui/settings_pages.py:1429
+#, python-brace-format
+msgid "Compacted {} (saved {})"
+msgstr "บีบอัด {} แล้ว (ประหยัด {})"
+
+#: src/runciter/ui/settings_pages.py:1432
+#, python-brace-format
+msgid "{} is already compact"
+msgstr "{} ถูกบีบอัดเต็มที่แล้ว"
+
+#: src/runciter/ui/settings_pages.py:1440
+#, python-brace-format
+msgid "Compact failed: {}"
+msgstr "บีบอัดไม่สำเร็จ: {}"
+
+#: src/runciter/ui/settings_pages.py:1454
+#, python-brace-format
+msgid ""
+"Detach {} from this VM. Location:\n"
+"{}"
+msgstr "ถอด {} ออกจาก VM นี้ ตำแหน่ง:\n{}"
+
+#: src/runciter/ui/settings_pages.py:1456
+msgid "The disk file and its snapshots will be deleted permanently."
+msgstr "ไฟล์ดิสก์และสแนปช็อตของมันจะถูกลบอย่างถาวร"
+
+#: src/runciter/ui/settings_pages.py:1457
+#, python-brace-format
+msgid "Remove {}?"
+msgstr "นำ {} ออก?"
+
+#: src/runciter/ui/settings_pages.py:1460
+msgid "Also delete disk image file from disk"
+msgstr "ลบไฟล์อิมเมจดิสก์ออกจากดิสก์ด้วย"
+
+#: src/runciter/ui/settings_pages.py:1506
+msgid "Change"
+msgstr "เปลี่ยน"
+
+#: src/runciter/ui/settings_pages.py:1508
+#: src/runciter/ui/settings_pages.py:1528
+msgid "Detach"
+msgstr "ถอด"
+
+#: src/runciter/ui/settings_pages.py:1514
+msgid "No installer attached"
+msgstr "ไม่ได้แนบสื่อติดตั้ง"
+
+#: src/runciter/ui/settings_pages.py:1515
+msgid "Attach an ISO to boot from it"
+msgstr "แนบ ISO เพื่อบูตจากมัน"
+
+#: src/runciter/ui/settings_pages.py:1516
+msgid "Attach ISO"
+msgstr "แนบ ISO"
+
+#: src/runciter/ui/settings_pages.py:1526
+#: src/runciter/ui/settings_pages.py:1534 src/runciter/ui/wizard.py:918
+msgid "VirtIO drivers ISO"
+msgstr "ISO ไดรเวอร์ VirtIO"
+
+#: src/runciter/ui/settings_pages.py:1536
+msgid "Cached virtio-win.iso ready for Windows guests"
+msgstr "virtio-win.iso ที่แคชไว้พร้อมสำหรับระบบรับเชิญ Windows"
+
+#: src/runciter/ui/settings_pages.py:1537
+msgid "Attach"
+msgstr "แนบ"
+
+#: src/runciter/ui/settings_pages.py:1539
+msgid "Download virtio-win.iso from Fedora for Windows guests"
+msgstr "ดาวน์โหลด virtio-win.iso จาก Fedora สำหรับระบบรับเชิญ Windows"
+
+#: src/runciter/ui/settings_pages.py:1540
+msgid "Download & attach"
+msgstr "ดาวน์โหลดและแนบ"
+
+#: src/runciter/ui/settings_pages.py:1557
+msgid "Downloading…"
+msgstr "กำลังดาวน์โหลด…"
+
+#: src/runciter/ui/settings_pages.py:1562
+#, python-format
+msgid "Downloading… %d%%"
+msgstr "กำลังดาวน์โหลด… %d%%"
+
+#: src/runciter/ui/settings_pages.py:1564
+#, python-format
+msgid "Downloading… %s"
+msgstr "กำลังดาวน์โหลด… %s"
+
+#: src/runciter/ui/settings_pages.py:1573
+#, python-brace-format
+msgid "Could not download VirtIO drivers: {}"
+msgstr "ดาวน์โหลดไดรเวอร์ VirtIO ไม่ได้: {}"
+
+#: src/runciter/ui/settings_pages.py:1588 src/runciter/ui/wizard.py:805
+msgid "Choose an installer ISO"
+msgstr "เลือก ISO ตัวติดตั้ง"
+
+#: src/runciter/ui/settings_pages.py:1591 src/runciter/ui/wizard.py:808
+msgid "Disk images"
+msgstr "อิมเมจดิสก์"
+
+#: src/runciter/ui/settings_pages.py:1634 src/runciter/ui/wizard.py:1075
+msgid "virtiofsd is not installed"
+msgstr "ยังไม่ได้ติดตั้ง virtiofsd"
+
+#: src/runciter/ui/settings_pages.py:1636
+msgid ""
+"Install virtiofsd (or set RUNCITER_VIRTIOFSD) to share folders with guests."
+msgstr "ติดตั้ง virtiofsd (หรือตั้งค่า RUNCITER_VIRTIOFSD) เพื่อแชร์โฟลเดอร์กับระบบรับเชิญ"
+
+#: src/runciter/ui/settings_pages.py:1642 src/runciter/ui/wizard.py:484
+#: src/runciter/ui/wizard.py:521
+msgid "Shared folders"
+msgstr "โฟลเดอร์ที่แชร์"
+
+#: src/runciter/ui/settings_pages.py:1644
+msgid "Expose host directories to the guest using virtiofs (no root required)."
+msgstr "เปิดไดเรกทอรีของโฮสต์ให้ระบบรับเชิญเข้าถึงผ่าน virtiofs (ไม่ต้องใช้ root)"
+
+#: src/runciter/ui/settings_pages.py:1646 src/runciter/ui/wizard.py:487
+msgid "Add Folder…"
+msgstr "เพิ่มโฟลเดอร์…"
+
+#: src/runciter/ui/settings_pages.py:1653
+msgid "Mounting in guest"
+msgstr "การเมานต์ในระบบรับเชิญ"
+
+#: src/runciter/ui/settings_pages.py:1669 src/runciter/ui/wizard.py:1084
+msgid "No shared folders"
+msgstr "ไม่มีโฟลเดอร์ที่แชร์"
+
+#: src/runciter/ui/settings_pages.py:1670
+msgid "Click Add Folder… to share a host directory with this VM."
+msgstr "คลิกเพิ่มโฟลเดอร์… เพื่อแชร์ไดเรกทอรีของโฮสต์กับ VM นี้"
+
+#: src/runciter/ui/settings_pages.py:1681
+#: src/runciter/ui/settings_pages.py:1703 src/runciter/ui/wizard.py:1096
+msgid "Read-only"
+msgstr "อ่านอย่างเดียว"
+
+#: src/runciter/ui/settings_pages.py:1681
+msgid "Read & write"
+msgstr "อ่านและเขียน"
+
+#: src/runciter/ui/settings_pages.py:1683
+msgid "folder missing"
+msgstr "ไม่พบโฟลเดอร์"
+
+#: src/runciter/ui/settings_pages.py:1690
+msgid "Enable or disable this shared folder"
+msgstr "เปิดหรือปิดโฟลเดอร์ที่แชร์นี้"
+
+#: src/runciter/ui/settings_pages.py:1695
+msgid "Mount tag"
+msgstr "แท็กการเมานต์"
+
+#: src/runciter/ui/settings_pages.py:1704
+msgid "Prevent the guest from modifying files in this folder"
+msgstr "ป้องกันไม่ให้ระบบรับเชิญแก้ไขไฟล์ในโฟลเดอร์นี้"
+
+#: src/runciter/ui/settings_pages.py:1711 src/runciter/ui/wizard.py:1110
+msgid "Remove shared folder"
+msgstr "นำโฟลเดอร์ที่แชร์ออก"
+
+#: src/runciter/ui/settings_pages.py:1728
+#, python-brace-format
+msgid "Linux · {}"
+msgstr "Linux · {}"
+
+#: src/runciter/ui/settings_pages.py:1735
+msgid "Copy mount command"
+msgstr "คัดลอกคำสั่งเมานต์"
+
+#: src/runciter/ui/settings_pages.py:1744
+msgid "Windows guests"
+msgstr "ระบบรับเชิญ Windows"
+
+#: src/runciter/ui/settings_pages.py:1746
+msgid ""
+"Install WinFsp and the VirtIO-FS driver from virtio-win.iso (Drives tab), "
+"then start the VirtIO-FS Service."
+msgstr "ติดตั้ง WinFsp และไดรเวอร์ VirtIO-FS จาก virtio-win.iso (แท็บไดรฟ์) แล้วเริ่มบริการ VirtIO-FS"
+
+#: src/runciter/ui/settings_pages.py:1761
+msgid "Copied mount command"
+msgstr "คัดลอกคำสั่งเมานต์แล้ว"
+
+#: src/runciter/ui/settings_pages.py:1808 src/runciter/ui/wizard.py:1055
+msgid "Choose a folder to share"
+msgstr "เลือกโฟลเดอร์ที่จะแชร์"
+
+#: src/runciter/ui/settings_pages.py:1829
+msgid "Adapter"
+msgstr "อะแดปเตอร์"
+
+#: src/runciter/ui/settings_pages.py:1831
+msgid "No network adapter"
+msgstr "ไม่มีอะแดปเตอร์เครือข่าย"
+
+#: src/runciter/ui/settings_pages.py:1831
+msgid "Re-create the VM to add one"
+msgstr "สร้าง VM ใหม่เพื่อเพิ่มอะแดปเตอร์"
+
+#: src/runciter/ui/settings_pages.py:1838
+msgid "Mode"
+msgstr "โหมด"
+
+#: src/runciter/ui/settings_pages.py:1839
+msgid "User (NAT)"
+msgstr "ผู้ใช้ (NAT)"
+
+#: src/runciter/ui/settings_pages.py:1839
+msgid "None"
+msgstr "ไม่มี"
+
+#: src/runciter/ui/settings_pages.py:1846
+msgid "Bridge interface (e.g. virbr0)"
+msgstr "อินเทอร์เฟซบริดจ์ (เช่น virbr0)"
+
+#: src/runciter/ui/settings_pages.py:1852
+msgid "Bridge mode needs a bridge interface"
+msgstr "โหมดบริดจ์ต้องมีอินเทอร์เฟซบริดจ์"
+
+#: src/runciter/ui/settings_pages.py:1858
+msgid "MAC address"
+msgstr "ที่อยู่ MAC"
+
+#: src/runciter/ui/settings_pages.py:1860
+msgid "Copy MAC address"
+msgstr "คัดลอกที่อยู่ MAC"
+
+#: src/runciter/ui/settings_pages.py:1863
+msgid "Generate a new MAC address"
+msgstr "สร้างที่อยู่ MAC ใหม่"
+
+#: src/runciter/ui/settings_pages.py:1873
+msgid "VirtIO (virtio-net-pci)"
+msgstr "VirtIO (virtio-net-pci)"
+
+#: src/runciter/ui/settings_pages.py:1874
+msgid "Intel e1000e (Windows-compatible)"
+msgstr "Intel e1000e (เข้ากันได้กับ Windows)"
+
+#: src/runciter/ui/settings_pages.py:1878
+msgid "Model"
+msgstr "รุ่น"
+
+#: src/runciter/ui/settings_pages.py:1884
+msgid "Port forwarding"
+msgstr "การส่งต่อพอร์ต"
+
+#: src/runciter/ui/settings_pages.py:1886
+msgid "Add a port forward"
+msgstr "เพิ่มการส่งต่อพอร์ต"
+
+#: src/runciter/ui/settings_pages.py:1917
+msgid "Copied MAC address"
+msgstr "คัดลอกที่อยู่ MAC แล้ว"
+
+#: src/runciter/ui/settings_pages.py:1933
+msgid "No port forwards"
+msgstr "ไม่มีการส่งต่อพอร์ต"
+
+#: src/runciter/ui/settings_pages.py:1933
+msgid "The guest is reachable at its NAT address"
+msgstr "เข้าถึงระบบรับเชิญได้ที่ที่อยู่ NAT ของมัน"
+
+#: src/runciter/ui/settings_pages.py:1942
+#, python-brace-format
+msgid "127.0.0.1:{} forwards to guest port {}"
+msgstr "127.0.0.1:{} ส่งต่อไปยังพอร์ต {} ของระบบรับเชิญ"
+
+#: src/runciter/ui/settings_pages.py:1947
+msgid "Remove this forward"
+msgstr "นำการส่งต่อนี้ออก"
+
+#: src/runciter/ui/settings_pages.py:1958
+msgid "Add port forward"
+msgstr "เพิ่มการส่งต่อพอร์ต"
+
+#: src/runciter/ui/settings_pages.py:1961
+msgid "Protocol"
+msgstr "โปรโตคอล"
+
+#: src/runciter/ui/settings_pages.py:1964
+msgid "Host port"
+msgstr "พอร์ตโฮสต์"
+
+#: src/runciter/ui/settings_pages.py:1967
+msgid "Guest port"
+msgstr "พอร์ตระบบรับเชิญ"
+
+#: src/runciter/ui/settings_pages.py:2023
+msgid "Graphics"
+msgstr "กราฟิก"
+
+#: src/runciter/ui/settings_pages.py:2026
+msgid "OpenGL acceleration"
+msgstr "การเร่ง OpenGL"
+
+#: src/runciter/ui/settings_pages.py:2027
+msgid "Automatic"
+msgstr "อัตโนมัติ"
+
+#: src/runciter/ui/settings_pages.py:2027
+msgid "Always on"
+msgstr "เปิดตลอด"
+
+#: src/runciter/ui/settings_pages.py:2027
+msgid "Off"
+msgstr "ปิด"
+
+#: src/runciter/ui/settings_pages.py:2030
+msgid "Uses the GPU when a DRM render node is available"
+msgstr "ใช้ GPU เมื่อมีโหนดเรนเดอร์ DRM"
+
+#: src/runciter/ui/settings_pages.py:2035
+msgid "Console width"
+msgstr "ความกว้างคอนโซล"
+
+#: src/runciter/ui/settings_pages.py:2041
+msgid "Initial guest resolution hint"
+msgstr "คำใบ้ความละเอียดเริ่มต้นของระบบรับเชิญ"
+
+#: src/runciter/ui/settings_pages.py:2046
+msgid "Console height"
+msgstr "ความสูงคอนโซล"
+
+#: src/runciter/ui/settings_pages.py:2061
+msgid "Resolution presets"
+msgstr "ค่าความละเอียดสำเร็จรูป"
+
+#: src/runciter/ui/settings_pages.py:2066
+msgid "Audio"
+msgstr "เสียง"
+
+#: src/runciter/ui/settings_pages.py:2069
+msgid "Enable audio"
+msgstr "เปิดเสียง"
+
+#: src/runciter/ui/settings_pages.py:2070
+msgid "Route guest sound output to the host audio server"
+msgstr "ส่งเสียงจากระบบรับเชิญไปยังเซิร์ฟเวอร์เสียงของโฮสต์"
+
+#: src/runciter/ui/settings_pages.py:2076
+msgid "Audio device"
+msgstr "อุปกรณ์เสียง"
+
+#: src/runciter/ui/settings_pages.py:2077
+msgid "Intel HDA (recommended)"
+msgstr "Intel HDA (แนะนำ)"
+
+#: src/runciter/ui/settings_pages.py:2077
+msgid "VirtIO Sound"
+msgstr "VirtIO Sound"
+
+#: src/runciter/ui/settings_pages.py:2080
+msgid "Intel HDA works out of the box on Linux, Windows and FreeBSD"
+msgstr "Intel HDA ใช้งานได้ทันทีบน Linux, Windows และ FreeBSD"
+
+#: src/runciter/ui/settings_pages.py:2085
+msgid "Microphone input"
+msgstr "ไมโครโฟน"
+
+#: src/runciter/ui/settings_pages.py:2086
+msgid "Allow guest access to the host microphone (Intel HDA duplex)"
+msgstr "อนุญาตให้ระบบรับเชิญเข้าถึงไมโครโฟนของโฮสต์ (Intel HDA แบบดูเพล็กซ์)"
+
+#: src/runciter/ui/settings_pages.py:2092
+msgid "Details"
+msgstr "รายละเอียด"
+
+#: src/runciter/ui/settings_pages.py:2094
+msgid "Display device"
+msgstr "อุปกรณ์แสดงผล"
+
+#: src/runciter/ui/settings_pages.py:2095
+msgid "Console connection"
+msgstr "การเชื่อมต่อคอนโซล"
+
+#: src/runciter/ui/settings_pages.py:2095
+msgid "QEMU D-Bus display + libmks"
+msgstr "จอแสดงผล QEMU D-Bus + libmks"
+
+#: src/runciter/ui/settings_pages.py:2099
+msgid "PipeWire"
+msgstr "PipeWire"
+
+#: src/runciter/ui/settings_pages.py:2100
+msgid "PulseAudio"
+msgstr "PulseAudio"
+
+#: src/runciter/ui/settings_pages.py:2101
+msgid "Unavailable (no host audio backend)"
+msgstr "ไม่พร้อมใช้งาน (ไม่มีแบ็กเอนด์เสียงของโฮสต์)"
+
+#: src/runciter/ui/settings_pages.py:2104
+msgid "Host audio backend"
+msgstr "แบ็กเอนด์เสียงของโฮสต์"
+
+#: src/runciter/ui/settings_pages.py:2106
+msgid "Changes apply"
+msgstr "การเปลี่ยนแปลงมีผล"
+
+#: src/runciter/ui/settings_pages.py:2106
+msgid "On the next VM start"
+msgstr "เมื่อเริ่ม VM ครั้งถัดไป"
+
+#: src/runciter/ui/settings_pages.py:2137
+msgid "Create snapshot"
+msgstr "สร้างสแนปช็อต"
+
+#: src/runciter/ui/settings_pages.py:2138
+msgid "Snapshot name"
+msgstr "ชื่อสแนปช็อต"
+
+#: src/runciter/ui/settings_pages.py:2147
+msgid "Refresh"
+msgstr "รีเฟรช"
+
+#: src/runciter/ui/settings_pages.py:2165
+msgid "No disk"
+msgstr "ไม่มีดิสก์"
+
+#: src/runciter/ui/settings_pages.py:2165
+msgid "This VM has no disk to snapshot"
+msgstr "VM นี้ไม่มีดิสก์ให้สร้างสแนปช็อต"
+
+#: src/runciter/ui/settings_pages.py:2175
+msgid "Snapshots capture the disk while the VM is stopped"
+msgstr "สแนปช็อตจะจับภาพดิสก์ขณะ VM หยุดทำงาน"
+
+#: src/runciter/ui/settings_pages.py:2182
+msgid "Restore this snapshot"
+msgstr "คืนค่าสแนปช็อตนี้"
+
+#: src/runciter/ui/settings_pages.py:2185
+msgid "Delete this snapshot"
+msgstr "ลบสแนปช็อตนี้"
+
+#: src/runciter/ui/settings_pages.py:2196
+msgid "Could not list snapshots"
+msgstr "แสดงรายการสแนปช็อตไม่ได้"
+
+#: src/runciter/ui/settings_pages.py:2206
+msgid "Enter a snapshot name first"
+msgstr "กรอกชื่อสแนปช็อตก่อน"
+
+#: src/runciter/ui/settings_pages.py:2210
+msgid "Created snapshot {!r}"
+msgstr "สร้างสแนปช็อต {!r} แล้ว"
+
+#: src/runciter/ui/settings_pages.py:2226
+msgid "Restored snapshot {!r}"
+msgstr "คืนค่าสแนปช็อต {!r} แล้ว"
+
+#: src/runciter/ui/settings_pages.py:2239
+msgid "Delete snapshot {!r}?"
+msgstr "ลบสแนปช็อต {!r}?"
+
+#: src/runciter/ui/settings_pages.py:2258
+msgid "Deleted snapshot {!r}"
+msgstr "ลบสแนปช็อต {!r} แล้ว"
+
+#: src/runciter/ui/settings_pages.py:2273
+msgid "QEMU log"
+msgstr "บันทึกของ QEMU"
+
+#: src/runciter/ui/settings_pages.py:2274
+msgid "qemu.log"
+msgstr "qemu.log"
+
+#: src/runciter/ui/settings_pages.py:2275
+msgid "View"
+msgstr "ดู"
+
+#: src/runciter/ui/settings_pages.py:2278
+msgid "Copy the log to the clipboard"
+msgstr "คัดลอกบันทึกไปยังคลิปบอร์ด"
+
+#: src/runciter/ui/settings_pages.py:2281
+msgid "Open the log folder"
+msgstr "เปิดโฟลเดอร์บันทึก"
+
+#: src/runciter/ui/settings_pages.py:2290
+msgid "Runtime"
+msgstr "รันไทม์"
+
+#: src/runciter/ui/settings_pages.py:2292
+msgid "Monitor socket"
+msgstr "ซ็อกเก็ตมอนิเตอร์"
+
+#: src/runciter/ui/settings_pages.py:2295
+msgid "Serial socket"
+msgstr "ซ็อกเก็ตพอร์ตอนุกรม"
+
+#: src/runciter/ui/settings_pages.py:2297
+msgid "VM directory"
+msgstr "ไดเรกทอรี VM"
+
+#: src/runciter/ui/settings_pages.py:2307
+#, python-brace-format
+msgid "QEMU log · {}"
+msgstr "บันทึก QEMU · {}"
+
+#: src/runciter/ui/settings_pages.py:2328
+msgid "Refresh log"
+msgstr "รีเฟรชบันทึก"
+
+#: src/runciter/ui/settings_pages.py:2331
+msgid "Copy log"
+msgstr "คัดลอกบันทึก"
+
+#: src/runciter/ui/settings_pages.py:2347
+msgid "Log copied to the clipboard"
+msgstr "คัดลอกบันทึกไปยังคลิปบอร์ดแล้ว"
+
+#: src/runciter/ui/settings_window.py:60
+#, python-brace-format
+msgid "Settings · {}"
+msgstr "การตั้งค่า · {}"
+
+#: src/runciter/ui/settings_window.py:93
+#, python-brace-format
+msgid "Could not save: {}"
+msgstr "บันทึกไม่ได้: {}"
+
+#: src/runciter/ui/welcome_pane.py:95
+msgid ""
+"Run Linux, Windows, and other operating systems locally with QEMU and KVM."
+msgstr "รัน Linux, Windows และระบบปฏิบัติการอื่นๆ ในเครื่องด้วย QEMU และ KVM"
+
+#: src/runciter/ui/welcome_pane.py:109
+msgid "Create Virtual Machine"
+msgstr "สร้างเครื่องเสมือน"
+
+#: src/runciter/ui/welcome_pane.py:112
+msgid "Create a new virtual machine (Ctrl+N)"
+msgstr "สร้างเครื่องเสมือนใหม่ (Ctrl+N)"
+
+#: src/runciter/ui/welcome_pane.py:118
+msgid "Import Disk…"
+msgstr "นำเข้าดิสก์…"
+
+#: src/runciter/ui/welcome_pane.py:121
+msgid "Create a VM from an existing .qcow2 or .raw disk image"
+msgstr "สร้าง VM จากอิมเมจดิสก์ .qcow2 หรือ .raw ที่มีอยู่"
+
+#: src/runciter/ui/welcome_pane.py:135
+msgid "QUICK START"
+msgstr "เริ่มต้นอย่างรวดเร็ว"
+
+#: src/runciter/ui/welcome_pane.py:139
+msgid "Pick a template to start"
+msgstr "เลือกเทมเพลตเพื่อเริ่มต้น"
+
+#: src/runciter/ui/welcome_pane.py:196
+msgid "Click to choose an ISO or disk image, or drag and drop one here"
+msgstr "คลิกเพื่อเลือก ISO หรืออิมเมจดิสก์ หรือลากมาวางที่นี่"
+
+#: src/runciter/ui/welcome_pane.py:222
+msgid "Drop an ISO or disk image to get started"
+msgstr "วาง ISO หรืออิมเมจดิสก์เพื่อเริ่มต้น"
+
+#: src/runciter/ui/welcome_pane.py:224
+msgid "Supports .iso, .img, .qcow2, and .raw files — or click to browse"
+msgstr "รองรับไฟล์ .iso, .img, .qcow2 และ .raw — หรือคลิกเพื่อเลือก"
+
+#: src/runciter/ui/welcome_pane.py:228
+msgid "Browse…"
+msgstr "เลือก…"
+
+#: src/runciter/ui/welcome_pane.py:239
+msgid "Checking host…"
+msgstr "กำลังตรวจสอบโฮสต์…"
+
+#: src/runciter/ui/welcome_pane.py:260
+msgid "Host check unavailable"
+msgstr "การตรวจสอบโฮสต์ไม่พร้อมใช้งาน"
+
+#: src/runciter/ui/welcome_pane.py:272
+msgid "QEMU Not Found"
+msgstr "ไม่พบ QEMU"
+
+#: src/runciter/ui/welcome_pane.py:273
+msgid "Install qemu-system to run virtual machines"
+msgstr "ติดตั้ง qemu-system เพื่อรันเครื่องเสมือน"
+
+#: src/runciter/ui/welcome_pane.py:276
+msgid "KVM Ready"
+msgstr "KVM พร้อมใช้งาน"
+
+#: src/runciter/ui/welcome_pane.py:277
+msgid "Hardware virtualization (/dev/kvm) is available"
+msgstr "มีฮาร์ดแวร์เสมือนจริง (/dev/kvm) พร้อมใช้งาน"
+
+#: src/runciter/ui/welcome_pane.py:280
+msgid "TCG Software Mode"
+msgstr "โหมดซอฟต์แวร์ TCG"
+
+#: src/runciter/ui/welcome_pane.py:282
+msgid "KVM is not available; VMs will run using slower software emulation"
+msgstr "KVM ไม่พร้อมใช้งาน; VM จะทำงานด้วยการจำลองซอฟต์แวร์ที่ช้ากว่า"
+
+#: src/runciter/ui/welcome_pane.py:287
+msgid "UEFI"
+msgstr "UEFI"
+
+#: src/runciter/ui/welcome_pane.py:287
+msgid "BIOS Only"
+msgstr "BIOS เท่านั้น"
+
+#: src/runciter/ui/welcome_pane.py:291
+msgid "Install edk2-ovmf for UEFI support"
+msgstr "ติดตั้ง edk2-ovmf เพื่อรองรับ UEFI"
+
+#: src/runciter/ui/welcome_pane.py:295
+msgid "3D GL"
+msgstr "3D GL"
+
+#: src/runciter/ui/welcome_pane.py:295
+msgid "CPU Scanout"
+msgstr "CPU Scanout"
+
+#: src/runciter/ui/welcome_pane.py:297
+msgid "DRM render node available for accelerated console scanout"
+msgstr "มีโหนดเรนเดอร์ DRM สำหรับ scanout คอนโซลแบบเร่งความเร็ว"
+
+#: src/runciter/ui/welcome_pane.py:299
+msgid "No DRM render node found; console uses CPU scanout"
+msgstr "ไม่พบโหนดเรนเดอร์ DRM; คอนโซลใช้ CPU scanout"
+
+#: src/runciter/ui/welcome_pane.py:304
+#, python-brace-format
+msgid "{} · {} CPUs · {:g} GB"
+msgstr "{} · {} CPU · {:g} GB"
+
+#: src/runciter/ui/welcome_pane.py:306
+msgid "Host system resources"
+msgstr "ทรัพยากรระบบของโฮสต์"
+
+#: src/runciter/ui/welcome_pane.py:335
+msgid "Unsupported file type — drop an .iso, .img, .qcow2, or .raw file"
+msgstr "ไม่รองรับชนิดไฟล์นี้ — วางไฟล์ .iso, .img, .qcow2 หรือ .raw"
+
+#: src/runciter/ui/welcome_pane.py:339
+msgid "Choose an ISO or disk image"
+msgstr "เลือก ISO หรืออิมเมจดิสก์"
+
+#: src/runciter/ui/welcome_pane.py:342
+msgid "VM images (*.iso, *.img, *.qcow2, *.raw)"
+msgstr "อิมเมจ VM (*.iso, *.img, *.qcow2, *.raw)"
+
+#: src/runciter/ui/widgets/console_controls.py:48
+#: src/runciter/ui/widgets/console_controls.py:50
+#: src/runciter/ui/widgets/console_controls.py:145
+msgid "Share clipboard with guest"
+msgstr "แชร์คลิปบอร์ดกับระบบรับเชิญ"
+
+#: src/runciter/ui/widgets/console_controls.py:58
+#: src/runciter/ui/widgets/console_controls.py:60
+#: src/runciter/ui/widgets/console_controls.py:135
+msgid "Resize guest resolution to window"
+msgstr "ปรับความละเอียดของระบบรับเชิญให้พอดีหน้าต่าง"
+
+#: src/runciter/ui/widgets/console_controls.py:74
+msgid "Take screenshot & refresh preview"
+msgstr "จับภาพหน้าจอและรีเฟรชตัวอย่าง"
+
+#: src/runciter/ui/widgets/console_controls.py:81
+#: src/runciter/ui/widgets/console_controls.py:157
+msgid "Pause guest"
+msgstr "หยุดระบบรับเชิญชั่วคราว"
+
+#: src/runciter/ui/widgets/console_controls.py:85
+msgid "Reset guest"
+msgstr "รีเซ็ตระบบรับเชิญ"
+
+#: src/runciter/ui/widgets/console_controls.py:91
+msgid "Toggle fullscreen (F11 or Ctrl+Alt+F)"
+msgstr "สลับเต็มหน้าจอ (F11 หรือ Ctrl+Alt+F)"
+
+#: src/runciter/ui/widgets/console_controls.py:98
+msgid "Pop out console to separate window"
+msgstr "เปิดคอนโซลในหน้าต่างแยก"
+
+#: src/runciter/ui/widgets/console_controls.py:105
+msgid "Attach console back to main window"
+msgstr "แนบคอนโซลกลับไปยังหน้าต่างหลัก"
+
+#: src/runciter/ui/widgets/console_controls.py:113
+msgid "Shut down guest (graceful)"
+msgstr "ปิดระบบรับเชิญ (อย่างนุ่มนวล)"
+
+#: src/runciter/ui/widgets/console_controls.py:137
+msgid "This guest can't follow window resizes"
+msgstr "ระบบรับเชิญนี้ไม่สามารถปรับตามขนาดหน้าต่างได้"
+
+#: src/runciter/ui/widgets/console_controls.py:143
+msgid "Clipboard shared with guest (click to stop)"
+msgstr "แชร์คลิปบอร์ดกับระบบรับเชิญแล้ว (คลิกเพื่อหยุด)"
+
+#: src/runciter/ui/widgets/console_controls.py:157
+msgid "Resume guest"
+msgstr "ทำต่อระบบรับเชิญ"
+
+#: src/runciter/ui/widgets/console_controls.py:203
+msgid ""
+"This guest can't follow window resizes while running. Set the console "
+"resolution in the VM settings and restart it."
+msgstr "ระบบรับเชิญนี้ปรับตามขนาดหน้าต่างไม่ได้ขณะทำงาน ให้ตั้งค่าความละเอียดคอนโซลในการตั้งค่า VM แล้วรีสตาร์ต"
+
+#: src/runciter/ui/widgets/console_controls.py:218
+#: src/runciter/ui/widgets/console_controls.py:219
+msgid "Guest media & VirtIO drivers"
+msgstr "สื่อของระบบรับเชิญและไดรเวอร์ VirtIO"
+
+#: src/runciter/ui/widgets/console_controls.py:221
+msgid "Insert VirtIO Drivers CD"
+msgstr "ใส่ซีดีไดรเวอร์ VirtIO"
+
+#: src/runciter/ui/widgets/console_controls.py:222
+msgid "Eject VirtIO Drivers CD"
+msgstr "นำซีดีไดรเวอร์ VirtIO ออก"
+
+#: src/runciter/ui/widgets/vm_menu.py:41
+msgid "Discard Saved State…"
+msgstr "ทิ้งสถานะที่บันทึกไว้…"
+
+#: src/runciter/ui/widgets/vm_menu.py:52
+msgid "Edit Settings…"
+msgstr "แก้ไขการตั้งค่า…"
+
+#: src/runciter/ui/widgets/vm_menu.py:58
+msgid "Delete VM…"
+msgstr "ลบ VM…"
+
+#: src/runciter/ui/widgets/vm_row.py:107 src/runciter/ui/widgets/vm_row.py:108
+#: src/runciter/ui/widgets/vm_row.py:220
+msgid "Run VM"
+msgstr "เริ่ม VM"
+
+#: src/runciter/ui/widgets/vm_row.py:285
+#, python-brace-format
+msgid "saved · {}"
+msgstr "บันทึกแล้ว · {}"
+
+#: src/runciter/ui/wizard.py:32
+msgid "UEFI · VirtIO · 3D GL"
+msgstr "UEFI · VirtIO · 3D GL"
+
+#: src/runciter/ui/wizard.py:33
+msgid "UEFI · VirtIO · 2D display"
+msgstr "UEFI · VirtIO · จอแสดงผล 2D"
+
+#: src/runciter/ui/wizard.py:34
+msgid "UEFI · Secure Boot · vTPM · NVMe"
+msgstr "UEFI · Secure Boot · vTPM · NVMe"
+
+#: src/runciter/ui/wizard.py:35
+msgid "UEFI · Standard hardware"
+msgstr "UEFI · ฮาร์ดแวร์มาตรฐาน"
+
+#: src/runciter/ui/wizard.py:122 src/runciter/ui/wizard.py:138
+msgid "New Virtual Machine"
+msgstr "เครื่องเสมือนใหม่"
+
+#: src/runciter/ui/wizard.py:138
+msgid "Step 1 of 3"
+msgstr "ขั้นตอนที่ 1 จาก 3"
+
+#: src/runciter/ui/wizard.py:141
+msgid "Back"
+msgstr "ย้อนกลับ"
+
+#: src/runciter/ui/wizard.py:144 src/runciter/ui/wizard.py:877
+msgid "Next"
+msgstr "ถัดไป"
+
+#: src/runciter/ui/wizard.py:160 src/runciter/ui/wizard.py:503
+msgid "Summary"
+msgstr "สรุป"
+
+#: src/runciter/ui/wizard.py:250
+msgid "What are you installing?"
+msgstr "คุณกำลังติดตั้งอะไร?"
+
+#: src/runciter/ui/wizard.py:253
+msgid "Pick a template; you can fine-tune hardware on the next page."
+msgstr "เลือกเทมเพลต; คุณปรับแต่งฮาร์ดแวร์ได้ในหน้าถัดไป"
+
+#: src/runciter/ui/wizard.py:275 src/runciter/ui/wizard.py:516
+msgid "Installer"
+msgstr "ตัวติดตั้ง"
+
+#: src/runciter/ui/wizard.py:278 src/runciter/ui/wizard.py:916
+msgid "No ISO selected"
+msgstr "ยังไม่ได้เลือก ISO"
+
+#: src/runciter/ui/wizard.py:279 src/runciter/ui/wizard.py:701
+msgid "Choose or drop an ISO/IMG file here, or install later."
+msgstr "เลือกหรือวางไฟล์ ISO/IMG ที่นี่ หรือติดตั้งภายหลัง"
+
+#: src/runciter/ui/wizard.py:303
+msgid "Install later"
+msgstr "ติดตั้งภายหลัง"
+
+#: src/runciter/ui/wizard.py:304
+msgid "Create the VM with an empty disk."
+msgstr "สร้าง VM พร้อมดิสก์เปล่า"
+
+#: src/runciter/ui/wizard.py:309
+msgid "Attach VirtIO drivers ISO"
+msgstr "แนบ ISO ไดรเวอร์ VirtIO"
+
+#: src/runciter/ui/wizard.py:314 src/runciter/ui/wizard.py:518
+msgid "Unattended install"
+msgstr "ติดตั้งแบบไม่ต้องเฝ้า"
+
+#: src/runciter/ui/wizard.py:316
+msgid "Automatically configure Windows Setup, local account, and OOBE."
+msgstr "ตั้งค่า Windows Setup บัญชีภายในเครื่อง และ OOBE โดยอัตโนมัติ"
+
+#: src/runciter/ui/wizard.py:321
+msgid "Username"
+msgstr "ชื่อผู้ใช้"
+
+#: src/runciter/ui/wizard.py:325
+msgid "Password (optional)"
+msgstr "รหัสผ่าน (ไม่บังคับ)"
+
+#: src/runciter/ui/wizard.py:329
+msgid "Automatic sign-in"
+msgstr "ลงชื่อเข้าใช้อัตโนมัติ"
+
+#: src/runciter/ui/wizard.py:330
+msgid "Sign in to the local account automatically on boot"
+msgstr "ลงชื่อเข้าใช้บัญชีภายในเครื่องโดยอัตโนมัติเมื่อบูต"
+
+#: src/runciter/ui/wizard.py:335
+msgid "Language & keyboard"
+msgstr "ภาษาและแป้นพิมพ์"
+
+#: src/runciter/ui/wizard.py:347
+msgid "Product key (optional)"
+msgstr "คีย์ผลิตภัณฑ์ (ไม่บังคับ)"
+
+#: src/runciter/ui/wizard.py:365
+msgid "You can change all of this later in the VM settings."
+msgstr "คุณเปลี่ยนทั้งหมดนี้ได้ภายหลังในการตั้งค่า VM"
+
+#: src/runciter/ui/wizard.py:396
+#, python-brace-format
+msgid "Host has {} logical CPUs"
+msgstr "โฮสต์มี {} CPU ลอจิคัล"
+
+#: src/runciter/ui/wizard.py:403
+#, python-brace-format
+msgid "Host has {:g} GB RAM"
+msgstr "โฮสต์มี RAM {:g} GB"
+
+#: src/runciter/ui/wizard.py:411
+msgid "Hardware profile"
+msgstr "โปรไฟล์ฮาร์ดแวร์"
+
+#: src/runciter/ui/wizard.py:412
+msgid "Quick presets sized for this host"
+msgstr "พรีเซ็ตด่วนที่ปรับขนาดตามโฮสต์นี้"
+
+#: src/runciter/ui/wizard.py:414
+msgid "Custom"
+msgstr "กำหนดเอง"
+
+#: src/runciter/ui/wizard.py:425
+#, python-brace-format
+msgid "{} GB"
+msgstr "{} GB"
+
+#: src/runciter/ui/wizard.py:430
+msgid "Quick memory presets"
+msgstr "พรีเซ็ตหน่วยความจำด่วน"
+
+#: src/runciter/ui/wizard.py:435
+msgid "Disk size (GB)"
+msgstr "ขนาดดิสก์ (GB)"
+
+#: src/runciter/ui/wizard.py:442
+msgid "Use existing disk image"
+msgstr "ใช้อิมเมจดิสก์ที่มีอยู่"
+
+#: src/runciter/ui/wizard.py:443
+msgid "Attach an existing qcow2 or raw image instead of creating one"
+msgstr "แนบอิมเมจ qcow2 หรือ raw ที่มีอยู่แทนการสร้างใหม่"
+
+#: src/runciter/ui/wizard.py:450
+msgid "Disk location"
+msgstr "ตำแหน่งดิสก์"
+
+#: src/runciter/ui/wizard.py:451
+msgid "Default"
+msgstr "ค่าเริ่มต้น"
+
+#: src/runciter/ui/wizard.py:470 src/runciter/ui/wizard.py:906
+msgid "No disk image selected"
+msgstr "ยังไม่ได้เลือกอิมเมจดิสก์"
+
+#: src/runciter/ui/wizard.py:471
+msgid "Choose an existing .qcow2, .raw, or .img file"
+msgstr "เลือกไฟล์ .qcow2, .raw หรือ .img ที่มีอยู่"
+
+#: src/runciter/ui/wizard.py:485
+msgid "Optional host folders exposed to the guest via virtiofs."
+msgstr "โฟลเดอร์ของโฮสต์ที่เปิดให้ระบบรับเชิญผ่าน virtiofs (ไม่บังคับ)"
+
+#: src/runciter/ui/wizard.py:504
+msgid "Review and create the VM."
+msgstr "ตรวจทานและสร้าง VM"
+
+#: src/runciter/ui/wizard.py:510
+msgid "Template"
+msgstr "เทมเพลต"
+
+#: src/runciter/ui/wizard.py:512
+msgid "CPU / memory"
+msgstr "CPU / หน่วยความจำ"
+
+#: src/runciter/ui/wizard.py:514
+msgid "Disk"
+msgstr "ดิสก์"
+
+#: src/runciter/ui/wizard.py:538
+msgid "Start the VM after creating it"
+msgstr "เริ่ม VM หลังจากสร้าง"
+
+#: src/runciter/ui/wizard.py:543
+msgid "QEMU command preview"
+msgstr "ตัวอย่างคำสั่ง QEMU"
+
+#: src/runciter/ui/wizard.py:586
+msgid "Low"
+msgstr "ต่ำ"
+
+#: src/runciter/ui/wizard.py:587
+msgid "Medium"
+msgstr "กลาง"
+
+#: src/runciter/ui/wizard.py:588
+msgid "High"
+msgstr "สูง"
+
+#: src/runciter/ui/wizard.py:667
+msgid ""
+"Attaches cached virtio-win.iso for Windows display, network, and guest tools."
+msgstr "แนบ virtio-win.iso ที่แคชไว้สำหรับจอแสดงผล เครือข่าย และ guest tools ของ Windows"
+
+#: src/runciter/ui/wizard.py:671
+msgid "Downloads virtio-win.iso from Fedora and attaches it as a second CD."
+msgstr "ดาวน์โหลด virtio-win.iso จาก Fedora แล้วแนบเป็นซีดีแผ่นที่สอง"
+
+#: src/runciter/ui/wizard.py:697
+msgid "Install later: the VM boots from its disk."
+msgstr "ติดตั้งภายหลัง: VM จะบูตจากดิสก์ของมัน"
+
+#: src/runciter/ui/wizard.py:719
+msgid " · low free space"
+msgstr " · พื้นที่ว่างต่ำ"
+
+#: src/runciter/ui/wizard.py:721
+#, python-brace-format
+msgid "{} · {} free{}"
+msgstr "{} · ว่าง {}{}"
+
+#: src/runciter/ui/wizard.py:732
+#, python-brace-format
+msgid "{} · will be imported as qcow2 · {}"
+msgstr "{} · จะถูกนำเข้าเป็น qcow2 · {}"
+
+#: src/runciter/ui/wizard.py:744
+msgid "Choose disk image folder"
+msgstr "เลือกโฟลเดอร์อิมเมจดิสก์"
+
+#: src/runciter/ui/wizard.py:757
+msgid "Choose an existing disk image"
+msgstr "เลือกอิมเมจดิสก์ที่มีอยู่"
+
+#: src/runciter/ui/wizard.py:760
+msgid "Disk images (*.qcow2, *.raw, *.img, *.vmdk, *.vdi, *.vhd, *.ova)"
+msgstr "อิมเมจดิสก์ (*.qcow2, *.raw, *.img, *.vmdk, *.vdi, *.vhd, *.ova)"
+
+#: src/runciter/ui/wizard.py:855
+msgid "Give the VM a name first"
+msgstr "ตั้งชื่อ VM ก่อน"
+
+#: src/runciter/ui/wizard.py:859 src/runciter/ui/wizard.py:1122
+msgid "Choose an existing disk image first"
+msgstr "เลือกอิมเมจดิสก์ที่มีอยู่ก่อน"
+
+#: src/runciter/ui/wizard.py:878
+#, python-brace-format
+msgid "Step {} of {}"
+msgstr "ขั้นตอนที่ {} จาก {}"
+
+#: src/runciter/ui/wizard.py:895
+#, python-brace-format
+msgid "{} vCPU · {} MB RAM"
+msgstr "{} vCPU · RAM {} MB"
+
+#: src/runciter/ui/wizard.py:903
+#, python-brace-format
+msgid "Existing ({}) · {}"
+msgstr "ที่มีอยู่ ({}) · {}"
+
+#: src/runciter/ui/wizard.py:908
+msgid "Default VM folder"
+msgstr "โฟลเดอร์ VM เริ่มต้น"
+
+#: src/runciter/ui/wizard.py:911
+#, python-brace-format
+msgid "{} GB qcow2{} · {}"
+msgstr "{} GB qcow2{} · {}"
+
+#: src/runciter/ui/wizard.py:914
+msgid "Install later (no ISO)"
+msgstr "ติดตั้งภายหลัง (ไม่มี ISO)"
+
+#: src/runciter/ui/wizard.py:938
+msgid ""
+"Windows 11 support is experimental: Secure Boot and a virtual TPM are "
+"configured, but the install flow is not fully verified yet."
+msgstr "รองรับ Windows 11 แบบทดลอง: ตั้งค่า Secure Boot และ TPM เสมือนไว้แล้ว แต่ขั้นตอนการติดตั้งยังไม่ได้ตรวจสอบอย่างสมบูรณ์"
+
+#: src/runciter/ui/wizard.py:956
+#, python-format
+msgid "%s is not installed; install it to run this guest"
+msgstr "ไม่ได้ติดตั้ง %s; ติดตั้งเพื่อรันระบบรับเชิญนี้"
+
+#: src/runciter/ui/wizard.py:960
+msgid "Cross-architecture guest: runs in TCG software mode (slower)"
+msgstr "ระบบรับเชิญต่างสถาปัตยกรรม: ทำงานในโหมดซอฟต์แวร์ TCG (ช้ากว่า)"
+
+#: src/runciter/ui/wizard.py:963
+msgid "Native: hardware acceleration (KVM) when available"
+msgstr "เนทีฟ: ใช้การเร่งฮาร์ดแวร์ (KVM) เมื่อพร้อมใช้งาน"
+
+#: src/runciter/ui/wizard.py:1076
+msgid "Install virtiofsd to use shared folders when starting this VM."
+msgstr "ติดตั้ง virtiofsd เพื่อใช้โฟลเดอร์ที่แชร์เมื่อเริ่ม VM นี้"
+
+#: src/runciter/ui/wizard.py:1085
+msgid "You can also add or change shared folders later in VM settings."
+msgstr "คุณยังเพิ่มหรือเปลี่ยนโฟลเดอร์ที่แชร์ได้ภายหลังในการตั้งค่า VM"
+
+#: src/runciter/ui/wizard.py:1139 src/runciter/ui/wizard.py:1220
+#, python-brace-format
+msgid "Could not create the VM: {}"
+msgstr "สร้าง VM ไม่ได้: {}"
+
+#: src/runciter/ui/wizard.py:1227
+#, python-brace-format
+msgid "Could not save the VM: {}"
+msgstr "บันทึก VM ไม่ได้: {}"
+
+#: src/runciter/ui/wizard.py:1236 src/runciter/ui/wizard.py:1255
+msgid "Creating…"
+msgstr "กำลังสร้าง…"
+
+#: src/runciter/ui/wizard.py:1272
+msgid "Importing disk image…"
+msgstr "กำลังนำเข้าอิมเมจดิสก์…"
