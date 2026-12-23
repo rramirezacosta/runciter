@@ -46,6 +46,7 @@ LOG_KEEP_BYTES = 1024 * 1024
 WAIT_STEP = 0.1
 POLL_INITIAL = 0.015
 POLL_BACKOFF = 1.5
+ATTACH_QMP_RETRY_SECONDS = 6.0
 
 
 def _next_poll_delay(current: float, maximum: float = WAIT_STEP) -> float:
@@ -1465,13 +1466,20 @@ class VmInstance:
             last_error: QmpError | None = None
             # A QMP chardev serves one client at a time. Right after the app
             # exits, the old connection can still occupy that slot, so a fresh
-            # connect succeeds but the first command is reset. Retry briefly
-            # until QEMU has reaped the stale client.
-            for attempt in range(3):
+            # connect succeeds but the first command is reset. Retry until
+            # QEMU has reaped the stale client, bounded so a hung QMP cannot
+            # stall attach for long.
+            loop = asyncio.get_running_loop()
+            deadline = loop.time() + ATTACH_QMP_RETRY_SECONDS
+            attempt = 0
+            while loop.time() < deadline:
                 candidate = QmpClient(qmp_path)
                 try:
-                    await candidate.connect(timeout=3.0)
-                    reply = await candidate.execute("query-status", timeout=5)
+                    await candidate.connect(timeout=min(3.0, deadline - loop.time()))
+                    reply = await candidate.execute(
+                        "query-status",
+                        timeout=min(5.0, max(1.0, deadline - loop.time())),
+                    )
                     if isinstance(reply, dict):
                         status = str(reply.get("status", "running"))
                     qmp = candidate
@@ -1479,8 +1487,10 @@ class VmInstance:
                 except QmpError as exc:
                     last_error = exc
                     await candidate.disconnect()
-                    if attempt < 2:
-                        await asyncio.sleep(0.2 * (attempt + 1))
+                    attempt += 1
+                    pause = min(0.2 * attempt, max(0.0, deadline - loop.time()))
+                    if pause > 0:
+                        await asyncio.sleep(pause)
             if qmp is None and last_error is not None and pid_local:
                 log.warning(
                     "VM %s (pid %d) is running, but QMP re-attach failed: %s",
