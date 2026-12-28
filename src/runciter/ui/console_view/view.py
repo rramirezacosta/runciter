@@ -24,7 +24,7 @@ if TYPE_CHECKING:
     from runciter.app import RunciterApp
 
 
-class ConsoleView(Gtk.Box, ConsoleSessionMixin, ConsoleHudMixin, ConsoleMediaMixin):
+class ConsoleView(ConsoleSessionMixin, ConsoleHudMixin, ConsoleMediaMixin, Gtk.Box):
     """Embeddable VM console: Mks.Display + hint overlay + status/error page."""
 
     __gtype_name__ = "RunciterConsoleView"

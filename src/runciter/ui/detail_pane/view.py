@@ -34,7 +34,7 @@ if TYPE_CHECKING:
     from runciter.ui.main_window import MainWindow
 
 
-class VmDetail(Gtk.Box, DetailHeroMixin, DetailStatsMixin, DetailPanelsMixin):
+class VmDetail(DetailHeroMixin, DetailStatsMixin, DetailPanelsMixin, Gtk.Box):
     """Everything right of the sidebar for the selected VM."""
 
     def __init__(self, window: MainWindow) -> None:

@@ -32,11 +32,11 @@ if TYPE_CHECKING:
 
 
 class MainWindow(
-    Adw.ApplicationWindow,
     WindowActionsMixin,
     WindowConsoleMixin,
     WindowSidebarMixin,
     WindowDialogsMixin,
+    Adw.ApplicationWindow,
 ):
     """The one window of the app: library on the left, overview on the right."""
 

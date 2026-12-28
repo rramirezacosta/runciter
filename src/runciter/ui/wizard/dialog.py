@@ -26,11 +26,11 @@ if TYPE_CHECKING:
 
 
 class NewVmWizard(
-    Adw.Dialog,
     WizardPagesMixin,
     WizardHardwareMixin,
     WizardSharesMixin,
     WizardCreationMixin,
+    Adw.Dialog,
 ):
     """Three-step wizard creating a VM config + disk image."""
 
