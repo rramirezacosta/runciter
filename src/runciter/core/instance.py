@@ -1595,6 +1595,16 @@ class VmInstance:
             await self.qmp.disconnect()
             self.qmp = None
         self.qga = None
+        proc.detach_process(self.process)
+        self.process = None
+        proc.detach_process(self._swtpm_process)
+        self._swtpm_process = None
+        for vfs_proc in self._virtiofsd_processes:
+            proc.detach_process(vfs_proc)
+        self._virtiofsd_processes.clear()
+        if self.bus is not None:
+            proc.detach_process(self.bus.process)
+            self.bus = None
 
     async def _finalize(self) -> bool:
         """Release per-run helpers; returns True once QEMU is gone.

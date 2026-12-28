@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import os
 import sys
 from pathlib import Path
@@ -65,3 +66,24 @@ async def test_terminate_process_handles_exited_and_stubborn_child() -> None:
     await asyncio.sleep(0.05)
     await proc.terminate_process(stubborn, timeout=0.1)
     assert stubborn.returncode is not None
+
+
+async def test_detach_process_prevents_gc_sigkill() -> None:
+    import gc
+
+    child = await asyncio.create_subprocess_exec(
+        sys.executable, "-c", "import time; time.sleep(30)"
+    )
+    pid = child.pid
+    assert pid is not None
+    try:
+        proc.detach_process(child)
+        del child
+        gc.collect()
+        await asyncio.sleep(0.05)
+        assert proc.pid_alive(pid) is True
+    finally:
+        with contextlib.suppress(ProcessLookupError):
+            os.kill(pid, 9)
+        with contextlib.suppress(ChildProcessError):
+            os.waitpid(pid, 0)

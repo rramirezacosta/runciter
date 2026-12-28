@@ -47,5 +47,4 @@ jobs:
       - name: Tests (core & CLI)
         run: pytest -q -rs --ignore=tests/test_ui.py --cov --cov-report= --cov-fail-under=0
       - name: Tests (UI — Broadway)
-        if: always()
         run: pytest -q -rs tests/test_ui.py --cov --cov-append --cov-report=term-missing

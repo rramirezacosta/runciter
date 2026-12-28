@@ -95,6 +95,16 @@ async def terminate_process(process: asyncio.subprocess.Process, timeout: float 
         await process.wait()
 
 
+def detach_process(process: asyncio.subprocess.Process | None) -> None:
+    """Disarm an asyncio subprocess transport so GC will not SIGKILL a detached child."""
+    if process is None:
+        return
+    transport = getattr(process, "_transport", None)
+    if transport is not None:
+        transport._proc = None
+        transport._closed = True
+
+
 def pid_owns_pidfile(pid: int, pid_path: Path) -> bool:
     """True when `pid` holds this VM's pidfile open (QEMU locks it for its lifetime).
 

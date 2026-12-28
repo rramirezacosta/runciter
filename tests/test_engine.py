@@ -152,12 +152,10 @@ async def test_reattach_after_app_exit(store: Store) -> None:
         instance = manager.instance(vm.id)
         await instance.start(display="none", accel="tcg")
         assert instance.runtime is not None
-        # Simulate the app going away: drop the QMP connection but leave QEMU
-        # running (a real crash closes the socket with the process).
-        if instance.qmp is not None:
-            await instance.qmp.disconnect()
-            await asyncio.sleep(0.15)
-        return instance.runtime.pid
+        # Simulate the app going away: detach cleanly and leave QEMU running.
+        pid = instance.runtime.pid
+        await instance.detach()
+        return pid
 
     pid = run_in_thread(start_and_abandon())
     assert pid
@@ -180,10 +178,9 @@ async def test_reattach_without_state_json(store: Store) -> None:
         instance = manager.instance(vm.id)
         await instance.start(display="none", accel="tcg")
         assert instance.runtime is not None
-        if instance.qmp is not None:
-            await instance.qmp.disconnect()
-            await asyncio.sleep(0.15)
-        return instance.runtime.pid
+        pid = instance.runtime.pid
+        await instance.detach()
+        return pid
 
     pid = run_in_thread(start_and_abandon())
     assert pid
@@ -191,24 +188,10 @@ async def test_reattach_without_state_json(store: Store) -> None:
 
     manager = VmManager(store)
     instance = manager.instance(vm.id)
-    attached = await instance.attach()
+    assert await instance.attach() is True
     try:
-        if not attached or instance.qmp is None:
-            wait_info = "running"
-            try:
-                wpid, wstatus = os.waitpid(pid, os.WNOHANG)
-                if wpid == pid:
-                    wait_info = f"exited={os.waitstatus_to_exitcode(wstatus)}"
-            except ChildProcessError:
-                wait_info = "not-child"
-            qemu_log = (store.vm_dir(vm.id) / "logs" / "qemu.log").read_text(
-                encoding="utf-8", errors="replace"
-            )
-            raise AssertionError(
-                f"reattach failed: attached={attached}, qmp={instance.qmp}, "
-                f"pid={pid} ({wait_info}), log={qemu_log!r}"
-            )
         assert instance.state == VmState.RUNNING
+        assert instance.qmp is not None
     finally:
         await instance.stop(force=True)
     assert instance.state == VmState.STOPPED
@@ -224,9 +207,9 @@ async def test_reattach_when_qmp_unavailable(store: Store) -> None:
         instance = manager.instance(vm.id)
         await instance.start(display="none", accel="tcg")
         assert instance.runtime is not None
-        if instance.qmp is not None:
-            await instance.qmp.disconnect()
-        return instance.runtime.pid
+        pid = instance.runtime.pid
+        await instance.detach()
+        return pid
 
     pid = run_in_thread(start_and_abandon())
     assert pid
@@ -310,9 +293,9 @@ async def test_reattach_across_pid_namespace(store: Store) -> None:
         instance = manager.instance(vm.id)
         await instance.start(display="none", accel="tcg")
         assert instance.runtime is not None
-        if instance.qmp is not None:
-            await instance.qmp.disconnect()
-        return instance.runtime.pid
+        pid = instance.runtime.pid
+        await instance.detach()
+        return pid
 
     pid = run_in_thread(start_and_abandon())
     assert pid
@@ -483,10 +466,9 @@ async def test_start_reattaches_when_pidfile_locked(store: Store) -> None:
         instance = manager.instance(vm.id)
         await instance.start(display="none", accel="tcg")
         assert instance.runtime is not None
-        if instance.qmp is not None:
-            await instance.qmp.disconnect()
-            await asyncio.sleep(0.15)
-        return instance.runtime.pid
+        pid = instance.runtime.pid
+        await instance.detach()
+        return pid
 
     pid = run_in_thread(start_and_abandon())
     assert pid
@@ -517,9 +499,9 @@ async def test_start_locked_pidfile_unreachable_preserves_state(store: Store) ->
         instance = manager.instance(vm.id)
         await instance.start(display="none", accel="tcg")
         assert instance.runtime is not None
-        if instance.qmp is not None:
-            await instance.qmp.disconnect()
-        return instance.runtime.pid
+        pid = instance.runtime.pid
+        await instance.detach()
+        return pid
 
     pid = run_in_thread(start_and_abandon())
     assert pid
