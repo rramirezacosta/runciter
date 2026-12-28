@@ -42,6 +42,7 @@ COMMON_LOCALES: tuple[tuple[str, str], ...] = (
 _LOCALE_CODES: frozenset[str] = frozenset(code for code, _label in COMMON_LOCALES)
 
 _FORBIDDEN_USER_CHARS = set('\\/"[]:|<>+=;,?*@')
+_XML_ILLEGAL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 _RESERVED_USERNAMES = frozenset(
     {
         "administrator",
@@ -51,6 +52,12 @@ _RESERVED_USERNAMES = frozenset(
         "system",
         "localservice",
         "networkservice",
+        "con",
+        "prn",
+        "aux",
+        "nul",
+        *(f"com{i}" for i in range(1, 10)),
+        *(f"lpt{i}" for i in range(1, 10)),
     }
 )
 
@@ -84,11 +91,11 @@ _IANA_TO_WINDOWS_TZ: dict[str, str] = {
 }
 
 _FIRSTLOGON_SCRIPT = """\
-# Runciter first-logon helper: install VirtIO Windows guest tools if present.
+# Runciter first-logon helper: install VirtIO Windows guest tools from CD-ROM only.
 $ErrorActionPreference = 'SilentlyContinue'
-$drives = Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Root -match '^[D-Z]:\\\\$' }
+$drives = Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=5'
 foreach ($drive in $drives) {
-    $installer = Join-Path $drive.Root 'virtio-win-guest-tools.exe'
+    $installer = Join-Path ($drive.DeviceID + '\\') 'virtio-win-guest-tools.exe'
     if (Test-Path $installer) {
         Start-Process -FilePath $installer -ArgumentList '/install', '/quiet', '/norestart' -Wait
         break
@@ -115,6 +122,12 @@ class UnattendConfig:
     install_virtio_tools: bool = True
 
 
+def _validate_xml_text(value: str, field_name: str) -> str:
+    if _XML_ILLEGAL_RE.search(value):
+        raise ValueError(f"{field_name} contains unsupported control characters")
+    return value
+
+
 def validate_username(raw: str) -> str:
     """Validate a Windows local username; raises ValueError if invalid."""
     name = raw.strip()
@@ -122,6 +135,8 @@ def validate_username(raw: str) -> str:
         raise ValueError("Windows username must not be empty")
     if len(name) > 20:
         raise ValueError("Windows username must be 20 characters or fewer")
+    if _XML_ILLEGAL_RE.search(name):
+        raise ValueError("Windows username contains unsupported control characters")
     if any(ch in _FORBIDDEN_USER_CHARS for ch in name) or name.endswith("."):
         raise ValueError("Windows username contains unsupported characters")
     if name.lower() in _RESERVED_USERNAMES:
@@ -215,9 +230,13 @@ def _add_sync_command(parent: ET.Element, order: int, path: str, description: st
 def render_autounattend_xml(cfg: UnattendConfig) -> str:
     """Render a complete 3-pass Windows `autounattend.xml` document."""
     username = validate_username(cfg.username)
+    password = _validate_xml_text(cfg.password, "Windows password")
     computer_name = sanitize_computer_name(cfg.computer_name)
-    locale = cfg.locale.strip() or "en-US"
-    timezone = cfg.timezone.strip() or detect_windows_timezone()
+    locale = _validate_xml_text(cfg.locale.strip() or "en-US", "Windows locale")
+    timezone = _validate_xml_text(
+        cfg.timezone.strip() or detect_windows_timezone(), "Windows timezone"
+    )
+    product_key = _validate_xml_text(cfg.product_key.strip(), "Windows product key")
     win_arch = _win_arch(cfg.arch)
     uefi = cfg.firmware == "uefi"
 
@@ -325,9 +344,9 @@ def render_autounattend_xml(cfg: UnattendConfig) -> str:
 
     user_data = _sub(setup, "UserData")
     _sub(user_data, "AcceptEula", "true")
-    if cfg.product_key.strip():
+    if product_key:
         pk = _sub(user_data, "ProductKey")
-        _sub(pk, "Key", cfg.product_key.strip())
+        _sub(pk, "Key", product_key)
         _sub(pk, "WillShowUI", "OnError")
 
     if cfg.bypass_checks:
@@ -356,8 +375,8 @@ def render_autounattend_xml(cfg: UnattendConfig) -> str:
     shell_spec = _component(spec, "Microsoft-Windows-Shell-Setup", win_arch)
     _sub(shell_spec, "ComputerName", computer_name)
     _sub(shell_spec, "TimeZone", timezone)
-    if cfg.product_key.strip():
-        _sub(shell_spec, "ProductKey", cfg.product_key.strip())
+    if product_key:
+        _sub(shell_spec, "ProductKey", product_key)
 
     deploy_spec = _component(spec, "Microsoft-Windows-Deployment", win_arch)
     spec_sync = _sub(deploy_spec, "RunSynchronous")
@@ -403,16 +422,16 @@ def render_autounattend_xml(cfg: UnattendConfig) -> str:
     _sub(acct, "DisplayName", username)
     _sub(acct, "Group", "Administrators")
     acct_pw = _sub(acct, "Password")
-    _sub(acct_pw, "Value", cfg.password)
+    _sub(acct_pw, "Value", password)
     _sub(acct_pw, "PlainText", "true")
 
-    if cfg.auto_logon or cfg.install_virtio_tools:
+    if cfg.auto_logon:
         auto = _sub(shell_oobe, "AutoLogon")
         _sub(auto, "Enabled", "true")
         _sub(auto, "Username", username)
-        _sub(auto, "LogonCount", "999999" if cfg.auto_logon else "1")
+        _sub(auto, "LogonCount", "999999")
         auto_pw = _sub(auto, "Password")
-        _sub(auto_pw, "Value", cfg.password)
+        _sub(auto_pw, "Value", password)
         _sub(auto_pw, "PlainText", "true")
 
     first_logon = _sub(shell_oobe, "FirstLogonCommands")
@@ -437,8 +456,10 @@ def render_autounattend_xml(cfg: UnattendConfig) -> str:
             cmd,
             "CommandLine",
             'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "'
-            "$s = Get-PSDrive -PSProvider FileSystem | ForEach-Object { "
-            "Join-Path $_.Root 'runciter-firstlogon.ps1' } | Where-Object { Test-Path $_ } | "
+            "$s = Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=5' | "
+            "Where-Object { $_.VolumeName -eq 'UNATTEND' } | ForEach-Object { "
+            "Join-Path ($_.DeviceID + '\\') 'runciter-firstlogon.ps1' } | "
+            "Where-Object { Test-Path $_ } | "
             'Select-Object -First 1; if ($s) { & $s }"',
         )
 

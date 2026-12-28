@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import re
+import shlex
 from collections.abc import Iterable
 from pathlib import Path
 
@@ -60,13 +61,16 @@ def parse_share_spec(
     parts = raw.split(":")
     if len(parts) >= 2 and parts[-1].lower() in ("ro", "rw"):
         read_only = parts.pop().lower() == "ro"
-    if len(parts) >= 2 and parts[-1]:
+        if len(parts) >= 2:
+            # Handle both PATH:TAG:ro and PATH::ro (empty explicit tag).
+            tag = parts.pop()
+    elif len(parts) >= 2 and parts[-1]:
         tag = parts.pop()
     path_str = ":".join(parts)
     if not path_str:
         raise ValueError(f"share specification {spec!r} is missing a directory path")
 
-    resolved = str(Path(path_str).expanduser())
+    resolved = str(Path(path_str).expanduser().resolve())
     shares_list = list(existing_shares)
     if not tag:
         tag = default_tag(resolved, (share.tag for share in shares_list))
@@ -125,7 +129,9 @@ def build_daemon_argv(
 
 def linux_mount_command(tag: str) -> str:
     """One-liner to mount a virtiofs share inside a Linux guest."""
-    return f"sudo mkdir -p /mnt/{tag} && sudo mount -t virtiofs {tag} /mnt/{tag}"
+    qtag = shlex.quote(tag)
+    qmnt = shlex.quote(f"/mnt/{tag}")
+    return f"sudo mkdir -p {qmnt} && sudo mount -t virtiofs {qtag} {qmnt}"
 
 
 def linux_fstab_line(tag: str) -> str:

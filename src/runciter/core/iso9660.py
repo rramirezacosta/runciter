@@ -6,20 +6,19 @@ into a tiny readonly CD-ROM image without requiring `xorriso` or `genisoimage`.
 
 from __future__ import annotations
 
-import contextlib
-import os
 import re
 import struct
-import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
+
+from runciter.core.store import atomic_write_bytes
 
 SECTOR_SIZE = 2048
 _JOLIET_ESCAPE = b"%/E"  # UCS-2 Level 3
 
 
 def _both16(value: int) -> bytes:
-    return struct.pack("<HH", value, 0)[:2] + struct.pack(">H", value)
+    return struct.pack("<H", value) + struct.pack(">H", value)
 
 
 def _both32(value: int) -> bytes:
@@ -69,29 +68,37 @@ def _utf16be_padded(text: str, byte_len: int) -> bytes:
 
 def _iso_level1_name(filename: str, used: set[str]) -> bytes:
     """Convert a filename to a unique ECMA-119 Level 1 identifier (`NAME.EXT;1`)."""
-    stem, dot, ext = filename.partition(".")
+    if "." in filename:
+        stem, dot, ext = filename.rpartition(".")
+    else:
+        stem, dot, ext = filename, "", ""
     clean_stem = re.sub(r"[^A-Z0-9_]", "_", stem.upper()) or "FILE"
     clean_ext = re.sub(r"[^A-Z0-9_]", "_", ext.upper()) if dot else ""
     base_stem = clean_stem[:8]
     base_ext = clean_ext[:3]
-    candidate = f"{base_stem}.{base_ext}" if base_ext else base_stem
+    candidate = f"{base_stem}.{base_ext}"
     counter = 1
     while candidate in used:
         suffix = f"_{counter}"
-        candidate = (
-            f"{base_stem[: 8 - len(suffix)]}{suffix}.{base_ext}"
-            if base_ext
-            else f"{base_stem[: 8 - len(suffix)]}{suffix}"
-        )
+        candidate = f"{base_stem[: 8 - len(suffix)]}{suffix}.{base_ext}"
         counter += 1
     used.add(candidate)
     return f"{candidate};1".encode("ascii")
 
 
-def _joliet_name(filename: str) -> bytes:
-    """Encode a filename for Joliet (UTF-16BE, max 64 characters including `;1`)."""
-    name = filename[:62] + ";1"
-    return name.encode("utf-16-be")
+def _joliet_name(filename: str, used: set[str]) -> bytes:
+    """Encode a unique filename for Joliet (UTF-16BE, max 64 UCS-2 code units incl. `;1`)."""
+    # Keep BMP codepoints only so UTF-16BE stays 2 bytes/char (<= 128 bytes).
+    bmp = "".join(ch if ord(ch) <= 0xFFFF else "_" for ch in filename)
+    base = bmp[:62]
+    candidate = base
+    counter = 1
+    while candidate.lower() in used:
+        suffix = f"_{counter}"
+        candidate = f"{base[: 62 - len(suffix)]}{suffix}"
+        counter += 1
+    used.add(candidate.lower())
+    return (candidate + ";1").encode("utf-16-be")
 
 
 def _dir_record(
@@ -196,9 +203,11 @@ def build_iso(
     timestamp: datetime | None = None,
 ) -> bytes:
     """Build an ISO 9660 + Joliet image containing root-level `files`."""
-    for name in files:
-        if not name or "/" in name or "\\" in name:
+    for name, data in files.items():
+        if not name or name in (".", "..") or "/" in name or "\\" in name or "\x00" in name:
             raise ValueError(f"only root-level filenames are supported: {name!r}")
+        if len(data) >= 2**32:
+            raise ValueError(f"file {name!r} exceeds 4 GiB ISO 9660 limit")
 
     now = (timestamp or datetime.now(UTC)).astimezone(UTC)
     dir_ts = _dir_timestamp(now)
@@ -206,10 +215,11 @@ def build_iso(
 
     # Prepare ISO Level 1 and Joliet identifiers for each file.
     used_l1: set[str] = set()
+    used_jol: set[str] = set()
     entries: list[tuple[bytes, bytes, bytes]] = []
     for name in sorted(files):
         data = files[name]
-        entries.append((_iso_level1_name(name, used_l1), _joliet_name(name), data))
+        entries.append((_iso_level1_name(name, used_l1), _joliet_name(name, used_jol), data))
 
     # Fixed layout for descriptors and path tables:
     # 0..15:  System area (16 sectors)
@@ -249,13 +259,16 @@ def build_iso(
     ]
     joliet_root_sectors = len(_pack_directory(dummy_jol_recs)) // SECTOR_SIZE
 
-    # Assign LBAs to file extents.
+    # Assign LBAs to file extents (empty files get LBA 0 so they never point past EOF).
     next_lba = joliet_root_lba + joliet_root_sectors
     placed: list[tuple[bytes, bytes, bytes, int]] = []
     for l1, jol, data in entries:
-        lba = next_lba
+        if data:
+            lba = next_lba
+            next_lba += _sectors_for(len(data))
+        else:
+            lba = 0
         placed.append((l1, jol, data, lba))
-        next_lba += _sectors_for(len(data)) if data else 0
 
     total_sectors = next_lba
 
@@ -345,18 +358,5 @@ def write_iso(
 ) -> Path:
     """Write an ISO 9660 + Joliet image atomically with restricted permissions."""
     payload = build_iso(files, volume_id=volume_id)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
-    tmp_path = Path(tmp_name)
-    try:
-        os.fchmod(fd, mode)
-        with os.fdopen(fd, "wb") as handle:
-            handle.write(payload)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(tmp_path, path)
-    except BaseException:
-        with contextlib.suppress(OSError):
-            tmp_path.unlink()
-        raise
+    atomic_write_bytes(path, payload, mode=mode)
     return path

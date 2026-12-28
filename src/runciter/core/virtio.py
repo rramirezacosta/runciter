@@ -11,6 +11,7 @@ import os
 import tempfile
 import threading
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from pathlib import Path
@@ -18,7 +19,7 @@ from pathlib import Path
 from runciter import __version__
 from runciter.core import storage
 from runciter.core.models import MediaConfig, VmConfig
-from runciter.core.store import Paths
+from runciter.core.store import Paths, fsync_dir
 
 log = logging.getLogger(__name__)
 
@@ -35,6 +36,8 @@ _SYSTEM_VIRTIO_PATHS: tuple[Path, ...] = (
 )
 
 _CHUNK_BYTES = 256 * 1024
+_MAX_DOWNLOAD_BYTES = 2 * 1024 * 1024 * 1024  # 2 GiB hard cap
+_LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 _USER_AGENT = f"Runciter/{__version__}"
 
 
@@ -117,6 +120,29 @@ def _verify_download(path: Path, expected_size: int | None, expected_sha256: str
             )
 
 
+def _validate_download_url(url: str, *, require_https: bool = False) -> urllib.parse.ParseResult:
+    parsed = urllib.parse.urlparse(url)
+    scheme = parsed.scheme.lower()
+    host = (parsed.hostname or "").lower()
+    if scheme == "https":
+        return parsed
+    if not require_https and scheme == "http" and host in _LOOPBACK_HOSTS:
+        return parsed
+    raise VirtioDownloadError(f"unsupported download URL scheme {scheme!r}: HTTPS is required")
+
+
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Reject non-HTTPS redirects (prevents HTTPS->HTTP downgrade & file:// redirects)."""
+
+    def __init__(self, initial_https: bool) -> None:
+        super().__init__()
+        self._initial_https = initial_https
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
+        _validate_download_url(newurl, require_https=self._initial_https)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def _download_sync(
     dest: Path,
     url: str,
@@ -125,6 +151,8 @@ def _download_sync(
     timeout: float,
     expected_sha256: str | None = None,
 ) -> Path:
+    parsed = _validate_download_url(url)
+    opener = urllib.request.build_opener(_SafeRedirectHandler(parsed.scheme.lower() == "https"))
     dest.parent.mkdir(parents=True, exist_ok=True)
     req = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})
     fd, tmp_name = tempfile.mkstemp(dir=dest.parent, prefix=f".{dest.name}.", suffix=".part")
@@ -133,17 +161,24 @@ def _download_sync(
     try:
         with os.fdopen(fd, "wb") as out:
             try:
-                resp = urllib.request.urlopen(req, timeout=timeout)
+                resp = opener.open(req, timeout=timeout)
             except (urllib.error.URLError, OSError, TimeoutError) as exc:
                 raise VirtioDownloadError(f"could not download VirtIO drivers: {exc}") from exc
             with resp:
+                _validate_download_url(
+                    resp.geturl(), require_https=parsed.scheme.lower() == "https"
+                )
                 raw_len = resp.headers.get("Content-Length")
                 total: int | None = None
                 if raw_len:
                     with contextlib.suppress(ValueError):
-                        parsed = int(raw_len)
-                        if parsed > 0:
-                            total = parsed
+                        parsed_len = int(raw_len)
+                        if parsed_len > _MAX_DOWNLOAD_BYTES:
+                            raise VirtioDownloadError(
+                                "VirtIO drivers download exceeds maximum allowed size"
+                            )
+                        if parsed_len > 0:
+                            total = parsed_len
                 if on_progress is not None:
                     on_progress(0, total)
                 while True:
@@ -155,8 +190,12 @@ def _download_sync(
                         raise VirtioDownloadError(f"VirtIO drivers download failed: {exc}") from exc
                     if not chunk:
                         break
-                    out.write(chunk)
                     downloaded += len(chunk)
+                    if downloaded > _MAX_DOWNLOAD_BYTES:
+                        raise VirtioDownloadError(
+                            "VirtIO drivers download exceeded maximum allowed size"
+                        )
+                    out.write(chunk)
                     if on_progress is not None:
                         on_progress(downloaded, total)
             out.flush()
@@ -165,6 +204,7 @@ def _download_sync(
             raise VirtioDownloadError("downloaded VirtIO drivers ISO is empty")
         _verify_download(tmp_path, total, expected_sha256)
         os.replace(tmp_path, dest)
+        fsync_dir(dest.parent)
         log.info("downloaded VirtIO drivers ISO (%d bytes) to %s", downloaded, dest)
         return dest
     except BaseException:
@@ -204,7 +244,7 @@ async def ensure_virtio_iso(
     expected_sha256: str | None = None,
 ) -> Path:
     """Return a local `virtio-win.iso`, downloading it first if needed."""
-    existing = find_virtio_iso(paths)
+    existing = await asyncio.to_thread(find_virtio_iso, paths)
     if existing is not None:
         return existing
     return await download_virtio_iso(

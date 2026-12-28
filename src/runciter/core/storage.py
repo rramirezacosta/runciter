@@ -18,8 +18,11 @@ from datetime import datetime
 from pathlib import Path
 
 from runciter.core import host
+from runciter.core.store import fsync_dir
 
 EXPORT_FORMATS = ("qcow2", "raw", "vmdk", "vdi", "vhd")
+_OVA_FREE_SPACE_RESERVE = 64 * 1024 * 1024
+_SAFE_DISK_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
 
 
 class StorageError(RuntimeError):
@@ -60,29 +63,49 @@ async def create_disk(path: Path, size_gb: int, *, fmt: str = "qcow2") -> None:
 
 def disk_key_path(vm_dir: Path, disk_id: str) -> Path:
     """Where a disk's LUKS key lives (inside the VM folder, mode 0600)."""
+    if not _SAFE_DISK_ID_RE.fullmatch(disk_id):
+        raise ValueError(f"invalid disk id: {disk_id!r}")
     return vm_dir / "keys" / f"{disk_id}.key"
 
 
 def ensure_disk_key(path: Path) -> Path:
     """Create a random LUKS key at `path` (0600) if it does not exist."""
+    if path.is_symlink():
+        raise StorageError(f"disk encryption key must not be a symlink: {path}")
     if path.is_file():
+        st = path.stat()
+        if st.st_size == 0:
+            raise StorageError(f"disk encryption key is empty: {path}")
+        with contextlib.suppress(OSError):
+            os.chmod(path, 0o600)
         return path
     path.parent.mkdir(parents=True, exist_ok=True)
     os.chmod(path.parent, 0o700)
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as handle:
-        handle.write(os.urandom(32).hex())
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            os.fchmod(handle.fileno(), 0o600)
+            handle.write(os.urandom(32).hex())
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_name, path)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.unlink(tmp_name)
+        raise
+    fsync_dir(path.parent)
     return path
 
 
 async def create_encrypted_disk(path: Path, size_gb: int, key_path: Path) -> None:
     """Create a LUKS-encrypted qcow2 disk unlocked by the key at `key_path`."""
-    ensure_disk_key(key_path)
+    await asyncio.to_thread(ensure_disk_key, key_path)
     path.parent.mkdir(parents=True, exist_ok=True)
+    escaped_key = str(key_path).replace(",", ",,")
     await _run(
         "create",
         "--object",
-        f"secret,id=sec0,file={key_path},format=raw",
+        f"secret,id=sec0,file={escaped_key},format=raw",
         "-f",
         "qcow2",
         "-o",
@@ -258,6 +281,7 @@ def _move_disk_sync(
     dst.parent.mkdir(parents=True, exist_ok=True)
     try:
         os.replace(src, dst)
+        fsync_dir(dst.parent)
         if on_progress is not None:
             on_progress(total, total)
         return
@@ -265,17 +289,23 @@ def _move_disk_sync(
         if exc.errno != errno.EXDEV:
             raise StorageError(f"could not move disk: {exc}") from exc
 
-    tmp = dst.with_name(f".{dst.name}.moving.tmp")
+    fd, tmp_name = tempfile.mkstemp(dir=dst.parent, prefix=f".{dst.name}.", suffix=".moving.tmp")
+    tmp = Path(tmp_name)
     try:
         if on_progress is not None:
             on_progress(0, total)
         copied = 0
-        with open(src, "rb") as src_f, open(tmp, "wb") as dst_f:
+        with open(src, "rb") as src_f, os.fdopen(fd, "wb") as dst_f:
             while chunk := src_f.read(_COPY_CHUNK_BYTES):
-                dst_f.write(chunk)
+                if any(chunk):
+                    dst_f.write(chunk)
+                else:
+                    # Preserve sparseness when copying across filesystems.
+                    dst_f.seek(len(chunk), os.SEEK_CUR)
                 copied += len(chunk)
                 if on_progress is not None:
                     on_progress(copied, total)
+            dst_f.truncate(copied)
             dst_f.flush()
             with contextlib.suppress(OSError):
                 os.fsync(dst_f.fileno())
@@ -283,7 +313,15 @@ def _move_disk_sync(
         # mounts often reject chmod/utime with EPERM/ENOTSUP.
         with contextlib.suppress(OSError):
             shutil.copystat(src, tmp)
+        if dst.exists():
+            raise StorageError(f"destination already exists: {dst}")
         os.replace(tmp, dst)
+        fsync_dir(dst.parent)
+    except (KeyboardInterrupt, asyncio.CancelledError):
+        with contextlib.suppress(OSError):
+            if tmp.exists():
+                tmp.unlink()
+        raise
     except BaseException as exc:
         with contextlib.suppress(OSError):
             if tmp.exists():
@@ -291,7 +329,13 @@ def _move_disk_sync(
         if isinstance(exc, StorageError):
             raise
         raise StorageError(f"could not copy disk across filesystems: {exc}") from exc
-    src.unlink()
+    try:
+        src.unlink()
+        fsync_dir(src.parent)
+    except OSError as exc:
+        raise StorageError(
+            f"copied disk to {dst}, but could not remove source {src}: {exc}"
+        ) from exc
     if on_progress is not None and copied != total:
         on_progress(total, total)
 
@@ -325,15 +369,17 @@ async def compact_disk(
         raise StorageError(f"disk does not exist: {path}")
     if detect_disk_format(path) != "qcow2":
         raise StorageError("only qcow2 disks can be compacted")
-    snapshots = await list_snapshots(path)
-    if snapshots:
+    info = await disk_info(path)
+    if info.get("encrypted"):
+        raise StorageError("encrypted qcow2 disks cannot be compacted")
+    raw_snaps = info.get("snapshots", [])
+    if isinstance(raw_snaps, list) and raw_snaps:
         raise StorageError("cannot compact a disk that has internal snapshots; delete them first")
 
     before = path.stat().st_size
-    tmp = path.with_name(f".{path.name}.compacting.tmp")
-    if tmp.exists():
-        with contextlib.suppress(OSError):
-            tmp.unlink()
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".compact.tmp")
+    os.close(fd)
+    tmp = Path(tmp_name)
 
     if on_progress is not None:
         on_progress(0.0)
@@ -374,8 +420,22 @@ async def compact_disk(
             message = stderr_bytes.decode("utf-8", "replace").strip()
             raise StorageError(f"qemu-img convert failed: {message}")
         with contextlib.suppress(OSError):
+            with open(tmp, "rb") as handle:
+                os.fsync(handle.fileno())
+        with contextlib.suppress(OSError):
             shutil.copystat(path, tmp)
         os.replace(tmp, path)
+        fsync_dir(path.parent)
+    except (KeyboardInterrupt, asyncio.CancelledError):
+        if process.returncode is None:
+            with contextlib.suppress(ProcessLookupError):
+                process.kill()
+            with contextlib.suppress(Exception):
+                await process.wait()
+        with contextlib.suppress(OSError):
+            if tmp.exists():
+                tmp.unlink()
+        raise
     except BaseException as exc:
         if process.returncode is None:
             with contextlib.suppress(ProcessLookupError):
@@ -406,14 +466,19 @@ async def export_disk(source: Path, dest: Path, fmt: str = "qcow2") -> None:
     if not source.is_file():
         raise StorageError(f"disk does not exist: {source}")
     dest.parent.mkdir(parents=True, exist_ok=True)
-    partial = dest.with_name(f".{dest.name}.partial")
-    if partial.exists():
-        with contextlib.suppress(OSError):
-            partial.unlink()
+    fd, partial_name = tempfile.mkstemp(
+        dir=dest.parent, prefix=f".{dest.name}.", suffix=".partial"
+    )
+    os.close(fd)
+    partial = Path(partial_name)
     extra = ("-o", "extended_l2=on") if fmt == "qcow2" else ()
     try:
         await _run("convert", "-O", fmt, *extra, str(source), str(partial), timeout=None)
+        with contextlib.suppress(OSError):
+            with open(partial, "rb") as handle:
+                os.fsync(handle.fileno())
         os.replace(partial, dest)
+        fsync_dir(dest.parent)
     except BaseException:
         with contextlib.suppress(OSError):
             if partial.exists():
@@ -425,39 +490,59 @@ def extract_ova(path: Path, dest_dir: Path) -> Path:
     """Extract the largest disk image from an OVA archive into `dest_dir`.
 
     Members are written by basename only, so archive paths cannot escape
-    `dest_dir`.
+    `dest_dir`. Only the single largest disk member is extracted, and actual
+    bytes written are checked against available space with a safety reserve.
     """
     dest_dir.mkdir(parents=True, exist_ok=True)
     try:
         available = shutil.disk_usage(dest_dir).free
     except OSError:
         available = None
-    extracted = 0
-    candidates: list[Path] = []
+    disk_suffixes = (".vmdk", ".qcow2", ".raw", ".img", ".vhd", ".vdi")
+    target: Path | None = None
     try:
         with tarfile.open(path) as archive:
-            for index, member in enumerate(archive.getmembers()):
+            best_index = -1
+            best_member: tarfile.TarInfo | None = None
+            for index, member in enumerate(archive):
                 if not member.isfile():
                     continue
                 name = Path(member.name).name
-                suffix = Path(name).suffix.lower()
-                if suffix not in (".vmdk", ".qcow2", ".raw", ".img", ".vhd", ".vdi"):
+                if "\x00" in name or name in ("", ".", ".."):
                     continue
-                source = archive.extractfile(member)
-                if source is None:
+                if Path(name).suffix.lower() not in disk_suffixes:
                     continue
-                extracted += member.size
-                if available is not None and extracted > available:
-                    raise StorageError("not enough free space to extract the OVA archive")
-                target = dest_dir / f"{index}-{name}"
-                with source, open(target, "wb") as out:
-                    shutil.copyfileobj(source, out)
-                candidates.append(target)
-    except tarfile.TarError as exc:
+                if best_member is None or member.size > best_member.size:
+                    best_member = member
+                    best_index = index
+            if best_member is None:
+                raise StorageError("no disk image found inside the OVA archive")
+            limit = max(0, available - _OVA_FREE_SPACE_RESERVE) if available is not None else None
+            if limit is not None and best_member.size > limit:
+                raise StorageError("not enough free space to extract the OVA archive")
+            source = archive.extractfile(best_member)
+            if source is None:
+                raise StorageError("could not read disk image from OVA archive")
+            safe_name = Path(best_member.name).name
+            target = dest_dir / f"{best_index}-{safe_name}"
+            written = 0
+            with source, open(target, "wb") as out:
+                while chunk := source.read(_COPY_CHUNK_BYTES):
+                    written += len(chunk)
+                    if limit is not None and written > limit:
+                        raise StorageError("not enough free space to extract the OVA archive")
+                    out.write(chunk)
+    except StorageError:
+        if target is not None:
+            with contextlib.suppress(OSError):
+                target.unlink()
+        raise
+    except (tarfile.TarError, OSError, ValueError) as exc:
+        if target is not None:
+            with contextlib.suppress(OSError):
+                target.unlink()
         raise StorageError(f"not a valid OVA archive: {exc}") from exc
-    if not candidates:
-        raise StorageError("no disk image found inside the OVA archive")
-    return max(candidates, key=lambda candidate: candidate.stat().st_size)
+    return target
 
 
 async def import_disk(source: Path, dest: Path) -> None:
@@ -466,7 +551,8 @@ async def import_disk(source: Path, dest: Path) -> None:
     if not source.is_file():
         raise StorageError(f"disk image not found: {source}")
     if source.suffix.lower() == ".ova":
-        with tempfile.TemporaryDirectory(prefix="runciter-ova-") as tmp:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=".runciter-ova-", dir=dest.parent) as tmp:
             extracted = await asyncio.to_thread(extract_ova, source, Path(tmp))
             await export_disk(extracted, dest, "qcow2")
         return

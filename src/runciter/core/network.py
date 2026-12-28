@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import ipaddress
 import socket
 from collections.abc import Iterable
 
@@ -26,6 +27,8 @@ def validate_ports(nics: list[NicConfig]) -> list[str]:
     problems: list[str] = []
     seen: dict[tuple[str, int], str] = {}
     for nic in nics:
+        if nic.mode != "user":
+            continue
         for rule in nic.hostfwd:
             key = (rule.proto, rule.host_port)
             if key in seen:
@@ -58,19 +61,24 @@ def pick_free_port(
 ) -> int:
     """Find an available host port starting at `start`, skipping `reserved`."""
     taken = reserved or set()
+    base = max(1, start)
     for offset in range(max_attempts):
-        candidate = start + offset
+        candidate = base + offset
         if candidate > 65535:
             break
         if (proto, candidate) in taken:
             continue
         if is_port_available(proto, candidate):
             return candidate
-    # Fall back to an OS-assigned ephemeral port.
+    # Fall back to an OS-assigned ephemeral port, avoiding reserved entries.
     sock_type = socket.SOCK_DGRAM if proto == "udp" else socket.SOCK_STREAM
-    with socket.socket(socket.AF_INET, sock_type) as sock:
-        sock.bind(("127.0.0.1", 0))
-        return int(sock.getsockname()[1])
+    for _ in range(32):
+        with socket.socket(socket.AF_INET, sock_type) as sock:
+            sock.bind(("127.0.0.1", 0))
+            port = int(sock.getsockname()[1])
+        if (proto, port) not in taken:
+            return port
+    return port
 
 
 def configured_host_ports(vms: Iterable[VmConfig]) -> set[tuple[str, int]]:
@@ -112,6 +120,16 @@ def resolve_runtime_hostfwds(
     return effective, remapped
 
 
+def _valid_guest_ipv4(raw: str) -> str | None:
+    try:
+        addr = ipaddress.IPv4Address(raw.strip())
+    except ValueError:
+        return None
+    if addr.is_loopback or addr.is_unspecified:
+        return None
+    return str(addr)
+
+
 def guest_ipv4(interfaces: list[dict[str, object]]) -> str | None:
     """First non-loopback IPv4 address from `guest-network-get-interfaces`."""
     for iface in interfaces:
@@ -123,9 +141,9 @@ def guest_ipv4(interfaces: list[dict[str, object]]) -> str | None:
         for entry in addresses:
             if not isinstance(entry, dict) or entry.get("ip-address-type") != "ipv4":
                 continue
-            address = str(entry.get("ip-address", ""))
-            if address and not address.startswith("127."):
-                return address
+            valid = _valid_guest_ipv4(str(entry.get("ip-address", "")))
+            if valid is not None:
+                return valid
     return None
 
 
@@ -164,7 +182,8 @@ def ssh_command(
     """
     port = ssh_host_port(vm, runtime_hostfwds)
     if port is None:
-        return f"ssh {guest_ip}" if guest_ip else None
+        valid_ip = _valid_guest_ipv4(guest_ip) if guest_ip else None
+        return f"ssh {valid_ip}" if valid_ip else None
     if port == 22:
         return "ssh localhost"
     return f"ssh -p {port} localhost"

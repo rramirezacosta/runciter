@@ -125,8 +125,8 @@ def build_vm(
     vm.system.firmware = preset.firmware
     vm.system.secure_boot = preset.secure_boot
     vm.system.tpm = preset.tpm
-    vm.cpu.count = cpus or preset.cpus
-    vm.memory.mb = memory_mb or preset.memory_mb
+    vm.cpu.count = preset.cpus if cpus is None else cpus
+    vm.memory.mb = preset.memory_mb if memory_mb is None else memory_mb
     vm.display.gl = preset.display_gl
     vm.disks = [DiskConfig(id="d0", path="disks/disk0.qcow2", bus=preset.disk_bus, boot_index=1)]
     if iso_path:
@@ -144,4 +144,4 @@ def build_vm(
 
 
 def disk_size_for(preset_id: str, override: int | None = None) -> int:
-    return override or get_preset(preset_id).disk_gb
+    return get_preset(preset_id).disk_gb if override is None else override

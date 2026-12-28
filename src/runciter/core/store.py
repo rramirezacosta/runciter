@@ -6,6 +6,7 @@ import contextlib
 import json
 import logging
 import os
+import re
 import tempfile
 import threading
 import tomllib
@@ -27,6 +28,35 @@ STAGED_CONFIG_FILE = "vm.toml.deleted"
 STATE_FILE = "state.json"
 SNAPSHOTS_FILE = "snapshots.json"
 
+_SAFE_VM_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+
+
+def _validate_vm_id(vm_id: str) -> str:
+    """Ensure `vm_id` is a safe single path segment (blocks path traversal)."""
+    if not _SAFE_VM_ID_RE.fullmatch(vm_id):
+        raise ValueError(f"invalid VM id: {vm_id!r}")
+    return vm_id
+
+
+def _xdg_dir(env_var: str, fallback: Path) -> Path:
+    """Return an absolute XDG directory from `env_var`, or `fallback` per XDG spec."""
+    raw = os.environ.get(env_var, "").strip()
+    if raw:
+        candidate = Path(raw)
+        if candidate.is_absolute():
+            return candidate
+    return fallback
+
+
+def fsync_dir(directory: Path) -> None:
+    """Persist directory entries (e.g. after rename/unlink) on POSIX filesystems."""
+    with contextlib.suppress(OSError):
+        dir_fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(dir_fd)
+        finally:
+            os.close(dir_fd)
+
 
 @dataclass(frozen=True, slots=True)
 class Paths:
@@ -40,15 +70,29 @@ class Paths:
     @classmethod
     def default(cls, app_id: str = APP_ID) -> Paths:
         home = Path.home()
-        config_home = Path(os.environ.get("XDG_CONFIG_HOME", home / ".config"))
-        data_home = Path(os.environ.get("XDG_DATA_HOME", home / ".local/share"))
-        cache_home = Path(os.environ.get("XDG_CACHE_HOME", home / ".cache"))
-        runtime_base = Path(os.environ.get("XDG_RUNTIME_DIR", tempfile.gettempdir()))
+        config_home = _xdg_dir("XDG_CONFIG_HOME", home / ".config")
+        data_home = _xdg_dir("XDG_DATA_HOME", home / ".local/share")
+        cache_home = _xdg_dir("XDG_CACHE_HOME", home / ".cache")
         flatpak_id = os.environ.get("FLATPAK_ID", "").strip()
+        runtime_env = os.environ.get("XDG_RUNTIME_DIR", "").strip()
+        runtime_base = (
+            Path(runtime_env) if runtime_env and Path(runtime_env).is_absolute() else None
+        )
         # In Flatpak, XDG_RUNTIME_DIR is a private per-sandbox tmpfs; only
         # $XDG_RUNTIME_DIR/app/$FLATPAK_ID is shared across sandbox instances.
-        # Outside Flatpak, keep the name short for the 108-byte Unix socket limit.
-        runtime_dir = runtime_base / "app" / flatpak_id if flatpak_id else runtime_base / "runciter"
+        # Outside Flatpak, keep the name short for the 108-byte Unix socket limit,
+        # and scope the /tmp fallback by UID so local users cannot squat on it.
+        if runtime_base is not None:
+            runtime_dir = (
+                runtime_base / "app" / flatpak_id if flatpak_id else runtime_base / "runciter"
+            )
+        else:
+            fallback_base = Path(tempfile.gettempdir())
+            runtime_dir = (
+                fallback_base / "app" / flatpak_id
+                if flatpak_id
+                else fallback_base / f"runciter-{os.getuid()}"
+            )
         return cls(
             config_dir=config_home / app_id,
             data_dir=data_home / app_id,
@@ -61,23 +105,24 @@ class Paths:
         return self.data_dir / "vms"
 
     def vm_dir(self, vm_id: str) -> Path:
-        return self.vms_dir / vm_id
+        return self.vms_dir / _validate_vm_id(vm_id)
 
     def runtime_vm_dir(self, vm_id: str) -> Path:
-        return self.runtime_dir / vm_id
+        return self.runtime_dir / _validate_vm_id(vm_id)
 
     @property
     def settings_path(self) -> Path:
         return self.config_dir / SETTINGS_FILE
 
 
-def atomic_write_text(path: Path, text: str) -> None:
-    """Write `text` to `path` atomically (tmp file + rename, fsync'd)."""
+def atomic_write_bytes(path: Path, data: bytes, *, mode: int = 0o600) -> None:
+    """Write `data` to `path` atomically (tmp file + fsync + rename + dir fsync)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            handle.write(text)
+        with os.fdopen(fd, "wb") as handle:
+            os.fchmod(handle.fileno(), mode)
+            handle.write(data)
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(tmp_name, path)
@@ -85,14 +130,12 @@ def atomic_write_text(path: Path, text: str) -> None:
         with contextlib.suppress(OSError):
             os.unlink(tmp_name)
         raise
-    # Persist the rename itself: without a parent-directory fsync a crash can
-    # lose the new entry even though the data file was synced.
-    with contextlib.suppress(OSError):
-        dir_fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
-        try:
-            os.fsync(dir_fd)
-        finally:
-            os.close(dir_fd)
+    fsync_dir(path.parent)
+
+
+def atomic_write_text(path: Path, text: str, *, mode: int = 0o600) -> None:
+    """Write `text` to `path` atomically (tmp file + rename, fsync'd)."""
+    atomic_write_bytes(path, text.encode("utf-8"), mode=mode)
 
 
 class Store:
@@ -104,7 +147,7 @@ class Store:
         # (mtime_ns, size): a stat hit avoids re-reading and re-parsing, while
         # external edits still invalidate. Callers get a fresh VmConfig per
         # load so mutations cannot leak into the cache.
-        self._vm_cache: dict[str, tuple[tuple[int, int], dict[str, Any]]] = {}
+        self._vm_cache: dict[str, tuple[tuple[int, int, int], dict[str, Any]]] = {}
         self._vm_lock = threading.Lock()
 
     # -- directories ----------------------------------------------------
@@ -113,7 +156,16 @@ class Store:
         self.paths.vms_dir.mkdir(parents=True, exist_ok=True)
         self.paths.config_dir.mkdir(parents=True, exist_ok=True)
         self.paths.cache_dir.mkdir(parents=True, exist_ok=True)
-        self.paths.runtime_dir.mkdir(parents=True, exist_ok=True)
+        self.paths.runtime_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        if self.paths.runtime_dir.is_symlink():
+            raise OSError(f"runtime directory must not be a symlink: {self.paths.runtime_dir}")
+        st = self.paths.runtime_dir.stat()
+        if st.st_uid != os.getuid():
+            raise PermissionError(
+                f"runtime directory {self.paths.runtime_dir} is not owned by uid {os.getuid()}"
+            )
+        with contextlib.suppress(OSError):
+            os.chmod(self.paths.runtime_dir, 0o700)
 
     def vm_dir(self, vm_id: str) -> Path:
         return self.paths.vm_dir(vm_id)
@@ -193,7 +245,7 @@ class Store:
             present.add(entry.name)
             try:
                 vms.append(self.load(entry.name))
-            except (OSError, ValueError) as exc:
+            except (OSError, ValueError, TypeError) as exc:
                 log.warning("skipping VM %s: %s", entry.name, exc)
         with self._vm_lock:
             for stale in [vm_id for vm_id in self._vm_cache if vm_id not in present]:
@@ -202,13 +254,14 @@ class Store:
         return vms
 
     def load(self, vm_id: str) -> VmConfig:
+        vm_id = _validate_vm_id(vm_id)
         path = self.config_path(vm_id)
         try:
             st = path.stat()
         except OSError:
-            stamp: tuple[int, int] | None = None
+            stamp: tuple[int, int, int] | None = None
         else:
-            stamp = (st.st_mtime_ns, st.st_size)
+            stamp = (st.st_ino, st.st_mtime_ns, st.st_size)
         with self._vm_lock:
             cached = self._vm_cache.get(vm_id)
         if cached is not None and stamp is not None and cached[0] == stamp:
@@ -216,10 +269,14 @@ class Store:
             fresh = False
         else:
             with open(path, "rb") as handle:
+                fst = os.fstat(handle.fileno())
+                stamp = (fst.st_ino, fst.st_mtime_ns, fst.st_size)
                 data = tomllib.load(handle)
             fresh = True
         vm = VmConfig.from_dict(data)
         vm.validate()
+        if vm.id != vm_id:
+            raise ValueError(f"VM config id {vm.id!r} does not match directory {vm_id!r}")
         if fresh and stamp is not None:
             # Only cache configs that parsed and validated; a broken file can
             # be fixed on disk and picked up on the next load.
@@ -231,20 +288,20 @@ class Store:
         vm.validate()
         vm.touch()
         path = self.config_path(vm.id)
-        if path.exists():
-            backup = path.with_suffix(".toml.bak")
-            with contextlib.suppress(OSError):
-                backup.write_bytes(path.read_bytes())
         payload = vm.to_dict()
-        atomic_write_text(path, tomli_w.dumps(payload))
-        try:
-            st = path.stat()
-        except OSError:
-            with self._vm_lock:
+        serialized = tomli_w.dumps(payload)
+        with self._vm_lock:
+            if path.exists():
+                backup = path.with_suffix(".toml.bak")
+                with contextlib.suppress(OSError):
+                    atomic_write_bytes(backup, path.read_bytes(), mode=0o600)
+            atomic_write_text(path, serialized)
+            try:
+                st = path.stat()
+            except OSError:
                 self._vm_cache.pop(vm.id, None)
-        else:
-            with self._vm_lock:
-                self._vm_cache[vm.id] = ((st.st_mtime_ns, st.st_size), payload)
+            else:
+                self._vm_cache[vm.id] = ((st.st_ino, st.st_mtime_ns, st.st_size), payload)
 
     def create(self, vm: VmConfig) -> Path:
         self.ensure_dirs()
@@ -261,9 +318,10 @@ class Store:
         remove_files: bool = True,
         remove_external_disks: bool = False,
     ) -> None:
+        vm_id = _validate_vm_id(vm_id)
         external_paths: list[Path] = []
         if remove_files and remove_external_disks:
-            with contextlib.suppress(OSError):
+            with contextlib.suppress(OSError, ValueError):
                 vm = self.load(vm_id)
                 external_paths = [p for p, _managed in self.external_disk_paths(vm)]
         runtime = self.runtime_dir(vm_id)
@@ -277,11 +335,22 @@ class Store:
                 self._vm_cache.pop(vm_id, None)
             for path in external_paths:
                 with contextlib.suppress(OSError):
-                    if path.is_file():
+                    if path.is_file() and not path.is_symlink():
                         path.unlink()
                     parent = path.parent
                     if parent.name == vm_id and parent.is_dir() and not any(parent.iterdir()):
                         parent.rmdir()
+        else:
+            # Unregister the VM while keeping its disk images and logs intact.
+            for cfg in (
+                self.config_path(vm_id),
+                self.vm_dir(vm_id) / f"{VM_CONFIG_FILE}.bak",
+                self.vm_dir(vm_id) / STAGED_CONFIG_FILE,
+            ):
+                with contextlib.suppress(OSError):
+                    cfg.unlink()
+            with self._vm_lock:
+                self._vm_cache.pop(vm_id, None)
 
     def stage_delete(self, vm_id: str) -> None:
         """Hide a VM from listings while keeping its files for a possible undo.
