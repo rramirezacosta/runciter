@@ -584,8 +584,8 @@ async def test_usb_hotplug_commands(store: Store) -> None:
         {
             "driver": "usb-host",
             "id": "usb-usb0",
-            "vendorid": "0x046d",
-            "productid": "0xc52b",
+            "vendorid": 0x046D,
+            "productid": 0xC52B,
             "hostbus": 1,
             "hostaddr": 5,
         },
@@ -640,17 +640,13 @@ async def test_guest_os_detection_refines_generic_hint(store: Store) -> None:
     from runciter.core.events import EventBus, OsDetected
     from runciter.core.instance import VmInstance
 
-    class FakeQmp:
-        connected = True
-
-        async def execute(self, command, arguments=None, *, timeout=30.0):
+    class FakeQga:
+        async def execute(self, command, arguments=None, *, timeout=3.0):
             if command == "guest-get-osinfo":
                 return {
-                    "value": {
-                        "id": "fedora",
-                        "pretty-name": "Fedora Linux 42 (Workstation Edition)",
-                        "version-id": "42",
-                    }
+                    "id": "fedora",
+                    "pretty-name": "Fedora Linux 42 (Workstation Edition)",
+                    "version-id": "42",
                 }
             return {}
 
@@ -660,7 +656,7 @@ async def test_guest_os_detection_refines_generic_hint(store: Store) -> None:
 
     vm = presets.build_vm("Mystery Guest", preset_id="generic")
     instance = VmInstance(vm, store, events)
-    instance.qmp = FakeQmp()  # type: ignore[assignment]
+    instance.qga = FakeQga()  # type: ignore[assignment]
     instance.state = VmState.RUNNING
 
     assert await instance.detect_guest_os(attempts=1, delay=0) == "fedora"
@@ -668,7 +664,7 @@ async def test_guest_os_detection_refines_generic_hint(store: Store) -> None:
 
     # A specific hint (ISO detection or a manual pick) is never overridden.
     vm.os_hint = "ubuntu"
-    instance.qmp = FakeQmp()  # type: ignore[assignment]
+    instance.qga = FakeQga()  # type: ignore[assignment]
     assert await instance.detect_guest_os(attempts=1, delay=0) is None
     assert len(seen) == 1
 
@@ -677,33 +673,47 @@ async def test_guest_os_detection_refines_generic_hint(store: Store) -> None:
 async def test_shutdown_prefers_guest_agent_then_acpi(store: Store) -> None:
     from runciter.core.events import EventBus
     from runciter.core.instance import VmInstance
-    from runciter.core.qmp import QmpError
+    from runciter.core.qga import QgaError
 
-    class FakeQmp:
-        connected = True
-
+    class FakeQga:
         def __init__(self, agent_ok: bool) -> None:
             self.agent_ok = agent_ok
             self.calls: list[str] = []
 
-        async def execute(self, command, arguments=None, *, timeout=30.0):
+        async def execute(self, command, arguments=None, *, timeout=3.0):
             self.calls.append(command)
             if command == "guest-shutdown" and not self.agent_ok:
-                raise QmpError("guest agent is not connected")
+                raise QgaError("guest agent is not connected")
+            return {}
+
+    class FakeQmp:
+        connected = True
+
+        def __init__(self) -> None:
+            self.calls: list[str] = []
+
+        async def execute(self, command, arguments=None, *, timeout=30.0):
+            self.calls.append(command)
             return {}
 
     vm = presets.build_vm("Shutdown Order", preset_id="generic")
     instance = VmInstance(vm, store, EventBus())
 
-    agent_qmp = FakeQmp(agent_ok=True)
-    instance.qmp = agent_qmp  # type: ignore[assignment]
-    await instance._request_shutdown(agent_qmp)  # type: ignore[arg-type]
-    assert agent_qmp.calls == ["guest-shutdown"]
+    qmp = FakeQmp()
+    qga_ok = FakeQga(agent_ok=True)
+    instance.qmp = qmp  # type: ignore[assignment]
+    instance.qga = qga_ok  # type: ignore[assignment]
+    await instance._request_shutdown(qmp)  # type: ignore[arg-type]
+    assert qga_ok.calls == ["guest-shutdown"]
+    assert qmp.calls == []
 
-    acpi_qmp = FakeQmp(agent_ok=False)
-    instance.qmp = acpi_qmp  # type: ignore[assignment]
-    await instance._request_shutdown(acpi_qmp)  # type: ignore[arg-type]
-    assert acpi_qmp.calls == ["guest-shutdown", "system_powerdown"]
+    qmp2 = FakeQmp()
+    qga_missing = FakeQga(agent_ok=False)
+    instance.qmp = qmp2  # type: ignore[assignment]
+    instance.qga = qga_missing  # type: ignore[assignment]
+    await instance._request_shutdown(qmp2)  # type: ignore[arg-type]
+    assert qga_missing.calls == ["guest-shutdown"]
+    assert qmp2.calls == ["system_powerdown"]
 
 
 # -- hibernate to disk -------------------------------------------------------

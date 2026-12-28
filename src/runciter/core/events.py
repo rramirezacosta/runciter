@@ -8,6 +8,7 @@ bus itself stays thread-agnostic.
 from __future__ import annotations
 
 import logging
+import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -71,18 +72,23 @@ class EventBus:
     """Synchronous fan-out; subscribers must be cheap and non-blocking."""
 
     _subscribers: list[Subscriber] = field(default_factory=list)
+    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     def subscribe(self, callback: Subscriber) -> Callable[[], None]:
-        self._subscribers.append(callback)
+        with self._lock:
+            self._subscribers.append(callback)
 
         def unsubscribe() -> None:
-            if callback in self._subscribers:
-                self._subscribers.remove(callback)
+            with self._lock:
+                if callback in self._subscribers:
+                    self._subscribers.remove(callback)
 
         return unsubscribe
 
     def publish(self, event: Event) -> None:
-        for callback in list(self._subscribers):
+        with self._lock:
+            subscribers = list(self._subscribers)
+        for callback in subscribers:
             try:
                 callback(event)
             except Exception:  # a bad subscriber must not break the engine

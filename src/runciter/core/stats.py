@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import logging
 import os
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
+
+log = logging.getLogger(__name__)
 
 CLOCK_TICKS = os.sysconf("SC_CLK_TCK")
 PAGE_SIZE_MB = os.sysconf("SC_PAGE_SIZE") / (1024.0 * 1024.0)
@@ -46,8 +50,9 @@ class ProcessSampler:
 
     def __init__(self, pid: int, interval: float = 1.0) -> None:
         self.pid = pid
-        self.interval = interval
+        self.interval = max(0.1, interval)
         self._last_ticks: int | None = None
+        self._last_time: float | None = None
         self._task: asyncio.Task[None] | None = None
 
     def sample(self) -> ProcessSample | None:
@@ -55,11 +60,15 @@ class ProcessSampler:
         if reading is None:
             return None
         ticks, rss_mb = reading
+        now = time.monotonic()
         cpu_percent = 0.0
-        if self._last_ticks is not None:
-            delta = ticks - self._last_ticks
-            cpu_percent = delta / CLOCK_TICKS / self.interval * 100.0
+        if self._last_ticks is not None and self._last_time is not None:
+            elapsed = now - self._last_time
+            if elapsed > 0:
+                delta = max(0, ticks - self._last_ticks)
+                cpu_percent = delta / CLOCK_TICKS / elapsed * 100.0
         self._last_ticks = ticks
+        self._last_time = now
         return ProcessSample(cpu_percent=cpu_percent, rss_mb=rss_mb)
 
     async def run(self, callback: Callable[[ProcessSample], None]) -> None:
@@ -69,7 +78,10 @@ class ProcessSampler:
             sample = self.sample()
             if sample is None:
                 return
-            callback(sample)
+            try:
+                callback(sample)
+            except Exception:
+                log.exception("process sample callback failed")
 
     def start(self, callback: Callable[[ProcessSample], None]) -> None:
         if self._task is None:

@@ -11,6 +11,9 @@ shared by the engine, the CLI and the UI.
 
 from __future__ import annotations
 
+import contextlib
+import errno
+import fcntl
 import hashlib
 import json
 import logging
@@ -32,6 +35,7 @@ HIBERNATE_DIR = "hibernate"
 MANIFEST_FILE = "manifest.json"
 STATE_FILE = "state.bin"
 PARTIAL_FILE = "state.bin.partial"
+SAVE_LOCK_FILE = ".saving.lock"
 
 # vm.toml keys that do not influence QEMU's device model.
 _VOLATILE_KEYS = ("id", "name", "notes", "created", "modified", "power", "color_tag", "os_version")
@@ -55,6 +59,58 @@ def state_path(vm_dir: Path) -> Path:
 
 def partial_path(vm_dir: Path) -> Path:
     return hibernate_dir(vm_dir) / PARTIAL_FILE
+
+
+def save_lock_path(vm_dir: Path) -> Path:
+    return hibernate_dir(vm_dir) / SAVE_LOCK_FILE
+
+
+def acquire_save_lock(vm_dir: Path) -> int:
+    """Hold an exclusive lock while a hibernation save is in progress."""
+    directory = hibernate_dir(vm_dir)
+    directory.mkdir(parents=True, exist_ok=True)
+    directory.chmod(0o700)
+    flags = os.O_WRONLY | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(save_lock_path(vm_dir), flags, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        os.close(fd)
+        raise HibernateError("another hibernation save is already in progress") from None
+    return fd
+
+
+def release_save_lock(fd: int | None, vm_dir: Path) -> None:
+    if fd is None:
+        return
+    with contextlib.suppress(OSError):
+        fcntl.flock(fd, fcntl.LOCK_UN)
+    with contextlib.suppress(OSError):
+        os.close(fd)
+    with contextlib.suppress(OSError):
+        save_lock_path(vm_dir).unlink(missing_ok=True)
+
+
+def is_saving(vm_dir: Path) -> bool:
+    """True while another task/process holds the active hibernation save lock."""
+    lock_file = save_lock_path(vm_dir)
+    if not lock_file.is_file():
+        return False
+    try:
+        fd = os.open(lock_file, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+    except OSError:
+        return False
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return True
+        except OSError as exc:
+            return exc.errno in (errno.EAGAIN, errno.EACCES)
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        return False
+    finally:
+        os.close(fd)
 
 
 def clear(vm_dir: Path) -> None:
@@ -261,7 +317,10 @@ def load_manifest(vm_dir: Path) -> HibernateManifest | None:
 
     A manifest whose state file is missing or truncated is dropped: the save
     never completed, and keeping it would block a normal start forever.
+    Never touches files while an active hibernation save holds the save lock.
     """
+    if is_saving(vm_dir):
+        return None
     manifest = read_manifest(vm_dir)
     if manifest is None:
         partial_path(vm_dir).unlink(missing_ok=True)
@@ -385,7 +444,8 @@ def migration_uri(path: Path, *, incoming: bool, transport: str = "file") -> str
     local builds and is direction-dependent (`cat >` to save, `cat <` to load).
     """
     if transport == "file":
-        return f"file:{path}"
+        escaped = str(path).replace(",", ",,")
+        return f"file:{escaped}"
     redirect = "<" if incoming else ">"
     return f"exec:cat {redirect} {shlex.quote(str(path))}"
 
@@ -396,6 +456,7 @@ def prepare_state_file(vm_dir: Path) -> Path:
     directory.mkdir(parents=True, exist_ok=True)
     directory.chmod(0o700)
     path = partial_path(vm_dir)
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(path, flags, 0o600)
     os.close(fd)
     return path

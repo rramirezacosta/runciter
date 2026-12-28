@@ -38,7 +38,10 @@ class PrivateBus:
         try:
             if process.stdout is None:
                 raise DisplayBusError("dbus-daemon stdout is not available")
-            line = await asyncio.wait_for(process.stdout.readline(), timeout=10)
+            try:
+                line = await asyncio.wait_for(process.stdout.readline(), timeout=10)
+            except TimeoutError as exc:
+                raise DisplayBusError("dbus-daemon timed out before printing an address") from exc
         except BaseException:
             # Never leave the daemon behind when startup fails (timeout, cancel).
             with contextlib.suppress(ProcessLookupError):
@@ -55,9 +58,11 @@ class PrivateBus:
 
     async def stop(self) -> None:
         if self.process.returncode is None:
-            self.process.terminate()
+            with contextlib.suppress(ProcessLookupError):
+                self.process.terminate()
             try:
                 await asyncio.wait_for(self.process.wait(), timeout=5)
             except TimeoutError:
-                self.process.kill()
+                with contextlib.suppress(ProcessLookupError):
+                    self.process.kill()
                 await self.process.wait()

@@ -7,10 +7,10 @@ import logging
 from pathlib import Path
 
 from runciter.core import virtio
-from runciter.core.events import EventBus
+from runciter.core.events import EventBus, VmState
 from runciter.core.hibernate import HibernateManifest
 from runciter.core.instance import VmInstance
-from runciter.core.models import VmConfig
+from runciter.core.models import UsbDeviceConfig, VmConfig
 from runciter.core.store import Store
 
 log = logging.getLogger(__name__)
@@ -99,8 +99,36 @@ class VmManager:
     async def resume(self, vm_id: str) -> None:
         await self.instance(vm_id).resume()
 
+    async def toggle_pause(self, vm_id: str) -> None:
+        inst = self.instance(vm_id)
+        if inst.state == VmState.PAUSED:
+            await inst.resume()
+        else:
+            await inst.pause()
+
     async def reset(self, vm_id: str) -> None:
         await self.instance(vm_id).reset()
+
+    async def set_balloon(self, vm_id: str, mb: int) -> None:
+        await self.instance(vm_id).set_balloon(mb)
+
+    async def usb_attach(self, vm_id: str, device: UsbDeviceConfig) -> None:
+        await self.instance(vm_id).usb_attach(device)
+
+    async def usb_detach(self, vm_id: str, device: UsbDeviceConfig) -> None:
+        await self.instance(vm_id).usb_detach(device)
+
+    async def guest_info(self, vm_id: str) -> tuple[bool, str | None]:
+        inst = self.instance(vm_id)
+        if not await inst.guest_ping():
+            return False, None
+        return True, await inst.guest_ip()
+
+    async def trim_disks(self, vm_id: str) -> bool:
+        return await self.instance(vm_id).trim_disks()
+
+    async def forget_vm(self, vm_id: str) -> None:
+        self.forget(vm_id)
 
     async def hibernate(self, vm_id: str, *, force: bool = False) -> HibernateManifest:
         return await self.instance(vm_id).hibernate(force=force)
@@ -120,11 +148,17 @@ class VmManager:
         await self.instance(vm_id).eject_cdrom(device_id=device_id)
 
     async def shutdown_all(self) -> None:
-        """Gracefully stop every running VM (used on app quit)."""
-        running = [inst for inst in self._instances.values() if inst.is_running]
-        if not running:
+        """Gracefully stop every active VM (used on app quit)."""
+        active = [
+            inst
+            for inst in self._instances.values()
+            if inst.is_running
+            or inst.state == VmState.STOPPING
+            or (inst.process is not None and inst.process.returncode is None)
+        ]
+        if not active:
             return
-        results = await asyncio.gather(*(inst.stop() for inst in running), return_exceptions=True)
+        results = await asyncio.gather(*(inst.stop() for inst in active), return_exceptions=True)
         for result in results:
             if isinstance(result, BaseException):
                 log.warning("stop during shutdown failed: %r", result)

@@ -59,7 +59,7 @@ class QmpClient:
                 break
             except (OSError, QMPError, TimeoutError, EOFError) as exc:
                 last_error = exc
-                with contextlib.suppress(QMPError, OSError, EOFError, asyncio.CancelledError):
+                with contextlib.suppress(QMPError, OSError, EOFError):
                     await self._client.disconnect()
                 self._client = QMPClient("runciter")
                 remaining = deadline - loop.time()
@@ -67,6 +67,10 @@ class QmpClient:
                     break
                 await asyncio.sleep(min(delay, remaining))
                 delay = min(0.05, delay * 1.5)
+            except asyncio.CancelledError:
+                with contextlib.suppress(QMPError, OSError, EOFError):
+                    await self._client.disconnect()
+                raise
         if not connected:
             raise QmpError(f"could not connect to QMP socket {self.socket_path}: {last_error}")
         self._client.register_listener(self._listener)
@@ -83,6 +87,9 @@ class QmpClient:
             )
         except TimeoutError as exc:
             raise QmpTimeout(f"QMP command {command!r} timed out after {timeout}s") from exc
+        except (OSError, EOFError) as exc:
+            self.connected = False
+            raise QmpError(f"QMP command {command!r} failed: {exc}") from exc
         except QMPError as exc:
             raise QmpError(f"QMP command {command!r} failed: {exc}") from exc
         # qemu.qmp returns the command's "return" value, not the envelope.
@@ -101,7 +108,11 @@ class QmpClient:
 
     async def _event_loop(self) -> None:
         while True:
-            message = await self._listener.get()
+            try:
+                message = await self._listener.get()
+            except (QMPError, OSError, EOFError):
+                self.connected = False
+                return
             name = str(message.get("event", ""))
             data = message.get("data") or {}
             if not isinstance(data, dict):
@@ -119,5 +130,5 @@ class QmpClient:
             with contextlib.suppress(asyncio.CancelledError):
                 await self._event_task
             self._event_task = None
-        with contextlib.suppress(QMPError, OSError, EOFError, asyncio.CancelledError):
+        with contextlib.suppress(QMPError, OSError, EOFError):
             await self._client.disconnect()
