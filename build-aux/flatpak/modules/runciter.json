@@ -1,16 +1,11 @@
 {
   "name": "runciter",
   "buildsystem": "simple",
-  "build-options": {
-    "build-args": [
-      "--share=network"
-    ]
-  },
   "build-commands": [
     "install -d ${FLATPAK_DEST}/share/runciter",
     "cp -r src/runciter ${FLATPAK_DEST}/share/runciter/runciter",
     "for po in po/*.po; do [ -e \"$po\" ] || continue; lang=$(basename $po .po); install -d ${FLATPAK_DEST}/share/runciter/runciter/locale/$lang/LC_MESSAGES; msgfmt -o ${FLATPAK_DEST}/share/runciter/runciter/locale/$lang/LC_MESSAGES/runciter.mo $po; done",
-    "pip3 install --no-deps --target ${FLATPAK_DEST}/share/runciter qemu-qmp tomli-w",
+    "pip3 install --no-index --no-deps --find-links=wheels --target ${FLATPAK_DEST}/share/runciter qemu-qmp==0.0.6 tomli-w==1.2.0",
     "install -Dm644 data/io.github.rramirezacosta.runciter.desktop ${FLATPAK_DEST}/share/applications/io.github.rramirezacosta.runciter.desktop",
     "install -Dm644 data/io.github.rramirezacosta.runciter.metainfo.xml ${FLATPAK_DEST}/share/metainfo/io.github.rramirezacosta.runciter.metainfo.xml",
     "for size in 16 24 32 48 64 128 256 512; do install -Dm644 data/icons/hicolor/${size}x${size}/apps/io.github.rramirezacosta.runciter.png ${FLATPAK_DEST}/share/icons/hicolor/${size}x${size}/apps/io.github.rramirezacosta.runciter.png; done",
@@ -31,6 +26,18 @@
         "__pycache__",
         "*.pyc"
       ]
+    },
+    {
+      "type": "file",
+      "dest": "wheels",
+      "url": "https://files.pythonhosted.org/packages/47/8e/0d41329b82879ee1d4b522566c6d06368119650f8143168f3c3edf2a8afe/qemu_qmp-0.0.6-py3-none-any.whl",
+      "sha256": "5d7c5af0e9de427696e3bf72e333965c3a697929f77f6b7ddc30c989fc7b539b"
+    },
+    {
+      "type": "file",
+      "dest": "wheels",
+      "url": "https://files.pythonhosted.org/packages/c7/18/c86eb8e0202e32dd3df50d43d7ff9854f8e0603945ff398974c1d91ac1ef/tomli_w-1.2.0-py3-none-any.whl",
+      "sha256": "188306098d013b691fcadc011abd66727d3c414c571bb01b1a174ba8c983cf90"
     }
   ]
 }
