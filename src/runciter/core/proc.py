@@ -101,7 +101,9 @@ def detach_process(process: asyncio.subprocess.Process | None) -> None:
         return
     transport = getattr(process, "_transport", None)
     if transport is not None:
-        transport._proc = None
+        # Marking the transport closed makes close()/__del__() a no-op without
+        # mutating _proc or _returncode (which _process_exited() still inspects
+        # if the child exits while the same event loop is running).
         transport._closed = True
 
 
