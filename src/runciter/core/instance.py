@@ -1259,7 +1259,8 @@ class VmInstance:
         if qga is None:
             return None
         try:
-            return await qga.execute(command, arguments, timeout=timeout)
+            result: object = await qga.execute(command, arguments, timeout=timeout)
+            return result
         except (QgaError, TimeoutError):
             return None
 
