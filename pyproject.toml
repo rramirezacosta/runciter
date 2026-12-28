@@ -16,6 +16,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+gui = [
+    "PyGObject>=3.48",
+    "pycairo>=1.26",
+]
 dev = [
     "pytest>=8",
     "pytest-asyncio>=0.23",
@@ -24,8 +28,16 @@ dev = [
     "mypy>=1.11",
 ]
 
+[project.urls]
+Homepage = "https://github.com/rramirezacosta/runciter"
+Repository = "https://github.com/rramirezacosta/runciter"
+Issues = "https://github.com/rramirezacosta/runciter/issues"
+
 [project.scripts]
 runciter = "runciter.cli:main"
+
+[tool.hatch.build]
+artifacts = ["src/runciter/locale/**/*.mo"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/runciter"]
@@ -55,6 +67,7 @@ testpaths = ["tests"]
 
 [tool.coverage.run]
 source_pkgs = ["runciter.core"]
+branch = true
 
 [tool.coverage.report]
 fail_under = 80

@@ -6,5 +6,6 @@
   },
   "build-commands": [
     "pip3 install --no-deps --prefix=${FLATPAK_DEST} pyyaml==6.0.2"
-  ]
+  ],
+  "cleanup": ["*"]
 }

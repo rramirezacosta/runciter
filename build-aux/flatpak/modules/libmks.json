@@ -18,7 +18,7 @@
   "build-options": {
     "env": {
       "GI_GIR_PATH": "/app/share/gir-1.0",
-      "GI_TYPELIB_PATH": "/app/lib/x86_64-linux-gnu/girepository-1.0"
+      "GI_TYPELIB_PATH": "/app/lib/girepository-1.0:/app/lib/x86_64-linux-gnu/girepository-1.0:/app/lib/aarch64-linux-gnu/girepository-1.0"
     }
   }
 }

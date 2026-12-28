@@ -5,9 +5,13 @@ on:
     types: [published]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   flatpak:
     runs-on: ubuntu-24.04
+    timeout-minutes: 90
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
       options: --privileged
@@ -17,4 +21,13 @@ jobs:
         with:
           manifest-path: build-aux/flatpak/io.github.rramirezacosta.runciter.json
           bundle: runciter.flatpak
-          cache-key: flatpak-builder-${{ github.sha }}
+          cache-key: flatpak-builder-${{ runner.arch }}-${{ hashFiles('build-aux/flatpak/**') }}
+      - name: Generate checksums
+        run: sha256sum runciter.flatpak > SHA256SUMS.txt
+      - name: Upload Flatpak bundle to GitHub Release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" \
+            runciter.flatpak SHA256SUMS.txt --clobber

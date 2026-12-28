@@ -8,3 +8,4 @@ Type=Application
 Categories=System;Emulator;
 Keywords=virtual machine;vm;qemu;emulator;
 StartupNotify=true
+StartupWMClass=io.github.rramirezacosta.runciter
