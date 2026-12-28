@@ -156,6 +156,7 @@ async def test_reattach_after_app_exit(store: Store) -> None:
         # running (a real crash closes the socket with the process).
         if instance.qmp is not None:
             await instance.qmp.disconnect()
+            await asyncio.sleep(0.15)
         return instance.runtime.pid
 
     pid = run_in_thread(start_and_abandon())
@@ -181,6 +182,7 @@ async def test_reattach_without_state_json(store: Store) -> None:
         assert instance.runtime is not None
         if instance.qmp is not None:
             await instance.qmp.disconnect()
+            await asyncio.sleep(0.15)
         return instance.runtime.pid
 
     pid = run_in_thread(start_and_abandon())
@@ -467,6 +469,7 @@ async def test_start_reattaches_when_pidfile_locked(store: Store) -> None:
         assert instance.runtime is not None
         if instance.qmp is not None:
             await instance.qmp.disconnect()
+            await asyncio.sleep(0.15)
         return instance.runtime.pid
 
     pid = run_in_thread(start_and_abandon())

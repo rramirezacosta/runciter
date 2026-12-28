@@ -45,4 +45,6 @@ jobs:
           appstreamcli validate --no-net data/io.github.rramirezacosta.runciter.metainfo.xml
           desktop-file-validate data/io.github.rramirezacosta.runciter.desktop
       - name: Tests
-        run: pytest -q -rs --cov --cov-report=term-missing
+        run: |
+          pytest -q -rs --ignore=tests/test_ui.py --cov --cov-report= --cov-fail-under=0
+          pytest -q -rs tests/test_ui.py --cov --cov-append --cov-report=term-missing
