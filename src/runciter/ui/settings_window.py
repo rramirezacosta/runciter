@@ -1,7 +1,7 @@
 """Settings dialog: categories, instant apply, stopped-only editing.
 
 Extends the Phase 2 edit dialog into the Phase 5 settings surface. Pages live
-in `settings_pages.py`; every change is validated and saved immediately.
+in `runciter.ui.settings`; every change is validated and saved immediately.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from gi.repository import Adw  # noqa: E402
 from runciter.core.events import StateChanged, VmState  # noqa: E402
 from runciter.core.models import ValidationError, VmConfig  # noqa: E402
 from runciter.i18n import _  # noqa: E402
-from runciter.ui.settings_pages import (  # noqa: E402
+from runciter.ui.settings import (  # noqa: E402
     DisplayPage,
     DrivesPage,
     GeneralPage,
