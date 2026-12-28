@@ -419,9 +419,8 @@ async def compact_disk(
         if returncode != 0:
             message = stderr_bytes.decode("utf-8", "replace").strip()
             raise StorageError(f"qemu-img convert failed: {message}")
-        with contextlib.suppress(OSError):
-            with open(tmp, "rb") as handle:
-                os.fsync(handle.fileno())
+        with contextlib.suppress(OSError), open(tmp, "rb") as handle:
+            os.fsync(handle.fileno())
         with contextlib.suppress(OSError):
             shutil.copystat(path, tmp)
         os.replace(tmp, path)
@@ -474,9 +473,8 @@ async def export_disk(source: Path, dest: Path, fmt: str = "qcow2") -> None:
     extra = ("-o", "extended_l2=on") if fmt == "qcow2" else ()
     try:
         await _run("convert", "-O", fmt, *extra, str(source), str(partial), timeout=None)
-        with contextlib.suppress(OSError):
-            with open(partial, "rb") as handle:
-                os.fsync(handle.fileno())
+        with contextlib.suppress(OSError), open(partial, "rb") as handle:
+            os.fsync(handle.fileno())
         os.replace(partial, dest)
         fsync_dir(dest.parent)
     except BaseException:

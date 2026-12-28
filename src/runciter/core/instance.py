@@ -1173,9 +1173,8 @@ class VmInstance:
                 raise VmError("QEMU did not exit after hibernation")
             await self._await_monitor(5)
             await self._finalize()
-            with contextlib.suppress(OSError):
-                with open(partial, "rb") as handle:
-                    os.fsync(handle.fileno())
+            with contextlib.suppress(OSError), open(partial, "rb") as handle:
+                os.fsync(handle.fileno())
             size = partial.stat().st_size
             manifest = hib.HibernateManifest.create(
                 vm,

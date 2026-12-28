@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import time
 from collections import deque
 from pathlib import Path
@@ -1212,10 +1213,8 @@ class VmDetail(Gtk.Box):
         if manager is not None and self.state in (VmState.RUNNING, VmState.PAUSED):
 
             async def _eject_then_unlink() -> None:
-                try:
+                with contextlib.suppress(RuntimeError):
                     await manager.eject_cdrom(vm.id, device_id=unattend.UNATTEND_DEVICE_ID)
-                except RuntimeError:
-                    pass
                 await asyncio.to_thread(iso_path.unlink, missing_ok=True)
 
             unattend.detach_unattend_iso(vm)
