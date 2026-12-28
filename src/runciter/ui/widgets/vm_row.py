@@ -224,6 +224,7 @@ class VmRow(Gtk.ListBoxRow):
         # GTK4's gtk_synthesize_crossing_events to dereference a NULL parent.
         if self._quick_icon.get_icon_name() != icon_name:
             self._quick_icon.set_from_icon_name(icon_name)
+        if self._quick_btn.get_tooltip_text() != label_text:
             self._quick_btn.set_tooltip_text(label_text)
             self._quick_btn.update_property([Gtk.AccessibleProperty.LABEL], [label_text])
         show_quick = self._hovered or self._selected
@@ -253,13 +254,21 @@ class VmRow(Gtk.ListBoxRow):
     def _on_right_click(self, _gesture: Gtk.GestureClick, _n: int, x: float, y: float) -> None:
         self._show_context_menu(x, y)
 
-    def _show_context_menu(self, x: float, y: float) -> None:
-        menu = build_vm_menu(self.state, "row")
+    def _cleanup_popover(self, *_args) -> None:
         if self._popover is not None:
             self._popover.unparent()
+            self._popover = None
+
+    def _show_context_menu(self, x: float, y: float) -> None:
+        menu = build_vm_menu(self.state, "row")
+        self._cleanup_popover()
         popover = Gtk.PopoverMenu.new_from_model(menu)
         popover.set_parent(self)
         popover.set_has_arrow(False)
+        popover.connect("closed", lambda p: self._cleanup_popover() if self._popover is p else None)
+        if not getattr(self, "_unmap_connected", False):
+            self._unmap_connected = True
+            self.connect("unmap", self._cleanup_popover)
         rect = Gdk.Rectangle()
         rect.x, rect.y, rect.width, rect.height = int(x), int(y), 1, 1
         popover.set_pointing_to(rect)

@@ -6,6 +6,7 @@ import asyncio
 import contextlib
 import logging
 import shlex
+import threading
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -16,9 +17,18 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from runciter.core import host, network, os_detect, presets, storage, unattend, virtio, virtiofs  # noqa: E402
+from runciter.core import (  # noqa: E402
+    host,
+    network,
+    os_detect,
+    presets,
+    storage,
+    unattend,
+    virtio,
+    virtiofs,
+)
 from runciter.core.models import ARCHES, SharedDirConfig  # noqa: E402
-from runciter.i18n import _  # noqa: E402
+from runciter.i18n import _, ngettext  # noqa: E402
 from runciter.ui.widgets import guest_tile, icon, label, text_pill  # noqa: E402
 
 log = logging.getLogger(__name__)
@@ -166,7 +176,7 @@ class NewVmWizard(Adw.Dialog):
             num.set_halign(Gtk.Align.CENTER)
             num.set_valign(Gtk.Align.CENTER)
             pill.append(num)
-            pill.append(label(_(step_name), "step-pill-label"))
+            pill.append(label(step_name, "step-pill-label"))
             self._step_pills.append(pill)
             stepper.append(pill)
             if index < len(step_names) - 1:
@@ -274,7 +284,7 @@ class NewVmWizard(Adw.Dialog):
         iso_group = Adw.PreferencesGroup()
         iso_group.set_title(_("Installer"))
         self._iso_group = iso_group
-        self.iso_row = Adw.ActionRow()
+        self.iso_row = Adw.ActionRow(use_markup=False)
         self.iso_row.set_title(_("No ISO selected"))
         self.iso_row.set_subtitle(_("Choose or drop an ISO/IMG file here, or install later."))
         iso_badge = Gtk.Box()
@@ -332,7 +342,7 @@ class NewVmWizard(Adw.Dialog):
         self.unattend_autologin.set_active(True)
         self.unattend_expander.add_row(self.unattend_autologin)
 
-        self.unattend_locale = Adw.ComboRow(title=_("Language & keyboard"))
+        self.unattend_locale = Adw.ComboRow(title=_("Language & keyboard"), use_markup=False)
         locale_model = Gtk.StringList.new(
             [f"{label_text} ({code})" for code, label_text in unattend.COMMON_LOCALES]
         )
@@ -504,20 +514,20 @@ class NewVmWizard(Adw.Dialog):
         heading.append(label(_("Review and create the VM."), "wizard-sub"))
         page.append(heading)
         self.summary_group = Adw.PreferencesGroup()
-        self.summary_name = Adw.ActionRow()
+        self.summary_name = Adw.ActionRow(use_markup=False)
         self.summary_name.set_title(_("Name"))
-        self.summary_preset = Adw.ActionRow()
+        self.summary_preset = Adw.ActionRow(use_markup=False)
         self.summary_preset.set_title(_("Template"))
-        self.summary_cpu = Adw.ActionRow()
+        self.summary_cpu = Adw.ActionRow(use_markup=False)
         self.summary_cpu.set_title(_("CPU / memory"))
-        self.summary_disk = Adw.ActionRow()
+        self.summary_disk = Adw.ActionRow(use_markup=False)
         self.summary_disk.set_title(_("Disk"))
-        self.summary_iso = Adw.ActionRow()
+        self.summary_iso = Adw.ActionRow(use_markup=False)
         self.summary_iso.set_title(_("Installer"))
-        self.summary_unattend = Adw.ActionRow()
+        self.summary_unattend = Adw.ActionRow(use_markup=False)
         self.summary_unattend.set_title(_("Unattended install"))
         self.summary_unattend.set_visible(False)
-        self.summary_shares = Adw.ActionRow()
+        self.summary_shares = Adw.ActionRow(use_markup=False)
         self.summary_shares.set_title(_("Shared folders"))
         self.summary_shares.set_visible(False)
         for row in (
@@ -552,7 +562,10 @@ class NewVmWizard(Adw.Dialog):
         argv_scroll.set_child(self.argv_label)
         self.argv_expander.set_child(argv_scroll)
         page.append(self.argv_expander)
-        return page
+        scrolled = Gtk.ScrolledWindow()
+        scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scrolled.set_child(page)
+        return scrolled
 
     # -- behaviour -----------------------------------------------------------
 
@@ -927,8 +940,9 @@ class NewVmWizard(Adw.Dialog):
         if self.shares:
             tags = ", ".join(s.tag for s in self.shares)
             count = len(self.shares)
-            noun = _("folder") if count == 1 else _("folders")
-            self.summary_shares.set_subtitle(f"{count} {noun} ({tags})")
+            self.summary_shares.set_subtitle(
+                ngettext("{} folder ({})", "{} folders ({})", count).format(count, tags)
+            )
             self.summary_shares.set_visible(True)
         else:
             self.summary_shares.set_visible(False)
@@ -965,7 +979,6 @@ class NewVmWizard(Adw.Dialog):
     def _preview_argv(self) -> str:
         """The exact QEMU argv the VM would launch with (same builder as the engine)."""
         from runciter.core import qemu_args
-        from runciter.core.store import Paths
 
         name = self.name_row.get_text().strip() or _("New VM")
         iso = None if self.install_later.get_active() else self.iso_path
@@ -978,7 +991,7 @@ class NewVmWizard(Adw.Dialog):
             cpus=int(self.cpus_row.get_value()),
             memory_mb=int(self.memory_row.get_value()),
         )
-        paths = Paths.default()
+        paths = self.window.store.paths
         vm_dir = paths.vm_dir(vm.id)
         runtime_dir = paths.runtime_vm_dir(vm.id)
         firmware = (
@@ -1089,7 +1102,7 @@ class NewVmWizard(Adw.Dialog):
             return
 
         for share in self.shares:
-            row = Adw.ActionRow(title=share.tag, subtitle=share.path)
+            row = Adw.ActionRow(title=share.tag, subtitle=share.path, use_markup=False)
             row.add_prefix(Gtk.Image.new_from_icon_name("folder-symbolic"))
 
             ro_btn = Gtk.ToggleButton(
@@ -1198,6 +1211,7 @@ class NewVmWizard(Adw.Dialog):
         disk_gb = int(self.disk_row.get_value())
 
         def done(_result: object) -> None:
+            self.set_can_close(True)
             self.window.reload_vms()
             self.window.select_vm(vm.id)
             self.window._toast(_("Created {}").format(vm.name))
@@ -1214,9 +1228,11 @@ class NewVmWizard(Adw.Dialog):
                 )
 
         def failed(exc: BaseException) -> None:
+            self.set_can_close(True)
+            self.back_button.set_sensitive(True)
             self.next_button.set_sensitive(True)
             self.next_button.set_child(None)
-            self.next_button.set_label("Create")
+            self.next_button.set_label(_("Create"))
             self.window._toast(_("Could not create the VM: {}").format(exc))
 
         if use_existing and not convert and not needs_virtio_download and unattend_cfg is None:
@@ -1229,6 +1245,8 @@ class NewVmWizard(Adw.Dialog):
             done(None)
             return
 
+        self.set_can_close(False)
+        self.back_button.set_sensitive(False)
         self.next_button.set_sensitive(False)
         busy = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=7)
         busy.append(Gtk.Spinner(spinning=True))
@@ -1238,9 +1256,17 @@ class NewVmWizard(Adw.Dialog):
         busy.append(busy_label)
         self.next_button.set_child(busy)
 
+        last_pct = -1
+        cancel_download = threading.Event()
+        self.connect("closed", lambda *_: cancel_download.set())
+
         def on_progress(downloaded: int, total: int | None) -> None:
+            nonlocal last_pct
             if total and total > 0:
                 pct = min(100, int(downloaded * 100 / total))
+                if pct == last_pct:
+                    return
+                last_pct = pct
                 text = _("Downloading VirtIO drivers… %d%%") % pct
             else:
                 text = _("Downloading VirtIO drivers… %s") % storage.format_bytes(downloaded)
@@ -1249,14 +1275,17 @@ class NewVmWizard(Adw.Dialog):
         async def prepare() -> None:
             if needs_virtio_download:
                 iso_path = await virtio.ensure_virtio_iso(
-                    self.window.store.paths, on_progress=on_progress
+                    self.window.store.paths,
+                    on_progress=on_progress,
+                    cancel_event=cancel_download,
                 )
                 virtio.attach_virtio_iso(vm, iso_path)
                 GLib.idle_add(busy_label.set_label, _("Creating…"))
-            self.window.store.create(vm)
+            await asyncio.to_thread(self.window.store.create, vm)
             try:
                 if unattend_cfg is not None:
-                    unattend.build_unattend_iso(
+                    await asyncio.to_thread(
+                        unattend.build_unattend_iso,
                         unattend.unattend_iso_path(self.window.store.vm_dir(vm.id)),
                         unattend_cfg,
                     )

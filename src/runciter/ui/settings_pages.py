@@ -18,7 +18,16 @@ gi.require_version("Pango", "1.0")
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
-from runciter.core import host, os_detect, storage, usb, virtio, virtiofs  # noqa: E402
+from runciter.core import (  # noqa: E402
+    host,
+    os_detect,
+    qemu_args,
+    storage,
+    unattend,
+    usb,
+    virtio,
+    virtiofs,
+)
 from runciter.core.models import (  # noqa: E402
     COLOR_TAGS,
     DISK_BUSES,
@@ -84,24 +93,19 @@ class SettingsPage(Adw.PreferencesPage):
 
         self._error_group = Adw.PreferencesGroup()
         self._error_group.set_visible(False)
-        self.error_row = Adw.ActionRow()
+        self.error_row = Adw.ActionRow(use_markup=False)
         self.error_row.add_prefix(Gtk.Image.new_from_icon_name("dialog-warning-symbolic"))
         self._error_group.add(self.error_row)
         self.add(self._error_group)
 
-        if self.dialog.running:
-            hint_group = Adw.PreferencesGroup()
-            hint = Adw.ActionRow(
-                title=(
-                    _("Restore or discard the saved state to edit these settings")
-                    if self.dialog.hibernated
-                    else _("Shut down the VM to edit these settings")
-                ),
-                subtitle=_("Changes are saved instantly; some apply on the next start"),
-            )
-            hint.add_prefix(Gtk.Image.new_from_icon_name("dialog-warning-symbolic"))
-            hint_group.add(hint)
-            self.add(hint_group)
+        self._hint_group = Adw.PreferencesGroup()
+        self._hint_row = Adw.ActionRow(
+            use_markup=False,
+            subtitle=_("Changes are saved instantly; some apply on the next start"),
+        )
+        self._hint_row.add_prefix(Gtk.Image.new_from_icon_name("dialog-warning-symbolic"))
+        self._hint_group.add(self._hint_row)
+        self.add(self._hint_group)
 
         self.build()
         self.update_lock()
@@ -114,8 +118,23 @@ class SettingsPage(Adw.PreferencesPage):
     def on_lock_changed(self) -> None:
         pass
 
+    def show_error(self, message: str) -> None:
+        self.error_row.set_title(message)
+        self.error_row.set_visible(True)
+        self._error_group.set_visible(True)
+
+    def clear_error(self) -> None:
+        self._error_group.set_visible(False)
+
     def update_lock(self) -> None:
         running = self.dialog.running
+        self._hint_group.set_visible(running)
+        if running:
+            self._hint_row.set_title(
+                _("Restore or discard the saved state to edit these settings")
+                if self.dialog.hibernated
+                else _("Shut down the VM to edit these settings")
+            )
         for widget in self._locked:
             widget.set_sensitive(not running)
         self.on_lock_changed()
@@ -136,7 +155,7 @@ class SettingsPage(Adw.PreferencesPage):
         *,
         lock: bool = False,
     ) -> Adw.ActionRow:
-        row = Adw.ActionRow(title=title)
+        row = Adw.ActionRow(title=title, use_markup=False)
         if subtitle:
             row.set_subtitle(subtitle)
         if lock:
@@ -296,7 +315,9 @@ class SettingsPage(Adw.PreferencesPage):
         return btn
 
     def toast(self, message: str) -> None:
-        self.dialog.add_toast(Adw.Toast(title=message))
+        toast = Adw.Toast(title=message)
+        toast.set_use_markup(False)
+        self.dialog.add_toast(toast)
 
 
 class GeneralPage(SettingsPage):
@@ -496,7 +517,7 @@ class SystemPage(SettingsPage):
             lambda value: setattr(self.vm.cpu, "count", int(value)),
             default=2,
         )
-        can_balloon = self.dialog.running and self.vm.extras.balloon
+        can_balloon = self.dialog.live and self.vm.extras.balloon
         self.memory_row = self.spin(
             compute,
             _("Memory (MB)"),
@@ -528,6 +549,8 @@ class SystemPage(SettingsPage):
         )
         if host.hugepages_free_mb() <= 0:
             hugepages_row.set_sensitive(False)
+            if hugepages_row in self._locked:
+                self._locked.remove(hugepages_row)
         self.combo(
             compute,
             _("CPU model"),
@@ -581,14 +604,20 @@ class SystemPage(SettingsPage):
     def _apply_live_memory(self, value: float) -> None:
         """Balloon the running guest to `value` MB without touching its config."""
         manager = self.bridge.manager
-        if manager is None:
+        if manager is None or not self.dialog.live:
             return
         mb = int(value)
         self.bridge.submit(
-            manager.instance(self.vm.id).set_balloon(mb),
-            on_done=lambda _r: self.toast(_("Guest memory target: {} MB").format(mb)),
-            on_error=lambda exc: self.toast(
-                _("Could not change guest memory: {}").format(_first_line(exc))
+            manager.set_balloon(self.vm.id, mb),
+            on_done=lambda _r: (
+                None
+                if self.dialog._closed
+                else self.toast(_("Guest memory target: {} MB").format(mb))
+            ),
+            on_error=lambda exc: (
+                None
+                if self.dialog._closed
+                else self.toast(_("Could not change guest memory: {}").format(_first_line(exc)))
             ),
         )
 
@@ -597,11 +626,17 @@ class SystemPage(SettingsPage):
         for row in self._usb_rows:
             self._usb_group.remove(row)
         self._usb_rows.clear()
+        usb_editable = not self.dialog.hibernated and (not self.dialog.running or self.dialog.live)
         for device in self.vm.usb_devices:
             title = device.label or f"{device.vendor_id}:{device.product_id}"
-            row = Adw.ActionRow(title=title, subtitle=f"{device.vendor_id}:{device.product_id}")
+            row = Adw.ActionRow(
+                title=title,
+                subtitle=f"{device.vendor_id}:{device.product_id}",
+                use_markup=False,
+            )
             remove = self.button(None, "user-trash-symbolic")
             remove.set_tooltip_text(_("Remove this USB device"))
+            remove.set_sensitive(usb_editable)
             remove.connect("clicked", lambda _b, d=device: self._remove_usb(d))
             row.add_suffix(remove)
             self._usb_group.add(row)
@@ -609,8 +644,10 @@ class SystemPage(SettingsPage):
         add_row = Adw.ActionRow(
             title=_("Add USB device…"),
             subtitle=_("Pass a host USB device through (needs /dev/bus/usb access)"),
+            use_markup=False,
         )
         add_button = self.button(None, "list-add-symbolic")
+        add_button.set_sensitive(usb_editable)
         add_button.connect("clicked", lambda *_: self._pick_usb())
         add_row.add_suffix(add_button)
         self._usb_group.add(add_row)
@@ -660,6 +697,9 @@ class SystemPage(SettingsPage):
         dialog.present(self.get_root())
 
     def _add_usb(self, host_device: usb.HostUsbDevice) -> None:
+        if self.dialog.hibernated:
+            self.toast(_("Restore or discard the saved state before editing USB devices"))
+            return
         config = UsbDeviceConfig(
             id=self._next_usb_id(),
             vendor_id=host_device.vendor_id,
@@ -672,12 +712,15 @@ class SystemPage(SettingsPage):
         if not self.dialog.save():
             self.vm.usb_devices.remove(config)
             return
-        if self.dialog.running:
+        if self.dialog.live:
             self._hotplug_usb(config, attach=True)
         self._rebuild_usb()
 
     def _remove_usb(self, device: UsbDeviceConfig) -> None:
-        if self.dialog.running:
+        if self.dialog.hibernated:
+            self.toast(_("Restore or discard the saved state before editing USB devices"))
+            return
+        if self.dialog.live:
             self._hotplug_usb(device, attach=False, then_remove=True)
             return
         self._drop_usb(device)
@@ -695,22 +738,28 @@ class SystemPage(SettingsPage):
             return
         vm_id = self.vm.id
 
-        async def act() -> None:
-            instance = manager.instance(vm_id)
-            if attach:
-                await instance.usb_attach(device)
-            else:
-                await instance.usb_detach(device)
+        coro = (
+            manager.usb_attach(vm_id, device) if attach else manager.usb_detach(vm_id, device)
+        )
 
         def done(_result: object) -> None:
+            if self.dialog._closed:
+                return
             self.toast(_("USB device attached") if attach else _("USB device detached"))
             if then_remove:
                 self._drop_usb(device)
 
         def failed(exc: BaseException) -> None:
-            self.toast(_("USB operation failed: %s") % exc)
+            if attach and device in self.vm.usb_devices:
+                # Roll back persisted config if live hotplug failed.
+                self.vm.usb_devices = [d for d in self.vm.usb_devices if d.id != device.id]
+                self.dialog.save()
+                if not self.dialog._closed:
+                    self._rebuild_usb()
+            if not self.dialog._closed:
+                self.toast(_("USB operation failed: {}").format(_first_line(exc)))
 
-        self.bridge.submit(act(), on_done=done, on_error=failed)
+        self.bridge.submit(coro, on_done=done, on_error=failed)
 
     def _set_firmware(self, index: int) -> None:
         self.vm.system.firmware = "uefi" if index == 0 else "bios"
@@ -864,30 +913,31 @@ class DrivesPage(SettingsPage):
     def on_lock_changed(self) -> None:
         super().on_lock_changed()
         if hasattr(self, "_trim_btn"):
-            # Trimming needs a running VM (and its guest agent).
-            self._trim_btn.set_sensitive(self.dialog.running)
+            # Trimming needs a live running VM (and its guest agent).
+            self._trim_btn.set_sensitive(self.dialog.live)
 
     def _trim_disks(self) -> None:
         manager = self.bridge.manager
-        if manager is None:
+        if manager is None or not self.dialog.live:
             return
         vm_id = self.vm.id
         self._trim_btn.set_sensitive(False)
 
-        async def run_trim() -> bool:
-            return await manager.instance(vm_id).trim_disks()
-
         def done(trimmed: bool) -> None:
-            self._trim_btn.set_sensitive(self.dialog.running)
+            if self.dialog._closed:
+                return
+            self._trim_btn.set_sensitive(self.dialog.live)
             self.toast(
                 _("Disks trimmed") if trimmed else _("Guest agent unavailable; nothing trimmed")
             )
 
         def failed(exc: BaseException) -> None:
-            self._trim_btn.set_sensitive(self.dialog.running)
-            self.toast(_("Trim failed: %s") % exc)
+            if self.dialog._closed:
+                return
+            self._trim_btn.set_sensitive(self.dialog.live)
+            self.toast(_("Trim failed: {}").format(_first_line(exc)))
 
-        self.bridge.submit(run_trim(), on_done=done, on_error=failed)
+        self.bridge.submit(manager.trim_disks(vm_id), on_done=done, on_error=failed)
 
     def _export_disk(self, index: int) -> None:
         if index >= len(self.vm.disks):
@@ -977,7 +1027,7 @@ class DrivesPage(SettingsPage):
                 self.disks_group.add(row)
                 self._disk_rows.append(row)
                 continue
-            row = Adw.ActionRow(title=path.name, subtitle=_("Measuring…"))
+            row = Adw.ActionRow(title=path.name, subtitle=_("Measuring…"), use_markup=False)
             row.set_tooltip_text(str(path))
             measured: list[Gtk.Button] = []
             move = self.button(None, "folder-symbolic")
@@ -1041,7 +1091,7 @@ class DrivesPage(SettingsPage):
             return exists, actual, virtual
 
         def done(result: tuple[bool, int, int | None]) -> None:
-            if gen != self._disk_measure_gen:
+            if self.dialog._closed or gen != self._disk_measure_gen:
                 return
             exists, actual, virtual = result
             external = not self.store.is_internal_path(self.vm, path)
@@ -1066,7 +1116,7 @@ class DrivesPage(SettingsPage):
                 self.update_lock()
 
         def failed(_exc: BaseException) -> None:
-            if gen != self._disk_measure_gen:
+            if self.dialog._closed or gen != self._disk_measure_gen:
                 return
             row.set_subtitle(_("Disk missing (drive unmounted?) · {}").format(path))
 
@@ -1142,6 +1192,7 @@ class DrivesPage(SettingsPage):
         self, size_gb: int, *, base_dir: Path | None = None, encrypted: bool = False
     ) -> None:
         index = self._next_disk_slot()
+        disk_id = f"d{index}"
         filename = f"disk{index}.qcow2"
         path = (
             base_dir / self.vm.id / filename
@@ -1150,30 +1201,33 @@ class DrivesPage(SettingsPage):
         )
         stored = self.store.relative_path(self.vm, path)
         bus = self.vm.disks[0].bus if self.vm.disks else "virtio"
-        self.vm.disks.append(
-            DiskConfig(
-                id=f"d{index}",
-                path=stored,
-                bus=bus,
-                boot_index=0,
-                managed=True,
-                encrypted=encrypted,
-            )
+        new_disk = DiskConfig(
+            id=disk_id,
+            path=stored,
+            bus=bus,
+            boot_index=0,
+            managed=True,
+            encrypted=encrypted,
         )
-        self.dialog.save()
 
         def done(_result: object) -> None:
-            self.toast(_("Created {}").format(path.name))
-            self._rebuild_disks()
+            self.vm.disks.append(new_disk)
+            if not self.dialog.save():
+                self.vm.disks = [d for d in self.vm.disks if d.id != disk_id]
+                with contextlib.suppress(OSError):
+                    path.unlink(missing_ok=True)
+                return
+            if not self.dialog._closed:
+                self.toast(_("Created {}").format(path.name))
+                self._rebuild_disks()
 
         def failed(exc: BaseException) -> None:
-            self.toast(_("Could not create the disk: {}").format(exc))
-            self.vm.disks.pop()
-            self.dialog.save()
-            self._rebuild_disks()
+            if not self.dialog._closed:
+                self.toast(_("Could not create the disk: {}").format(exc))
+                self._rebuild_disks()
 
         if encrypted:
-            key_path = storage.disk_key_path(self.store.vm_dir(self.vm.id), f"d{index}")
+            key_path = storage.disk_key_path(self.store.vm_dir(self.vm.id), disk_id)
             coro = storage.create_encrypted_disk(path, size_gb, key_path)
         else:
             coro = storage.create_disk(path, size_gb)
@@ -1312,9 +1366,18 @@ class DrivesPage(SettingsPage):
         dialog.select_folder(self.dialog.window, None, on_chosen)
 
     def _grow_disk(self, index: int) -> None:
+        if index >= len(self.vm.disks):
+            return
         disk = self.vm.disks[index]
+        disk_id = disk.id
         path = self.store.resolve_path(self.vm, disk.path)
-        current = storage.qcow2_virtual_size(path) or 0
+        if disk.format == "qcow2":
+            current = storage.qcow2_virtual_size(path) or 0
+        else:
+            try:
+                current = path.stat().st_size
+            except OSError:
+                current = 0
         dialog = Adw.AlertDialog(heading=_("Grow disk"), body=_("New virtual size (GB):"))
         spin = Adw.SpinRow.new_with_range(max(1, current // GB + 1), 4096, 1)
         spin.set_title(_("Size (GB)"))
@@ -1326,8 +1389,11 @@ class DrivesPage(SettingsPage):
         dialog.set_default_response("grow")
 
         def on_response(_dialog: Adw.AlertDialog, response: str) -> None:
-            if response == "grow":
-                self.grow_disk_to(index, int(spin.get_value()))
+            if response != "grow" or self.dialog.running:
+                return
+            current_idx = next((i for i, d in enumerate(self.vm.disks) if d.id == disk_id), None)
+            if current_idx is not None:
+                self.grow_disk_to(current_idx, int(spin.get_value()))
 
         dialog.connect("response", on_response)
         dialog.present(self.dialog)
@@ -1447,7 +1513,10 @@ class DrivesPage(SettingsPage):
         )
 
     def _remove_disk(self, index: int) -> None:
+        if index >= len(self.vm.disks):
+            return
         disk = self.vm.disks[index]
+        disk_id = disk.id
         path = self.store.resolve_path(self.vm, disk.path)
         external = not self.store.is_internal_path(self.vm, path)
         if external or not disk.managed:
@@ -1466,27 +1535,37 @@ class DrivesPage(SettingsPage):
         dialog.set_default_response("cancel")
 
         def on_response(_dialog: Adw.AlertDialog, response: str) -> None:
-            if response == "remove":
+            if response != "remove" or self.dialog.running:
+                return
+            current_idx = next((i for i, d in enumerate(self.vm.disks) if d.id == disk_id), None)
+            if current_idx is not None:
                 unlink = delete_check.get_active() if delete_check is not None else True
-                self.delete_disk(index, unlink_file=unlink)
+                self.delete_disk(current_idx, unlink_file=unlink)
 
         dialog.connect("response", on_response)
         dialog.present(self.dialog)
 
     def delete_disk(self, index: int, *, unlink_file: bool = True) -> None:
-        path = self.store.resolve_path(self.vm, self.vm.disks[index].path)
-        self.vm.disks.pop(index)
-        self.dialog.save()
+        disk = self.vm.disks[index]
+        path = self.store.resolve_path(self.vm, disk.path)
+        removed = self.vm.disks.pop(index)
+        if not self.dialog.save():
+            self.vm.disks.insert(index, removed)
+            return
         if unlink_file:
             with contextlib.suppress(OSError):
-                path.unlink()
+                path.unlink(missing_ok=True)
+            if removed.encrypted:
+                with contextlib.suppress(OSError, ValueError):
+                    key_path = storage.disk_key_path(self.store.vm_dir(self.vm.id), removed.id)
+                    key_path.unlink(missing_ok=True)
         self._rebuild_disks()
 
     # -- media ---------------------------------------------------------
 
     def _installer_media(self) -> MediaConfig | None:
         for item in self.vm.media:
-            if not virtio.is_virtio_media(item):
+            if not virtio.is_virtio_media(item) and not unattend.is_unattend_media(item):
                 return item
         return None
 
@@ -1499,7 +1578,7 @@ class DrivesPage(SettingsPage):
     def _rebuild_media(self) -> None:
         _clear_rows(self.media_group, self._media_rows)
         media = self._installer_media()
-        row = Adw.ActionRow()
+        row = Adw.ActionRow(use_markup=False)
         if media and media.attached:
             row.set_title(Path(media.path).name)
             row.set_subtitle(media.path)
@@ -1521,7 +1600,7 @@ class DrivesPage(SettingsPage):
         self._media_rows.append(row)
 
         virtio_entry = self._virtio_media()
-        vrow = Adw.ActionRow()
+        vrow = Adw.ActionRow(use_markup=False)
         if virtio_entry and virtio_entry.attached:
             vrow.set_title(_("VirtIO drivers ISO"))
             vrow.set_subtitle(virtio_entry.path)
@@ -1557,20 +1636,31 @@ class DrivesPage(SettingsPage):
         btn.set_label(_("Downloading…"))
 
         def on_progress(downloaded: int, total: int | None) -> None:
+            if self.dialog._closed:
+                return
             if total and total > 0:
                 pct = min(100, int(downloaded * 100 / total))
                 text = _("Downloading… %d%%") % pct
             else:
                 text = _("Downloading… %s") % storage.format_bytes(downloaded)
-            GLib.idle_add(row.set_subtitle, text)
+            def _set_sub(t: str = text) -> bool:
+                if not self.dialog._closed:
+                    row.set_subtitle(t)
+                return False
+
+            GLib.idle_add(_set_sub)
 
         def on_done(iso_path: Path) -> None:
+            if self.dialog._closed:
+                return
             virtio.attach_virtio_iso(self.vm, iso_path)
             self.dialog.save()
             self._rebuild_media()
 
         def on_error(exc: BaseException) -> None:
-            self.dialog.window._toast(_("Could not download VirtIO drivers: {}").format(exc))
+            if self.dialog._closed:
+                return
+            self.toast(_("Could not download VirtIO drivers: {}").format(exc))
             self._rebuild_media()
 
         self.dialog.window.bridge.submit(
@@ -1614,7 +1704,11 @@ class DrivesPage(SettingsPage):
         self._rebuild_media()
 
     def _detach_iso(self) -> None:
-        self.vm.media = [item for item in self.vm.media if virtio.is_virtio_media(item)]
+        self.vm.media = [
+            item
+            for item in self.vm.media
+            if virtio.is_virtio_media(item) or unattend.is_unattend_media(item)
+        ]
         self.dialog.save()
         self._rebuild_media()
 
@@ -1676,7 +1770,7 @@ class SharingPage(SettingsPage):
             return
 
         for share in self.vm.shares:
-            exp = Adw.ExpanderRow(title=share.tag)
+            exp = Adw.ExpanderRow(title=share.tag, use_markup=False)
             host_path = Path(share.path).expanduser()
             mode_label = _("Read-only") if share.read_only else _("Read & write")
             if not host_path.is_dir():
@@ -1727,6 +1821,7 @@ class SharingPage(SettingsPage):
                 row = Adw.ActionRow(
                     title=_("Linux · {}").format(share.tag),
                     subtitle=cmd,
+                    use_markup=False,
                 )
                 row.set_subtitle_selectable(True)
                 copy_btn = Gtk.Button(
@@ -2090,7 +2185,11 @@ class DisplayPage(SettingsPage):
         self._sync_audio_sensitivity()
 
         info = self.group(_("Details"))
-        device = "virtio-vga-gl" if self.vm.system.arch == "x86_64" else "virtio-gpu-gl-pci"
+        use_gl = qemu_args.effective_gl(self.vm, self.dialog.window.gl_supported)
+        if self.vm.system.arch == "aarch64":
+            device = "virtio-gpu-gl-pci" if use_gl else "virtio-gpu-pci"
+        else:
+            device = "virtio-vga-gl" if use_gl else "virtio-vga"
         info.add(self.action(_("Display device"), device))
         info.add(self.action(_("Console connection"), _("QEMU D-Bus display + libmks")))
         binary = host.find_qemu_binary(self.vm.system.arch)
@@ -2134,6 +2233,7 @@ class SnapshotsPage(SettingsPage):
 
     def build(self) -> None:
         self._snapshot_rows: list[Gtk.Widget] = []
+        self._snapshots_gen = 0
         create = self.group(_("Create snapshot"))
         self.name_row = Adw.EntryRow(title=_("Snapshot name"))
         create_button = self.button(_("Create"), None)
@@ -2156,6 +2256,7 @@ class SnapshotsPage(SettingsPage):
 
     def _reload(self) -> None:
         _clear_rows(self.list_group, self._snapshot_rows)
+        self._locked = [w for w in self._locked if w.get_parent() is not None]
         loading = self.action(_("Loading…"))
         self.list_group.add(loading)
         self._snapshot_rows.append(loading)
@@ -2166,9 +2267,14 @@ class SnapshotsPage(SettingsPage):
             self.list_group.add(no_disk)
             self._snapshot_rows.append(no_disk)
             return
+        self._snapshots_gen += 1
+        gen = self._snapshots_gen
 
         def done(snapshots: list[storage.SnapshotInfo]) -> None:
+            if self.dialog._closed or gen != self._snapshots_gen:
+                return
             _clear_rows(self.list_group, self._snapshot_rows)
+            self._locked = [w for w in self._locked if w.get_parent() is not None]
             if not snapshots:
                 empty = self.action(
                     _("No snapshots yet"),
@@ -2177,7 +2283,9 @@ class SnapshotsPage(SettingsPage):
                 self.list_group.add(empty)
                 self._snapshot_rows.append(empty)
             for snap in snapshots:
-                row = Adw.ActionRow(title=snap.tag, subtitle=snap.date or "snapshot")
+                row = Adw.ActionRow(
+                    title=snap.tag, subtitle=snap.date or _("snapshot"), use_markup=False
+                )
                 restore = self.button(None, "edit-undo-symbolic")
                 restore.set_tooltip_text(_("Restore this snapshot"))
                 restore.connect("clicked", lambda _b, name=snap.tag: self._restore_snapshot(name))
@@ -2192,6 +2300,8 @@ class SnapshotsPage(SettingsPage):
             self.update_lock()
 
         def failed(exc: BaseException) -> None:
+            if self.dialog._closed or gen != self._snapshots_gen:
+                return
             _clear_rows(self.list_group, self._snapshot_rows)
             row = self.action(_("Could not list snapshots"), str(exc))
             self.list_group.add(row)
@@ -2207,34 +2317,64 @@ class SnapshotsPage(SettingsPage):
             return
 
         def done(_result: object) -> None:
+            if self.dialog._closed:
+                return
             self.toast(_("Created snapshot {!r}").format(name))
             self.name_row.set_text("")
             self._reload()
             self.dialog.window.refresh_vm(self.vm.id)
 
         def failed(exc: BaseException) -> None:
-            self.toast(_("Snapshot failed: {}").format(exc))
+            if not self.dialog._closed:
+                self.toast(_("Snapshot failed: {}").format(exc))
 
         self.bridge.submit(storage.create_snapshot(disk, name), on_done=done, on_error=failed)
 
     def _restore_snapshot(self, name: str) -> None:
         disk = self._disk()
+        if disk is None or self.dialog.running:
+            return
+        dialog = Adw.AlertDialog(
+            heading=_("Restore snapshot “{}”?").format(name),
+            body=_(
+                "The VM disk will revert to this snapshot. "
+                "Unsaved changes since then will be lost."
+            ),
+        )
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("restore", _("Restore"))
+        dialog.set_response_appearance("restore", Adw.ResponseAppearance.SUGGESTED)
+        dialog.set_default_response("cancel")
+
+        def on_response(_dialog: Adw.AlertDialog, response: str) -> None:
+            if response != "restore" or self.dialog.running:
+                return
+            self.restore_snapshot_now(name)
+
+        dialog.connect("response", on_response)
+        dialog.present(self.dialog)
+
+    def restore_snapshot_now(self, name: str) -> None:
+        disk = self._disk()
         if disk is None:
             return
 
         def done(_result: object) -> None:
+            if self.dialog._closed:
+                return
             self.toast(_("Restored snapshot {!r}").format(name))
             self._reload()
             self.dialog.window.refresh_vm(self.vm.id)
 
         def failed(exc: BaseException) -> None:
-            self.toast(_("Restore failed: {}").format(exc))
+            if not self.dialog._closed:
+                self.toast(_("Restore failed: {}").format(exc))
 
         self.bridge.submit(storage.restore_snapshot(disk, name), on_done=done, on_error=failed)
 
     def _delete_snapshot(self, name: str) -> None:
         disk = self._disk()
-        if disk is None:
+        if disk is None or self.dialog.running:
             return
         dialog = Adw.AlertDialog(heading=_("Delete snapshot {!r}?").format(name))
         dialog.add_response("cancel", _("Cancel"))
@@ -2243,7 +2383,7 @@ class SnapshotsPage(SettingsPage):
         dialog.set_default_response("cancel")
 
         def on_response(_dialog: Adw.AlertDialog, response: str) -> None:
-            if response == "delete":
+            if response == "delete" and not self.dialog.running:
                 self.delete_snapshot_now(name)
 
         dialog.connect("response", on_response)
@@ -2255,11 +2395,15 @@ class SnapshotsPage(SettingsPage):
             return
 
         def done(_result: object) -> None:
+            if self.dialog._closed:
+                return
             self.toast(_("Deleted snapshot {!r}").format(name))
             self._reload()
+            self.dialog.window.refresh_vm(self.vm.id)
 
         def failed(exc: BaseException) -> None:
-            self.toast(_("Delete failed: {}").format(exc))
+            if not self.dialog._closed:
+                self.toast(_("Delete failed: {}").format(exc))
 
         self.bridge.submit(storage.delete_snapshot(disk, name), on_done=done, on_error=failed)
 
@@ -2298,9 +2442,13 @@ class LogsPage(SettingsPage):
 
     def _read_log(self, path: Path) -> str:
         try:
-            data = path.read_bytes()[-200_000:]
+            with open(path, "rb") as handle:
+                handle.seek(0, 2)
+                size = handle.tell()
+                handle.seek(max(0, size - 200_000))
+                data = handle.read()
         except OSError:
-            return "(no log yet)"
+            return _("(no log yet)")
         return data.decode("utf-8", "replace")
 
     def _show_log(self, path: Path) -> None:

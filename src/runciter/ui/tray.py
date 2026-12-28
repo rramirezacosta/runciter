@@ -8,12 +8,16 @@ extension, for example) the app falls back to the quit-confirmation flow.
 
 from __future__ import annotations
 
+import contextlib
 import itertools
+import logging
 import os
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from gi.repository import Gio, GLib
+
+log = logging.getLogger(__name__)
 
 _ITEM_XML = """
 <node>
@@ -189,13 +193,22 @@ class StatusNotifierItem:
             self._on_menu_property,
             None,
         )
-        self._name_owner = Gio.bus_own_name_on_connection(
-            self.connection, self._item_name, Gio.BusNameOwnerFlags.NONE, None, None
-        )
-        self._register_with_watcher()
+        if os.environ.get("FLATPAK_ID", "").strip():
+            # Inside Flatpak, xdg-dbus-proxy does not allow owning hyphenated
+            # org.kde.StatusNotifierItem-<pid>-<n> names; register the object
+            # path directly so the watcher uses our unique bus name.
+            self._register_with_watcher(_ITEM_PATH)
+        else:
+            self._name_owner = Gio.bus_own_name_on_connection(
+                self.connection,
+                self._item_name,
+                Gio.BusNameOwnerFlags.NONE,
+                lambda _conn, name: self._register_with_watcher(name),
+                None,
+            )
         return True
 
-    def _register_with_watcher(self) -> None:
+    def _register_with_watcher(self, service: str | None = None) -> None:
         if not watcher_available(self.connection):
             return
         self.connection.call(
@@ -203,7 +216,7 @@ class StatusNotifierItem:
             "/StatusNotifierWatcher",
             _WATCHER_NAME,
             "RegisterStatusNotifierItem",
-            GLib.Variant("(s)", (self._item_name,)),
+            GLib.Variant("(s)", (service or self._item_name,)),
             None,
             Gio.DBusCallFlags.NONE,
             5000,
@@ -235,13 +248,16 @@ class StatusNotifierItem:
         self.menu_items = items
         self._assign_ids()
         self._revision += 1
-        self.connection.emit_signal(
-            None,
-            _MENU_PATH,
-            "com.canonical.dbusmenu",
-            "LayoutUpdated",
-            GLib.Variant("(ui)", (self._revision, 0)),
-        )
+        if not self._menu_registration:
+            return
+        with contextlib.suppress(GLib.Error):
+            self.connection.emit_signal(
+                None,
+                _MENU_PATH,
+                "com.canonical.dbusmenu",
+                "LayoutUpdated",
+                GLib.Variant("(ui)", (self._revision, 0)),
+            )
 
     def _assign_ids(self) -> None:
         counter = itertools.count(1)
@@ -301,9 +317,13 @@ class StatusNotifierItem:
         _params: GLib.Variant | None,
         invocation: Gio.DBusMethodInvocation,
     ) -> None:
-        if method == "Activate" and self.on_activate is not None:
-            self.on_activate()
-        invocation.return_value(None)
+        try:
+            if method == "Activate" and self.on_activate is not None:
+                self.on_activate()
+            invocation.return_value(None)
+        except Exception as exc:  # noqa: BLE001 - never leave D-Bus invocation unanswered
+            log.exception("StatusNotifierItem.%s handler failed", method)
+            invocation.return_dbus_error("org.freedesktop.DBus.Error.Failed", str(exc))
 
     def _on_item_property(
         self,
@@ -343,60 +363,65 @@ class StatusNotifierItem:
         params: GLib.Variant | None,
         invocation: Gio.DBusMethodInvocation,
     ) -> None:
-        if method == "GetLayout":
-            parent_id, depth, _names = params.unpack() if params is not None else (0, -1, [])
-            target = self._root() if parent_id == 0 else self._find(parent_id)
-            if target is None:
-                invocation.return_value(
-                    GLib.Variant.new_tuple(
-                        GLib.Variant("u", self._revision), self._layout(self._root(), 0)
+        try:
+            if method == "GetLayout":
+                parent_id, depth, _names = params.unpack() if params is not None else (0, -1, [])
+                target = self._root() if parent_id == 0 else self._find(parent_id)
+                if target is None:
+                    invocation.return_value(
+                        GLib.Variant.new_tuple(
+                            GLib.Variant("u", self._revision), self._layout(self._root(), 0)
+                        )
                     )
+                    return
+                layout = self._layout(target, depth)
+                invocation.return_value(
+                    GLib.Variant.new_tuple(GLib.Variant("u", self._revision), layout)
                 )
-                return
-            layout = self._layout(target, depth)
-            invocation.return_value(
-                GLib.Variant.new_tuple(GLib.Variant("u", self._revision), layout)
-            )
-        elif method == "GetGroupProperties":
-            ids, _names = params.unpack() if params is not None else ([], [])
-            result = []
-            for item_id in ids or [0]:
+            elif method == "GetGroupProperties":
+                ids, _names = params.unpack() if params is not None else ([], [])
+                result = []
+                for item_id in ids or [0]:
+                    item = self._root() if item_id == 0 else self._find(item_id)
+                    if item is not None:
+                        result.append((item_id, self._properties(item)))
+                invocation.return_value(GLib.Variant("(a(ia{sv}))", (result,)))
+            elif method == "GetProperty":
+                item_id, name = params.unpack()
                 item = self._root() if item_id == 0 else self._find(item_id)
-                if item is not None:
-                    result.append((item_id, self._properties(item)))
-            invocation.return_value(GLib.Variant("(a(ia{sv}))", (result,)))
-        elif method == "GetProperty":
-            item_id, name = params.unpack()
-            item = self._root() if item_id == 0 else self._find(item_id)
-            value = self._properties(item).get(name) if item is not None else None
-            invocation.return_value(
-                GLib.Variant("(v)", (value if value is not None else GLib.Variant("s", ""),))
-            )
-        elif method == "Event":
-            item_id, event_id, _data, _timestamp = params.unpack()
-            if event_id == "clicked":
-                item = self._find(item_id)
-                if item is not None and item.action is not None and item.enabled:
-                    item.action()
-            invocation.return_value(None)
-        elif method == "EventGroup":
-            (events,) = params.unpack()
-            errors = []
-            for item_id, event_id, _data, _timestamp in events:
+                value = self._properties(item).get(name) if item is not None else None
+                invocation.return_value(
+                    GLib.Variant("(v)", (value if value is not None else GLib.Variant("s", ""),))
+                )
+            elif method == "Event":
+                item_id, event_id, _data, _timestamp = params.unpack()
                 if event_id == "clicked":
                     item = self._find(item_id)
                     if item is not None and item.action is not None and item.enabled:
                         item.action()
-                    else:
-                        errors.append(item_id)
-            invocation.return_value(GLib.Variant("(ai)", (errors,)))
-        elif method == "AboutToShow":
-            invocation.return_value(GLib.Variant("(b)", (False,)))
-        elif method == "AboutToShowGroup":
-            (ids,) = params.unpack()
-            invocation.return_value(GLib.Variant("(aiai)", ([], list(ids))))
-        else:
-            invocation.return_value(None)
+                invocation.return_value(None)
+            elif method == "EventGroup":
+                (events,) = params.unpack()
+                errors = []
+                for item_id, event_id, _data, _timestamp in events:
+                    if event_id == "clicked":
+                        item = self._find(item_id)
+                        if item is not None and item.action is not None and item.enabled:
+                            item.action()
+                        else:
+                            errors.append(item_id)
+                invocation.return_value(GLib.Variant("(ai)", (errors,)))
+            elif method == "AboutToShow":
+                invocation.return_value(GLib.Variant("(b)", (False,)))
+            elif method == "AboutToShowGroup":
+                (ids,) = params.unpack()
+                id_errors = [i for i in ids if i != 0 and self._find(i) is None]
+                invocation.return_value(GLib.Variant("(aiai)", ([], id_errors)))
+            else:
+                invocation.return_value(None)
+        except Exception as exc:  # noqa: BLE001 - never leave D-Bus invocation unanswered
+            log.exception("dbusmenu.%s handler failed", method)
+            invocation.return_dbus_error("org.freedesktop.DBus.Error.Failed", str(exc))
 
     def _on_menu_property(
         self,

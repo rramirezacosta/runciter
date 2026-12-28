@@ -62,6 +62,7 @@ class RunciterApp(Adw.Application):
         self.theme: ThemeLoader | None = None
         self.window: MainWindow | None = None
         self.console_vm: VmConfig | None = None
+        self.stop_vms_on_shutdown = True
         self.tray: StatusNotifierItem | None = None
         # Snapshot of running VM ids maintained from engine events, so the
         # tray menu never reads VmManager state from the GTK thread.
@@ -121,10 +122,13 @@ class RunciterApp(Adw.Application):
         self.window.present()
 
     def do_shutdown(self) -> None:  # noqa: N802
+        if self.window is not None:
+            self.window.prepare_shutdown()
         if self.tray is not None:
             self.tray.stop()
             self.tray = None
-        self.bridge.shutdown(stop_vms=True)
+        self.bridge.unsubscribe(self._on_engine_event)
+        self.bridge.shutdown(stop_vms=self.stop_vms_on_shutdown)
         Adw.Application.do_shutdown(self)
 
     # -- per-VM console memory ---------------------------------------------
@@ -143,7 +147,10 @@ class RunciterApp(Adw.Application):
         else:
             ids.discard(vm_id)
         self.settings["console_fullscreen"] = sorted(ids)
-        self.store.save_settings(self.settings)
+        try:
+            self.store.save_settings(self.settings)
+        except OSError as exc:
+            log.warning("could not save settings: %s", exc)
 
     # -- tray & notifications ---------------------------------------------
 
@@ -228,7 +235,8 @@ class RunciterApp(Adw.Application):
         elif isinstance(event, ErrorEvent):
             vm_name = self._vm_name(event.vm_id)
             log.error("VM %s (%s) error: %s", vm_name, event.vm_id, event.message)
-            self.notify(_("{} error").format(vm_name), event.message.splitlines()[0])
+            summary = (event.message.splitlines() or [_("Unknown error")])[0]
+            self.notify(_("{} error").format(vm_name), summary)
 
     def _vm_name(self, vm_id: str) -> str:
         try:
@@ -285,7 +293,8 @@ class RunciterApp(Adw.Application):
                     f"Python {platform.python_version()}",
                     f"GTK {Gtk.get_major_version()}."
                     f"{Gtk.get_minor_version()}.{Gtk.get_micro_version()}",
-                    f"libadwaita {Adw.MAJOR_VERSION}.{Adw.MINOR_VERSION}.{Adw.MICRO_VERSION}",
+                    f"libadwaita {Adw.get_major_version()}."
+                    f"{Adw.get_minor_version()}.{Adw.get_micro_version()}",
                     platform.platform(),
                 )
             )

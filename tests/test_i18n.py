@@ -31,9 +31,12 @@ def test_gettext_never_wraps_an_fstring() -> None:
                 continue
             if not (isinstance(node.func, ast.Name) and node.func.id == "_"):
                 continue
-            if any(isinstance(arg, ast.JoinedStr) for arg in node.args):
+            if any(
+                not (isinstance(arg, ast.Constant) and isinstance(arg.value, str))
+                for arg in node.args
+            ):
                 offenders.append(f"{path.relative_to(ROOT)}:{node.lineno}")
-    assert not offenders, f"wrap f-strings as _('…').format(…): {offenders}"
+    assert not offenders, f"_() must wrap string literals only (use _('…').format(…)): {offenders}"
 
 
 @pytest.mark.skipif(shutil.which("msgfmt") is None, reason="msgfmt not installed")

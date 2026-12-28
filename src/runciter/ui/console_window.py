@@ -14,7 +14,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
-from gi.repository import Adw, Gdk, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, Gio, Gtk  # noqa: E402
 
 from runciter.core.models import VmConfig  # noqa: E402
 from runciter.i18n import _  # noqa: E402
@@ -105,7 +105,7 @@ class ConsoleWindow(Adw.ApplicationWindow):
         self.controls.set_clipboard_sensitive(available)
 
     def _on_thumbnail_updated(self) -> None:
-        main_window = getattr(self.app, "main_window", None)
+        main_window = self.app.window
         if main_window is not None and main_window.selected_id == self.vm.id:
             main_window.detail.refresh_preview()
 
@@ -175,6 +175,7 @@ def open_console(vm: VmConfig) -> int:
     """Entry point used by the CLI (`runciter console VM`)."""
     from runciter.app import RunciterApp
 
-    app = RunciterApp()
+    app = RunciterApp(flags=Gio.ApplicationFlags.NON_UNIQUE)
+    app.stop_vms_on_shutdown = False
     app.console_vm = vm
     return app.run([])

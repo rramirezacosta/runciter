@@ -895,6 +895,9 @@ class MainWindow(Adw.ApplicationWindow):
         def on_response(_dialog: Adw.AlertDialog, response: str) -> None:
             if response != "delete":
                 return
+            if self.states.get(vm.id) in _RUNNING_STATES:
+                self._toast(_("Stop the VM before deleting it"))
+                return
             self._dispose_console_view(vm.id)
             self._close_popout_console(vm.id)
             remove_ext = delete_ext_check.get_active() if delete_ext_check is not None else False
@@ -942,12 +945,13 @@ class MainWindow(Adw.ApplicationWindow):
             return
         manager = self.bridge.manager
         if manager is not None:
-            manager.forget(vm.id)
+            self.bridge.submit(manager.forget_vm(vm.id))
         if self.selected_id == vm.id:
             self.selected_id = None
         self.reload_vms()
 
         toast = Adw.Toast(title=_("Deleted {}").format(vm.name))
+        toast.set_use_markup(False)
         toast.set_button_label(_("Undo"))
         toast.set_timeout(8)
         undone = False
@@ -1004,6 +1008,12 @@ class MainWindow(Adw.ApplicationWindow):
         def on_response(_dialog: Adw.AlertDialog, response: str) -> None:
             name = entry.get_text().strip()
             if response != "create" or not name:
+                return
+            if self.states.get(vm.id) in _RUNNING_STATES:
+                self._toast(_("Shut down the VM to create a snapshot"))
+                return
+            if self.states.get(vm.id) == VmState.HIBERNATED:
+                self._toast(_("Restore or discard the saved state before creating a snapshot"))
                 return
             disk = self.store.resolve_path(vm, vm.disks[0].path)
             self.bridge.submit(
@@ -1070,7 +1080,10 @@ class MainWindow(Adw.ApplicationWindow):
             if event.state == VmState.ERROR:
                 row = self.rows.get(event.vm_id)
                 name = row.vm.name if row is not None else _("VM")
-                self._toast(f"{name}: {_first_line(event.detail) or _('error')}")
+                detail_line = (
+                    event.detail.strip().splitlines()[0] if event.detail.strip() else _("error")
+                )
+                self._toast(f"{name}: {detail_line}")
         elif isinstance(event, StatsTick):
             self._last_stats[event.vm_id] = event
             if event.vm_id == self.selected_id and self._mode == "detail" and self.is_visible():
@@ -1129,6 +1142,8 @@ class MainWindow(Adw.ApplicationWindow):
                 row.set_state(self.states.get(vm.id, VmState.STOPPED))
             else:
                 row.vm = vm
+                row.title_label.set_text(vm.name)
+                row.refresh_tile()
             row.set_tooltip_text(self._last_used_tooltip(vm))
         self.count_label.set_text(str(len(vms)))
         self._invalidate_rows()
@@ -1190,7 +1205,7 @@ class MainWindow(Adw.ApplicationWindow):
         return _("Modified {}").format(vm.modified[:10])
 
     def _update_row_header(self, row: VmRow, before: VmRow | None) -> None:
-        if not self._any_running:
+        if self._sort_mode != "running" or not self._any_running:
             row.set_header(None)
             return
         row_running = self.states.get(row.vm.id) in _RUNNING_STATES
@@ -1352,6 +1367,12 @@ class MainWindow(Adw.ApplicationWindow):
         dialog.present(self)
         return True
 
+    def prepare_shutdown(self) -> None:
+        """Release subscriptions, timers and consoles before app shutdown."""
+        self.bridge.unsubscribe(self._on_engine_event)
+        self.detail.cleanup()
+        self._dispose_all_consoles()
+
     def _dispose_all_consoles(self) -> None:
         self.app.set_console_shortcuts_inhibited(False)
         for vm_id in list(self._console_views):
@@ -1366,6 +1387,7 @@ class MainWindow(Adw.ApplicationWindow):
         action: Callable[[], None] | None = None,
     ) -> None:
         toast = Adw.Toast(title=message)
+        toast.set_use_markup(False)
         toast.set_timeout(4)
         if action_label is not None and action is not None:
             toast.set_button_label(action_label)

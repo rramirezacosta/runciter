@@ -98,7 +98,7 @@ class Sparkline(Gtk.DrawingArea):
     def set_points(self, points: Sequence[float]) -> None:
         target = list(points)
         if not _animations_enabled(self) or len(target) != len(self._points):
-            self._animation = None
+            self._stop_animation()
             self._points = target
             self._target_points = list(target)
             self.queue_draw()
@@ -107,9 +107,12 @@ class Sparkline(Gtk.DrawingArea):
         # updates chain smoothly instead of fighting each other.
         self._from_points = list(self._points)
         self._target_points = target
-        if self._animation is not None:
-            self._animation.pause()
-        self._animation = _tween(self, 0.0, 1.0, 180, self._on_animation)
+        self._stop_animation()
+        anim = _tween(self, 0.0, 1.0, 180, self._on_animation)
+        anim.connect(
+            "done", lambda a: setattr(self, "_animation", None) if self._animation is a else None
+        )
+        self._animation = anim
 
     def _on_animation(self, progress: float) -> None:
         self._points = [
@@ -205,13 +208,16 @@ class MeterBar(Gtk.DrawingArea):
         target = max(0.0, min(1.0, fraction))
         self._fraction = target
         if not _animations_enabled(self) or abs(target - self._displayed) < 1e-4:
-            self._animation = None
+            self._stop_animation()
             self._displayed = target
             self.queue_draw()
             return
-        if self._animation is not None:
-            self._animation.pause()
-        self._animation = _tween(self, self._displayed, target, 220, self._on_animation)
+        self._stop_animation()
+        anim = _tween(self, self._displayed, target, 220, self._on_animation)
+        anim.connect(
+            "done", lambda a: setattr(self, "_animation", None) if self._animation is a else None
+        )
+        self._animation = anim
 
     def _on_animation(self, value: float) -> None:
         self._displayed = float(value)

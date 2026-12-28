@@ -37,6 +37,7 @@ class EngineBridge:
         self._pending_stats: dict[str, StatsTick] = {}
         self._stats_lock = threading.Lock()
         self._stats_scheduled = False
+        self._closed = False
 
     # -- thread bootstrap -------------------------------------------------
 
@@ -108,7 +109,18 @@ class EngineBridge:
         on_error: Callable[[BaseException], None] | None = None,
     ) -> Future[Any]:
         """Run a coroutine on the engine loop; callbacks run on the GTK loop."""
-        future = asyncio.run_coroutine_threadsafe(coro, self.loop)
+        if self._closed or self.loop.is_closed():
+            coro.close()
+            cancelled: Future[Any] = Future()
+            cancelled.cancel()
+            return cancelled
+        try:
+            future = asyncio.run_coroutine_threadsafe(coro, self.loop)
+        except RuntimeError:
+            coro.close()
+            cancelled = Future()
+            cancelled.cancel()
+            return cancelled
 
         def _done(fut: Future[Any]) -> None:
             try:
@@ -130,11 +142,17 @@ class EngineBridge:
 
     def shutdown(self, *, stop_vms: bool = True) -> None:
         """Stop running VMs (optional) and end the engine loop."""
+        if self._closed:
+            return
         if stop_vms and self.manager is not None:
             with contextlib.suppress(Exception):
                 self.submit(self.manager.shutdown_all()).result(timeout=30)
-        self.loop.call_soon_threadsafe(self.loop.stop)
-        self._thread.join(timeout=5)
+        self._closed = True
+        if not self.loop.is_closed():
+            with contextlib.suppress(RuntimeError):
+                self.loop.call_soon_threadsafe(self.loop.stop)
+        if self._thread.is_alive():
+            self._thread.join(timeout=5)
 
 
 def _invoke(callback: Callable[[Any], None], value: Any) -> bool:

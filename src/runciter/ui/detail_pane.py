@@ -16,10 +16,10 @@ gi.require_version("Pango", "1.0")
 
 from gi.repository import Adw, Gdk, GLib, Gtk, Pango  # noqa: E402
 
-from runciter.core import network, os_detect, storage, unattend  # noqa: E402
+from runciter.core import network, os_detect, qemu_args, storage, unattend  # noqa: E402
 from runciter.core.events import StatsTick, VmState  # noqa: E402
-from runciter.core.models import VmConfig  # noqa: E402
-from runciter.i18n import _  # noqa: E402
+from runciter.core.models import ValidationError, VmConfig  # noqa: E402
+from runciter.i18n import _, ngettext  # noqa: E402
 from runciter.ui.theme import current_palette  # noqa: E402
 from runciter.ui.widgets import (  # noqa: E402
     StatCard,
@@ -94,6 +94,7 @@ class VmDetail(Gtk.Box):
         self._last_mem: str | None = None
         self._uptime_source = 0
         self._disk_stat_gen = 0
+        self._snapshots_gen = 0
         self._runtime_hostfwd_cache: tuple[str, VmState, list[dict[str, object]] | None] | None = (
             None
         )
@@ -289,6 +290,12 @@ class VmDetail(Gtk.Box):
         if state in (VmState.STOPPED, VmState.HIBERNATED):
             self._rebuild_logs()
             self._rebuild_preview()
+
+    def cleanup(self) -> None:
+        """Stop background timers before the window closes."""
+        if self._uptime_source:
+            GLib.source_remove(self._uptime_source)
+            self._uptime_source = 0
 
     def _sync_uptime_timer(self) -> None:
         if self._uptime_source:
@@ -746,17 +753,11 @@ class VmDetail(Gtk.Box):
         if manager is None:
             return
         vm_id = self.vm.id
-        instance = manager.instance(vm_id)
         self._guest_ip_gen += 1
         gen = self._guest_ip_gen
 
-        async def probe() -> tuple[bool, str | None]:
-            if not await instance.guest_ping():
-                return False, None
-            return True, await instance.guest_ip()
-
         self.window.bridge.submit(
-            probe(),
+            manager.guest_info(vm_id),
             on_done=lambda result: self._on_guest_info(gen, vm_id, *result),
             on_error=lambda _exc: self._on_guest_info(gen, vm_id, False, None),
         )
@@ -804,6 +805,11 @@ class VmDetail(Gtk.Box):
         grid.set_column_homogeneous(True)
         grid.set_column_spacing(8)
         grid.set_row_spacing(8)
+        use_gl = qemu_args.effective_gl(self.vm, self.window.gl_supported)
+        if self.vm.system.arch == "aarch64":
+            display_device = "virtio-gpu-gl-pci" if use_gl else "virtio-gpu-pci"
+        else:
+            display_device = "virtio-vga-gl" if use_gl else "virtio-vga"
         chips = [
             (
                 f"{self.vm.cpu.count} vCPU",
@@ -824,8 +830,8 @@ class VmDetail(Gtk.Box):
                 _("Open drive settings"),
             ),
             (
-                "virtio-vga-gl" if self.window.gl_supported else "virtio-vga",
-                "3D GL" if self.window.gl_supported else "2D",
+                display_device,
+                "3D GL" if use_gl else "2D",
                 "display",
                 _("Open display settings"),
             ),
@@ -845,9 +851,9 @@ class VmDetail(Gtk.Box):
         enabled_shares = [s for s in self.vm.shares if s.enabled]
         if enabled_shares:
             count = len(enabled_shares)
-            noun = _("folder") if count == 1 else _("folders")
+            shares_label = ngettext("{} folder", "{} folders", count).format(count)
             chips.append(
-                (f"{count} {noun}", "virtiofs", "sharing", _("Open shared folder settings"))
+                (shares_label, "virtiofs", "sharing", _("Open shared folder settings"))
             )
         for index, (key, value, target, tooltip) in enumerate(chips):
             chip = self._hardware_chip(key, value, target, tooltip)
@@ -921,8 +927,14 @@ class VmDetail(Gtk.Box):
                     return
                 buf = text_view.get_buffer()
                 text = buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False).strip()
+                previous = self.vm.notes
                 self.vm.notes = text
-                self.window.store.save(self.vm)
+                try:
+                    self.window.store.save(self.vm)
+                except (OSError, ValidationError) as exc:
+                    self.vm.notes = previous
+                    self.window._error_toast(_("Could not save notes: {}").format(exc), exc)
+                    return
                 self._notes_editing = False
                 self._rebuild_notes()
                 self.window._toast(_("Notes saved"))
@@ -1061,14 +1073,16 @@ class VmDetail(Gtk.Box):
         if not disk.is_file():
             empty.set_text(_("Disk image not available (unmounted?)"))
             return
+        self._snapshots_gen += 1
+        gen = self._snapshots_gen
 
         def done(snapshots: list[storage.SnapshotInfo]) -> None:
-            if self.vm is None or self.vm.id != vm_id:
+            if self.vm is None or self.vm.id != vm_id or self._snapshots_gen != gen:
                 return
             self._render_snapshots(snapshots)
 
         def failed(_exc: BaseException) -> None:
-            if self.vm is None or self.vm.id != vm_id:
+            if self.vm is None or self.vm.id != vm_id or self._snapshots_gen != gen:
                 return
             self._render_snapshots([])
 
@@ -1135,6 +1149,9 @@ class VmDetail(Gtk.Box):
         def on_response(_d: Adw.AlertDialog, response: str) -> None:
             if response != "restore":
                 return
+            if self.window.states.get(vm.id, VmState.STOPPED) != VmState.STOPPED:
+                self.window._toast(_("Shut down the VM to restore snapshots"))
+                return
             self.window.bridge.submit(
                 storage.restore_snapshot(disk, tag),
                 on_done=lambda _r: self._after_snapshot_op(vm.id, _("Restored “{}”").format(tag)),
@@ -1163,6 +1180,9 @@ class VmDetail(Gtk.Box):
         def on_response(_d: Adw.AlertDialog, response: str) -> None:
             if response != "delete":
                 return
+            if self.window.states.get(vm.id, VmState.STOPPED) != VmState.STOPPED:
+                self.window._toast(_("Shut down the VM to delete snapshots"))
+                return
             self.window.bridge.submit(
                 storage.delete_snapshot(disk, tag),
                 on_done=lambda _r: self._after_snapshot_op(vm.id, _("Deleted “{}”").format(tag)),
@@ -1183,15 +1203,37 @@ class VmDetail(Gtk.Box):
     def _remove_unattend_media(self) -> None:
         if self.vm is None:
             return
+        if self.state == VmState.HIBERNATED:
+            self.window._toast(_("Restore or discard the saved state first"))
+            return
         vm = self.vm
         iso_path = unattend.unattend_iso_path(self.window.store.vm_dir(vm.id))
-        unattend.detach_unattend_iso(vm, delete_file=iso_path)
-        self.window.store.save(vm)
-        self._unattend_banner.set_visible(False)
         manager = self.window.bridge.manager
         if manager is not None and self.state in (VmState.RUNNING, VmState.PAUSED):
-            self.window.bridge.submit(
-                manager.eject_cdrom(vm.id, device_id=unattend.UNATTEND_DEVICE_ID),
-                on_error=lambda _exc: None,
-            )
+
+            async def _eject_then_unlink() -> None:
+                try:
+                    await manager.eject_cdrom(vm.id, device_id=unattend.UNATTEND_DEVICE_ID)
+                except RuntimeError:
+                    pass
+                await asyncio.to_thread(iso_path.unlink, missing_ok=True)
+
+            unattend.detach_unattend_iso(vm)
+            try:
+                self.window.store.save(vm)
+            except (OSError, ValidationError) as exc:
+                self.window._error_toast(_("Could not save VM: {}").format(exc), exc)
+                return
+            self._unattend_banner.set_visible(False)
+            self.window.bridge.submit(_eject_then_unlink(), on_error=lambda _exc: None)
+            self.window._toast(_("Removed unattended install media"))
+            return
+
+        unattend.detach_unattend_iso(vm, delete_file=iso_path)
+        try:
+            self.window.store.save(vm)
+        except (OSError, ValidationError) as exc:
+            self.window._error_toast(_("Could not save VM: {}").format(exc), exc)
+            return
+        self._unattend_banner.set_visible(False)
         self.window._toast(_("Removed unattended install media"))

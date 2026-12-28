@@ -55,8 +55,11 @@ class SettingsDialog(Adw.PreferencesDialog):
         self.store = window.store
         self.bridge = window.bridge
         self.vm = vm
-        self.running = window.states.get(vm.id) in _LOCKED_STATES
-        self.hibernated = window.states.get(vm.id) == VmState.HIBERNATED
+        state = window.states.get(vm.id)
+        self.running = state in _LOCKED_STATES
+        self.live = state == VmState.RUNNING
+        self.hibernated = state == VmState.HIBERNATED
+        self._closed = False
         self.set_title(_("Settings · {}").format(vm.name))
 
         self._pages: list = []
@@ -79,6 +82,11 @@ class SettingsDialog(Adw.PreferencesDialog):
             self.set_visible_page(self._pages_by_name[initial_page])
 
         window.bridge.subscribe(self._on_engine_event)
+        self.connect("closed", self._on_closed)
+
+    def _on_closed(self, *_args) -> None:
+        self._closed = True
+        self.bridge.unsubscribe(self._on_engine_event)
 
     # -- helpers used by the pages ------------------------------------
 
@@ -92,28 +100,35 @@ class SettingsDialog(Adw.PreferencesDialog):
         except OSError as exc:
             self.show_error(_("Could not save: {}").format(exc))
             return False
+        for page in self._pages:
+            clear_err = getattr(page, "clear_error", None)
+            if clear_err is not None:
+                clear_err()
         self.window.refresh_vm(self.vm.id)
         return True
 
     def show_error(self, message: str) -> None:
         log.error("Settings [%s]: %s", self.vm.name, message)
         for page in self._pages:
-            banner = getattr(page, "error_row", None)
-            if banner is not None:
-                banner.set_title(message)
-                banner.set_visible(True)
-        self.add_toast(Adw.Toast(title=message))
+            show_err = getattr(page, "show_error", None)
+            if show_err is not None:
+                show_err(message)
+        toast = Adw.Toast(title=message)
+        toast.set_use_markup(False)
+        self.add_toast(toast)
 
     def update_lock(self) -> None:
         for page in self._pages:
             page.update_lock()
 
     def _on_engine_event(self, event: object) -> None:
-        if not isinstance(event, StateChanged) or event.vm_id != self.vm.id:
+        if self._closed or not isinstance(event, StateChanged) or event.vm_id != self.vm.id:
             return
         running = event.state in _LOCKED_STATES
+        live = event.state == VmState.RUNNING
         hibernated = event.state == VmState.HIBERNATED
-        if running != self.running or hibernated != self.hibernated:
+        if running != self.running or live != self.live or hibernated != self.hibernated:
             self.running = running
+            self.live = live
             self.hibernated = hibernated
             self.update_lock()

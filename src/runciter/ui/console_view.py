@@ -171,9 +171,11 @@ class ConsoleView(Gtk.Box):
         self._vm_state_label = "Console"
         self._is_paused = False
         self._disposed = False
+        self._virtio_inserting = False
         self._thumb_gen = 0
         self._connect_gen = 0
         self._transport = None
+        self._dbus_connection: Gio.DBusConnection | None = None
 
         self.set_hexpand(True)
         self.set_vexpand(True)
@@ -295,9 +297,13 @@ class ConsoleView(Gtk.Box):
         _keycode: int,
         state: Gdk.ModifierType,
     ) -> bool:
-        ctrl_alt = bool(state & Gdk.ModifierType.CONTROL_MASK) and bool(
-            state & Gdk.ModifierType.ALT_MASK
+        mods = state & (
+            Gdk.ModifierType.CONTROL_MASK
+            | Gdk.ModifierType.ALT_MASK
+            | Gdk.ModifierType.SHIFT_MASK
+            | Gdk.ModifierType.SUPER_MASK
         )
+        ctrl_alt = mods == (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK)
         if ctrl_alt and keyval in (Gdk.KEY_g, Gdk.KEY_G) and self._on_focus_toolbar is not None:
             # libmks releases the grab on Ctrl+Alt+G. Hand keyboard focus to
             # the toolbar afterwards so the grab and toolbar navigation do not
@@ -306,7 +312,7 @@ class ConsoleView(Gtk.Box):
         return False
 
     def _hand_off_to_toolbar(self) -> bool:
-        if self._on_focus_toolbar is not None:
+        if not self._disposed and self._on_focus_toolbar is not None:
             self._on_focus_toolbar()
         return GLib.SOURCE_REMOVE
 
@@ -349,13 +355,17 @@ class ConsoleView(Gtk.Box):
         )
 
     def _on_bus_connected(self, _source: object, result, gen: int) -> None:
-        if self._disposed or Mks is None or gen != self._connect_gen:
-            return
         try:
             connection = Gio.DBusConnection.new_for_address_finish(result)
         except GLib.Error as exc:
-            self._show_error(_("Could not reach the VM display"), exc.message, restart=True)
+            if not self._disposed and gen == self._connect_gen:
+                self._show_error(_("Could not reach the VM display"), exc.message, restart=True)
             return
+        if self._disposed or Mks is None or gen != self._connect_gen:
+            with contextlib.suppress(Exception):
+                connection.close(None, None)
+            return
+        self._dbus_connection = connection
         transport = Mks.DBusTransport.new(connection, "org.qemu")
         # Keep the transport alive until the async session setup completes.
         self._transport = transport
@@ -403,6 +413,10 @@ class ConsoleView(Gtk.Box):
             with contextlib.suppress(Exception):
                 self._clipboard_redirector.set_enabled(False)
             self._clipboard_redirector = None
+        if self._dbus_connection is not None:
+            with contextlib.suppress(Exception):
+                self._dbus_connection.close(None, None)
+            self._dbus_connection = None
         self._transport = None
         self.session = None
         self.screen = None
@@ -454,9 +468,11 @@ class ConsoleView(Gtk.Box):
         self._show_error(_("Starting the VM…"), _("The console reconnects when the VM is up."))
         self.bridge.submit(
             manager.start(self.vm.id),
-            on_done=lambda _result: self.reconnect(),
-            on_error=lambda exc: self._show_error(
-                _("Could not start the VM"), _first_line(exc), restart=True
+            on_done=lambda _result: None if self._disposed else self.reconnect(),
+            on_error=lambda exc: (
+                None
+                if self._disposed
+                else self._show_error(_("Could not start the VM"), _first_line(exc), restart=True)
             ),
         )
 
@@ -725,16 +741,6 @@ class ConsoleView(Gtk.Box):
             return renderer.render_texture(node, Graphene.Rect().init(0, 0, width, height))
         return None
 
-    def _save_thumbnail_texture(self, texture: Gdk.Texture) -> bool:
-        with contextlib.suppress(Exception):
-            out_dir = self.store.paths.cache_dir / "thumbnails"
-            out_dir.mkdir(parents=True, exist_ok=True)
-            texture.save_to_png(str(out_dir / f"{self.vm.id}.png"))
-            if self._on_thumbnail_updated is not None:
-                self._on_thumbnail_updated()
-            return True
-        return False
-
     def capture_thumbnail(self) -> bool:
         texture = self._render_display_texture()
         if texture is None:
@@ -789,7 +795,7 @@ class ConsoleView(Gtk.Box):
         self._thumbnail_saved(gen)
 
     def _thumbnail_saved(self, gen: int) -> None:
-        if gen != self._thumb_gen:
+        if self._disposed or gen != self._thumb_gen:
             return
         if self._on_thumbnail_updated is not None:
             self._on_thumbnail_updated()
@@ -877,16 +883,13 @@ class ConsoleView(Gtk.Box):
 
     def _sync_initial_pause_state(self) -> None:
         """Pick up a VM that was already paused before this console opened."""
-        manager = self.bridge.manager
-        if manager is None:
+        main_window = self.app.window
+        if main_window is None:
             return
-        try:
-            state = manager.instance(self.vm.id).state
-        except (OSError, ValueError):
-            return
+        state = main_window.states.get(self.vm.id)
         self._is_paused = state == VmState.PAUSED
         if self._is_paused:
-            self._vm_state_label = "Paused"
+            self._vm_state_label = _("Paused")
         self._apply_pause_chrome()
 
     # -- VM controls & events ---------------------------------------------
@@ -895,28 +898,36 @@ class ConsoleView(Gtk.Box):
         manager = self.bridge.manager
         if manager is None:
             return
-        instance = manager.instance(self.vm.id)
-        if instance.state == VmState.PAUSED:
-            self.bridge.submit(manager.resume(self.vm.id))
-        else:
-            self.bridge.submit(manager.pause(self.vm.id))
+        self.bridge.submit(
+            manager.toggle_pause(self.vm.id),
+            on_error=lambda exc: (
+                None if self._disposed else self.show_hint(_first_line(exc), duration_s=4)
+            ),
+        )
 
     def engine_action(self, action: str) -> None:
         manager = self.bridge.manager
         if manager is None:
             return
-        coro = {
-            "stop": manager.stop(self.vm.id),
-            "reset": manager.reset(self.vm.id),
-        }.get(action)
-        if coro is not None:
-            self.bridge.submit(coro)
+        if action == "stop":
+            coro = manager.stop(self.vm.id)
+        elif action == "reset":
+            coro = manager.reset(self.vm.id)
+        else:
+            return
+        self.bridge.submit(
+            coro,
+            on_error=lambda exc: (
+                None if self._disposed else self.show_hint(_first_line(exc), duration_s=4)
+            ),
+        )
 
     def insert_virtio_drivers(self) -> None:
         """Download (if needed) and live-insert virtio-win.iso into the VM."""
         manager = self.bridge.manager
-        if manager is None:
+        if manager is None or self._virtio_inserting:
             return
+        self._virtio_inserting = True
 
         last_pct = -1
 
@@ -939,17 +950,21 @@ class ConsoleView(Gtk.Box):
             iso_path = await virtio.ensure_virtio_iso(self.store.paths, on_progress=on_progress)
             await manager.insert_cdrom(self.vm.id, iso_path)
 
-        self.bridge.submit(
-            _run(),
-            on_done=lambda _r: self.show_hint(
+        def on_done(_r: object) -> None:
+            self._virtio_inserting = False
+            self.show_hint(
                 _("VirtIO drivers CD inserted — run virtio-win-guest-tools.exe in Windows"),
                 duration_s=6,
-            ),
-            on_error=lambda exc: self.show_hint(
+            )
+
+        def on_error(exc: BaseException) -> None:
+            self._virtio_inserting = False
+            self.show_hint(
                 _("Could not insert VirtIO drivers: %s") % _first_line(exc),
                 duration_s=5,
-            ),
-        )
+            )
+
+        self.bridge.submit(_run(), on_done=on_done, on_error=on_error)
 
     def eject_virtio_drivers(self) -> None:
         """Live-eject the VirtIO drivers CD from the running VM."""

@@ -71,6 +71,8 @@ class OnboardingDialog(Adw.Dialog):
         box.set_margin_start(24)
         box.set_margin_end(24)
         box.set_margin_bottom(16)
+        self._closed = False
+        self.connect("closed", lambda *_: setattr(self, "_closed", True))
         self._checks_box = box
         self._show_checking()
         # The probes spawn QEMU subprocesses; keep them off the GTK thread.
@@ -84,7 +86,7 @@ class OnboardingDialog(Adw.Dialog):
         footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         footer.set_halign(Gtk.Align.CENTER)
         footer.set_margin_bottom(20)
-        continue_button = Gtk.Button(label="Continue")
+        continue_button = Gtk.Button(label=_("Continue"))
         continue_button.add_css_class("primary-button")
         continue_button.connect("clicked", lambda *_: self.close())
         footer.append(continue_button)
@@ -108,6 +110,8 @@ class OnboardingDialog(Adw.Dialog):
         self._checks_box.append(row)
 
     def _fill_checks(self, summary: dict[str, object] | None) -> None:
+        if self._closed:
+            return
         box = self._checks_box
         while (child := box.get_first_child()) is not None:
             box.remove(child)
