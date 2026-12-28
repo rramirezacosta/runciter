@@ -192,9 +192,11 @@ async def test_reattach_without_state_json(store: Store) -> None:
     manager = VmManager(store)
     instance = manager.instance(vm.id)
     assert await instance.attach() is True
-    assert instance.state == VmState.RUNNING
-    assert instance.qmp is not None
-    await instance.stop(force=True)
+    try:
+        assert instance.state == VmState.RUNNING
+        assert instance.qmp is not None
+    finally:
+        await instance.stop(force=True)
     assert instance.state == VmState.STOPPED
 
 

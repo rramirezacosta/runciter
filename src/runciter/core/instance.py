@@ -1485,11 +1485,18 @@ class VmInstance:
                         await asyncio.sleep(0.2 * (attempt + 1))
             if qmp is None and last_error is not None and pid_local:
                 qemu_log = _tail(self.store.vm_dir(self.vm.id) / "logs" / "qemu.log", 512).strip()
+                proc_state = "?"
+                with contextlib.suppress(OSError, IndexError):
+                    stat_text = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+                    proc_state = stat_text[stat_text.rfind(")") + 2 :].split()[0]
                 log.warning(
-                    "VM %s (pid %d, alive=%s) is running, but QMP re-attach failed: %s%s",
+                    "VM %s (pid %d, alive=%s, state=%s, owns=%s) is running, "
+                    "but QMP re-attach failed: %s%s",
                     self.vm.name,
                     pid,
                     _pid_alive(pid),
+                    proc_state,
+                    _pid_owns_pidfile(pid, runtime_dir / "qemu.pid"),
                     last_error,
                     f" | log: {qemu_log}" if qemu_log else "",
                 )
