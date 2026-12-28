@@ -87,7 +87,7 @@ def _as_list(value: Any, field_name: str) -> list[dict[str, Any]]:
         return []
     if not isinstance(value, list) or any(not isinstance(item, dict) for item in value):
         raise ValidationError([f"{field_name} must be a list of tables"])
-    return value
+    return [item for item in value if isinstance(item, dict)]
 
 
 def _valid_cpu_model(model: str) -> bool:

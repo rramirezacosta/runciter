@@ -15,6 +15,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from pathlib import Path
+from typing import IO
 
 from runciter import __version__
 from runciter.core import storage
@@ -138,7 +139,15 @@ class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
         super().__init__()
         self._initial_https = initial_https
 
-    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
+    def redirect_request(
+        self,
+        req: urllib.request.Request,
+        fp: IO[bytes],
+        code: int,
+        msg: str,
+        headers: http.client.HTTPMessage,
+        newurl: str,
+    ) -> urllib.request.Request | None:
         _validate_download_url(newurl, require_https=self._initial_https)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
