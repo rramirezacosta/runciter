@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import functools
 import os
 import platform
 import re
@@ -195,6 +194,7 @@ class Firmware:
 
     code: Path
     vars_template: Path | None = None
+    secure_boot: bool = False
 
     @property
     def needs_pflash(self) -> bool:
@@ -284,24 +284,53 @@ def list_bridge_interfaces(sysfs: Path = Path("/sys/class/net")) -> list[str]:
     return bridges
 
 
-def bridge_allowed(bridge: str, conf: Path = Path("/etc/qemu/bridge.conf")) -> bool:
-    """True when qemu-bridge-helper's config allows `bridge`."""
+def _eval_bridge_conf(
+    bridge: str, conf: Path, visited: set[Path], decision: bool
+) -> bool:
     try:
-        lines = conf.read_text(encoding="utf-8").splitlines()
+        resolved = conf.resolve()
     except OSError:
-        return False
+        return decision
+    if resolved in visited or len(visited) >= 32:
+        return decision
+    visited.add(resolved)
+    try:
+        lines = resolved.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return decision
     for raw in lines:
         fields = raw.split("#", 1)[0].split()
-        if len(fields) == 2 and fields[0] == "allow" and fields[1] in ("all", bridge):
-            return True
-    return False
+        if len(fields) != 2:
+            continue
+        directive, target = fields
+        if directive == "allow" and target in ("all", bridge):
+            decision = True
+        elif directive == "deny" and target in ("all", bridge):
+            decision = False
+        elif directive == "include":
+            inc_path = Path(target)
+            if not inc_path.is_absolute():
+                inc_path = resolved.parent / inc_path
+            decision = _eval_bridge_conf(bridge, inc_path, visited, decision)
+    return decision
 
 
-@functools.lru_cache(maxsize=8)
+def bridge_allowed(bridge: str, conf: Path = Path("/etc/qemu/bridge.conf")) -> bool:
+    """True when qemu-bridge-helper's config allows `bridge` (handling allow/deny/include)."""
+    return _eval_bridge_conf(bridge, conf, set(), False)
+
+
+_DISPLAY_CACHE: dict[str, frozenset[str]] = {}
+_AUDIO_CACHE: dict[str, frozenset[str]] = {}
+
+
 def qemu_displays(binary: str | None) -> frozenset[str]:
     """Return the set of display backends supported by `binary` (`-display help`)."""
     if not binary:
         return frozenset()
+    cached = _DISPLAY_CACHE.get(binary)
+    if cached is not None:
+        return cached
     try:
         result = subprocess.run(
             [binary, "-display", "help"],
@@ -312,7 +341,10 @@ def qemu_displays(binary: str | None) -> frozenset[str]:
         )
     except (OSError, subprocess.SubprocessError):
         return frozenset()
-    return parse_display_help(result.stdout)
+    parsed = parse_display_help(result.stdout)
+    if result.returncode == 0 and parsed:
+        _DISPLAY_CACHE[binary] = parsed
+    return parsed
 
 
 def parse_display_help(output: str) -> frozenset[str]:
@@ -337,11 +369,13 @@ def dbus_display_available(arch: str | None = None) -> bool:
     return "dbus" in qemu_displays(binary)
 
 
-@functools.lru_cache(maxsize=8)
 def qemu_audio_backends(binary: str | None) -> frozenset[str]:
     """Return the set of audio backends supported by `binary` (`-audiodev help`)."""
     if not binary:
         return frozenset()
+    cached = _AUDIO_CACHE.get(binary)
+    if cached is not None:
+        return cached
     try:
         result = subprocess.run(
             [binary, "-audiodev", "help"],
@@ -352,7 +386,10 @@ def qemu_audio_backends(binary: str | None) -> frozenset[str]:
         )
     except (OSError, subprocess.SubprocessError):
         return frozenset()
-    return parse_audio_help(result.stdout)
+    parsed = parse_audio_help(result.stdout)
+    if result.returncode == 0 and parsed:
+        _AUDIO_CACHE[binary] = parsed
+    return parsed
 
 
 def parse_audio_help(output: str) -> frozenset[str]:
@@ -461,20 +498,20 @@ def libmks_available() -> bool:
     return hasattr(Mks, "DBusTransport")
 
 
-# Candidate (code, vars) pairs, in preference order per architecture.
-_FIRMWARE_CANDIDATES: dict[str, list[tuple[tuple[str, ...], tuple[str, ...]]]] = {
+# Candidate (code, vars, is_secure_boot) tuples, in preference order per architecture.
+_FIRMWARE_CANDIDATES: dict[str, list[tuple[tuple[str, ...], tuple[str, ...], bool]]] = {
     "x86_64": [
-        (("OVMF_CODE_4M.secboot.fd",), ("OVMF_VARS_4M.fd",)),
-        (("OVMF_CODE.secboot.fd",), ("OVMF_VARS.fd",)),
-        (("edk2-x86_64-secure-code.fd",), ("edk2-i386-vars.fd",)),
-        (("OVMF_CODE_4M.fd",), ("OVMF_VARS_4M.fd",)),
-        (("OVMF_CODE.fd",), ("OVMF_VARS.fd",)),
-        (("edk2-x86_64-code.fd",), ("edk2-i386-vars.fd",)),
+        (("OVMF_CODE_4M.secboot.fd",), ("OVMF_VARS_4M.fd",), True),
+        (("OVMF_CODE.secboot.fd",), ("OVMF_VARS.fd",), True),
+        (("edk2-x86_64-secure-code.fd",), ("edk2-i386-vars.fd",), True),
+        (("OVMF_CODE_4M.fd",), ("OVMF_VARS_4M.fd",), False),
+        (("OVMF_CODE.fd",), ("OVMF_VARS.fd",), False),
+        (("edk2-x86_64-code.fd",), ("edk2-i386-vars.fd",), False),
     ],
     "aarch64": [
-        (("AAVMF_CODE.fd",), ("AAVMF_VARS.fd",)),
-        (("QEMU_EFI.fd",), ()),
-        (("edk2-aarch64-code.fd",), ("edk2-arm-vars.fd",)),
+        (("AAVMF_CODE.fd",), ("AAVMF_VARS.fd",), False),
+        (("QEMU_EFI.fd",), (), False),
+        (("edk2-aarch64-code.fd",), ("edk2-arm-vars.fd",), False),
     ],
 }
 
@@ -515,25 +552,40 @@ def find_firmware(
     search_dirs.extend(Path(p) for p in _FIRMWARE_DIRS.get(arch, ()))
 
     candidates = _FIRMWARE_CANDIDATES.get(arch, [])
-    if not secure_boot:
+    if secure_boot:
+        secboot_candidates = [c for c in candidates if c[2]]
+        if secboot_candidates:
+            # Prefer Secure Boot firmware across all search dirs before any fallback.
+            candidates = secboot_candidates
+    else:
         # Non-secure-boot first when Secure Boot is not requested.
-        candidates = [c for c in candidates if "secboot" not in c[0][0]] + [
-            c for c in candidates if "secboot" in c[0][0]
-        ]
+        candidates = [c for c in candidates if not c[2]] + [c for c in candidates if c[2]]
 
+    existing_dirs: list[Path] = []
     seen: set[Path] = set()
     for directory in search_dirs:
         if directory in seen or not directory.is_dir():
             continue
         seen.add(directory)
-        for code_names, vars_names in candidates:
-            code = next((directory / n for n in code_names if (directory / n).is_file()), None)
-            if code is None:
-                continue
-            vars_template = next(
-                (directory / n for n in vars_names if (directory / n).is_file()), None
-            )
-            return Firmware(code=code, vars_template=vars_template)
+        existing_dirs.append(directory)
+
+    # Search directories in priority order (explicit `search` and env override
+    # always beat system directories) for each preference tier.
+    tiers = (
+        [candidates]
+        if secure_boot
+        else [[c for c in candidates if not c[2]], [c for c in candidates if c[2]]]
+    )
+    for tier in tiers:
+        for directory in existing_dirs:
+            for code_names, vars_names, is_secboot in tier:
+                code = next((directory / n for n in code_names if (directory / n).is_file()), None)
+                if code is None:
+                    continue
+                vars_template = next(
+                    (directory / n for n in vars_names if (directory / n).is_file()), None
+                )
+                return Firmware(code=code, vars_template=vars_template, secure_boot=is_secboot)
     return None
 
 

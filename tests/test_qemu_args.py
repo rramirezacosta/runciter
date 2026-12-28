@@ -113,7 +113,7 @@ def test_aarch64_uses_virt_machine_and_gpu(tmp_path: Path) -> None:
     vm = presets.build_vm("Arm", preset_id="linux", arch="aarch64")
     argv = build_argv(vm, make_paths(tmp_path), LaunchOptions(gl=True))
     text = argv_text(argv)
-    assert "-machine virt,accel=kvm" in text
+    assert "-machine virt,accel=kvm,gic-version=max" in text
     assert "virtio-gpu-gl-pci" in text
 
 
@@ -234,7 +234,7 @@ def test_commas_in_paths_and_names_are_escaped(tmp_path: Path) -> None:
         media_paths=(weird_iso,),
     )
     argv = build_argv(vm, paths, LaunchOptions())
-    assert argv[argv.index("-name") + 1] == "Odd,, name,process=odd-name"
+    assert argv[argv.index("-name") + 1] == "guest=Odd,, name,process=odd-name"
     text = argv_text(argv)
     assert f"file={weird_disk}".replace(",", ",,") in text
     assert f"file={weird_iso}".replace(",", ",,") in text

@@ -18,9 +18,12 @@ from dataclasses import dataclass
 from importlib import resources
 from pathlib import Path
 
+from runciter.core.store import atomic_write_bytes
+
 EFI_GLOBAL_VARIABLE = uuid.UUID("8be4df61-93ca-11d2-aa0d-00e098032b8c")
 EFI_IMAGE_SECURITY_DATABASE_GUID = uuid.UUID("d719b2cb-3d3a-4596-a3bc-dad00e67656f")
 EFI_CERT_X509_GUID = uuid.UUID("a5c059a1-94e4-4aa7-87b5-ab155c2bf072")
+EFI_AUTHENTICATED_VARIABLE_GUID = uuid.UUID("aaf32c78-947b-439a-a180-2e144ec37792")
 
 VAR_ADDED = 0x3F
 # NV | BS | RT | TIME_BASED_AUTHENTICATED_WRITE_ACCESS
@@ -85,10 +88,21 @@ class VarStore:
         if len(self.raw) < 72 or self.raw[40:44] != b"_FVH":
             raise VariableStoreError("not an OVMF firmware volume (no _FVH signature)")
         self.fv_header_length = struct.unpack_from("<H", self.raw, 48)[0]
+        if (
+            self.fv_header_length < 52
+            or self.fv_header_length % 2 != 0
+            or self.fv_header_length + STORAGE_HEADER_SIZE > len(self.raw)
+        ):
+            raise VariableStoreError("invalid firmware volume header length")
         self.store_offset = self.fv_header_length
+        store_sig = uuid.UUID(bytes_le=bytes(self.raw[self.store_offset : self.store_offset + 16]))
+        if store_sig != EFI_AUTHENTICATED_VARIABLE_GUID:
+            raise VariableStoreError("firmware volume does not contain an authenticated varstore")
+        # VARIABLE_STORE_HEADER.Size includes the 28-byte header itself.
         self.store_size = struct.unpack_from("<I", self.raw, self.store_offset + 16)[0]
-        if self.store_size <= 0 or self.store_offset + STORAGE_HEADER_SIZE + self.store_size > len(
-            self.raw
+        if (
+            self.store_size <= STORAGE_HEADER_SIZE
+            or self.store_offset + self.store_size > len(self.raw)
         ):
             raise VariableStoreError("invalid variable store size")
 
@@ -101,8 +115,8 @@ class VarStore:
     def variables(self) -> list[Variable]:
         variables: list[Variable] = []
         pos = self.store_offset + STORAGE_HEADER_SIZE
-        end = self.store_offset + STORAGE_HEADER_SIZE + self.store_size
-        while pos + 60 <= end:
+        end = self.store_offset + self.store_size
+        while pos + AUTH_HEADER_SIZE <= end:
             if self.raw[pos : pos + 2] != b"\xaa\x55":
                 break
             state = self.raw[pos + 2]
@@ -110,10 +124,12 @@ class VarStore:
             monotonic = struct.unpack_from("<Q", self.raw, pos + 8)[0]
             timestamp = bytes(self.raw[pos + 16 : pos + 32])
             pubkey_index, name_size, data_size = struct.unpack_from("<III", self.raw, pos + 32)
+            data_start = pos + AUTH_HEADER_SIZE + name_size
+            if name_size == 0 or data_start > end or data_start + data_size > end:
+                raise VariableStoreError("corrupted variable header bounds")
             guid = uuid.UUID(bytes_le=bytes(self.raw[pos + 44 : pos + 60]))
-            name_bytes = bytes(self.raw[pos + 60 : pos + 60 + name_size])
+            name_bytes = bytes(self.raw[pos + 60 : data_start])
             name = name_bytes.decode("utf-16-le", "replace").rstrip("\x00")
-            data_start = pos + 60 + name_size
             data = bytes(self.raw[data_start : data_start + data_size])
             variables.append(
                 Variable(
@@ -166,12 +182,17 @@ class VarStore:
 
     def _write_entries(self, variables: list[Variable]) -> None:
         start = self.store_offset + STORAGE_HEADER_SIZE
-        end = self.store_offset + STORAGE_HEADER_SIZE + self.store_size
+        end = self.store_offset + self.store_size
+        encoded: list[tuple[Variable, bytes]] = []
+        cursor = start
         for variable in variables:
             name_bytes = variable.name.encode("utf-16-le") + b"\x00\x00"
             needed = AUTH_HEADER_SIZE + len(name_bytes) + len(variable.data)
-            if start + needed > end:
+            if cursor + needed > end:
                 raise VariableStoreError("variable store is full")
+            encoded.append((variable, name_bytes))
+            cursor = (cursor + needed + 3) & ~3
+        for variable, name_bytes in encoded:
             struct.pack_into("<HBB", self.raw, start, 0x55AA, variable.state, 0)
             struct.pack_into("<I", self.raw, start + 4, variable.attributes)
             struct.pack_into("<Q", self.raw, start + 8, variable.monotonic)
@@ -205,7 +226,7 @@ class VarStore:
         return bytes(self.raw)
 
     def save(self, path: Path) -> None:
-        path.write_bytes(self.to_bytes())
+        atomic_write_bytes(path, self.to_bytes(), mode=0o600)
 
 
 def enroll_microsoft(path: Path) -> bool:
