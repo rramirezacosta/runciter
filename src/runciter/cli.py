@@ -76,6 +76,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_create.add_argument("--win-user", default=None, help="Windows local username")
     p_create.add_argument("--win-password", default="", help="Windows local password")
+    p_create.add_argument(
+        "--win-password-stdin",
+        action="store_true",
+        help="read the Windows local password from stdin (avoids exposing it in process args)",
+    )
     p_create.add_argument("--win-locale", default=None, help="Windows locale/keyboard (e.g. en-US)")
     p_create.add_argument("--win-product-key", default="", help="Windows product key (optional)")
     p_create.add_argument(
@@ -222,8 +227,11 @@ def _store() -> Store:
 
 
 def _resolve_vm(store: Store, needle: str) -> VmConfig:
+    cleaned = needle.strip()
+    if not cleaned:
+        raise SystemExit("error: VM name or id must not be empty")
     vms = store.list_vms()
-    lowered = needle.lower()
+    lowered = cleaned.lower()
     for vm in vms:
         if vm.id.lower() == lowered:
             return vm
@@ -295,20 +303,26 @@ def _cmd_list(args: argparse.Namespace) -> int:
 def _cmd_create(args: argparse.Namespace) -> int:
     if args.disk and (args.disk_dir or args.disk_size is not None):
         raise SystemExit("error: --disk cannot be combined with --disk-dir or --disk-size")
+    if args.disk_size is not None and args.disk_size < 1:
+        raise RuntimeError("disk size must be at least 1 GB")
+    iso_resolved: Path | None = None
+    if args.iso:
+        iso_resolved = Path(args.iso).expanduser().resolve()
+        if not iso_resolved.is_file():
+            raise SystemExit(f"error: ISO not found: {args.iso}")
+
     store = _store()
     vm = presets.build_vm(
         args.name,
         preset_id=args.preset,
         arch=args.arch,
-        iso_path=args.iso,
+        iso_path=str(iso_resolved) if iso_resolved is not None else None,
         cpus=args.cpus,
         memory_mb=args.memory,
     )
-    if args.iso and not Path(args.iso).expanduser().exists():
-        raise SystemExit(f"error: ISO not found: {args.iso}")
-    iso_volume = storage.iso_volume_label(Path(args.iso).expanduser()) if args.iso else None
+    iso_volume = storage.iso_volume_label(iso_resolved) if iso_resolved is not None else None
     vm.os_hint = os_detect.detect_os_hint(
-        iso_path=args.iso,
+        iso_path=str(iso_resolved) if iso_resolved is not None else None,
         volume_label=iso_volume,
         name=args.name,
         fallback=vm.os_hint,
@@ -325,10 +339,6 @@ def _cmd_create(args: argparse.Namespace) -> int:
     if getattr(args, "microphone", False):
         vm.audio.microphone = True
 
-    if getattr(args, "virtio_drivers", False):
-        iso_path = asyncio.run(virtio.ensure_virtio_iso(store.paths))
-        virtio.attach_virtio_iso(vm, iso_path)
-
     for raw_spec in getattr(args, "share", []) or []:
         try:
             share = virtiofs.parse_share_spec(raw_spec, vm.shares)
@@ -338,6 +348,8 @@ def _cmd_create(args: argparse.Namespace) -> int:
             raise SystemExit(f"error: shared directory not found: {share.path}")
         vm.shares.append(share)
 
+    wants_virtio = bool(getattr(args, "virtio_drivers", False))
+
     unattend_cfg: unattend.UnattendConfig | None = None
     if getattr(args, "unattended", False):
         raw_user = args.win_user if args.win_user is not None else unattend.default_username()
@@ -345,9 +357,14 @@ def _cmd_create(args: argparse.Namespace) -> int:
             username = unattend.validate_username(raw_user)
         except ValueError as exc:
             raise SystemExit(f"error: {exc}") from None
+        win_password = (
+            sys.stdin.readline().rstrip("\r\n")
+            if getattr(args, "win_password_stdin", False)
+            else (args.win_password or "")
+        )
         unattend_cfg = unattend.UnattendConfig(
             username=username,
-            password=args.win_password or "",
+            password=win_password,
             computer_name=vm.name,
             locale=args.win_locale or unattend.detect_host_locale(),
             product_key=(args.win_product_key or "").strip(),
@@ -355,7 +372,7 @@ def _cmd_create(args: argparse.Namespace) -> int:
             arch=args.arch,
             auto_logon=not getattr(args, "no_auto_logon", False),
             bypass_checks=not (vm.system.tpm and vm.system.secure_boot),
-            install_virtio_tools=virtio.has_virtio_iso(vm),
+            install_virtio_tools=wants_virtio,
         )
         unattend.attach_unattend_iso(vm, unattend.UNATTEND_FILENAME)
 
@@ -372,6 +389,12 @@ def _cmd_create(args: argparse.Namespace) -> int:
         disk = store.default_disk_path(vm, "disk0.qcow2", base_dir=base_dir)
         vm.disks[0].path = store.relative_path(vm, disk)
         size = presets.disk_size_for(args.preset, args.disk_size)
+
+    # Validate the entire VM config before triggering a large VirtIO ISO download.
+    vm.validate()
+    if wants_virtio:
+        iso_path = asyncio.run(virtio.ensure_virtio_iso(store.paths))
+        virtio.attach_virtio_iso(vm, iso_path)
 
     vm_dir = store.create(vm)
     try:
@@ -442,6 +465,8 @@ def _cmd_status(args: argparse.Namespace) -> int:
 
 
 def _cmd_delete(args: argparse.Namespace) -> int:
+    if args.keep_files and args.delete_external_disks:
+        raise SystemExit("error: --keep-files cannot be combined with --delete-external-disks")
     store = _store()
     vm = _resolve_vm(store, args.vm)
     if vm_is_running(store, vm.id):
@@ -480,8 +505,9 @@ async def _cmd_start_async(args: argparse.Namespace) -> int:
     unsubscribe = manager.events.subscribe(on_event)
     interrupted = asyncio.Event()
     loop = asyncio.get_running_loop()
-    with contextlib.suppress(NotImplementedError):
-        loop.add_signal_handler(signal.SIGINT, interrupted.set)
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        with contextlib.suppress(NotImplementedError):
+            loop.add_signal_handler(sig, interrupted.set)
 
     try:
         await instance.start(
@@ -502,10 +528,14 @@ async def _cmd_start_async(args: argparse.Namespace) -> int:
                 task.cancel()
                 with contextlib.suppress(asyncio.CancelledError):
                     await task
-        print("stopping VM…", flush=True)
-        await instance.stop()
+        if instance.state not in (VmState.STOPPED, VmState.ERROR):
+            print("stopping VM…", flush=True)
+            await instance.stop()
     finally:
         unsubscribe()
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            with contextlib.suppress(NotImplementedError):
+                loop.remove_signal_handler(sig)
     return 0 if instance.state != VmState.ERROR else 1
 
 
@@ -517,7 +547,11 @@ async def _cmd_stop_async(args: argparse.Namespace) -> int:
     if not await instance.attach():
         print(f"{vm.name} is not running")
         return 0
-    await instance.stop(force=args.force)
+    try:
+        await instance.stop(force=args.force)
+    finally:
+        if instance.qmp is not None:
+            await instance.detach()
     print(f"stopped {vm.name}")
     return 0
 
@@ -550,7 +584,13 @@ def _cmd_snapshot(args: argparse.Namespace) -> int:
     if hibernate.load_manifest(store.vm_dir(vm.id)) is not None:
         raise SystemExit("error: restore or discard the saved hibernation state first")
     disk = _primary_disk(store, vm)
+    if vm.disks[0].format != "qcow2":
+        raise SystemExit("error: snapshots are only supported on qcow2 disks")
+    if vm.disks[0].encrypted:
+        raise SystemExit("error: snapshots are not supported on encrypted disks yet")
     action = args.snapshot_command
+    if action != "list" and not args.name.strip():
+        raise SystemExit("error: snapshot name must not be empty")
     if action == "list":
         snapshots = asyncio.run(storage.list_snapshots(disk))
         if not snapshots:
@@ -600,10 +640,15 @@ async def _cmd_hibernate_async(args: argparse.Namespace, store: Store, vm: VmCon
             if instance.state == VmState.HIBERNATED:
                 raise SystemExit("error: VM is already hibernated; restore or discard it first")
             raise SystemExit("error: VM is not running")
-        manifest = await instance.hibernate(force=args.force)
+        try:
+            manifest = await instance.hibernate(force=args.force)
+        finally:
+            if instance.qmp is not None:
+                await instance.detach()
         print(f"hibernated {vm.name}: {storage.format_bytes(manifest.state_size)} saved to disk")
     elif action == "restore":
         await manager.restore(vm.id, force=args.force)
+        await instance.detach()
         print(f"restored {vm.name}")
     else:  # discard
         await manager.discard_hibernate(vm.id)
@@ -627,10 +672,10 @@ def _cmd_drivers(args: argparse.Namespace) -> int:
         print(f"downloaded VirtIO drivers ISO: {path}")
         return 0
     vm = _resolve_vm(store, args.vm)
+    if hibernate.load_manifest(store.vm_dir(vm.id)) is not None:
+        raise SystemExit("error: restore or discard the saved hibernation state first")
     if action == "attach":
         iso_path = asyncio.run(virtio.ensure_virtio_iso(store.paths))
-        virtio.attach_virtio_iso(vm, iso_path)
-        store.save(vm)
 
         async def _live_insert() -> bool:
             async with _attached_instance(store, vm.id) as inst:
@@ -640,22 +685,26 @@ def _cmd_drivers(args: argparse.Namespace) -> int:
                 return True
 
         live = asyncio.run(_live_insert())
+        virtio.attach_virtio_iso(vm, iso_path)
+        store.save(vm)
         suffix = " (inserted into running VM)" if live else ""
         print(f"attached VirtIO drivers ISO to {vm.name}{suffix}: {iso_path}")
         return 0
     if action == "detach":
         changed = virtio.detach_virtio_iso(vm)
+        live = False
         if changed:
+
+            async def _live_eject() -> bool:
+                async with _attached_instance(store, vm.id) as inst:
+                    if inst is None:
+                        return False
+                    with contextlib.suppress(RuntimeError):
+                        await inst.eject_cdrom()
+                    return True
+
+            live = asyncio.run(_live_eject())
             store.save(vm)
-
-        async def _live_eject() -> bool:
-            async with _attached_instance(store, vm.id) as inst:
-                if inst is None:
-                    return False
-                await inst.eject_cdrom()
-                return True
-
-        live = asyncio.run(_live_eject())
         suffix = " (ejected from running VM)" if live else ""
         print(f"detached VirtIO drivers ISO from {vm.name}{suffix}")
         return 0
@@ -665,20 +714,26 @@ def _cmd_drivers(args: argparse.Namespace) -> int:
 def _cmd_unattend(args: argparse.Namespace) -> int:
     store = _store()
     vm = _resolve_vm(store, args.vm)
+    if hibernate.load_manifest(store.vm_dir(vm.id)) is not None:
+        raise SystemExit("error: restore or discard the saved hibernation state first")
     if args.unattend_command == "remove":
         iso_path = unattend.unattend_iso_path(store.vm_dir(vm.id))
+        had_media = unattend.has_unattend_iso(vm)
+        live = False
+        if had_media:
+
+            async def _live_eject() -> bool:
+                async with _attached_instance(store, vm.id) as inst:
+                    if inst is None:
+                        return False
+                    with contextlib.suppress(RuntimeError):
+                        await inst.eject_cdrom(device_id=unattend.UNATTEND_DEVICE_ID)
+                    return True
+
+            live = asyncio.run(_live_eject())
         changed = unattend.detach_unattend_iso(vm, delete_file=iso_path)
         if changed:
             store.save(vm)
-
-        async def _live_eject() -> bool:
-            async with _attached_instance(store, vm.id) as inst:
-                if inst is None:
-                    return False
-                await inst.eject_cdrom(device_id=unattend.UNATTEND_DEVICE_ID)
-                return True
-
-        live = asyncio.run(_live_eject())
         suffix = " (ejected from running VM)" if live else ""
         print(f"removed unattended install media from {vm.name}{suffix}")
     return 0
@@ -711,6 +766,8 @@ def _cmd_share(args: argparse.Namespace) -> int:
 
     if vm_is_running(store, vm.id):
         raise SystemExit("error: VM is running; stop it before editing shared directories")
+    if hibernate.load_manifest(store.vm_dir(vm.id)) is not None:
+        raise SystemExit("error: restore or discard the saved hibernation state first")
 
     if action == "add":
         resolved = Path(args.path).expanduser().resolve()
@@ -755,7 +812,15 @@ def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     if not args:
         # No subcommand: launch the GUI.
-        from runciter.app import RunciterApp
+        try:
+            from runciter.app import RunciterApp
+        except ImportError as exc:
+            print(
+                f"error: GUI requires PyGObject and GTK 4 ({exc}); "
+                "use a CLI subcommand (runciter --help) or install PyGObject",
+                file=sys.stderr,
+            )
+            return 1
 
         return int(RunciterApp().run([sys.argv[0]]))
     parsed = parser.parse_args(args)
@@ -767,7 +832,7 @@ def main(argv: list[str] | None = None) -> int:
     except ValidationError as exc:
         print(f"error: invalid VM configuration: {exc}", file=sys.stderr)
         return 2
-    except (storage.StorageError, RuntimeError, OSError) as exc:
+    except (storage.StorageError, RuntimeError, OSError, ValueError, KeyError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
