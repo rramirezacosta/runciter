@@ -369,12 +369,11 @@ async def compact_disk(
         raise StorageError(f"disk does not exist: {path}")
     if detect_disk_format(path) != "qcow2":
         raise StorageError("only qcow2 disks can be compacted")
+    if await list_snapshots(path):
+        raise StorageError("cannot compact a disk that has internal snapshots; delete them first")
     info = await disk_info(path)
     if info.get("encrypted"):
         raise StorageError("encrypted qcow2 disks cannot be compacted")
-    raw_snaps = info.get("snapshots", [])
-    if isinstance(raw_snaps, list) and raw_snaps:
-        raise StorageError("cannot compact a disk that has internal snapshots; delete them first")
 
     before = path.stat().st_size
     fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".compact.tmp")

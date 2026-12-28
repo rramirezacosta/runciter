@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from types import SimpleNamespace
 
 import pytest
@@ -74,7 +75,19 @@ def test_console_modules_importable() -> None:
     assert MainWindow is not None
 
 
+def _require_gtk_display() -> None:
+    """Skip without calling Gtk.init_check() when no display env var is set.
+
+    Calling Gtk.init_check() without a display permanently marks GTK4 as
+    display-less for the rest of the Python process, breaking later Broadway
+    UI tests in tests/test_ui.py.
+    """
+    if not any(os.environ.get(var) for var in ("DISPLAY", "WAYLAND_DISPLAY", "BROADWAY_DISPLAY")):
+        pytest.skip("GTK display not available in this environment")
+
+
 def test_console_view_lifecycle_and_events(tmp_path) -> None:
+    _require_gtk_display()
     try:
         import gi
 
@@ -305,6 +318,7 @@ def test_attach_console_window_reopens_embedded_console() -> None:
 
 
 def test_console_controls_attach_button() -> None:
+    _require_gtk_display()
     try:
         import gi
 
@@ -336,6 +350,7 @@ def test_console_controls_attach_button() -> None:
 
 
 def test_console_controls_fit_toggle_respects_guest_support() -> None:
+    _require_gtk_display()
     try:
         import gi
 

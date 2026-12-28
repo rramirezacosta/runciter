@@ -26,6 +26,7 @@ jobs:
             gir1.2-gtk-4.0 gir1.2-adw-1 libgtk-4-bin adwaita-icon-theme \
             dbus qemu-system-x86 qemu-utils ovmf swtpm swtpm-tools \
             gettext genisoimage appstream desktop-file-utils
+          sudo apparmor_parser -R /etc/apparmor.d/usr.bin.swtpm 2>/dev/null || true
       - name: Install the project
         run: |
           python3 -m venv --system-site-packages .venv

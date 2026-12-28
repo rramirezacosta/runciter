@@ -646,23 +646,25 @@ class VmInstance:
         with contextlib.suppress(FileNotFoundError):
             socket_path.unlink()
         log_path = vm_dir / "logs" / "swtpm.log"
+        log_path.parent.mkdir(parents=True, exist_ok=True)
         try:
-            process = await asyncio.create_subprocess_exec(
-                binary,
-                "socket",
-                "--tpm2",
-                "--tpmstate",
-                f"dir={state_dir}",
-                "--ctrl",
-                f"type=unixio,path={socket_path},terminate",
-                "--pid",
-                f"file={pid_path}",
-                "--log",
-                f"file={log_path},level=1",
-                stdin=asyncio.subprocess.DEVNULL,
-                stdout=asyncio.subprocess.DEVNULL,
-                stderr=asyncio.subprocess.DEVNULL,
-            )
+            with open(log_path, "ab") as log_handle:
+                process = await asyncio.create_subprocess_exec(
+                    binary,
+                    "socket",
+                    "--tpm2",
+                    "--tpmstate",
+                    f"dir={state_dir}",
+                    "--ctrl",
+                    f"type=unixio,path={socket_path},terminate",
+                    "--pid",
+                    f"file={pid_path}",
+                    "--log",
+                    f"file={log_path},level=1",
+                    stdin=asyncio.subprocess.DEVNULL,
+                    stdout=asyncio.subprocess.DEVNULL,
+                    stderr=log_handle,
+                )
         except FileNotFoundError as exc:
             raise VmError("swtpm not found (install swtpm or set RUNCITER_SWTPM)") from exc
         self._swtpm_process = process
@@ -672,7 +674,9 @@ class VmInstance:
             if socket_path.exists():
                 return socket_path
             if process.returncode is not None:
-                raise VmError(f"swtpm exited with code {process.returncode} (see {log_path})")
+                detail = _tail(log_path, 512).strip()
+                suffix = f": {detail}" if detail else f" (see {log_path})"
+                raise VmError(f"swtpm exited with code {process.returncode}{suffix}")
             await asyncio.sleep(delay)
             delay = _next_poll_delay(delay)
         raise VmError("swtpm did not create its control socket")
@@ -725,18 +729,8 @@ class VmInstance:
         pid_path.write_text(f"{process.pid}\n", encoding="utf-8")
         deadline = time.monotonic() + 5.0
         delay = POLL_INITIAL
-        while time.monotonic() < deadline:
-            if process.returncode is not None:
-                detail = _tail(log_path, 1024).strip()
-                suffix = f":\n{detail}" if detail else f" (see {log_path})"
-                raise VmError(
-                    f"virtiofsd exited with code {process.returncode} for share {share.tag!r}"
-                    f"{suffix}"
-                )
-            if socket_path.exists():
-                # virtiofsd binds its socket before finishing filesystem setup;
-                # give it a brief beat to catch immediate startup failures.
-                await asyncio.sleep(0.03)
+        try:
+            while time.monotonic() < deadline:
                 if process.returncode is not None:
                     detail = _tail(log_path, 1024).strip()
                     suffix = f":\n{detail}" if detail else f" (see {log_path})"
@@ -744,11 +738,28 @@ class VmInstance:
                         f"virtiofsd exited with code {process.returncode} for share {share.tag!r}"
                         f"{suffix}"
                     )
-                return process
-            await asyncio.sleep(delay)
-            delay = _next_poll_delay(delay)
-        await _terminate_process(process, timeout=2.0)
-        raise VmError(f"virtiofsd did not create its socket for share {share.tag!r}")
+                if socket_path.exists():
+                    # virtiofsd binds its socket before finishing filesystem setup;
+                    # give it a brief beat to catch immediate startup failures.
+                    await asyncio.sleep(0.03)
+                    if process.returncode is not None:
+                        detail = _tail(log_path, 1024).strip()
+                        suffix = f":\n{detail}" if detail else f" (see {log_path})"
+                        raise VmError(
+                            f"virtiofsd exited with code {process.returncode} "
+                            f"for share {share.tag!r}{suffix}"
+                        )
+                    return process
+                await asyncio.sleep(delay)
+                delay = _next_poll_delay(delay)
+            await _terminate_process(process, timeout=2.0)
+            raise VmError(f"virtiofsd did not create its socket for share {share.tag!r}")
+        except BaseException:
+            if process.returncode is None:
+                await _terminate_process(process, timeout=2.0)
+            with contextlib.suppress(ValueError):
+                self._virtiofsd_processes.remove(process)
+            raise
 
     async def _start_virtiofsd(
         self,
@@ -848,7 +859,7 @@ class VmInstance:
     async def _stop_public(self, *, force: bool) -> None:
         pid_path = self.store.runtime_dir(self.vm.id) / "qemu.pid"
         if (
-            self.state in (VmState.STOPPED, VmState.ERROR)
+            self.state == VmState.STOPPED
             and self.process is None
             and self._external_pid is None
             and self.qmp is None
@@ -1472,11 +1483,14 @@ class VmInstance:
                     if attempt < 2:
                         await asyncio.sleep(0.2 * (attempt + 1))
             if qmp is None and last_error is not None and pid_local:
+                qemu_log = _tail(self.store.vm_dir(self.vm.id) / "logs" / "qemu.log", 512).strip()
                 log.warning(
-                    "VM %s (pid %d) is running, but QMP re-attach failed: %s",
+                    "VM %s (pid %d, alive=%s) is running, but QMP re-attach failed: %s%s",
                     self.vm.name,
                     pid,
+                    _pid_alive(pid),
                     last_error,
+                    f" | log: {qemu_log}" if qemu_log else "",
                 )
 
         if not pid_local and qmp is None:

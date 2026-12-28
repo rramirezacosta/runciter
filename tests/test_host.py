@@ -102,10 +102,12 @@ def test_display_render_node(tmp_path: Path) -> None:
     assert host.display_render_node(tmp_path / "missing") is None
 
 
-def test_gl_render_node_prefers_gtk_context(monkeypatch) -> None:
-    monkeypatch.setattr(host, "process_render_node", lambda _pid: "/dev/dri/renderD128")
+def test_gl_render_node_prefers_gtk_context(tmp_path: Path, monkeypatch) -> None:
+    fake_node = tmp_path / "renderD128"
+    fake_node.touch()
+    monkeypatch.setattr(host, "process_render_node", lambda _pid: str(fake_node))
     monkeypatch.setattr(host, "display_render_node", lambda: "/dev/dri/renderD129")
-    assert host.gl_render_node() == "/dev/dri/renderD128"
+    assert host.gl_render_node() == str(fake_node)
 
     # No GL context yet (CLI): fall back to the GPU driving the display.
     monkeypatch.setattr(host, "process_render_node", lambda _pid: None)

@@ -414,12 +414,12 @@ def test_usb_passthrough_args(tmp_path: Path) -> None:
 
     vm.usb_devices.append(UsbDeviceConfig(id="usb0", vendor_id="046d", product_id="c52b"))
     text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions()))
-    assert "usb-host,vendorid=0x046d,productid=0xc52b" in text
+    assert "usb-host,id=usb-usb0,vendorid=0x046d,productid=0xc52b" in text
 
     vm.usb_devices[0].bus = "1"
     vm.usb_devices[0].address = "5"
     text = argv_text(build_argv(vm, make_paths(tmp_path), LaunchOptions()))
-    assert "usb-host,vendorid=0x046d,productid=0xc52b,hostbus=1,hostaddr=5" in text
+    assert "usb-host,id=usb-usb0,vendorid=0x046d,productid=0xc52b,hostbus=1,hostaddr=5" in text
 
 
 def test_accel_for_cross_arch(monkeypatch) -> None:
