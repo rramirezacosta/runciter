@@ -22,6 +22,20 @@ def test_pid_alive_and_read_pidfile(tmp_path: Path) -> None:
     assert proc.read_pidfile(pid_path) == 4242
 
 
+def test_pid_alive_returns_false_for_zombie() -> None:
+    import subprocess
+    import time
+
+    child = subprocess.Popen([sys.executable, "-c", "pass"])
+    try:
+        deadline = time.monotonic() + 2.0
+        while time.monotonic() < deadline and proc.pid_alive(child.pid):
+            time.sleep(0.02)
+        assert proc.pid_alive(child.pid) is False
+    finally:
+        child.wait(timeout=5)
+
+
 def test_pid_matches_daemon_rejects_missing_or_wrong_comm(tmp_path: Path) -> None:
     assert proc.pid_matches_daemon(999_999_999, "swtpm", tmp_path) is False
     assert proc.pid_matches_daemon(os.getpid(), "definitely-not-python", tmp_path) is False

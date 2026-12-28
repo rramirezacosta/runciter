@@ -191,10 +191,24 @@ async def test_reattach_without_state_json(store: Store) -> None:
 
     manager = VmManager(store)
     instance = manager.instance(vm.id)
-    assert await instance.attach() is True
+    attached = await instance.attach()
     try:
+        if not attached or instance.qmp is None:
+            wait_info = "running"
+            try:
+                wpid, wstatus = os.waitpid(pid, os.WNOHANG)
+                if wpid == pid:
+                    wait_info = f"exited={os.waitstatus_to_exitcode(wstatus)}"
+            except ChildProcessError:
+                wait_info = "not-child"
+            qemu_log = (store.vm_dir(vm.id) / "logs" / "qemu.log").read_text(
+                encoding="utf-8", errors="replace"
+            )
+            raise AssertionError(
+                f"reattach failed: attached={attached}, qmp={instance.qmp}, "
+                f"pid={pid} ({wait_info}), log={qemu_log!r}"
+            )
         assert instance.state == VmState.RUNNING
-        assert instance.qmp is not None
     finally:
         await instance.stop(force=True)
     assert instance.state == VmState.STOPPED

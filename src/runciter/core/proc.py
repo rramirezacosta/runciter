@@ -12,13 +12,20 @@ from pathlib import Path
 
 
 def pid_alive(pid: int) -> bool:
-    """Return True when a process with `pid` currently exists."""
+    """Return True when a live (non-zombie) process with `pid` currently exists."""
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
         return False
     except PermissionError:
         return True
+    with contextlib.suppress(OSError):
+        stat = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+        rparen = stat.rfind(")")
+        if rparen >= 0:
+            fields = stat[rparen + 2 :].split()
+            if fields and fields[0] in ("Z", "X", "x"):
+                return False
     return True
 
 
