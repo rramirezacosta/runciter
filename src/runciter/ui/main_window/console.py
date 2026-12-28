@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -15,9 +13,6 @@ from runciter.core.events import VmState  # noqa: E402
 from runciter.core.models import VmConfig  # noqa: E402
 from runciter.i18n import _  # noqa: E402
 from runciter.ui.console_view import ConsoleView  # noqa: E402
-
-if TYPE_CHECKING:
-    from runciter.ui.console_window import ConsoleWindow
 
 
 class WindowConsoleMixin:

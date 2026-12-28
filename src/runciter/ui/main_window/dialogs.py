@@ -14,7 +14,7 @@ from gi.repository import Adw, Gdk, Gtk  # noqa: E402
 
 from runciter.core.events import ErrorEvent, VmState  # noqa: E402
 from runciter.i18n import _, ngettext  # noqa: E402
-from runciter.ui.widgets import button, label  # noqa: E402
+from runciter.ui.widgets import label  # noqa: E402
 
 _RUNNING_STATES = (VmState.RUNNING, VmState.PAUSED, VmState.STARTING, VmState.STOPPING)
 
