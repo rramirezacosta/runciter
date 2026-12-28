@@ -285,3 +285,67 @@ def test_audio_config_roundtrip_and_validation() -> None:
     with pytest.raises(ValidationError) as info:
         vm.validate()
     assert any("audio.model" in problem for problem in info.value.problems)
+
+
+def test_security_validation_rejects_option_injection_and_bad_types() -> None:
+    vm = make_vm()
+    vm.nics[0].mode = "bridge"
+    vm.nics[0].bridge = "br0,helper=sh"
+    with pytest.raises(ValidationError):
+        vm.validate()
+
+    vm = make_vm()
+    vm.nics[0].model = "virtio-net-pci,mac=00:00:00:00:00:00"
+    with pytest.raises(ValidationError):
+        vm.validate()
+
+    vm = make_vm()
+    vm.cpu.model = "host,foo=bar=baz"
+    with pytest.raises(ValidationError):
+        vm.validate()
+
+    vm = make_vm()
+    vm.disks[0].id = "../escape"
+    with pytest.raises(ValidationError):
+        vm.validate()
+
+    vm = make_vm()
+    vm.disks[0].format = "raw"
+    vm.disks[0].encrypted = True
+    with pytest.raises(ValidationError):
+        vm.validate()
+
+    # Same host port on TCP + UDP is valid, but cross-NIC duplicates are rejected.
+    vm = make_vm()
+    vm.nics[0].hostfwd = [
+        HostFwd(proto="tcp", host_port=2222, guest_port=22),
+        HostFwd(proto="udp", host_port=2222, guest_port=22),
+    ]
+    vm.validate()
+
+    vm.nics.append(
+        NicConfig(
+            id="nic1",
+            mode="user",
+            hostfwd=[HostFwd(proto="tcp", host_port=2222, guest_port=22)],
+        )
+    )
+    with pytest.raises(ValidationError):
+        vm.validate()
+
+    # Shared dir tag cannot start with punctuation or dot.
+    vm = make_vm()
+    vm.shares.append(SharedDirConfig(id="share0", path="/tmp", tag="-bad"))
+    with pytest.raises(ValidationError):
+        vm.validate()
+
+    # Bool-as-int and malformed section types fail with ValidationError, not TypeError.
+    raw = make_vm().to_dict()
+    raw["cpu"]["count"] = True
+    with pytest.raises(ValidationError):
+        VmConfig.from_dict(raw)
+
+    raw = make_vm().to_dict()
+    raw["cpu"] = "not-a-table"
+    with pytest.raises(ValidationError):
+        VmConfig.from_dict(raw)

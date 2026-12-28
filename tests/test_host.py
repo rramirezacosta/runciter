@@ -241,3 +241,32 @@ def test_preferred_audio_backend(tmp_path: Path, monkeypatch) -> None:
     # Explicit PULSE_SERVER env var takes precedence
     monkeypatch.setenv("PULSE_SERVER", "unix:/run/user/1000/pulse/custom")
     assert host.pulse_server_address() == "unix:/run/user/1000/pulse/custom"
+
+
+def test_bridge_allowed_honors_allow_deny_include_and_cycles(tmp_path: Path) -> None:
+    sub = tmp_path / "sub.conf"
+    main = tmp_path / "bridge.conf"
+    sub.write_text(f"allow all\ndeny virbr1\ninclude {main}\n", encoding="utf-8")
+    main.write_text(f"include {sub}\nallow virbr2\n", encoding="utf-8")
+
+    assert host.bridge_allowed("virbr0", conf=main) is True
+    assert host.bridge_allowed("virbr1", conf=main) is False
+    assert host.bridge_allowed("virbr2", conf=main) is True
+
+
+def test_find_firmware_prefers_secure_boot_when_requested(tmp_path: Path) -> None:
+    plain_code = tmp_path / "edk2-x86_64-code.fd"
+    sec_code = tmp_path / "edk2-x86_64-secure-code.fd"
+    vars_fd = tmp_path / "edk2-i386-vars.fd"
+    for p in (plain_code, sec_code, vars_fd):
+        p.write_bytes(b"fd")
+
+    plain = host.find_firmware("x86_64", secure_boot=False, search=(tmp_path,))
+    assert plain is not None
+    assert plain.code == plain_code
+    assert plain.secure_boot is False
+
+    secure = host.find_firmware("x86_64", secure_boot=True, search=(tmp_path,))
+    assert secure is not None
+    assert secure.code == sec_code
+    assert secure.secure_boot is True

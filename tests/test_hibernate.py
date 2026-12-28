@@ -192,3 +192,25 @@ def test_prepare_state_file_permissions(tmp_path: Path) -> None:
     assert path.is_file()
     assert path.stat().st_mode & 0o777 == 0o600
     assert hibernate.hibernate_dir(vm_dir).stat().st_mode & 0o777 == 0o700
+
+
+def test_save_lock_protects_partial_state_from_load_manifest(tmp_path: Path) -> None:
+    vm_dir = tmp_path / "vm"
+    lock_fd = hibernate.acquire_save_lock(vm_dir)
+    try:
+        partial = hibernate.prepare_state_file(vm_dir)
+        partial.write_bytes(b"in-flight")
+        assert hibernate.is_saving(vm_dir)
+        assert hibernate.load_manifest(vm_dir) is None
+        assert partial.is_file()
+    finally:
+        hibernate.release_save_lock(lock_fd, vm_dir)
+
+    assert not hibernate.is_saving(vm_dir)
+    assert hibernate.load_manifest(vm_dir) is None
+    assert not partial.exists()
+
+
+def test_migration_uri_escapes_commas_in_file_path(tmp_path: Path) -> None:
+    state = tmp_path / "a,b" / "state.bin"
+    assert hibernate.migration_uri(state, incoming=False) == f"file:{tmp_path}/a,,b/state.bin"

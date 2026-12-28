@@ -476,3 +476,67 @@ def test_incoming_defer_adds_argument(tmp_path: Path) -> None:
     assert argv[-2:] == ["-incoming", "defer"]
 
     assert "-incoming" not in build_argv(vm, make_paths(tmp_path), LaunchOptions())
+
+
+def test_secure_boot_enables_smm_and_secure_pflash(tmp_path: Path) -> None:
+    vm = make_vm()
+    vm.system.firmware = "uefi"
+    vm.system.secure_boot = True
+    fw = Firmware(
+        code=tmp_path / "OVMF_CODE.secboot.fd",
+        vars_template=tmp_path / "OVMF_VARS.fd",
+        secure_boot=True,
+    )
+    argv = build_argv(vm, make_paths(tmp_path), LaunchOptions(firmware=fw))
+    machine_idx = argv.index("-machine")
+    assert argv[machine_idx + 1].startswith("q35,")
+    assert ",smm=on" in argv[machine_idx + 1]
+    assert "driver=cfi.pflash01,property=secure,value=on" in argv_text(argv)
+
+
+def test_name_and_paths_escape_qemu_option_delimiters(tmp_path: Path) -> None:
+    vm = make_vm()
+    vm.name = "My,VM=Test"
+    comma_dir = tmp_path / "a,b"
+    paths = RuntimePaths(
+        vm_dir=comma_dir,
+        runtime_dir=comma_dir / "run",
+        log_path=comma_dir / "qemu.log",
+        nvram_path=comma_dir / "nvram.fd",
+        disk_paths=(comma_dir / "disk0.qcow2",),
+        media_paths=(),
+    )
+    argv = build_argv(vm, paths, LaunchOptions())
+    name_idx = argv.index("-name")
+    assert argv[name_idx + 1] == "guest=My,,VM=Test,process=my-vm-test"
+    assert f"path={comma_dir / 'run' / 'qmp.sock'}".replace(",", ",,") in argv_text(argv)
+
+
+def test_boot_usb_devices_have_deterministic_ids(tmp_path: Path) -> None:
+    from runciter.core.models import UsbDeviceConfig
+
+    vm = make_vm()
+    vm.usb_devices.append(UsbDeviceConfig(id="usb0", vendor_id="046d", product_id="c52b"))
+    argv = build_argv(vm, make_paths(tmp_path), LaunchOptions())
+    assert "usb-host,id=usb-usb0,vendorid=0x046d,productid=0xc52b" in argv_text(argv)
+
+
+def test_q35_sata_overflow_falls_back_to_virtio_scsi(tmp_path: Path) -> None:
+    from runciter.core.models import DiskConfig
+
+    vm = make_vm()
+    vm.disks = [
+        DiskConfig(id=f"disk{i}", path=f"disks/disk{i}.qcow2", bus="sata") for i in range(7)
+    ]
+    paths = RuntimePaths(
+        vm_dir=tmp_path,
+        runtime_dir=tmp_path / "run",
+        log_path=tmp_path / "qemu.log",
+        nvram_path=tmp_path / "nvram.fd",
+        disk_paths=tuple(tmp_path / f"disk{i}.qcow2" for i in range(7)),
+        media_paths=(),
+    )
+    argv = build_argv(vm, paths, LaunchOptions())
+    text = argv_text(argv)
+    assert "virtio-scsi-pci,id=scsi-disk" in text
+    assert "scsi-hd,drive=d6,bus=scsi-disk.0" in text

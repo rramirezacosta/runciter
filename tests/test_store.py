@@ -189,3 +189,47 @@ def test_flatpak_runtime_dir(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.delenv("FLATPAK_ID")
     paths_native = Paths.default()
     assert paths_native.runtime_dir == tmp_path / "runciter"
+
+
+def test_store_rejects_path_traversal_and_id_mismatch(tmp_path: Path) -> None:
+    store = make_store(tmp_path)
+    for bad_id in ("", ".", "..", "../evil", "a/b", "a\\b", "bad id"):
+        with pytest.raises(ValueError):
+            store.vm_dir(bad_id)
+        with pytest.raises(ValueError):
+            store.runtime_dir(bad_id)
+
+    vm = presets.build_vm("Mismatch")
+    store.create(vm)
+    cfg_path = store.config_path(vm.id)
+    cfg_path.write_text(
+        cfg_path.read_text(encoding="utf-8").replace(vm.id, "00000000-0000-0000-0000-000000000000"),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="does not match"):
+        store.load(vm.id)
+
+
+def test_delete_keep_files_unregisters_vm_without_deleting_disks(tmp_path: Path) -> None:
+    store = make_store(tmp_path)
+    vm = presets.build_vm("KeepMyDisk")
+    store.create(vm)
+    disk = store.vm_dir(vm.id) / "disks" / "disk0.qcow2"
+    disk.parent.mkdir(parents=True, exist_ok=True)
+    disk.write_bytes(b"disk")
+
+    store.delete(vm.id, remove_files=False)
+    assert store.list_vms() == []
+    assert disk.is_file()
+    assert not store.config_path(vm.id).exists()
+
+
+def test_empty_or_relative_xdg_env_vars_fall_back(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("XDG_CONFIG_HOME", "")
+    monkeypatch.setenv("XDG_DATA_HOME", "relative/path")
+    monkeypatch.delenv("XDG_RUNTIME_DIR", raising=False)
+    monkeypatch.delenv("FLATPAK_ID", raising=False)
+    paths = Paths.default()
+    assert paths.config_dir.is_absolute()
+    assert paths.data_dir.is_absolute()
+    assert paths.runtime_dir.name.startswith("runciter-")
