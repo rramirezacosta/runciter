@@ -465,9 +465,7 @@ async def export_disk(source: Path, dest: Path, fmt: str = "qcow2") -> None:
     if not source.is_file():
         raise StorageError(f"disk does not exist: {source}")
     dest.parent.mkdir(parents=True, exist_ok=True)
-    fd, partial_name = tempfile.mkstemp(
-        dir=dest.parent, prefix=f".{dest.name}.", suffix=".partial"
-    )
+    fd, partial_name = tempfile.mkstemp(dir=dest.parent, prefix=f".{dest.name}.", suffix=".partial")
     os.close(fd)
     partial = Path(partial_name)
     extra = ("-o", "extended_l2=on") if fmt == "qcow2" else ()

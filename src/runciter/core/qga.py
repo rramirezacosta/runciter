@@ -78,9 +78,7 @@ class QgaClient:
             with contextlib.suppress(OSError):
                 await writer.wait_closed()
 
-    async def _sync(
-        self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
-    ) -> None:
+    async def _sync(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         token = secrets.randbelow(2_000_000_000) + 1
         req = json.dumps(
             {"execute": "guest-sync-delimited", "arguments": {"id": token}},

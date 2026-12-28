@@ -738,9 +738,7 @@ class SystemPage(SettingsPage):
             return
         vm_id = self.vm.id
 
-        coro = (
-            manager.usb_attach(vm_id, device) if attach else manager.usb_detach(vm_id, device)
-        )
+        coro = manager.usb_attach(vm_id, device) if attach else manager.usb_detach(vm_id, device)
 
         def done(_result: object) -> None:
             if self.dialog._closed:
@@ -1643,6 +1641,7 @@ class DrivesPage(SettingsPage):
                 text = _("Downloading… %d%%") % pct
             else:
                 text = _("Downloading… %s") % storage.format_bytes(downloaded)
+
             def _set_sub(t: str = text) -> bool:
                 if not self.dialog._closed:
                     row.set_subtitle(t)
@@ -2337,8 +2336,7 @@ class SnapshotsPage(SettingsPage):
         dialog = Adw.AlertDialog(
             heading=_("Restore snapshot “{}”?").format(name),
             body=_(
-                "The VM disk will revert to this snapshot. "
-                "Unsaved changes since then will be lost."
+                "The VM disk will revert to this snapshot. Unsaved changes since then will be lost."
             ),
         )
         dialog.add_response("cancel", _("Cancel"))

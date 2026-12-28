@@ -57,9 +57,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
             title=_("Storage"),
             description=_("New VM disks are placed here by default. Existing VMs are not moved."),
         )
-        self._dir_row = Adw.ActionRow(
-            title=_("Default disk image location"), use_markup=False
-        )
+        self._dir_row = Adw.ActionRow(title=_("Default disk image location"), use_markup=False)
         self._reset_btn = Gtk.Button(label=_("Reset"))
         self._reset_btn.set_valign(Gtk.Align.CENTER)
         self._reset_btn.add_css_class("flat")

@@ -284,9 +284,7 @@ def list_bridge_interfaces(sysfs: Path = Path("/sys/class/net")) -> list[str]:
     return bridges
 
 
-def _eval_bridge_conf(
-    bridge: str, conf: Path, visited: set[Path], decision: bool
-) -> bool:
+def _eval_bridge_conf(bridge: str, conf: Path, visited: set[Path], decision: bool) -> bool:
     try:
         resolved = conf.resolve()
     except OSError:

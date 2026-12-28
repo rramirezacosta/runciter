@@ -100,9 +100,8 @@ class VarStore:
             raise VariableStoreError("firmware volume does not contain an authenticated varstore")
         # VARIABLE_STORE_HEADER.Size includes the 28-byte header itself.
         self.store_size = struct.unpack_from("<I", self.raw, self.store_offset + 16)[0]
-        if (
-            self.store_size <= STORAGE_HEADER_SIZE
-            or self.store_offset + self.store_size > len(self.raw)
+        if self.store_size <= STORAGE_HEADER_SIZE or self.store_offset + self.store_size > len(
+            self.raw
         ):
             raise VariableStoreError("invalid variable store size")
 

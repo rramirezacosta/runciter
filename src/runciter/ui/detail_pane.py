@@ -853,9 +853,7 @@ class VmDetail(Gtk.Box):
         if enabled_shares:
             count = len(enabled_shares)
             shares_label = ngettext("{} folder", "{} folders", count).format(count)
-            chips.append(
-                (shares_label, "virtiofs", "sharing", _("Open shared folder settings"))
-            )
+            chips.append((shares_label, "virtiofs", "sharing", _("Open shared folder settings")))
         for index, (key, value, target, tooltip) in enumerate(chips):
             chip = self._hardware_chip(key, value, target, tooltip)
             grid.attach(chip, index % 3, index // 3, 1, 1)
